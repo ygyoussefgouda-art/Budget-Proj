@@ -25,8 +25,8 @@ const text = (max: number) => z.string().trim().max(max);
 const name = (max: number) => z.string().trim().min(1, 'is required').max(max);
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'JOD'] as const;
-/** 2.6.0: accent colours the owner chose (same list as the CHECK in migration 014 and `web/src/theme.ts`). */
-export const ACCENTS = ['lime', 'sky', 'violet', 'pink', 'lemon'] as const;
+/** Accent colours (same list as the CHECK in migration 015 and `web/src/theme.ts`). 2.8.0: muted tonal pairs. */
+export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
 
 /** Category icons and colours the app can draw (same lists as web/src/components/CategoryIcon.tsx). */
 export const CATEGORY_ICONS = [

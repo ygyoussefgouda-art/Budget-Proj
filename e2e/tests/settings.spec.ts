@@ -28,32 +28,34 @@ test.describe('settings, language and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   });
 
-  test('2.7.0: the accent colour changes the app at once and is saved on the account', async ({ page }) => {
+  test('2.6.0/2.8.0: the accent pair changes the app at once and is saved on the account', async ({ page }) => {
     await setUpBudget(page); // Home shows the coloured band once there is an income
     await tab(page, 'Home').click();
+    // 2.8.0: the band is British racing green by default
+    await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(0, 66, 37)');
     await tab(page, 'Settings').click();
     const picker = page.getByRole('group', { name: 'Accent colour' });
-    await expect(picker.getByRole('button', { name: 'Lime' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(picker.getByRole('button', { name: 'Racing green' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./);
 
-    await picker.getByRole('button', { name: 'Violet' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-accent', 'violet');
-    await expect(picker.getByRole('button', { name: 'Violet' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(198, 156, 255)');
+    await picker.getByRole('button', { name: 'Mauve' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-accent', 'mauve');
+    await expect(picker.getByRole('button', { name: 'Mauve' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(201, 167, 192)'); // the soft colour (dark theme)
 
     // It lives on the account, not only on this device: forget the device copy and it comes back
     await page.evaluate(() => localStorage.removeItem('sb-accent'));
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-accent', 'violet');
+    await expect(page.locator('html')).toHaveAttribute('data-accent', 'mauve');
 
-    // Light theme uses the darker ink for text and the bright colour on the band
+    // The band takes the pair's deep colour, in the light theme too
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(page.getByRole('group', { name: 'Accent colour' })).toBeVisible();
     await tab(page, 'Home').click();
-    await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(198, 156, 255)');
+    await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(74, 44, 69)');
 
     await tab(page, 'Settings').click();
-    await page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Lime' }).click();
+    await page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Racing green' }).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./);
   });
 
@@ -75,16 +77,16 @@ test.describe('settings, language and navigation', () => {
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(237, 240, 238)'); // #edf0ee (Option E light page)
+    expect(bg).toBe('rgb(238, 242, 239)'); // #eef2ef (2.8.0 Racing Green light page)
     await page.getByRole('tab', { name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(11, 15, 13)'); // #0b0f0d (Option E Night)
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(9, 17, 13)'); // #09110d (2.8.0 deep night green)
   });
 
   test('month start day changes the budget month range', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
-    // 2.7.0: one row under "Your month" opens the calendar in a sheet
+    // 2.8.0: one row under "Your month" opens the calendar in a sheet
     await page.getByRole('button', { name: /I get my money on day 1st/ }).click();
     const s = page.getByRole('dialog', { name: 'Month start' });
     await s.getByRole('radio', { name: '10' }).click();
@@ -118,7 +120,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 2.7.0');
+    await expect(footer).toContainText('Masrofy MK1 · Version 2.8.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

@@ -33,7 +33,7 @@ export interface User {
   rollover?: boolean;
   /** The same expense added again within 5 minutes is added to the last one. */
   mergeRepeats?: boolean;
-  /** 2.6.0: accent colour, saved on the account ('lime' when the server is older). */
+  /** Accent colour, saved on the account (2.8.0: 'green' by default; missing on an older server). */
   accent?: string;
 }
 

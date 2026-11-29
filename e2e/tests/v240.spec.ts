@@ -48,9 +48,22 @@ test.describe('2.4.0: critique fixes', () => {
     await page.getByRole('button', { name: 'New expense' }).click();
     const f = sheet(page, 'Add expense');
     const handle = f.getByRole('button', { name: 'Close' });
-    const box = (await handle.boundingBox())!;
-    const x = box.x + box.width / 2;
-    const y = box.y + box.height / 2;
+    // 2.5.0+: the sheet slides in (320 ms) and springs back (200 ms); a sheet can also change height (the
+    // calculator keys hide when the amount loses focus). Measure the handle only once nothing is moving.
+    await expect(f).toBeVisible();
+    const settledHandle = async () => {
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+            .map((a) => a.finished.catch(() => undefined)),
+        ),
+      );
+      const b = (await handle.boundingBox())!;
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    let { x, y } = await settledHandle();
     // A slow, short pull: springs back
     await page.mouse.move(x, y);
     await page.mouse.down();
@@ -58,6 +71,8 @@ test.describe('2.4.0: critique fixes', () => {
     await page.waitForTimeout(400);
     await page.mouse.up();
     await expect(f).toBeVisible();
+    // The next press lands on the handle where it is now, as a finger would
+    ({ x, y } = await settledHandle());
     // Pulled far enough: closes
     await page.mouse.move(x, y);
     await page.mouse.down();

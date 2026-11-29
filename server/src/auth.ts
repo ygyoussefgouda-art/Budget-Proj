@@ -32,7 +32,7 @@ export interface AuthUser {
   rollover?: boolean;
   /** Same expense added again within 5 minutes is added to the last one. */
   mergeRepeats?: boolean;
-  /** 2.6.0: accent colour (lime, sky, violet, pink, lemon). */
+  /** Accent colour (2.8.0: green, blue, mauve, slate, coffee). */
   accent?: string;
 }
 
@@ -237,7 +237,7 @@ export const publicUser = (u: AuthUser) => ({
   twoFactor: !!u.twoFactor,
   rollover: !!u.rollover,
   mergeRepeats: !!u.mergeRepeats,
-  accent: u.accent ?? 'lime',
+  accent: u.accent ?? 'green',
   isAdmin: isAdminUser(u),
 });
 

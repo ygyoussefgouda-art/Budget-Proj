@@ -116,6 +116,14 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - Anything that destroys or replaces data offers "Download backup first" in the same dialog or sheet (`confirmPassword(..., extra)`).
 - Arabic "System" is «تلقائي» (fits one line); Arabic hints quote with «».
 
+## Racing Green Tonal (2026-11-29, owner's choice; replaces Night + Lime)
+- **Why:** Night + Lime looked like inDrive's brand (acid lime on black) and didn't fit Masrofy. The owner looked at 15 schemes in three rounds, found the brighter ones "too bright", and chose **Racing Green Tonal**: one green in several depths.
+- Tokens (`styles.css` top): band `--band` #004225 (British racing green) with `--on-band` #E8F0EA / `--on-band-2` #B9CCBF; the only highlight is sage #8FB59C (`--accent`/`--accent-text` in dark, `--lime` everywhere = the soft colour); dark page #09110D, cards #121C17; light page #EEF2EF, light buttons racing green with pale labels. Over budget on the band is #FF9C8F. Red and amber keep their meanings.
+- **Never reintroduce lime or a hard-coded ink-on-lime.** The band's colours come from `--band`/`--on-band*`; the + button uses `--accent`/`--on-accent`.
+- Accent picker = five muted **tonal pairs** (deep band colour + soft highlight): green (default), blue "Midnight blue", mauve, slate, coffee "Ahwa". Migration 015 moved saved accents (lime→green, sky→blue, violet/pink→mauve, lemon→coffee). Supersedes the 2.6.0 list below.
+- Icons and splash: sage wallet on racing green (`scripts/make-icons.mjs`, `web/public/icon.svg`, Android adaptive background #004225, native splash #09110D, widget and notification tint recoloured). Supersedes "dark ink on lime" (2.4.2).
+- Owner's taste: muted and deep over bright; prefers schemes with a real-world story.
+
 ## Moments and delight (2026-11-29, owner picked each option)
 - Delight only at moments that earn it: a save (count + toast with Undo), a goal reached (one-time sheet), a debt cleared (note + Settled list), a new month (one-time wrap-up sheet), the splash (arrow draws up). Routine taps get no flourish. No streaks, badges, confetti or sounds (money apps turn those into guilt).
 - Goal and loan moments fire only when the line is **crossed while the app is open** (the first data is the baseline), so opening the app never replays old wins. Each goal is celebrated once ever (`bm-goal-reached:<user>:<goal>`); the wrap-up once per month (`bm-wrapup:<user>:<YYYY-MM>`), never over the tour or the permissions screen, and only from numbers fetched after the screen opened (the offline copy may predate the month's end).

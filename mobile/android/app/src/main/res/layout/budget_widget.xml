@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:text="@string/app_name"
-            android:textColor="#9A9BBD"
+            android:textColor="#9DB0A5"
             android:textSize="12sp" />
 
         <TextView
@@ -43,7 +43,7 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:text="@string/widget_open"
-            android:textColor="#D29A5C"
+            android:textColor="#8FB59C"
             android:textSize="12sp" />
     </LinearLayout>
 

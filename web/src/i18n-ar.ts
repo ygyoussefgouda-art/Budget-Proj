@@ -314,10 +314,12 @@ export const AR: Record<string, string> = {
   "System follows your phone's light or dark setting. Saved on this device.": '«تلقائي» بيمشي على إعداد الفاتح أو الغامق في موبايلك. بيتحفظ على الجهاز ده.',
   // 2.6.0: accent colour
   'Accent colour': 'اللون الأساسي',
-  'Lime': 'أخضر',
-  'Sky': 'سماوي',
-  'Violet': 'بنفسجي',
-  'Lemon': 'أصفر',
+  // 2.8.0: accent pairs (Racing Green Tonal)
+  'Racing green': 'أخضر غامق',
+  'Midnight blue': 'كحلي',
+  'Mauve': 'موف',
+  'Slate': 'رصاصي',
+  'Ahwa': 'قهوة',
   // 2.7.0: moments (save toast, goal reached, settled loans, month wrap-up, haptics)
   '{name} · {amount} added': '{name} · {amount} اتضافت',
   'Expense removed.': 'المصروف اتشال.',

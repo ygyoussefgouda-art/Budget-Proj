@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import request from 'supertest';
@@ -349,18 +350,27 @@ describe('month start day', () => {
   });
 });
 
-describe('accent colour (2.6.0)', () => {
-  it('is lime by default, saved on the account, kept by other settings, and only one of the five', async () => {
-    expect((await agent.get('/api/auth/me')).body.user.accent).toBe('lime');
-    expect((await agent.put('/api/settings').send({ accent: 'violet' })).body.user.accent).toBe('violet');
+describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
+  it('is racing green by default, saved on the account, kept by other settings, and only one of the five', async () => {
+    expect((await agent.get('/api/auth/me')).body.user.accent).toBe('green');
+    expect((await agent.put('/api/settings').send({ accent: 'mauve' })).body.user.accent).toBe('mauve');
     // another setting doesn't reset it, and a new sign-in sees it (it lives on the account)
     await agent.put('/api/settings').send({ mergeRepeats: false }).expect(200);
-    expect((await agent.get('/api/auth/me')).body.user.accent).toBe('violet');
+    expect((await agent.get('/api/auth/me')).body.user.accent).toBe('mauve');
     expect((await agent.put('/api/settings').send({ accent: 'red' })).status).toBe(400);
+    expect((await agent.put('/api/settings').send({ accent: 'lime' })).status).toBe(400); // the 2.6.0 names are gone
     expect((await agent.put('/api/settings').send({ accent: '<script>' })).status).toBe(400);
     // backups carry it
-    expect((await agent.get('/api/backup')).body.settings.accent).toBe('violet');
-    await agent.put('/api/settings').send({ accent: 'lime' }).expect(200);
+    expect((await agent.get('/api/backup')).body.settings.accent).toBe('mauve');
+    await agent.put('/api/settings').send({ accent: 'green' }).expect(200);
+  });
+
+  it('migration 015 moved 2.6.0 accents to their nearest tonal pair', async () => {
+    const sql = readFileSync(new URL('../migrations/015_accent_pairs.sql', import.meta.url), 'utf8');
+    for (const [from, to] of [['sky', 'blue'], ['violet', 'mauve'], ['pink', 'mauve'], ['lemon', 'coffee']]) {
+      expect(sql).toMatch(new RegExp(`WHEN '${from}' THEN '${to}'`));
+    }
+    expect(sql).toMatch(/ELSE 'green'/); // lime and anything unknown
   });
 });
 

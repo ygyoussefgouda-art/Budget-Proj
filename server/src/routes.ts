@@ -88,7 +88,7 @@ export function apiRoutes(db: Db): Router {
         user.monthStartDay,
         !!user.rollover,
         !!user.mergeRepeats,
-        user.accent ?? 'lime',
+        user.accent ?? 'green',
         uid(req),
       ]);
       res.json({ user: publicUser(user) });

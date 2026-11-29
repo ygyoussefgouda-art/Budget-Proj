@@ -19,7 +19,7 @@ import RemindersCard from '../components/RemindersCard';
 import TwoFactorCard from '../components/TwoFactorCard';
 import ContactCard from '../components/ContactCard';
 import { CURRENCIES, ordinal, periodLabel, thisMonth, useApp } from '../state';
-import { ACCENT_INFO, ACCENTS, applyAccent, getThemePref, isAccent, setThemePref, type Accent, type ThemePref } from '../theme';
+import { ACCENT_INFO, ACCENTS, accentSwatch, applyAccent, getThemePref, isAccent, setThemePref, type Accent, type ThemePref } from '../theme';
 import { APP_NAME, APP_VERSION, DEVELOPER, MARK, VERSION_KEY } from '../version';
 
 export default function Settings() {
@@ -46,7 +46,7 @@ export default function Settings() {
   };
   const setCurrency = (currency: string) => saveSetting({ currency });
   /** 2.6.0: the new colour shows at once; if saving fails it goes back to the account's colour. */
-  const accent: Accent = isAccent(user.accent) ? user.accent : 'lime';
+  const accent: Accent = isAccent(user.accent) ? user.accent : 'green';
   const pickAccent = async (a: Accent) => {
     if (a === accent) return;
     applyAccent(a);
@@ -245,7 +245,7 @@ export default function Settings() {
           <div className="accent-picker" role="group" aria-label={t('Accent colour')}>
             {ACCENTS.map((a) => (
               <button key={a} type="button" className={`accent-swatch ${accent === a ? 'on' : ''}`} aria-pressed={accent === a} onClick={() => void pickAccent(a)}>
-                <span className="accent-dot" style={{ background: ACCENT_INFO[a].swatch }} aria-hidden="true">
+                <span className="accent-dot" style={{ background: accentSwatch(a) }} aria-hidden="true">
                   {accent === a && <Check size={18} strokeWidth={3} />}
                 </span>
                 <span className="accent-name">{t(ACCENT_INFO[a].label)}</span>

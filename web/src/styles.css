@@ -1,38 +1,44 @@
-/* Masrofy 2026 look: owner's "Option E" (Night + Lime), from the "Masrofy Branding Options" canvas.
-   Night #0B0F0D, Lime #B8F25C, Carbon #171D1A, Fog #8FA39A, White. Manrope (Latin) + Almarai (Arabic).
+/* Masrofy 2.8.0 look: "Racing Green Tonal" (owner's choice, 2026-11-29), replacing Night + Lime (too close to
+   inDrive). One green in several depths: British racing green #004225 for the brand band, a soft sage #8FB59C as
+   the only highlight, deep night green #09110D behind it. Manrope (Latin) + Almarai (Arabic).
    Meaning of colour:
+   --band / --on-band / --on-band-2   the brand band (Home), its text and its quieter text
    --accent      filled brand (buttons, FAB, active segments) with --on-accent text on it
-                 (dark: lime fill + night text; light: night fill + lime text)
+                 (dark: sage fill + deep green text; light: racing green fill + pale text)
    --accent-text brand where it is text, an outline or a tint; also "good for you" (money in, on track)
+   --lime        (historic name) the soft highlight, always light enough to sit on dark surfaces (toasts)
    --highlight   savings (blue)
    --red         over budget only. Ordinary spending is shown in --text, never red.
    --danger      filled red surfaces with white text (delete buttons, badges)
    --amber       80% budget warning
    All text tokens are >= 4.5:1 on --bg, --card and --card2 in both themes. */
 :root {
-  --bg: #0b0f0d;
-  --card: #171d1a;
-  --card2: #232b27;
-  --line: #26302b;
-  --divider: #222a26;
-  --press: #101512;
-  --hover: #1d2521;
-  --handle: #34403a;
-  --nav-bg: rgba(11, 15, 13, 0.96);
-  --toast-bg: #232b27;
-  --accent: #b8f25c;
-  --accent-text: #b8f25c;
-  --on-accent: #0b0f0d;
-  --lime: #b8f25c;
+  --bg: #09110d;
+  --card: #121c17;
+  --card2: #1a2620;
+  --line: #24322b;
+  --divider: #1e2a24;
+  --press: #0d1511;
+  --hover: #17221d;
+  --handle: #31413a;
+  --nav-bg: rgba(9, 17, 13, 0.96);
+  --toast-bg: #1a2620;
+  --accent: #8fb59c;
+  --accent-text: #8fb59c;
+  --on-accent: #06231a;
+  --lime: #8fb59c;
+  --band: #004225;
+  --on-band: #e8f0ea;
+  --on-band-2: #b9ccbf;
   --highlight: #8eaef5;
   --red: #f2877a;
   --danger: #c0392b;
   --amber: #edb453;
   --blue: #8eaef5;
   --purple: #c3a8f5;
-  --text: #f4f7f5;
-  --text2: #c9d3ce;
-  --mute: #8fa39a;
+  --text: #eef3ef;
+  --text2: #c3cfc8;
+  --mute: #8c9c94;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   --font-body: 'Manrope Variable', 'Manrope', 'Almarai', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-head: 'Manrope Variable', 'Manrope', 'Almarai', system-ui, sans-serif;
@@ -42,32 +48,35 @@
   color-scheme: dark;
 }
 
-/* Light: Option E's pale canvas, white cards, Night buttons with Lime labels. */
+/* Light: a pale green-white canvas, white cards, racing green buttons with pale labels, the same green band. */
 :root[data-theme='light'] {
-  --bg: #edf0ee;
+  --bg: #eef2ef;
   --card: #ffffff;
-  --card2: #e3e8e5;
-  --line: #d5dcd8;
-  --divider: #e2e7e4;
-  --press: #e8ece9;
-  --hover: #e3e8e5;
-  --handle: #c3ccc7;
+  --card2: #e2e9e4;
+  --line: #d2dcd5;
+  --divider: #e1e8e3;
+  --press: #e7ede9;
+  --hover: #e2e9e4;
+  --handle: #c1ccc5;
   --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #0b0f0d;
-  --accent: #0b0f0d;
-  --accent-text: #3e6a0b;
-  --on-accent: #b8f25c;
-  --lime: #b8f25c;
+  --toast-bg: #0e1a14;
+  --accent: #004225;
+  --accent-text: #004225;
+  --on-accent: #e8f0ea;
+  --lime: #8fb59c;
+  --band: #004225;
+  --on-band: #e8f0ea;
+  --on-band-2: #b9ccbf;
   --highlight: #2e5bba;
   --red: #b42a1f;
   --danger: #b42a1f;
   --amber: #8a5a00;
   --blue: #2e5bba;
   --purple: #6b4fc8;
-  --text: #0b0f0d;
-  --text2: #2e3833;
-  --mute: #4a544f;
-  --shadow: 0 12px 32px rgba(11, 15, 13, 0.12);
+  --text: #0d1c15;
+  --text2: #2f3d35;
+  --mute: #4f5d55;
+  --shadow: 0 12px 32px rgba(9, 17, 13, 0.12);
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -797,7 +806,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .week-bars { display: flex; align-items: flex-end; gap: 8px; height: 92px; margin-top: 10px; }
 .week-day { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; font-size: 11px; color: var(--mute); }
 .week-bar { width: 100%; min-height: 6px; border-radius: 6px; background: var(--card2); }
-.week-day.today .week-bar { background: var(--lime); }
+.week-day.today .week-bar { background: var(--accent-text); }
 .week-day.today { color: var(--text); font-weight: 800; }
 /* "Where it went": one stacked bar instead of a donut, then a ranked list */
 .stackbar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin: 4px 0 14px; }
@@ -818,7 +827,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .login-tagline { margin: -10px 0 4px; color: var(--mute); font-size: 15.5px; font-weight: 600; }
 .lang-switch { align-self: flex-start; }
 /* Dark: the selected segment sits lighter than its track, so it reads as raised */
-:root:not([data-theme='light']) .segmented button.active { background: #2e3833; }
+:root:not([data-theme='light']) .segmented button.active { background: #24332b; }
 
 /* Lists, Option E style: each entry is its own rounded Carbon row with a little space between */
 .list { background: none; border: 0; padding: 0; display: grid; gap: 8px; overflow: visible; --swipe-bg: var(--card); }
@@ -828,7 +837,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .avatar { background-color: var(--card2); }
 
 /* Masrofy mark (mark 11) beside the wordmark */
-:root { --mark-track: #2e3833; }
+:root { --mark-track: #24322b; }
 :root[data-theme='light'] { --mark-track: #c9d1cc; }
 .brand-row { flex-direction: row; align-items: center; gap: 8px; }
 .brand-mark { flex: none; display: block; }
@@ -848,7 +857,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Bottom bar: Home · Expenses · (+) · Budget · More, the + raised in the middle */
 .bottom-nav { align-items: center; padding-inline: 6px; }
 .tab-add { flex: none; width: 56px; height: 56px; margin: -22px 6px 0; border-radius: 20px; border: 0;
-  background: var(--lime); color: #0b0f0d; display: grid; place-items: center; box-shadow: none; }
+  background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: none; }
 .tab-add:active { transform: scale(0.96); }
 .tab-add:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 
@@ -864,19 +873,19 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .greeting { margin: -4px 2px 12px; font-size: 15px; font-weight: 700; color: var(--text2); }
 
 /* Home: full-width Lime band with the balance (Coinpay-style), dark ink on it */
-.home-band { background: var(--lime); color: #0b0f0d; margin-inline: -16px; padding: 22px 20px 18px; border-radius: 0 0 28px 28px; margin-bottom: 14px; }
-.home-band .hero-label { color: #2e3833; }
-.home-band .hero-value { color: #0b0f0d !important; }
-.home-band .hero-cur { color: #2e3833; }
-.home-band .hero-sub { color: #2e3833; }
-.home-band .bar { background: rgba(11, 15, 13, 0.16); }
-.home-band .bar-fill { background: #0b0f0d !important; }
-.home-band .hero-sum { background: rgba(255, 255, 255, 0.55); border: 0; }
-.home-band .sum-row, .home-band .sum-row .mute, .home-band .sum-hint { color: #0b0f0d !important; border-bottom-color: rgba(11, 15, 13, 0.12); }
-.home-band .sum-row svg { color: #2e3833; }
-.home-band .allowance { background: rgba(255, 255, 255, 0.55); border: 0; color: #0b0f0d !important; }
-.home-band .allowance svg { color: #0b0f0d; }
-.home-band .tiny, .home-band .over-note { color: #0b0f0d !important; }
+.home-band { background: var(--band); color: var(--on-band); margin-inline: -16px; padding: 22px 20px 18px; border-radius: 0 0 28px 28px; margin-bottom: 14px; }
+.home-band .hero-label { color: var(--on-band-2); }
+.home-band .hero-value { color: var(--on-band) !important; }
+.home-band .hero-cur { color: var(--on-band-2); }
+.home-band .hero-sub { color: var(--on-band-2); }
+.home-band .bar { background: rgba(255, 255, 255, 0.16); }
+.home-band .bar-fill { background: var(--on-band) !important; }
+.home-band .hero-sum { background: rgba(255, 255, 255, 0.07); border: 0; }
+.home-band .sum-row, .home-band .sum-row .mute, .home-band .sum-hint { color: var(--on-band) !important; border-bottom-color: rgba(255, 255, 255, 0.12); }
+.home-band .sum-row svg { color: var(--on-band-2); }
+.home-band .allowance { background: rgba(255, 255, 255, 0.07); border: 0; color: var(--on-band) !important; }
+.home-band .allowance svg { color: var(--on-band); }
+.home-band .tiny, .home-band .over-note { color: var(--on-band-2) !important; }
 @media (min-width: 592px) { .home-band { margin-inline: 0; border-radius: 28px; } }
 
 /* Quick actions */
@@ -988,15 +997,15 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 :where(button, a):focus:not(:focus-visible) { outline: none; }
 /* On lime surfaces a lime ring disappears: use ink */
 .btn.primary:focus-visible, .home-band :focus-visible, .chip.on:focus-visible { outline-color: var(--text); }
-.home-band :focus-visible { outline-color: #0b0f0d; }
+.home-band :focus-visible { outline-color: var(--on-band); }
 /* Amounts in lists and tables line up: same-width digits */
 .txn-amount, .legend-amount, .legend-pct, .sum-value, .big-value, .kv > span:last-child, .stat-value, .mini-value,
 .goal-amount, .where-total, .day-head span:last-child, td, th { font-variant-numeric: tabular-nums; }
 
 /* Over budget on the lime band: the warning colours win over the band's dark ink (AA on lime) */
-.home-band .hero-value.is-over, .home-band .allowance.is-over, .home-band .over-note.is-over { color: #9b1c12 !important; }
-.home-band .allowance.is-over svg { color: #9b1c12; }
-.home-band .bar-fill.is-over { background: #9b1c12 !important; }
+.home-band .hero-value.is-over, .home-band .allowance.is-over, .home-band .over-note.is-over { color: #ff9c8f !important; }
+.home-band .allowance.is-over svg { color: #ff9c8f; }
+.home-band .bar-fill.is-over { background: #ff9c8f !important; }
 /* Hero amounts: the currency sits after a no-break space (no extra margin; same gap in Arabic) */
 .hero-cur { margin-inline-start: 0; }
 [dir='rtl'] .hero-value { text-align: right; }
@@ -1099,7 +1108,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .sum-hint { font-weight: 600; margin-inline-start: 4px; }
 .greeting { font-size: 13px; font-weight: 500; color: var(--mute); }
 .hero .hero-cur { color: var(--text2); }
-.home-band .hero-cur { color: #2e3833; } /* the band keeps its dark ink on lime */
+.home-band .hero-cur { color: var(--on-band-2); } /* 2.8.0: the band text is pale on racing green */
 
 /* S1-S6: the 4px grid */
 .card, .home-band, .goal-strip-wrap, .list { margin-bottom: 12px; }
@@ -1155,18 +1164,18 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
   .quick-action:active .qa-icon, .more-item:active, .income-line:active, .list-main:active,
   .card.clickable:active, .budget-row.clickable:active { transform: none; }
 }
-/* ───────────── 2.6.0 accent colours (owner chose five; saved on the account, `web/src/theme.ts`) ─────────────
-   Lime is the default and needs no attribute. Each accent sets the bright value (dark theme fills and text, the
-   Home band, light-theme button labels) and a darker ink for text in the light theme. Night ink (#0b0f0d) on every
-   bright value and every ink on white / #edf0ee are >= 4.5:1. */
-:root[data-accent='sky'] { --accent: #6cc8ff; --accent-text: #6cc8ff; --lime: #6cc8ff; }
-:root[data-accent='violet'] { --accent: #c69cff; --accent-text: #c69cff; --lime: #c69cff; }
-:root[data-accent='pink'] { --accent: #ff8fcb; --accent-text: #ff8fcb; --lime: #ff8fcb; }
-:root[data-accent='lemon'] { --accent: #f2e85c; --accent-text: #f2e85c; --lime: #f2e85c; }
-:root[data-theme='light'][data-accent='sky'] { --accent: #0b0f0d; --accent-text: #0b5a8a; --on-accent: #6cc8ff; --lime: #6cc8ff; }
-:root[data-theme='light'][data-accent='violet'] { --accent: #0b0f0d; --accent-text: #6a2fb8; --on-accent: #c69cff; --lime: #c69cff; }
-:root[data-theme='light'][data-accent='pink'] { --accent: #0b0f0d; --accent-text: #a3195f; --on-accent: #ff8fcb; --lime: #ff8fcb; }
-:root[data-theme='light'][data-accent='lemon'] { --accent: #0b0f0d; --accent-text: #6b6200; --on-accent: #f2e85c; --lime: #f2e85c; }
+/* ───────────── 2.8.0 accent pairs (owner: "Racing Green Tonal" + a muted accent set; saved on the account) ─────────────
+   Each accent is a tonal pair: a deep colour for the band and filled buttons in the light theme, and a soft colour
+   for highlights and filled buttons in the dark theme. Racing green is the default and needs no attribute.
+   Pale text (#e8f0ea) on every deep colour and every soft colour on the dark cards are >= 4.5:1. */
+:root[data-accent='blue'] { --accent: #9db4cf; --accent-text: #9db4cf; --lime: #9db4cf; --on-accent: #0c1a2c; --band: #1c3150; }
+:root[data-accent='mauve'] { --accent: #c9a7c0; --accent-text: #c9a7c0; --lime: #c9a7c0; --on-accent: #2a1226; --band: #4a2c45; }
+:root[data-accent='slate'] { --accent: #aab8bf; --accent-text: #aab8bf; --lime: #aab8bf; --on-accent: #142026; --band: #2e3a40; }
+:root[data-accent='coffee'] { --accent: #d2be9a; --accent-text: #d2be9a; --lime: #d2be9a; --on-accent: #2a1e12; --band: #3f2f22; }
+:root[data-theme='light'][data-accent='blue'] { --accent: #1c3150; --accent-text: #1c3150; --on-accent: #e8eef6; --lime: #9db4cf; }
+:root[data-theme='light'][data-accent='mauve'] { --accent: #4a2c45; --accent-text: #4a2c45; --on-accent: #f4ecf2; --lime: #c9a7c0; }
+:root[data-theme='light'][data-accent='slate'] { --accent: #2e3a40; --accent-text: #2e3a40; --on-accent: #eef2f4; --lime: #aab8bf; }
+:root[data-theme='light'][data-accent='coffee'] { --accent: #3f2f22; --accent-text: #3f2f22; --on-accent: #f5efe5; --lime: #d2be9a; }
 
 /* The picker: five round swatches with their names, 44px+ targets, a check on the chosen one */
 .accent-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
@@ -1176,7 +1185,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .accent-swatch:hover { background: var(--hover); }
 .accent-swatch:active { transform: scale(0.97); }
 .accent-swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.accent-dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #0b0f0d;
+.accent-dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--on-band);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
 .accent-swatch.on .accent-dot { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--text); }
 .accent-swatch.on .accent-name { color: var(--text); }
@@ -1189,7 +1198,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 [dir='rtl'] .settings-group { letter-spacing: 0; }
 .identity { display: flex; align-items: center; gap: 12px; padding: 16px; }
 .identity-avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--lime); color: #0b0f0d; font-size: 20px; font-weight: 800; }
+  background: var(--band); color: var(--on-band); font-size: 20px; font-weight: 800; }
 .identity-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .identity-name { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .identity-email { font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1220,7 +1229,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 /* Splash: the arrow draws itself up (the one brand moment). A strip in the wallet's ink covers the cut-out
    arrow and retracts from the tail to the tip. */
 svg.boot-logo { display: block; border-radius: 22px; }
-.boot-arrow-cover { fill: none; stroke: #2e3833; stroke-width: 110; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0;
+.boot-arrow-cover { fill: none; stroke: #8fb59c; stroke-width: 110; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0;
   animation: arrow-draw 650ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
 @keyframes arrow-draw { to { stroke-dashoffset: -1; } }
 
