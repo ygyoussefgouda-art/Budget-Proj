@@ -15,6 +15,7 @@ import { api } from '../api';
 import { SettingsForm } from '../components/BudgetForms';
 import { IncomePanel } from '../components/IncomeSheet';
 import { useAddExpense } from '../components/AddExpense';
+import { useCountTo } from '../components/useCountTo';
 import { CategoryIcon, useCategoryColor } from '../components/CategoryIcon';
 import Illustration from '../components/Illustration';
 import Brand, { BrandMark } from '../components/Brand';
@@ -43,6 +44,8 @@ export default function Dashboard() {
     if (params.get('add') === 'expense') addExpense();
     if (params.has('add')) setParams({}, { replace: true });
   }, [params, setParams, addExpense]);
+  // 2.7.0: the big number counts to its new value after a save, so you see where the money went
+  const shownLeft = useCountTo(s ? s.moneyLeft : null, month);
   if (!data || !s) return null;
 
   const left = s.moneyLeft;
@@ -86,7 +89,7 @@ export default function Dashboard() {
           {/* 2.0.0: a full-width Lime band (Coinpay-style) with the number as the hero, currency small */}
           <div className="hero-label">{t('Your budget left')}</div>
           <div className={`hero-value ${left < 0 ? 'is-over' : ''}`}>
-            <HeroAmount text={fmt(left)} />
+            <HeroAmount text={fmt(shownLeft ?? left)} />
           </div>
           <div className="hero-sub">
             {t('{used} used of {income}', { used: fmt(s.actualTotal), income: fmt(s.income) })}

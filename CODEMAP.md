@@ -107,6 +107,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 `AppLockSettings`, `OfflineApp` + `OfflineQueue`, `ExportLinks`, `MonthStartPicker`, `ContactCard` (contact email constant),
 `PasswordRules` (live new-password checklist, `newPasswordError`), `ErrorBoundary` (crash screen with Reload + version), `UpdateBar` ("A new version is ready" Reload / Later).
 `AndroidApp` (`NativeLayer`: back button / shortcut / resume; `UpdateGate`, `UpdateOffer`, `UpdateCard`, `GetAndroidAppCard`/`Link`), `RemindersCard`, `TwoFactorCard`.
+`Moments` (2.7.0, mounted in `App` `Shell`: one-time "Goal reached" sheet, loan paid-back note, once-a-month "How {month} went" sheet; remembered per account on the device), `useCountTo` (2.7.0: a figure that counts to its new value; Home's "budget left"). The splash mark is inline SVG with the arrow-drawing cover (`Splash` `BootMark`, same in `index.html`). Haptics: `haptic`/`hapticPattern`/`hapticsOn` in `native.ts`.
 
 `domain/`: `calc.ts` (workbook formulas, pure) + `calc.test.ts`, `money.ts` (minor units, Arabic digits),
 `gestures.ts` (swipe thresholds) + `phone.test.ts`.

@@ -116,6 +116,12 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - Anything that destroys or replaces data offers "Download backup first" in the same dialog or sheet (`confirmPassword(..., extra)`).
 - Arabic "System" is «تلقائي» (fits one line); Arabic hints quote with «».
 
+## Moments and delight (2026-11-29, owner picked each option)
+- Delight only at moments that earn it: a save (count + toast with Undo), a goal reached (one-time sheet), a debt cleared (note + Settled list), a new month (one-time wrap-up sheet), the splash (arrow draws up). Routine taps get no flourish. No streaks, badges, confetti or sounds (money apps turn those into guilt).
+- Goal and loan moments fire only when the line is **crossed while the app is open** (the first data is the baseline), so opening the app never replays old wins. Each goal is celebrated once ever (`bm-goal-reached:<user>:<goal>`); the wrap-up once per month (`bm-wrapup:<user>:<YYYY-MM>`), never over the tour or the permissions screen, and only from numbers fetched after the screen opened (the offline copy may predate the month's end).
+- Haptics: on by default (owner), Android app only in Settings, saved per phone (`sb-haptics`). Light tap = saved; warning pattern = this expense took its category over budget; success = goal reached / debt cleared.
+- The splash arrow is a cut-out, so it "draws" by a cover strip (wallet ink) retracting along it, clipped to the arrow + wallet; React's copy continues the first-paint animation (negative delay) instead of restarting.
+
 ## Accent colours (2.6.0, owner's choice 2026-11-26)
 - Five accents: **Lime** (default), **Sky**, **Violet**, **Pink**, **Lemon**. Offered and not chosen: Mint, Aqua, Periwinkle, Coral, Mango (the last two sit too close to the red/amber alerts).
 - **Saved on the account** (`users.accent`, `PUT /settings { accent }`, in backups), so every device follows it. The device keeps a copy (`sb-accent`) only so the splash and sign-in open in the right colour. Light/dark stays per device.

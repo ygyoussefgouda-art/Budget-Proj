@@ -77,7 +77,8 @@ export function restartTutorial() {
 /** Remembered per account on this device, so every new account sees it once. */
 const keyFor = (userId: number) => `${KEY}:${userId}`;
 
-function alreadyDone(userId: number) {
+/** 2.7.0: also read by the month wrap-up, which never opens over the first-run tour. */
+export function alreadyDone(userId: number) {
   try {
     return localStorage.getItem(keyFor(userId)) === '1';
   } catch {

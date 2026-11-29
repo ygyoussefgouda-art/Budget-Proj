@@ -9,6 +9,7 @@ import OfflineApp from './components/OfflineApp';
 import Splash, { SplashExit } from './components/Splash';
 import { OfflineBar, OfflineProvider } from './components/OfflineQueue';
 import Tutorial from './components/Tutorial';
+import { Moments } from './components/Moments';
 import { AddExpenseProvider, useAddExpense } from './components/AddExpense';
 import { useReminders } from './notify';
 import { FirstRunPermissions } from './pages/Permissions';
@@ -186,6 +187,7 @@ function Shell() {
       </main>
       <Tutorial />
       <FirstRunPermissions userId={user.id} />
+      <Moments />
       <nav className="bottom-nav" aria-label={t('Main')}>
         {/* 2.0.0: four tabs around a centre + (quick add from anywhere); Savings, Loans, Reports and Settings live under More */}
         <Tab to="/" icon={Home} label={t('Home')} end />

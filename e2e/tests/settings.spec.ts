@@ -28,7 +28,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   });
 
-  test('2.6.0: the accent colour changes the app at once and is saved on the account', async ({ page }) => {
+  test('2.7.0: the accent colour changes the app at once and is saved on the account', async ({ page }) => {
     await setUpBudget(page); // Home shows the coloured band once there is an income
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
@@ -84,7 +84,7 @@ test.describe('settings, language and navigation', () => {
   test('month start day changes the budget month range', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
-    // 2.6.0: one row under "Your month" opens the calendar in a sheet
+    // 2.7.0: one row under "Your month" opens the calendar in a sheet
     await page.getByRole('button', { name: /I get my money on day 1st/ }).click();
     const s = page.getByRole('dialog', { name: 'Month start' });
     await s.getByRole('radio', { name: '10' }).click();
@@ -118,7 +118,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 2.6.0');
+    await expect(footer).toContainText('Masrofy MK1 · Version 2.7.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

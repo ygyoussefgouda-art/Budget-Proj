@@ -27,7 +27,7 @@ import {
   Segmented,
 } from '../components/ui';
 import { convert, inMonth, parseTags, periodRange, splitShares, type Expense } from '../domain/calc';
-import { haptic, isNative, nativeReceiptPhoto } from '../native';
+import { haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
 import { t } from '../i18n';
@@ -536,8 +536,8 @@ export function ExpenseForm({
   onLogAgain?: (e: Expense) => void;
   quick?: boolean;
 }) {
-  const { data, month, refresh, user, startDay } = useApp();
-  const { confirm, toast } = useOverlay();
+  const { data, month, refresh, user, startDay, summary } = useApp();
+  const { confirm, toast, toastAction } = useOverlay();
   const offline = useOffline();
   const qc = useQueryClient();
   const cats = data?.categories ?? [];
@@ -652,10 +652,28 @@ export function ExpenseForm({
     try {
       const saved = await saveWithConfirm<Expense & { merged?: boolean }>(edit ? `/expenses/${edit.id}` : '/expenses', edit ? 'PUT' : 'POST', body, confirm);
       if (saved === false) return setBusy(false);
-      haptic(); // a light buzz: it's saved
+      // 2.7.0: a light buzz says it's saved; the warning pattern when this expense took its category over budget.
+      const row = !edit && summary && inMonth(date, month, startDay) ? summary.rows.find((r) => r.catId === catId) : undefined;
+      const wasLeft = row && row.planned > 0 ? row.planned - row.actual : null;
+      if (wasLeft !== null && wasLeft >= 0 && wasLeft - body.amount < 0) hapticPattern('warning');
+      else haptic();
+      const name = saved.description || cats.find((c) => c.id === saved.categoryId)?.name || '';
       if (saved.merged) {
-        const name = saved.description || cats.find((c) => c.id === saved.categoryId)?.name || '';
         toast(t('Added to your last {name} expense: now {amount}.', { name, amount: fmtMoney(saved.amount, user.currency) }));
+      } else if (!edit) {
+        // 2.7.0: "Koshary · 85 EGP added", with Undo (it goes to the trash like any delete)
+        toastAction(t('{name} · {amount} added', { name, amount: fmtMoney(saved.amount, user.currency) }), {
+          label: t('Undo'),
+          run: () => {
+            void api(`/expenses/${saved.id}`, 'DELETE')
+              .then(async () => {
+                await refresh();
+                await qc.invalidateQueries({ queryKey: ['expenses'] });
+                toast(t('Expense removed.'));
+              })
+              .catch((x: Error) => toast(x.message));
+          },
+        });
       }
       if (!edit) rememberCategory(user, catId);
       try {

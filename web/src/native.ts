@@ -49,6 +49,8 @@ export const LocalNotifications = registerPlugin<LocalNotificationsPlugin>('Loca
 
 interface HapticsPlugin {
   impact(o: { style: 'LIGHT' | 'MEDIUM' | 'HEAVY' }): Promise<void>;
+  /** 2.7.0: the platform's own success / warning patterns (Capacitor Haptics). */
+  notification(o: { type: 'SUCCESS' | 'WARNING' | 'ERROR' }): Promise<void>;
 }
 const Haptics = registerPlugin<HapticsPlugin>('Haptics');
 
@@ -72,10 +74,38 @@ const Share = registerPlugin<SharePlugin>('Share');
 
 // ---------- small helpers used around the app ----------
 
-/** A short buzz (swipe to delete/edit). Native haptics in the app, vibrate() in the browser. */
+/**
+ * 2.7.0: haptics are on by default (owner's choice) and can be switched off in Settings (saved on this device).
+ * Only meaningful moments buzz: a save, a swipe action, a win (success) and going over a budget (warning).
+ */
+const HAPTICS_KEY = 'sb-haptics';
+export function hapticsOn(): boolean {
+  try {
+    return localStorage.getItem(HAPTICS_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+export function setHapticsOn(on: boolean) {
+  try {
+    localStorage.setItem(HAPTICS_KEY, on ? 'on' : 'off');
+  } catch {
+    /* still applies for this visit */
+  }
+}
+
+/** A short buzz (save, swipe to delete/edit). Native haptics in the app, vibrate() in the browser. */
 export function haptic(style: 'LIGHT' | 'MEDIUM' = 'LIGHT') {
+  if (!hapticsOn()) return;
   if (isNative()) void Haptics.impact({ style }).catch(() => undefined);
   else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(style === 'LIGHT' ? 12 : 25);
+}
+
+/** A win (goal reached, debt cleared) or a warning (a category just went over its budget). */
+export function hapticPattern(kind: 'success' | 'warning') {
+  if (!hapticsOn()) return;
+  if (isNative()) void Haptics.notification({ type: kind === 'success' ? 'SUCCESS' : 'WARNING' }).catch(() => haptic('MEDIUM'));
+  else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(kind === 'success' ? [14, 60, 22] : [30, 50, 30]);
 }
 
 const toBase64 = (blob: Blob) =>

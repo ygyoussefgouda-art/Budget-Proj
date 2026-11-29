@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, HandCoins, Plus } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ChevronDown, HandCoins, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
@@ -40,6 +40,14 @@ export default function Loans() {
   if (!data) return null;
 
   const people = balances(data.loans, borrowed);
+  // 2.7.0 (owner's choice "Settled list"): people still owing stay on top; anyone paid back in full folds
+  // into "Settled", with the day of the last entry (the day it was cleared).
+  const active = people.filter((p) => !p.settled);
+  const settled = people.filter((p) => p.settled);
+  const lastDate = (name: string) =>
+    data.loans
+      .filter((l) => l.borrowed === borrowed && l.person.trim().toLowerCase() === name.trim().toLowerCase())
+      .reduce((d, l) => (l.date > d ? l.date : d), '');
   const principal = people.reduce((s, p) => s + p.principal, 0);
   const repaid = people.reduce((s, p) => s + p.repaid, 0);
   const owed = outstanding(data.loans, borrowed); // overpaid people don't lower the total
@@ -88,15 +96,18 @@ export default function Loans() {
       {people.length === 0 && (
         <Empty text={borrowed ? t('You have not borrowed anything.') : t('You have not lent anything.')} icon={HandCoins} />
       )}
+      {people.length > 0 && active.length === 0 && (
+        <p className="all-settled">
+          <CheckCircle2 size={18} aria-hidden="true" /> {borrowed ? t('Everything you borrowed is paid back.') : t('Everyone has paid you back.')}
+        </p>
+      )}
       <div className="list">
-        {people.map((p) => (
+        {active.map((p) => (
           <div key={p.name.toLowerCase()} className="list-item">
             <button type="button" className="list-row grow" onClick={() => setPerson(p.name)}>
               <div className="row between">
                 <strong className="big-name">{p.name}</strong>
-                <Pill color={p.settled ? COLORS.accent : accent}>
-                  {p.settled ? t('Paid off') : borrowed ? t('Owing') : t('Owed to you')}
-                </Pill>
+                <Pill color={accent}>{borrowed ? t('Owing') : t('Owed to you')}</Pill>
               </div>
               <div style={{ margin: '10px 0 6px' }}>
                 <Bar value={p.principal === 0 ? 0 : p.repaid / p.principal} />
@@ -110,8 +121,32 @@ export default function Loans() {
             <DeleteButton label={t('Remove {name}', { name: p.name })} onClick={() => removePerson(p.name)} />
           </div>
         ))}
-        {people.length > 0 && <p className="tiny mute">{t('Tap a person to rename them or add an entry for them.')}</p>}
       </div>
+      {settled.length > 0 && (
+        <details className="settled-list">
+          <summary>
+            <span className="grow">{t('Settled')}</span>
+            <span className="settled-count">{settled.length}</span>
+            <ChevronDown size={18} className="settled-chev" aria-hidden="true" />
+          </summary>
+          <div className="list">
+            {settled.map((p) => (
+              <div key={p.name.toLowerCase()} className="list-item">
+                <button type="button" className="list-row grow settled-row" onClick={() => setPerson(p.name)}>
+                  <strong className="big-name">{p.name}</strong>
+                  <span className="paid-back">
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    {lastDate(p.name) ? t('Paid back · {date}', { date: shortDate(lastDate(p.name)) }) : t('Paid back')}
+                  </span>
+                  <span className="tiny mute block">{borrowed ? t('Borrowed {a}, all paid back', { a: fmt(p.principal) }) : t('Lent {a}, all received back', { a: fmt(p.principal) })}</span>
+                </button>
+                <DeleteButton label={t('Remove {name}', { name: p.name })} onClick={() => removePerson(p.name)} />
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+      {people.length > 0 && <p className="tiny mute">{t('Tap a person to rename them or add an entry for them.')}</p>}
       <SectionTitle trailing={<AddButton onClick={() => setForm({})} title={t('Add a loan entry')} />}>{t('History')}</SectionTitle>
       {history.length === 0 && <Empty text={t('Nothing logged yet.')} />}
       <div className="list">

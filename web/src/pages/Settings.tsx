@@ -11,7 +11,7 @@ import { restartTutorial } from '../components/Tutorial';
 import { Card, Field, FormError, IconButton, PageHeader, SaveButton, SectionTitle, Segmented } from '../components/ui';
 import { langOptions, t, useI18n, type LangPref } from '../i18n';
 import { clearKit, clearQueue } from '../offline';
-import { saveFile } from '../native';
+import { haptic, hapticsOn, isNative, saveFile, setHapticsOn } from '../native';
 import { removeLock } from '../pin';
 import AppLockSettings from '../components/AppLockSettings';
 import { GetAndroidAppCard, UpdateCard } from '../components/AndroidApp';
@@ -254,6 +254,21 @@ export default function Settings() {
           </div>
           <p className="tiny mute">{t('Saved on your account, so every phone and computer you sign in on uses it.')}</p>
         </div>
+        {/* 2.7.0: haptics are Android-app only and on by default (owner); saved on this phone */}
+        {isNative() && (
+          <div className="settings-block">
+            <SettingSwitch
+              value={hapticsOn()}
+              save={async (v) => {
+                setHapticsOn(v);
+                if (v) haptic();
+                return true;
+              }}
+              label={t('Vibration')}
+              hint={t('A light tap when something is saved, and a pattern when you reach a goal or go over a budget. Saved on this phone.')}
+            />
+          </div>
+        )}
       </Card>
 
       <h2 className="settings-group">{t('Your data')}</h2>

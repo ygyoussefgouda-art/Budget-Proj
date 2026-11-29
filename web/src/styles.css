@@ -1216,3 +1216,51 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 /* Adapt: a longer label (Arabic) wraps inside its segment instead of spilling out of a fixed height */
 .segmented button { height: auto; min-height: 44px; padding: 6px 8px; line-height: 1.25; }
 @media (prefers-reduced-motion: reduce) { .settings-row:active { transform: none; } }
+/* ───────────── 2.7.0 moments (owner's picks: count + toast, goal sheet, settled list, month sheet, haptics, splash) ───────────── */
+/* Splash: the arrow draws itself up (the one brand moment). A strip in the wallet's ink covers the cut-out
+   arrow and retracts from the tail to the tip. */
+svg.boot-logo { display: block; border-radius: 22px; }
+.boot-arrow-cover { fill: none; stroke: #2e3833; stroke-width: 110; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0;
+  animation: arrow-draw 650ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
+@keyframes arrow-draw { to { stroke-dashoffset: -1; } }
+
+/* Goal reached / month wrap-up sheets */
+.moment { display: grid; justify-items: center; text-align: center; gap: 8px; padding-top: 4px; }
+.moment .stack, .moment > .btn { width: 100%; margin-top: 12px; }
+.moment-ring { margin-bottom: 8px; }
+.moment-ring-track { fill: none; stroke: var(--card2); stroke-width: 8; }
+.moment-ring-fill { fill: none; stroke: var(--accent-text); stroke-width: 8; stroke-linecap: round;
+  stroke-dashoffset: 0; animation: ring-close 720ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }
+@keyframes ring-close { from { stroke-dashoffset: var(--ring-from); } to { stroke-dashoffset: 0; } }
+.moment-ring-check { fill: none; stroke: var(--accent-text); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0; animation: check-draw 280ms cubic-bezier(0.16, 1, 0.3, 1) 760ms both; }
+@keyframes check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.moment-figure { display: grid; gap: 2px; margin: 0; font-size: 15px; font-weight: 600; color: var(--text2); }
+.moment-amount { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.moment-figure.is-over .moment-amount { color: var(--text); }
+.moment-sub { margin: 0; font-size: 15px; color: var(--text); max-width: 32ch; text-wrap: balance; }
+[dir='rtl'] .moment-amount { letter-spacing: 0; }
+.wrapup .moment-sub { color: var(--text2); }
+.wrapup-lines { width: 100%; margin: 8px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--card2); display: grid; gap: 8px; text-align: start; }
+.wrapup-lines div { display: flex; justify-content: space-between; gap: 12px; }
+.wrapup-lines dt { color: var(--text2); }
+.wrapup-lines dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Loans: paid back in full folds into "Settled" */
+.all-settled { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; font-weight: 600; color: var(--accent-text); }
+.settled-list { margin-bottom: 12px; }
+.settled-list > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; cursor: pointer; list-style: none;
+  font-size: 15px; font-weight: 700; color: var(--text2); border-radius: 12px; }
+.settled-list > summary::-webkit-details-marker { display: none; }
+.settled-list > summary:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.settled-count { min-width: 24px; padding: 0 8px; border-radius: 999px; background: var(--card2); font-size: 12px; line-height: 22px; text-align: center; color: var(--mute); }
+.settled-chev { transition: transform var(--d-base) var(--ease-out); }
+.settled-list[open] .settled-chev { transform: rotate(180deg); }
+.settled-row { display: grid; gap: 4px; text-align: start; }
+.paid-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--accent-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-arrow-cover { animation: none; stroke-dashoffset: -1; }
+  .moment-ring-fill, .moment-ring-check { animation: none; }
+  .settled-chev { transition: none; }
+}
