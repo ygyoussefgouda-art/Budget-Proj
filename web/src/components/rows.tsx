@@ -7,6 +7,7 @@ import {
   ChevronRight,
   HandCoins,
   PiggyBank,
+  TrendingUp,
   Undo2,
   Wallet,
   type LucideIcon,
@@ -15,6 +16,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSeenAlerts } from '../alertsSeen';
 import { alertLevel, budgetAlerts, rowBar, rowLeft, rowMet, rowStatus, rowUnplanned, type BudgetAlert, type BudgetRow, type Txn } from '../domain/calc';
+import { wholeUnits } from '../domain/money';
 import { t } from '../i18n';
 import { fmtTime, monthLabel, periodLabel, shiftMonth, shortDate, useApp } from '../state';
 import { CategoryIcon } from './CategoryIcon';
@@ -47,7 +49,16 @@ export function MonthBar() {
   );
 }
 
-export function BudgetRowTile({ r, onClick }: { r: BudgetRow; onClick?: () => void }) {
+export function BudgetRowTile({
+  r,
+  onClick,
+  pace,
+}: {
+  r: BudgetRow;
+  onClick?: () => void;
+  /** 3.0.0 Phase B: where spending "should" be by today (marker) and how far over it's heading (0 = on track). */
+  pace?: { expectedShare: number; overBy: number } | null;
+}) {
   const { fmt, data } = useApp();
   const cat = r.catId === null ? undefined : data?.categories.find((c) => c.id === r.catId);
   // Spending rows: amber from 80% of the budget, red at 100% and over (same colours as the alert banner).
@@ -72,9 +83,36 @@ export function BudgetRowTile({ r, onClick }: { r: BudgetRow; onClick?: () => vo
           <strong>{r.catId === null ? t(r.name) : r.name}</strong>
         </span>
         {/* 2.5.0 polish: a healthy row says so quietly; only the states that need attention get a pill */}
-        {rowStatus(r) === 'OK' ? <span className="status-quiet">{t('OK')}</span> : <Pill color={color}>{t(rowStatus(r))}</Pill>}
+        {/* 3.0.0 Phase E (critique): "OK" next to "on pace to go over" said two opposite things; it now says the one that matters */}
+        {rowStatus(r) === 'OK' && pace && pace.overBy > 0 ? (
+          <Pill color={COLORS.amber}>{t('Heading over')}</Pill>
+        ) : rowStatus(r) === 'OK' ? (
+          <span className="status-quiet">{t('OK')}</span>
+        ) : (
+          <Pill color={color}>{t(rowStatus(r))}</Pill>
+        )}
       </div>
-      <Bar value={rowBar(r)} color={color} />
+      {pace ? (
+        <div
+          className="pace-bar"
+          role="img"
+          aria-label={t('{used}% used; by today an even pace would be {expected}%', {
+            used: Math.round(rowBar(r) * 100),
+            expected: Math.round(pace.expectedShare * 100),
+          })}
+          title={t('The line marks where you’d be today if you spent evenly through the month.')}
+        >
+          <Bar value={rowBar(r)} color={color} />
+          <span className="pace-mark" style={{ insetInlineStart: `${Math.round(pace.expectedShare * 100)}%` }} aria-hidden="true" />
+        </div>
+      ) : (
+        <Bar value={rowBar(r)} color={color} />
+      )}
+      {pace && pace.overBy > 0 && (
+        <div className="pace-note tiny">
+          <TrendingUp size={13} aria-hidden="true" /> {t('On pace to go over by about {amount}', { amount: fmt(wholeUnits(pace.overBy)) })}
+        </div>
+      )}
       <div className="row between tiny">
         <span className="mute">
           {t('{a} of {b}', { a: fmt(r.actual), b: fmt(r.planned) })}

@@ -46,6 +46,19 @@ export async function exportBackup(db: Db, userId: number) {
       // Which occurrences were already added or skipped, so a restore doesn't make them due again.
       recurring_done: await q('SELECT rule_id, due_date, status FROM recurring_occurrences WHERE user_id = $1 ORDER BY rule_id, due_date'),
     },
+    // 3.0.0: a read-only copy of the groups you're in (restoring a backup never changes a group).
+    shared: {
+      groups: await q(
+        `SELECT g.name, g.currency,
+           (SELECT COALESCE(json_agg(json_build_object('date', e.date, 'description', e.description, 'amount', e.amount,
+                     'paidBy', p.display_name, 'myShare', COALESCE(s.share, 0)) ORDER BY e.date, e.id), '[]'::json)
+            FROM group_expenses e JOIN group_members p ON p.id = e.paid_by
+            LEFT JOIN group_expense_shares s ON s.expense_id = e.id AND s.member_id = m.id
+            WHERE e.group_id = g.id AND e.deleted_at IS NULL) AS expenses
+         FROM group_members m JOIN groups g ON g.id = m.group_id
+         WHERE m.user_id = $1 AND m.status IN ('active', 'left') ORDER BY g.id`,
+      ),
+    },
   };
   });
 }

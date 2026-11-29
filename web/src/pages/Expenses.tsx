@@ -34,6 +34,7 @@ import { t } from '../i18n';
 import { isNetworkError } from '../offline';
 import { prepareReceipt, RECEIPT_ACCEPT } from '../receipt';
 import { CURRENCIES, defaultDate, fmtTime, monthLabel, nowTime, shortDate, todayIso, useApp, type User } from '../state';
+import { useFriends } from '../social';
 
 type Scope = 'month' | 'all' | 'range';
 
@@ -547,6 +548,8 @@ export function ExpenseForm({
   const [tagText, setTagText] = useState((src?.tags ?? []).map((x) => `#${x}`).join(' '));
   const [splitOn, setSplitOn] = useState(!!src?.split);
   const [person, setPerson] = useState(src?.split?.person ?? '');
+  const splitFriends = useFriends().data?.friends ?? [];
+  const [splitFriend, setSplitFriend] = useState<number | null>(null);
   const [splitMode, setSplitMode] = useState<'even' | 'share'>(src?.split ? 'share' : 'even');
   const [theirShare, setTheirShare] = useState(src?.split ? plain(src.split.share) : '');
   const [fxOn, setFxOn] = useState(!!src?.foreign);
@@ -559,6 +562,11 @@ export function ExpenseForm({
   const [catId, setCatId] = useState<number>(
     (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? cats[0]?.id ?? 0,
   );
+  // Categories can arrive after the form opened (a brand-new account making its first one): never keep an id
+  // that isn't in the list, or the picker would show one category while another (none) is saved.
+  useEffect(() => {
+    if (cats.length && !cats.some((c) => c.id === catId)) setCatId(lastCategory(user, cats.map((c) => c.id)) ?? cats[0].id);
+  }, [cats, catId, user]);
   const [desc, setDesc] = useState(src?.description ?? '');
   const [date, setDate] = useState(edit?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
   // 2.2.0: the time it was spent; a new expense starts at the phone's clock now (older ones may have none).
@@ -631,7 +639,7 @@ export function ExpenseForm({
       amount: shares ? shares.mine : total,
       tags: tags.tags,
       time: time || null,
-      split: shares ? { person: person.trim(), share: shares.their } : null,
+      split: shares ? { person: person.trim(), share: shares.their, ...(splitFriend ? { friendId: splitFriend } : {}) } : null,
       foreign: fxOn ? { amount: fxMinor, currency: fxCurrency, rate } : null,
       // A receipt belongs to this one expense: never add it into the last one ("Add quick repeats together").
       ...(file ? { noMerge: true } : {}),
@@ -807,13 +815,30 @@ export function ExpenseForm({
           {splitOn && (
             <div className="split-box">
               <Field label={t('Split with')}>
-                <input className="input" value={person} onChange={(e) => setPerson(e.target.value)} maxLength={60} list="split-people" />
+                <input className="input" value={person} onChange={(e) => (setPerson(e.target.value), setSplitFriend(null))} maxLength={60} list="split-people" />
                 <datalist id="split-people">
                   {people.map((p) => (
                     <option key={p} value={p} />
                   ))}
                 </datalist>
               </Field>
+              {/* 3.0.0: a friend on Masrofy sees their part as a loan too */}
+              {splitFriends.length > 0 && (
+                <div className="chips wrap" role="group" aria-label={t('Friends on Masrofy')}>
+                  {splitFriends.map((f) => (
+                    <button
+                      type="button"
+                      key={f.userId}
+                      className={`chip ${splitFriend === f.userId ? 'on' : ''}`}
+                      aria-pressed={splitFriend === f.userId}
+                      onClick={() => (splitFriend === f.userId ? setSplitFriend(null) : (setSplitFriend(f.userId), setPerson(f.username)))}
+                    >
+                      {f.username}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {splitFriend !== null && <p className="tiny mute">{t('{name} will see their part as a loan in Masrofy.', { name: person })}</p>}
               <Segmented
                 value={splitMode}
                 onChange={setSplitMode}

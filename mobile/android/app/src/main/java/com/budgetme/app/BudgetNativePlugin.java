@@ -37,7 +37,8 @@ import java.util.concurrent.Executors;
  *    a higher versionCode, then hand it to Android's installer (docs/ANDROID_SELF_UPDATE.md);
  *  - fingerprint / face unlock for the app lock (the PIN stays as the fallback);
  *  - open this app's system settings (permissions that were permanently denied);
- *  - the home-screen widget's text (BudgetWidget).
+ *  - the home-screen widget's text (BudgetWidget);
+ *  - 3.0.0: receiving one shared picture (a transfer screenshot) for a loan request.
  */
 @CapacitorPlugin(name = "BudgetNative")
 public class BudgetNativePlugin extends Plugin {
@@ -229,6 +230,88 @@ public class BudgetNativePlugin extends Plugin {
         File[] files = updatesDir().listFiles();
         if (files != null) for (File f : files) f.delete();
         call.resolve();
+    }
+
+    // ---------- 3.0.0: pictures shared INTO the app (InstaPay → Share → Masrofy) ----------
+
+    private static final long SHARED_MAX_BYTES = 6L * 1024 * 1024; // same cap as receipts on the server
+    private File sharedFile = null;
+    private String sharedMime = null;
+
+    @Override
+    public void load() {
+        receiveShare(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent intent) {
+        super.handleOnNewIntent(intent);
+        receiveShare(intent);
+    }
+
+    /** Copies one shared picture (JPEG, PNG or WebP, up to 6 MB) into the app's cache and tells the web app. */
+    private void receiveShare(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        getActivity().setIntent(new Intent()); // handled once, not again after a rotation or restart
+        if (uri == null) return;
+        String mime = getContext().getContentResolver().getType(uri);
+        if (mime == null || !(mime.equals("image/jpeg") || mime.equals("image/png") || mime.equals("image/webp"))) return;
+        final String type = mime;
+        io.execute(() -> {
+            File dir = new File(getContext().getCacheDir(), "shared");
+            if (!dir.exists()) dir.mkdirs();
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) f.delete();
+            File out = new File(dir, "shared-image");
+            long n = 0;
+            try (InputStream in = getContext().getContentResolver().openInputStream(uri); FileOutputStream fo = new FileOutputStream(out)) {
+                if (in == null) return;
+                byte[] buf = new byte[64 * 1024];
+                int r;
+                while ((r = in.read(buf)) != -1) {
+                    n += r;
+                    if (n > SHARED_MAX_BYTES) throw new Exception("too big");
+                    fo.write(buf, 0, r);
+                }
+            } catch (Exception e) {
+                out.delete();
+                JSObject err = new JSObject();
+                err.put("error", "too_big");
+                notifyListeners("sharedImage", err, true);
+                return;
+            }
+            sharedFile = out;
+            sharedMime = type;
+            notifyListeners("sharedImage", new JSObject(), true); // retained until the web app listens
+        });
+    }
+
+    /** Hands the waiting shared picture to the web app (base64) and forgets it; empty when there is none. */
+    @PluginMethod
+    public void takeSharedImage(PluginCall call) {
+        File f = sharedFile;
+        String mime = sharedMime;
+        sharedFile = null;
+        sharedMime = null;
+        JSObject r = new JSObject();
+        if (f == null || !f.exists()) {
+            call.resolve(r);
+            return;
+        }
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            byte[] data = new byte[(int) f.length()];
+            int off = 0;
+            int got;
+            while (off < data.length && (got = in.read(data, off, data.length - off)) != -1) off += got;
+            r.put("data", android.util.Base64.encodeToString(data, android.util.Base64.NO_WRAP));
+            r.put("mime", mime);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("Could not read the shared picture.", "read", e);
+        } finally {
+            f.delete();
+        }
     }
 
     // ---------- fingerprint / face unlock ----------

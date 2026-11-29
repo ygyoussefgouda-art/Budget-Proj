@@ -1,15 +1,49 @@
 import { describe, expect, it } from 'vitest';
 import type { BudgetAlert, DueItem } from './domain/calc';
-import { fortnightNote, monthEndNote, remindersToSend, type MonthEndInput, type ReminderPrefs } from './notify';
+import { forecastNoteStep, fortnightNote, monthEndNote, remindersToSend, type MonthEndInput, type ReminderPrefs } from './notify';
 import { widgetText } from './widget';
 
-const prefs: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true };
+const prefs: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true };
 const alerts = [
   { catId: 1, name: 'Food', level: 'warn', pct: 85, over: 0 },
   { catId: 2, name: 'Transport', level: 'over', pct: 120, over: 500 },
 ] as BudgetAlert[];
 const due: DueItem[] = [{ ruleId: 7, date: '2026-11-22', amount: 30000, categoryId: 3, description: 'Rent' }];
 const cat = (id: number) => (id === 3 ? 'Home' : '?');
+
+describe('weekly forecast note', () => {
+  const fmt = (m: number) => `${m / 100} EGP`;
+  const base: MonthEndInput = { month: '2026-11', from: '2026-11-01', last: '2026-11-30', spent: 0, saved: 0, left: 0, fmt, locked: false };
+  const fresh = { short: false, lastAt: null };
+  const now = new Date(2026, 10, 10, 12, 0);
+
+  it('says nothing new without a forecast, and cancels when the month looks fine', () => {
+    expect(forecastNoteStep(fresh, { ...base, outlook: null }, now)).toEqual({ state: fresh, note: undefined });
+    const ok = forecastNoteStep({ short: true, lastAt: 1 }, { ...base, outlook: { projectedLeft: 500, runOut: null } }, now);
+    expect(ok).toEqual({ state: { short: false, lastAt: 1 }, note: null });
+  });
+
+  it('turning short schedules one note at the next 19:00, with the amount or the run-out day', () => {
+    const s = forecastNoteStep(fresh, { ...base, outlook: { projectedLeft: -25000, runOut: null } }, now);
+    expect(s.note!.at).toEqual(new Date(2026, 10, 10, 19, 0));
+    expect(s.note!.body).toBe('At this pace you will be about 250 EGP short at the end of the month.');
+    expect(s.state).toEqual({ short: true, lastAt: new Date(2026, 10, 10, 19, 0).getTime() });
+    // after 19:00 it goes to tomorrow
+    expect(forecastNoteStep(fresh, { ...base, outlook: { projectedLeft: -1, runOut: null } }, new Date(2026, 10, 10, 20, 0)).note!.at).toEqual(new Date(2026, 10, 11, 19, 0));
+    expect(forecastNoteStep(fresh, { ...base, outlook: { projectedLeft: -1, runOut: '2026-11-24' } }, now).note!.body).toMatch(/runs out around/);
+  });
+
+  it('only once per stretch, at most once a week, never after the month, no amounts when locked', () => {
+    const short = { ...base, outlook: { projectedLeft: -100, runOut: null } };
+    expect(forecastNoteStep({ short: true, lastAt: 0 }, short, now).note).toBeUndefined();
+    const threeDaysAgo = now.getTime() - 3 * 86_400_000;
+    expect(forecastNoteStep({ short: false, lastAt: threeDaysAgo }, short, now).note).toBeUndefined();
+    const eightDaysAgo = now.getTime() - 8 * 86_400_000;
+    expect(forecastNoteStep({ short: false, lastAt: eightDaysAgo }, short, now).note).toBeTruthy();
+    expect(forecastNoteStep(fresh, short, new Date(2026, 10, 30, 20, 0)).note).toBeUndefined();
+    expect(forecastNoteStep(fresh, { ...short, locked: true }, now).note!.body).not.toMatch(/EGP/);
+  });
+});
 
 describe('reminders (local notifications)', () => {
   it('one per budget alert level per month, and one per due recurring expense', () => {

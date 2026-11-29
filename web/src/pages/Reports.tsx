@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { PairBars } from '../components/charts';
+import { PatternsCard } from '../components/Patterns';
 import { MonthCompare, TagSpending, WeekdaySpending, WhereItWent } from '../components/ReportCards';
 import { Card, COLORS, IconButton, KV, PageHeader, SectionTitle } from '../components/ui';
 import { isRtl, locale, t } from '../i18n';
@@ -42,6 +43,7 @@ export default function Reports() {
       {/* A new month start day starts the comparison again from this month. */}
       <WhereItWent />
       <MonthCompare key={startDay} />
+      <PatternsCard />
       <WeekdaySpending year={year} />
       <TagSpending year={year} />
 

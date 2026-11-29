@@ -170,7 +170,7 @@ export const schemas = {
     amount: positiveMoney,
     tags: tagList.default([]),
     /** Split with someone: their share becomes an "Owed to me" loan entry. */
-    split: z.object({ person: name(60), share: positiveMoney }).nullable().optional(),
+    split: z.object({ person: name(60), share: positiveMoney, friendId: id.nullable().optional() }).nullable().optional(),
     foreign: foreign.nullable().optional(),
     /** Made on the phone for offline entries: sending it again never creates a second expense. */
     clientId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/, 'is not a valid id').optional(),
@@ -190,6 +190,8 @@ export const schemas = {
     repayment: z.boolean(),
     amount: positiveMoney,
     note: text(200).default(''),
+    /** 3.0.0: a friend on Masrofy. The entry becomes a linked loan they see too (`person` is then their username). */
+    friendId: id.nullable().optional(),
   }),
   recurringRule: z.object({
     categoryId: id,
@@ -201,6 +203,27 @@ export const schemas = {
     paused: z.boolean().default(false),
   }),
   recurringAction: z.object({ date: isoDate }),
+  // 3.0.0 groups
+  groupName: z.object({ name: name(60) }),
+  groupExpense: z.object({
+    amount: positiveMoney,
+    description: text(200).default(''),
+    date: isoDate,
+    paidBy: id,
+    split: z.enum(['equal', 'shares', 'exact']).default('equal'),
+    members: z
+      .array(z.object({ memberId: id, weight: z.number().int().min(1).max(100).optional(), share: money.optional() }))
+      .min(1, 'Pick at least one person to split with.')
+      .max(20),
+  }),
+  groupInviteUser: z.object({ username: z.string().trim().min(1, 'is required').max(60) }),
+  groupBudgetShare: z.object({ categoryId: id }),
+  groupSettlement: z.object({ from: id, to: id, amount: positiveMoney, date: isoDate, note: text(100).default('') }),
+  // 3.0.0 Phase D: friends and loan requests
+  friendRequest: z.object({ username: z.string().trim().min(1, 'is required').max(60) }),
+  loanRequest: z.object({ friendId: id, amount: positiveMoney, note: text(200).default('') }),
+  loanAnswer: z.object({ approve: z.boolean(), reason: text(200).default('') }),
+  inviteCode: z.string().trim().min(10).max(20),
   /** Export: what, which dates (optional), file type, and header language. Expenses also take the list filters. */
   exportQuery: z.object({
     kind: z.enum(['expenses', 'loans', 'savings']),

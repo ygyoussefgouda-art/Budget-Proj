@@ -74,10 +74,15 @@ export async function saveWithConfirm<T = unknown>(
 }
 
 /** Uploads (or replaces) the receipt of an expense. */
-export async function uploadReceipt(expenseId: number, file: Blob): Promise<void> {
+export const uploadReceipt = (expenseId: number, file: Blob) => uploadFile(`/expenses/${expenseId}/receipt`, file);
+/** 3.0.0: the transfer screenshot of a loan request (e.g. shared from InstaPay). */
+export const uploadLoanProof = (requestId: number, file: Blob) => uploadFile(`/loan-requests/${requestId}/proof`, file);
+export const loanProofUrl = (requestId: number, version = '') => `/api/loan-requests/${requestId}/proof${version ? `?v=${version}` : ''}`;
+
+async function uploadFile(path: string, file: Blob): Promise<void> {
   let res: Response;
   try {
-    res = await fetch(`/api/expenses/${expenseId}/receipt`, {
+    res = await fetch(`/api${path}`, {
       method: 'PUT',
       credentials: 'same-origin',
       headers: { 'Content-Type': file.type || 'application/octet-stream', ...CSRF },

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getLang, locale, t } from '../i18n';
 import { App, BudgetNative, isNative } from '../native';
+import { setSharedImage } from '../shareTarget';
 import { cancelUpdate, checkForUpdate, continueAfterPermission, startUpdate, useUpdateState, type AndroidRelease } from '../update';
 import { APP_VERSION } from '../version';
 import { Card, SectionTitle } from './ui';
@@ -51,6 +52,15 @@ export function NativeLayer() {
       App.addListener('resume', () => {
         void continueAfterPermission();
         void checkForUpdate();
+      }),
+      // 3.0.0: InstaPay → Share → Masrofy: the screenshot waits on the Friends page for its loan request.
+      BudgetNative.addListener('sharedImage', async ({ error }) => {
+        if (error) return void window.alert(t('That picture is too big to attach (6 MB at most).'));
+        const r = await BudgetNative.takeSharedImage().catch(() => ({}) as { data?: string; mime?: string });
+        if (!r.data || !r.mime) return;
+        const bytes = Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0));
+        setSharedImage(new Blob([bytes], { type: r.mime }));
+        nav('/friends');
       }),
     ];
     return () => subs.forEach((s) => void s.then((h) => h.remove()));

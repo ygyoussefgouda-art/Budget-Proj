@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BudgetAlert, DueItem } from './domain/calc';
-import { t } from './i18n';
+import { locale, t } from './i18n';
 import { isNative, LocalNotifications, type LocalNotification } from './native';
 
 /**
@@ -14,13 +14,16 @@ export interface ReminderPrefs {
   dailyTime: string; // "HH:MM"
   monthEnd: boolean; // a summary on the last evening of the budget month
   fortnight: boolean; // every 2 weeks: how much money is left
+  forecast: boolean; // 3.0.0: at most once a week, when the forecast turns short
 }
-const DEFAULTS: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true };
+const DEFAULTS: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true };
 const prefsKey = (uid: number) => `bm-reminders:${uid}`;
 const sentKey = (uid: number) => `bm-notified:${uid}`;
+const forecastKey = (uid: number) => `bm-forecast-note:${uid}`;
 const DAILY_ID = 1_000_000;
 const MONTH_END_ID = 1_000_001;
 const FORTNIGHT_ID = 1_000_002;
+const FORECAST_ID = 1_000_003;
 
 /** This budget month's numbers for the money notifications (minor units; `fmt` formats them). */
 export interface MonthEndInput {
@@ -34,6 +37,8 @@ export interface MonthEndInput {
   fmt: (minor: number) => string;
   /** App lock is on: notifications show no amounts (they appear on the lock screen). */
   locked: boolean;
+  /** 3.0.0: the month's forecast, or null when there isn't enough to go on (the forecast line is hidden too). */
+  outlook?: { projectedLeft: number; runOut: string | null } | null;
 }
 export interface Note { at: Date; title: string; body: string }
 
@@ -82,6 +87,36 @@ export function fortnightNote(x: MonthEndInput, now = new Date()): Note | null {
   return null;
 }
 
+/** What the forecast note remembers on this phone: was the last look short, and when the last note was set. */
+export interface ForecastNoteState { short: boolean; lastAt: number | null }
+const WEEK = 7 * 86_400_000;
+
+/**
+ * The weekly forecast note (pure, unit-tested). It speaks only when the forecast turns from fine to short,
+ * at most once every 7 days, at the next 19:00 inside this budget month; going back to fine cancels it.
+ * `note` is undefined when the scheduled one should be left as it is.
+ */
+export function forecastNoteStep(prev: ForecastNoteState, x: MonthEndInput, now = new Date()): { state: ForecastNoteState; note: Note | null | undefined } {
+  const o = x.outlook;
+  if (!o) return { state: prev, note: undefined }; // not enough to go on: say nothing new
+  if (o.projectedLeft >= 0) return { state: { ...prev, short: false }, note: null };
+  if (prev.short) return { state: prev, note: undefined }; // already told about this stretch
+  if (prev.lastAt !== null && now.getTime() - prev.lastAt < WEEK) return { state: prev, note: undefined };
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  let at = atTime(today, 19);
+  if (at.getTime() <= now.getTime()) at = atTime(today, 19, 1);
+  if (at.getTime() > atTime(x.last, 23).getTime()) return { state: prev, note: undefined }; // the month is over by then
+  const title = t('Forecast check');
+  const body = x.locked
+    ? t("Open Masrofy to see this month's forecast.")
+    : o.runOut
+      ? t('At this pace your money runs out around {date}. Open Masrofy to see what moves it most.', {
+          date: atTime(o.runOut, 12).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }),
+        })
+      : t('At this pace you will be about {amount} short at the end of the month.', { amount: x.fmt(-o.projectedLeft) });
+  return { state: { short: true, lastAt: at.getTime() }, note: { at, title, body } };
+}
+
 /** Keeps exactly one of `id` scheduled with today's numbers, or none. */
 async function keepOne(id: number, note: Note | null) {
   await LocalNotifications.cancel({ notifications: [{ id }] }).catch(() => undefined);
@@ -90,10 +125,20 @@ async function keepOne(id: number, note: Note | null) {
 }
 
 /** The month-end summary and the every-2-weeks money check, with the latest numbers (or cancelled). */
-export async function syncMoneyNotes(prefs: ReminderPrefs, input: MonthEndInput | null) {
+export async function syncMoneyNotes(prefs: ReminderPrefs, input: MonthEndInput | null, uid?: number) {
   if (!isNative()) return;
   await keepOne(MONTH_END_ID, prefs.monthEnd && input ? monthEndNote(input) : null);
   await keepOne(FORTNIGHT_ID, prefs.fortnight && input ? fortnightNote(input) : null);
+  if (uid === undefined) return;
+  if (!prefs.forecast) {
+    await keepOne(FORECAST_ID, null);
+    return;
+  }
+  if (!input) return;
+  const prev = read<ForecastNoteState>(forecastKey(uid), { short: false, lastAt: null });
+  const { state, note } = forecastNoteStep(prev, input);
+  write(forecastKey(uid), state);
+  if (note !== undefined) await keepOne(FORECAST_ID, note);
 }
 
 const read = <T extends object>(k: string, fallback: T): T => {
@@ -182,7 +227,7 @@ export function useReminders(
         write(sentKey(uid), [...sent].slice(-300)); // remember only recent ones
       }
       await syncDaily(prefs);
-      if (monthEnd) await syncMoneyNotes(prefs, monthEnd);
+      if (monthEnd) await syncMoneyNotes(prefs, monthEnd, uid);
     })();
     return () => {
       stop = true;
@@ -212,7 +257,7 @@ export function useReminderPrefs(uid: number) {
     const next = { ...prefs, ...p };
     setPrefs(next);
     write(prefsKey(uid), next);
-    if (next.budget || next.recurring || next.daily || next.monthEnd || next.fortnight) {
+    if (next.budget || next.recurring || next.daily || next.monthEnd || next.fortnight || next.forecast) {
       const perm = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' as const }));
       if (perm.display !== 'granted') await LocalNotifications.requestPermissions().catch(() => undefined);
     }
@@ -220,6 +265,7 @@ export function useReminderPrefs(uid: number) {
     // Turned off: cancel that one now. Turned on: scheduled the next time the app has this month's numbers.
     if (isNative() && !next.monthEnd) await keepOne(MONTH_END_ID, null);
     if (isNative() && !next.fortnight) await keepOne(FORTNIGHT_ID, null);
+    if (isNative() && !next.forecast) await keepOne(FORECAST_ID, null);
   };
   return [prefs, update] as const;
 }

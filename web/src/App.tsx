@@ -12,6 +12,8 @@ import Tutorial from './components/Tutorial';
 import { Moments } from './components/Moments';
 import { AddExpenseProvider, useAddExpense } from './components/AddExpense';
 import { useReminders } from './notify';
+import { useForecast } from './components/Forecast';
+import { useInboxNotices } from './inboxNotify';
 import { FirstRunPermissions } from './pages/Permissions';
 import { budgetAlerts, dailyAllowance, periodRange } from './domain/calc';
 import { useSeenAlerts } from './alertsSeen';
@@ -27,6 +29,10 @@ import More from './pages/More';
 import Login from './pages/Login';
 import Reports from './pages/Reports';
 import Savings, { GoalDetail } from './pages/Savings';
+import Groups, { JoinGroup } from './pages/Groups';
+import GroupDetail from './pages/GroupDetail';
+import Friends from './pages/Friends';
+import WhatsNewPage, { WhatsNewOnUpdate } from './components/WhatsNew';
 import Settings from './pages/Settings';
 import { t } from './i18n';
 import { clearKit, isNetworkError, readKit, saveKit } from './offline';
@@ -134,6 +140,11 @@ function Shell() {
   const alerts = useMemo(() => (summary ? budgetAlerts(summary.rows) : []), [summary]);
   // This budget month's numbers (null while looking at another month): month-end summary + widget.
   const current = month === thisMonth(user.monthStartDay || 1);
+  // 3.0.0: the forecast behind the weekly "running short" note (null when the forecast line is hidden).
+  const fc = useForecast();
+  const fcShow = !!fc?.f.show;
+  const fcLeft = fc?.f.projectedLeft ?? 0;
+  const fcRunOut = fc?.f.runOut ?? null;
   const monthEnd = useMemo(
     () =>
       current && summary
@@ -146,9 +157,10 @@ function Shell() {
             saved: summary.netSaved,
             left: summary.moneyLeft,
             fmt: (m: number) => fmtMoney(m, user.currency),
+            outlook: fcShow ? { projectedLeft: fcLeft, runOut: fcRunOut } : null,
           }
         : undefined,
-    [current, summary, month, user.monthStartDay, user.currency],
+    [current, summary, month, user.monthStartDay, user.currency, fcShow, fcLeft, fcRunOut],
   );
   // Android app: the same alerts (and due recurring expenses) as notifications on the phone.
   useReminders(user.id, alerts, data?.recurringDue ?? NO_DUE, month, catName, monthEnd);
@@ -161,6 +173,9 @@ function Shell() {
   const { isSeen } = useSeenAlerts(user.id, month);
   const unread = alerts.filter((a) => !isSeen(a));
   const alertBadge = unread.length ? { n: unread.length, red: unread.some((a) => a.level !== 'warn') } : undefined;
+  // 3.0.0: friend requests, loan requests and group invitations (checked about once a minute while open).
+  const inboxFmt = useCallback((m: number) => fmtMoney(m, user.currency), [user.currency]);
+  const { waiting } = useInboxNotices(user.id, inboxFmt, !!readLock(user.id));
   if (loading && !data) return <Splash />;
   if (error && !data) return <Splash text={error.message} retry={() => void refresh()} />;
   return (
@@ -179,6 +194,11 @@ function Shell() {
           <Route path="/savings" element={<Savings />} />
           <Route path="/savings/:id" element={<GoalDetail />} />
           <Route path="/reports" element={<Reports />} />
+          <Route path="/groups" element={<Groups />} />
+          <Route path="/groups/:id" element={<GroupDetail />} />
+          <Route path="/join/:code" element={<JoinGroup />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/whats-new" element={<WhatsNewPage />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/more" element={<More />} />
@@ -188,13 +208,21 @@ function Shell() {
       <Tutorial />
       <FirstRunPermissions userId={user.id} />
       <Moments />
+      <WhatsNewOnUpdate />
       <nav className="bottom-nav" aria-label={t('Main')}>
         {/* 2.0.0: four tabs around a centre + (quick add from anywhere); Savings, Loans, Reports and Settings live under More */}
         <Tab to="/" icon={Home} label={t('Home')} end />
         <Tab to="/expenses" icon={ReceiptText} label={t('Expenses')} />
         <CenterAdd />
         <Tab to="/budget" icon={PieChart} label={t('Budget')} badge={alertBadge} />
-        <Tab to="/more" icon={LayoutGrid} label={t('More')} also={MORE_PATHS} />
+        <Tab
+          to="/more"
+          icon={LayoutGrid}
+          label={t('More')}
+          also={MORE_PATHS}
+          badge={waiting ? { n: waiting, red: false } : undefined}
+          badgeText={(n) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }))}
+        />
       </nav>
     </div>
     </AddExpenseProvider>
@@ -202,7 +230,7 @@ function Shell() {
 }
 
 /** Pages reached from More: the More tab stays highlighted on them. */
-const MORE_PATHS = ['/savings', '/loans', '/reports', '/settings', '/admin'];
+const MORE_PATHS = ['/savings', '/loans', '/reports', '/settings', '/admin', '/groups', '/friends', '/join', '/whats-new'];
 
 /** The raised + in the middle of the bar: add an expense from any tab, right where you are (2.4.0). */
 function CenterAdd() {
@@ -214,7 +242,23 @@ function CenterAdd() {
   );
 }
 
-function Tab({ to, icon: Icon, label, end, badge, also }: { to: string; icon: typeof Home; label: string; end?: boolean; badge?: { n: number; red: boolean }; also?: string[] }) {
+function Tab({
+  to,
+  icon: Icon,
+  label,
+  end,
+  badge,
+  also,
+  badgeText = (n) => (n === 1 ? t('1 budget alert') : t('{n} budget alerts', { n })),
+}: {
+  to: string;
+  icon: typeof Home;
+  label: string;
+  end?: boolean;
+  badge?: { n: number; red: boolean };
+  also?: string[];
+  badgeText?: (n: number) => string;
+}) {
   const { pathname } = useLocation();
   const extra = also?.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ?? false;
   return (
@@ -222,7 +266,7 @@ function Tab({ to, icon: Icon, label, end, badge, also }: { to: string; icon: ty
       to={to}
       end={end}
       className={({ isActive }) => `tab ${isActive || extra ? 'active' : ''}`}
-      aria-label={badge ? `${label}, ${badge.n === 1 ? t('1 budget alert') : t('{n} budget alerts', { n: badge.n })}` : undefined}
+      aria-label={badge ? `${label}, ${badgeText(badge.n)}` : undefined}
     >
       <span className="tab-icon">
         <Icon size={22} />

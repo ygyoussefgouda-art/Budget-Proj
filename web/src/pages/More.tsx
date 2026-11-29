@@ -1,12 +1,20 @@
-import { ChevronRight, HandCoins, LineChart, PiggyBank, Settings, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { ChevronRight, HandCoins, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
+import { useInbox } from '../social';
+import { APP_VERSION } from '../version';
 import { PageHeader } from '../components/ui';
 
 /** 2.0.0: the "More" tab: the screens that left the bottom bar to make room for the centre +. */
 export default function More() {
   const { totals, fmt, user } = useApp();
+  // 3.0.0: what's waiting for an answer (friend/loan requests, group invitations)
+  const inbox = useInbox().data?.items ?? [];
+  const groupKinds = ['group_invite', 'payment_sent'];
+  const waitingFriends = inbox.filter((i) => i.action && !groupKinds.includes(i.kind)).length;
+  const waitingGroups = inbox.filter((i) => groupKinds.includes(i.kind)).length;
+  const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
   const items: { to: string; icon: LucideIcon; label: string; sub: string; tone: string }[] = [
     { to: '/savings', icon: PiggyBank, label: t('Savings'), sub: t('{amount} saved in your goals', { amount: fmt(totals.totalSavings) }), tone: 'sky' },
     {
@@ -18,8 +26,11 @@ export default function More() {
         : t('Money you borrowed or lent'),
       tone: 'lavender',
     },
+    { to: '/friends', icon: UserPlus, label: t('Friends'), sub: waitingFriends ? waitingText(waitingFriends) : t('Share loans, ask for one'), tone: 'coral' },
+    { to: '/groups', icon: Users, label: t('Groups'), sub: waitingGroups ? waitingText(waitingGroups) : t('Share costs with friends'), tone: 'pink' },
     { to: '/reports', icon: LineChart, label: t('Reports'), sub: t('Compare with last month, see your year'), tone: 'mint' },
     { to: '/settings', icon: Settings, label: t('Settings'), sub: t('Account, language, theme, backups'), tone: 'sand' },
+    { to: '/whats-new', icon: Sparkles, label: t("What's new"), sub: t('Version {v}', { v: APP_VERSION }), tone: 'mint' },
   ];
   if (user.isAdmin) items.push({ to: '/admin', icon: ShieldCheck, label: t('Admin'), sub: t('Manage accounts, sign-ups and password resets.'), tone: 'coral' });
   return (

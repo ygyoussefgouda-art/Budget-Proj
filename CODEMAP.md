@@ -22,6 +22,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `.github/workflows/android.yml` | Android: debug APK on push, signed release + publish on tag `android-v*` |
 | `.github/dependabot.yml` | Weekly dependency PRs |
 | `docs/ANDROID_SELF_UPDATE.md` | Spec: APK hosting, download link, self-update (Phase 3) |
+| `docs/PLAN-3.0.md` | Plan for 3.0.0: Smart forecast + Shared budgets (groups), with the owner's decisions; Phases A–D built (not released) |
 | `docs/store/` | App-store images (Orion Store): `icon-512.png` + 4 phone screenshots from the demo account |
 | `LICENSE` | GPL-3.0 |
 | `docs/REVIEW-2026-11-21.md` | Whole-repo review: open gaps by priority (section A fixed in 0.6.1) |
@@ -40,6 +41,10 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `admin.ts` | Admin page API: users, sign-up settings, delete user, one-time reset codes, audit log; `/auth/reset` handler |
 | `routes.ts` | Main data API: `/state`, `/settings`, `/categories`, `/budget/:month` (+ copy-previous, clear-plans), `/expenses` (+ suggestions), `/incomes` (2.2.0 extra income), `/tags`, `/goals`, `/goal-entries`, `/loans`, `/loan-people`, `/reports/*` (year, compare, weekdays), `/backup` + `/backup/restore`, `/reset` |
 | `recurring.ts` | Monthly recurring rules, due occurrences, add/skip, auto-add |
+| `forecast.ts` | 3.0.0: `GET /forecast` (this month + history + bills) and `GET /patterns` (Reports → Patterns) |
+| `groups.ts` | 3.0.0: shared budgets: `member()` check on every route, groups, invites (code + username), shared expenses, balances, activity |
+| `split.ts` | 3.0.0: how a shared expense is divided (equal / shares / exact), same rules as `web/src/domain/groups.ts` |
+| `friends.ts` | 3.0.0: friends (request + accept), linked loans (`loansFor`, `linkFor`, `friendName`), loan requests + proof screenshots, `/inbox`, `beforeAccountDelete` |
 | `receipts.ts` | `/expenses/:id/receipt` upload/view/delete; file-type sniffing (JPEG/PNG/WebP/PDF); per-account quota |
 | `undo.ts` | Deletes move rows to `trash` (also a whole goal or loan person); `/undo/:id`; `purgeTrash()` |
 | `rollover.ts` | Budget rollover: unspent budget carried in per category (`carryChain` is unit-tested) |
@@ -60,7 +65,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 ### Migrations (`server/migrations/`)
 `001_init` users, sessions, categories, month_budgets, category_plans, expenses, goals, goal_entries, loan_entries ·
 `002_month_start_day` · `003_receipts` · `004_recurring_and_undo` (recurring_rules, recurring_occurrences, trash) ·
-`005_tags_split_currency` · `006_offline_client_id` · `007_admin_audit_resets` (app_settings, audit_log, password_resets) · `008_email` (users.email, reset `via`/`attempts`) · `009_two_factor` (totp columns, backup codes, login challenges) · `010_qol_icons_rollover_undo` · `011_remove_invite_code` (drops the saved invite code) · `012_expense_time_extra_income` (2.2.0: `expenses.time_of_day`, `incomes`, trash kind `income`) · `013_admin_gate_activity` (2.3.0: `sessions.admin_until`, `activity_days`) · `014_accent` (2.6.0: `users.accent`) · `015_accent_pairs` (Racing Green: accents become green/blue/mauve/slate/coffee)
+`005_tags_split_currency` · `006_offline_client_id` · `007_admin_audit_resets` (app_settings, audit_log, password_resets) · `008_email` (users.email, reset `via`/`attempts`) · `009_two_factor` (totp columns, backup codes, login challenges) · `010_qol_icons_rollover_undo` · `011_remove_invite_code` (drops the saved invite code) · `012_expense_time_extra_income` (2.2.0: `expenses.time_of_day`, `incomes`, trash kind `income`) · `013_admin_gate_activity` (2.3.0: `sessions.admin_until`, `activity_days`) · `014_accent` (2.6.0: `users.accent`) · `015_accent_pairs` (Racing Green: accents become green/blue/mauve/slate/coffee) · `016_groups` (3.0.0: groups, members, invites, shared expenses + shares, settlements, activity, `expenses.group_expense_id`) · `017_friends_loans` (3.0.0: friendships, loan links + `loan_entries.link_id`, loan requests, proof screenshots) · `018_settlement_confirm` (3.0.0: two-step group payments, `group_settlements.confirmed_at`)
 
 ### Server tests (`server/test/`)
 `api.test.ts` + `phase1..5.test.ts` + `reliability.test.ts` (0.6.0: version, request id, client errors, 500 shape) + `safety.test.ts` (0.6.1: admin limits, reset codes, split-locked loans) + `security.test.ts` (0.6.2) + `email.test.ts` (0.6.3) + `appRelease.test.ts` (0.6.5) + `twoFactor.test.ts` (0.6.6) + `spa.test.ts` (Express 5: static files, page fallback, no hidden-file leaks, APP_ONLY) + `ipKey.test.ts` (rate-limit key per IPv4 / IPv6 /56) + `qol.test.ts` (1.2.0: icons/colours, rollover, merge repeats, Undo for goals/people) + `starterCategories.test.ts` (2.1.0) + `v220.test.ts` (2.2.0: expense time, extra income) + `v230.test.ts` (2.3.0: one admin by email, admin gate, usage counts, audit fixes): vitest + supertest against PGlite.
@@ -107,6 +112,10 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 `AppLockSettings`, `OfflineApp` + `OfflineQueue`, `ExportLinks`, `MonthStartPicker`, `ContactCard` (contact email constant),
 `PasswordRules` (live new-password checklist, `newPasswordError`), `ErrorBoundary` (crash screen with Reload + version), `UpdateBar` ("A new version is ready" Reload / Later).
 `AndroidApp` (`NativeLayer`: back button / shortcut / resume; `UpdateGate`, `UpdateOffer`, `UpdateCard`, `GetAndroidAppCard`/`Link`), `RemindersCard`, `TwoFactorCard`.
+`Forecast` (3.0.0: `ForecastLine` in Home's band + the breakdown sheet, and `useForecast` shared with Budget's pace notes and the App shell's weekly note; maths in `domain/forecast.ts` incl. `categoryPace`, data from `GET /api/forecast` in `server/src/forecast.ts`),
+`GroupExtras` (3.0.0: `SettleUp`, `AddShareToBudget`, `GroupActivity`), `WhatsNew` (sheet once after an update + `/whats-new` page; data in `whatsNew.ts`), page `Friends.tsx` (`/friends`: friends, loan requests, proof screenshots); `social.ts` (friends / loan requests / inbox queries), `inboxNotify.ts` (local notifications + More badge), `shareTarget.ts` (an image shared into the Android app, waiting to be attached);
+`SharedExpenseForm` + `GroupInvite` (3.0.0 groups: add/edit a shared expense with equal / shares / exact split; owner's invite link + username invites), pages `Groups.tsx` (More → Groups, `JoinGroup` for `/join/:code`) and `GroupDetail.tsx` (`/groups/:id`); maths in `domain/groups.ts`; API in `server/src/groups.ts` (`member()` membership check, balances) + `server/src/split.ts`, tables in migration `016_groups.sql`,
+`Patterns` (3.0.0: Reports → Patterns card with Make recurring; which facts to say in `domain/patterns.ts`, data from `GET /api/patterns` in `server/src/forecast.ts`),
 `Moments` (2.7.0, mounted in `App` `Shell`: one-time "Goal reached" sheet, loan paid-back note, once-a-month "How {month} went" sheet; remembered per account on the device), `useCountTo` (2.7.0: a figure that counts to its new value; Home's "budget left"). The splash mark is inline SVG with the arrow-drawing cover (`Splash` `BootMark`, same in `index.html`). Haptics: `haptic`/`hapticPattern`/`hapticsOn` in `native.ts`.
 
 `domain/`: `calc.ts` (workbook formulas, pure) + `calc.test.ts`, `money.ts` (minor units, Arabic digits),

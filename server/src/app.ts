@@ -26,6 +26,9 @@ import { APP_VERSION, log, requestId, requestLogger } from './log.js';
 import { appReleaseRoutes, readAndroidManifest } from './appRelease.js';
 import { receiptRoutes } from './receipts.js';
 import { recurringRoutes } from './recurring.js';
+import { forecastRoutes } from './forecast.js';
+import { groupRoutes } from './groups.js';
+import { friendRoutes } from './friends.js';
 import { exportRoutes } from './export.js';
 import { adminRoutes, forgotPasswordHandler, resetPasswordHandler, signupConfig } from './admin.js';
 import { undoRoutes } from './undo.js';
@@ -71,6 +74,8 @@ export interface AppOptions {
   accountFailLimit?: number;
   /** Crash reports per IP per 15 minutes (default 30). */
   clientErrorLimit?: number;
+  /** Invite codes looked up / joined per account per 15 minutes (3.0.0 groups). */
+  inviteLimit?: number;
   /** APP_ONLY: only the Android app may use the site; browsers get the "Get the app" page. Default false. */
   appOnly?: boolean;
 }
@@ -313,6 +318,24 @@ export function createApp(db: Db, opts: AppOptions = {}) {
   api.use(receiptRoutes(db));
   api.use(apiRoutes(db));
   api.use(recurringRoutes(db));
+  api.use(forecastRoutes(db));
+  // 3.0.0 groups: looking up invite codes and inviting by username are limited per account (codes can't be
+  // guessed: 10 random characters, stored hashed; usernames can't be listed).
+  api.use(
+    '/invites',
+    limiter(15, opts.inviteLimit ?? 30, 'Too many invite codes tried. Try again in 15 minutes.', { keyGenerator: (req: Request) => `inv:${req.user!.id}` }),
+  );
+  api.post(
+    '/groups/:id/members',
+    limiter(15, 30, 'Too many invitations. Try again in 15 minutes.', { keyGenerator: (req: Request) => `gm:${req.user!.id}` }),
+  );
+  api.use(groupRoutes(db));
+  // 3.0.0 Phase D: friend requests and loan requests are limited per account (usernames can't be listed).
+  api.post(
+    ['/friends', '/loan-requests'],
+    limiter(15, 30, 'Too many requests. Try again in 15 minutes.', { keyGenerator: (req: Request) => `fq:${req.user!.id}` }),
+  );
+  api.use(friendRoutes(db));
   api.use(exportRoutes(db));
   api.use(undoRoutes(db));
   // Admin actions that check the admin's password get the same guessing limit as other password checks.

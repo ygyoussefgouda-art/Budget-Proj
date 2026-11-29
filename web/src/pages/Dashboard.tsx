@@ -16,6 +16,7 @@ import { SettingsForm } from '../components/BudgetForms';
 import { IncomePanel } from '../components/IncomeSheet';
 import { useAddExpense } from '../components/AddExpense';
 import { useCountTo } from '../components/useCountTo';
+import { ForecastLine } from '../components/Forecast';
 import { CategoryIcon, useCategoryColor } from '../components/CategoryIcon';
 import Illustration from '../components/Illustration';
 import Brand, { BrandMark } from '../components/Brand';
@@ -112,6 +113,8 @@ export default function Dashboard() {
               </span>
             </div>
           )}
+          {/* 3.0.0: where the month is heading at this pace (hidden until there's enough to go on) */}
+          <ForecastLine />
           {s.unallocated !== 0 && s.income > 0 && (
             <div className={`tiny ${s.unallocated < 0 ? 'over-note is-over' : ''}`} style={{ marginTop: 8 }}>
               {s.unallocated < 0

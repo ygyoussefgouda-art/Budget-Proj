@@ -7,6 +7,7 @@ import { insertStarterCategories, seedStartingData } from './seed.js';
 import { passwordProblems } from './validation.js';
 import { startChallenge } from './twoFactor.js';
 import { noteActivity } from './activity.js';
+import { beforeAccountDelete } from './friends.js';
 
 const scrypt = (pw: string, salt: Buffer, keylen: number, opts: ScryptOptions) =>
   new Promise<Buffer>((res, rej) => scryptCb(pw, salt, keylen, opts, (e, k) => (e ? rej(e) : res(k))));
@@ -403,7 +404,11 @@ export function deleteAccountHandler(db: Db, parse: (b: unknown) => { password: 
     const { password } = parse(req.body);
     const u = req.user!;
     await checkPassword(db, u.id, password);
-    await db.query('DELETE FROM users WHERE id = $1', [u.id]); // cascades to all data and sessions
+    await db.tx(async (q) => {
+      // 3.0.0: friends keep their side of linked loans; groups this account owned pass to another member.
+      await beforeAccountDelete(q, u.id, u.username);
+      await q.query('DELETE FROM users WHERE id = $1', [u.id]); // cascades to all data and sessions
+    });
     res.clearCookie(COOKIE, { path: '/' });
     res.status(204).end();
   });

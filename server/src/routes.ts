@@ -22,6 +22,7 @@ import { exportBackup, restoreBackup } from './backup.js';
 import { localToday } from './dates.js';
 import { underLimit } from './limits.js';
 import { applyAutoAdd, pendingDue } from './recurring.js';
+import { friendName, linkFor, loansFor } from './friends.js';
 import { carryover } from './rollover.js';
 import { moveToTrash, purgeTrash, trashGoal, trashLoanPerson } from './undo.js';
 import { convert, id as idSchema, monthStr, schemas } from './validation.js';
@@ -113,7 +114,7 @@ export function apiRoutes(db: Db): Router {
         ),
         goalsWithBalance(db, u),
         db.query('SELECT * FROM goal_entries WHERE user_id = $1 ORDER BY date, id', [u]),
-        db.query('SELECT * FROM loan_entries WHERE user_id = $1 ORDER BY date, id', [u]),
+        loansFor(db, u), // 3.0.0: own entries + friends' linked entries, flipped to this side
         recentActivity(db, u, 6),
         db.query('SELECT 1 FROM month_budgets WHERE user_id = $1 AND month < $2 LIMIT 1', [u, month]),
         pendingDue(db, u, today),
@@ -136,7 +137,7 @@ export function apiRoutes(db: Db): Router {
         incomes: incomes.rows.map(mapIncome),
         goals,
         goalEntries: entries.rows.map(mapGoalEntry),
-        loans: loans.rows.map(mapLoan),
+        loans,
         recent,
         hasEarlierMonth: earlier.rows.length > 0,
         // Empty month and an earlier month to copy from: offer "Same as last month".
@@ -405,20 +406,33 @@ export function apiRoutes(db: Db): Router {
         const link = (await q.query('SELECT id FROM loan_entries WHERE expense_id = $1 AND user_id = $2', [expenseId, u])).rows[0];
         if (e.split) {
           const note = e.description || (cat.rows[0].name as string);
+          // 3.0.0: split with a friend on Masrofy: their part is a linked loan they see too.
+          let person = e.split.person;
+          let loanLink: number | null = null;
+          if (e.split.friendId) {
+            person = await friendName(q, u, e.split.friendId);
+            loanLink = await linkFor(q, u, e.split.friendId);
+          }
           if (link) {
-            await q.query('UPDATE loan_entries SET date = $2, person = $3, amount = $4, note = $5 WHERE id = $1', [
+            // No friend picked this time: an existing link stays while it's still the same person.
+            await q.query(
+              `UPDATE loan_entries SET date = $2, person = $3, amount = $4, note = $5,
+                 link_id = CASE WHEN $6::bigint IS NOT NULL THEN $6 WHEN lower(trim(person)) = lower(trim($3)) THEN link_id ELSE NULL END
+               WHERE id = $1`,
+              [
               link.id,
               e.date,
-              e.split.person,
+              person,
               e.split.share,
               note,
+              loanLink,
             ]);
           } else {
             await underLimit(q, 'loan_entries', u);
             await q.query(
-              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, expense_id)
-               VALUES ($1, $2, $3, 'lent', 'principal', $4, $5, $6)`,
-              [u, e.date, e.split.person, e.split.share, note, expenseId],
+              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, expense_id, link_id)
+               VALUES ($1, $2, $3, 'lent', 'principal', $4, $5, $6, $7)`,
+              [u, e.date, person, e.split.share, note, expenseId, loanLink],
             );
           }
         } else if (link) {
@@ -690,12 +704,30 @@ export function apiRoutes(db: Db): Router {
       const kind = l.repayment ? 'repayment' : 'principal';
       const row = await db.tx(async (q) => {
         if (mode === 'update') await notFromSplit(q, id, u);
+        // 3.0.0: a friend on Masrofy makes it a linked loan (person = their username). An existing linked entry
+        // stays linked to the same friend.
+        let loanLink: number | null = null;
+        if (mode === 'update') {
+          const cur = (await q.query('SELECT link_id, person FROM loan_entries WHERE id = $1 AND user_id = $2', [id, u])).rows[0];
+          if (cur?.link_id) {
+            loanLink = Number(cur.link_id);
+            l.person = cur.person;
+          }
+        }
+        if (l.friendId && loanLink === null) {
+          l.person = await friendName(q, u, l.friendId);
+          loanLink = await linkFor(q, u, l.friendId);
+        }
         if (!forced(req)) {
           if (l.repayment) {
+            // Outstanding with this person, counting a friend's own entries on the shared link (flipped).
             const o = await q.query(
-              `SELECT COALESCE(SUM(CASE WHEN kind = 'principal' THEN amount ELSE -amount END), 0) AS owed
-               FROM loan_entries WHERE user_id = $1 AND id <> $2 AND direction = $3 AND lower(trim(person)) = lower($4)`,
-              [u, id, direction, l.person],
+              `SELECT COALESCE(SUM(CASE WHEN kind = 'principal' THEN amount ELSE -amount END), 0) AS owed FROM (
+                 SELECT kind, amount FROM loan_entries WHERE user_id = $1 AND id <> $2 AND direction = $3 AND lower(trim(person)) = lower($4)
+                 UNION ALL
+                 SELECT kind, amount FROM loan_entries WHERE $5::bigint IS NOT NULL AND link_id = $5 AND user_id <> $1 AND direction <> $3
+               ) t`,
+              [u, id, direction, l.person, loanLink],
             );
             const owed = Math.max(0, o.rows[0].owed as number);
             if (l.amount > owed) {
@@ -713,21 +745,21 @@ export function apiRoutes(db: Db): Router {
           await underLimit(q, 'loan_entries', u);
           return (
             await q.query(
-              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note)
-               VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-              [u, l.date, l.person, direction, kind, l.amount, l.note],
+              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, link_id)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+              [u, l.date, l.person, direction, kind, l.amount, l.note, loanLink],
             )
           ).rows[0];
         }
         const up = await q.query(
-          `UPDATE loan_entries SET date = $3, person = $4, direction = $5, kind = $6, amount = $7, note = $8
+          `UPDATE loan_entries SET date = $3, person = $4, direction = $5, kind = $6, amount = $7, note = $8, link_id = $9
            WHERE id = $1 AND user_id = $2 RETURNING *`,
-          [id, u, l.date, l.person, direction, kind, l.amount, l.note],
+          [id, u, l.date, l.person, direction, kind, l.amount, l.note, loanLink],
         );
         if (!up.rows.length) throw new HttpError(404, 'Entry not found.');
         return up.rows[0];
       });
-      res.status(mode === 'create' ? 201 : 200).json(mapLoan(row));
+      res.status(mode === 'create' ? 201 : 200).json({ ...mapLoan(row), linked: row.link_id ? { mine: true } : null });
     });
 
   /** An "Owed to me" entry made by splitting an expense belongs to that expense: change it there. */
@@ -757,6 +789,12 @@ export function apiRoutes(db: Db): Router {
     '/loan-people',
     ah(async (req, res) => {
       const p = schemas.loanPersonRename.parse(req.body);
+      // A friend's name follows their username, so linked entries keep it.
+      const linked = await db.query(
+        'SELECT 1 FROM loan_entries WHERE user_id = $1 AND link_id IS NOT NULL AND lower(trim(person)) = lower(trim($2)) LIMIT 1',
+        [uid(req), p.from],
+      );
+      if (linked.rows.length) throw new HttpError(400, 'This person is your friend on Masrofy, so their name follows their username.', 'linked');
       const up = await db.query(
         `UPDATE loan_entries SET person = $4
          WHERE user_id = $1 AND direction = $2 AND lower(trim(person)) = lower(trim($3))`,

@@ -1,4 +1,5 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ChevronDown, HandCoins, Plus } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ChevronDown, HandCoins, Plus, Users } from 'lucide-react';
+import { useFriends } from '../social';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
@@ -158,8 +159,11 @@ export default function Loans() {
           const label = l.borrowed ? (l.repayment ? t('Paid back') : t('Borrowed')) : l.repayment ? t('Received back') : t('Lent');
           const Icon = inflow ? ArrowDownLeft : ArrowUpRight;
           // An entry made by splitting an expense is changed on that expense (Expenses tab), not here.
-          const locked = !!l.expenseId;
-          const lockedTip = () => toast(t('This entry comes from a split expense. Edit or delete the expense instead.'));
+          // 3.0.0: an entry a friend wrote on a shared loan is theirs to change.
+          const theirs = l.linked?.mine === false;
+          const locked = !!l.expenseId || theirs;
+          const lockedTip = () =>
+            toast(theirs ? t('{name} added this entry, so only they can change it.', { name: l.person }) : t('This entry comes from a split expense. Edit or delete the expense instead.'));
           const edit = locked ? lockedTip : () => setForm({ edit: l });
           return (
             <SwipeRow key={l.id} className="list-item" onDelete={locked ? lockedTip : () => del(l, label)} onEdit={edit}>
@@ -175,6 +179,7 @@ export default function Loans() {
                     {shortDate(l.date)}
                     {l.note ? ` · ${l.note}` : ''}
                     {l.expenseId ? ` · ${t('From a split expense')}` : ''}
+                    {l.linked ? ` · ${t('Shared with {name}', { name: l.person })}` : ''}
                   </span>
                 </span>
                 <span className="txn-amount" style={{ color }}>
@@ -266,7 +271,13 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
   const [date, setDate] = useState(edit?.date ?? defaultDate(month, startDay));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const names = [...new Set((data?.loans ?? []).filter((l) => l.borrowed === borrowed).map((l) => l.person.trim()))];
+  const friendList = useFriends().data?.friends ?? [];
+  const [friendId, setFriendId] = useState<number | null>(null);
+  const linkedTo = edit?.linked ? edit.person : friendId ? person : null;
+  const friendNames = new Set(friendList.map((f) => f.username.toLowerCase()));
+  const names = [...new Set((data?.loans ?? []).filter((l) => l.borrowed === borrowed && !l.linked).map((l) => l.person.trim()))].filter(
+    (n) => !friendNames.has(n.toLowerCase()),
+  );
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -277,7 +288,7 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
     if (v === null || v <= 0) return setErr(t('Enter an amount greater than 0.'));
     setBusy(true);
     try {
-      const body = { date, person: name, borrowed, repayment, amount: v, note: note.trim() };
+      const body = { date, person: name, borrowed, repayment, amount: v, note: note.trim(), ...(friendId && !edit ? { friendId } : {}) };
       const ok = await saveWithConfirm(edit ? `/loans/${edit.id}` : '/loans', edit ? 'PUT' : 'POST', body, confirm);
       if (ok === false) return setBusy(false);
       await refresh();
@@ -306,9 +317,28 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
           { value: 'back', label: borrowed ? t('I paid back') : t('They paid me') },
         ]}
       />
-      <Field label={borrowed ? t('Lender') : t('Borrower')}>
-        <input className="input" value={person} onChange={(e) => setPerson(e.target.value)} maxLength={60} />
+      <Field
+        label={borrowed ? t('Lender') : t('Borrower')}
+        hint={linkedTo ? t('Linked to {name} on Masrofy: they see this loan too.', { name: linkedTo }) : undefined}
+      >
+        <input className="input" value={person} onChange={(e) => (setPerson(e.target.value), setFriendId(null))} maxLength={60} disabled={!!edit?.linked} />
       </Field>
+      {/* 3.0.0: friends on Masrofy first: picking one makes it a loan they see too */}
+      {!edit && friendList.length > 0 && (
+        <div className="chips wrap" role="group" aria-label={t('Friends on Masrofy')}>
+          {friendList.map((f) => (
+            <button
+              type="button"
+              key={f.userId}
+              className={`chip ${friendId === f.userId ? 'on' : ''}`}
+              aria-pressed={friendId === f.userId}
+              onClick={() => (friendId === f.userId ? setFriendId(null) : (setFriendId(f.userId), setPerson(f.username)))}
+            >
+              <Users size={14} aria-hidden="true" /> {f.username}
+            </button>
+          ))}
+        </div>
+      )}
       {names.length > 0 && (
         <div className="chips wrap">
           {names.map((n) => (

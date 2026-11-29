@@ -11,6 +11,7 @@ import { resetCodeMail, sendInBackground, type Mailer } from './mail.js';
 import { codeFailed, codeLocked, turnOff, useCode } from './twoFactor.js';
 import type { Db, Queryable } from './db.js';
 import { ah, HttpError } from './http.js';
+import { beforeAccountDelete } from './friends.js';
 import { id as idSchema, schemas } from './validation.js';
 
 /** How long the admin area stays open after unlocking (2.3.0). */
@@ -240,6 +241,7 @@ export function adminRoutes(db: Db, defaults: SignupDefaults): Router {
         protectAdmins(req, u);
         // …and their username typed exactly.
         if (b.confirmUsername.trim().toLowerCase() !== u.username) throw new HttpError(400, 'Type the username exactly to confirm.');
+        await beforeAccountDelete(q, Number(u.id), u.username); // friends keep linked loans; owned groups pass on
         await q.query('DELETE FROM users WHERE id = $1', [u.id]); // all their data, sessions and receipts go with it
         await audit(q, req, 'user_deleted', u.username, { userId: u.id });
       });

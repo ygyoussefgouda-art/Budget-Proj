@@ -1278,3 +1278,93 @@ svg.boot-logo { display: block; border-radius: 22px; }
   .moment-ring-fill, .moment-ring-check { animation: none; }
   .settled-chev { transition: none; }
 }
+
+/* ───────────── 3.0.0 Smart forecast (docs/PLAN-3.0.md) ───────────── */
+/* The Home line sits in the band under the daily allowance, styled like it, and opens the breakdown. */
+.forecast-line { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; font: inherit; text-align: start; cursor: pointer;
+  transition: transform var(--d-fast) var(--ease-out); }
+.forecast-line:active { transform: scale(0.98); }
+.forecast-line .grow { min-width: 0; }
+.forecast-sheet { display: grid; gap: 12px; }
+.forecast-sheet dt .block { margin-top: 2px; font-weight: 500; }
+.forecast-total { border-top: 1px solid var(--line); padding-top: 8px; }
+.forecast-total dt, .forecast-total dd { font-weight: 800; color: var(--text); }
+.forecast-total.is-short dd { color: var(--red); }
+.forecast-head { margin: 4px 2px 0; font-size: 15px; font-weight: 700; }
+.forecast-top { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.forecast-top li { padding: 12px 14px; border-radius: 16px; background: var(--card2); }
+.forecast-top li p { margin: 4px 0 0; }
+.forecast-note { margin: 0 2px; }
+@media (prefers-reduced-motion: reduce) { .forecast-line:active { transform: none; } }
+/* 3.0.0 Phase B: Budget pace. A thin tick on the bar where spending "should" be by today; a quiet note when a
+   category is heading over (before it turns amber). */
+.pace-bar { position: relative; }
+.pace-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-inline-start: -1px; border-radius: 2px; background: var(--text2); opacity: 0.7; pointer-events: none; }
+.pace-note { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--text2); font-weight: 600; }
+.pace-note svg { flex: none; color: var(--amber); }
+/* 3.0.0 Phase C: groups */
+.owed-text { color: var(--accent-text); }
+.warn-text { color: var(--amber); font-weight: 600; }
+.group-hero .hero-value { font-size: 30px; line-height: 1.15; }
+.group-invitation { display: grid; gap: 2px; }
+button.more-item { width: 100%; text-align: start; color: inherit; font: inherit; border: 0; }
+.split-meta > .field { flex: 1; min-width: 0; }
+.invite-row .grow { padding-inline-start: 14px; }
+.member-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.member-row + .member-row { border-top: 1px solid var(--divider); }
+.member-balance { font-weight: 700; font-size: 14px; text-align: end; font-variant-numeric: tabular-nums; }
+.group-share { text-align: end; flex: none; }
+.list-main:disabled { opacity: 1; cursor: default; }
+.split-list { display: grid; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.split-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; }
+.split-row + .split-row { border-top: 1px solid var(--divider); }
+.split-row:not(.on) { color: var(--mute); }
+.split-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.split-who input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.split-weight { width: 64px; text-align: center; height: 40px; }
+.split-exact { width: 150px; }
+.split-exact .input { height: 40px; }
+.split-share { font-weight: 700; font-variant-numeric: tabular-nums; }
+.invite-code-box { display: grid; gap: 6px; padding: 14px; border-radius: 16px; background: var(--card2); }
+.invite-code { font-size: 26px; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.invite-row { padding: 8px 0; gap: 8px; }
+.code-input { text-transform: uppercase; letter-spacing: 0.08em; }
+.join-preview { display: grid; gap: 2px; }
+/* 3.0.0 Phase D: friends, loan requests, settle up */
+.friend-row { gap: 10px; padding: 8px 12px; }
+.loan-request { display: grid; gap: 4px; }
+.loan-request p { margin: 0; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.request-actions:empty { display: none; }
+.request-proof { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: space-between; margin-top: 4px; }
+.proof-img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 14px; background: var(--card2); }
+.shared-image-card { display: grid; gap: 2px; border: 1.5px dashed var(--accent-text); }
+.settle-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+.settle-row + .settle-row { border-top: 1px solid var(--divider); }
+.wallet-chips { margin-bottom: 0; }
+.group-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 14px; }
+.activity-row { padding: 10px 0; }
+.activity-row + .activity-row { border-top: 1px solid var(--divider); }
+.whats-new h3 { margin: 14px 0 6px; font-size: 15px; }
+.whats-new ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.whats-new li { line-height: 1.5; }
+/* 3.0.0 Phase E: critique fixes */
+/* "Add to my budget" sits on its own line under the expense, so the row keeps its full width */
+.list-item.has-share { flex-wrap: wrap; }
+.list-item.has-share > .list-main { flex-basis: 100%; }
+.list-item.has-share > .add-share { margin: -10px 0 6px; padding-inline-start: 66px; height: auto; }
+.friend-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-main.is-static { cursor: default; }
+.list-main.is-static:active { background: none; transform: none; }
+.payment-row { padding: 6px 0 6px 12px; gap: 6px; }
+.payment-row.is-waiting { opacity: .8; }
+.paid-summary { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; text-align: start; }
+.paid-summary .link-btn { pointer-events: none; }
+.whats-new details > summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: var(--text2); }
+/* 3.0.0 Phase B: Reports → Patterns */
+.pattern-fact { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; }
+.pattern-fact + .pattern-fact { border-top: 1px solid var(--divider); }
+.pattern-fact p { margin: 0; line-height: 1.5; }
+.pattern-fact .btn { margin-top: 10px; padding-inline: 16px; }
+.pattern-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--card2); color: var(--accent-text); }

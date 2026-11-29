@@ -12,6 +12,14 @@ export const LIMITS = {
   incomes: 20_000,
 } as const;
 
+/** 3.0.0 groups (docs/PLAN-3.0.md): checked in groups.ts, since group rows aren't owned by one account. */
+export const GROUP_LIMITS = {
+  groupsPerAccount: 20, // groups you're in (or invited to)
+  membersPerGroup: 20, // active + invited
+  expensesPerGroup: 5_000,
+  openInvitesPerGroup: 10,
+} as const;
+
 export async function underLimit(q: Queryable, table: keyof typeof LIMITS, u: number) {
   const n = (await q.query(`SELECT COUNT(*)::int AS n FROM ${table} WHERE user_id = $1`, [u])).rows[0].n as number;
   if (n >= LIMITS[table]) throw new HttpError(409, 'You have reached the limit for this kind of item.', 'limit');

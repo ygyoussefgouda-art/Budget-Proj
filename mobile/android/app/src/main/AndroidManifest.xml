@@ -38,6 +38,13 @@
                 <data android:scheme="budgetme" android:host="add-expense" />
             </intent-filter>
 
+            <!-- 3.0.0: Share → Masrofy for one picture (e.g. an InstaPay transfer screenshot), attached to a loan request. -->
+            <intent-filter android:label="@string/share_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 

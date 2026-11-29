@@ -43,6 +43,8 @@ export interface LoanEntry {
   note: string;
   /** Created by splitting this expense. */
   expenseId?: number | null;
+  /** 3.0.0: a loan with a friend on Masrofy that both see; `mine` = I wrote it (only the writer can change it). */
+  linked?: { mine: boolean } | null;
 }
 
 /** Same rounding as the server: converted amount in the account currency. */

@@ -6,6 +6,8 @@ import { useOverlay, Sheet } from '../components/Overlays';
 import { BudgetAlerts, BudgetRowTile, MonthBar } from '../components/rows';
 import { AddButton, Card, COLORS, DeleteButton, Empty, KV, PageHeader, SectionTitle } from '../components/ui';
 import type { Category } from '../domain/calc';
+import { categoryPace } from '../domain/forecast';
+import { useForecast } from '../components/Forecast';
 import { t } from '../i18n';
 import { monthLabel, useApp } from '../state';
 
@@ -46,6 +48,8 @@ function MoreMenu({ open, setOpen, children }: { open: boolean; setOpen: (v: boo
 
 export default function Budget() {
   const { data, summary: s, fmt, month, refresh } = useApp();
+  // 3.0.0 Phase B: where each category is heading this month (nothing for other months or without enough data)
+  const fc = useForecast();
   const { confirm, toast } = useOverlay();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [catForm, setCatForm] = useState<{ edit?: Category } | null>(null);
@@ -154,12 +158,18 @@ export default function Budget() {
           const cat = data.categories.find((c) => c.id === r.catId);
           return (
             <div key={r.catId} className="cat-row">
-              <BudgetRowTile r={r} onClick={() => setCatForm({ edit: cat })} />
+              <BudgetRowTile r={r} onClick={() => setCatForm({ edit: cat })} pace={categoryPace(r, fc?.f ?? null)} />
               {cat && <DeleteButton label={t('Remove {name}', { name: cat.name })} onClick={() => removeCategory(cat)} />}
             </div>
           );
         })}
-        {catRows.length > 0 && <p className="tiny mute">{t('Tap a category to rename it or change its budget.')}</p>}
+        {catRows.length > 0 && (
+          <p className="tiny mute">
+            {t('Tap a category to rename it or change its budget.')}
+            {/* 3.0.0 Phase E: the pace line on each bar, explained once */}
+            {fc?.f.show && catRows.some((r) => r.planned > 0) ? ` ${t('The small line on each bar marks where you’d be today if you spent evenly.')}` : ''}
+          </p>
+        )}
       </Card>
 
       <Card>

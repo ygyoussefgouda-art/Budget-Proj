@@ -25,6 +25,9 @@ interface BudgetNativePlugin {
   /** Home-screen widget text (1.2.0+; older app versions don't have it). */
   updateWidget(o: { title: string; value: string; sub: string; add: string }): Promise<void>;
   addListener(event: 'downloadProgress', fn: (p: { received: number; total: number }) => void): Promise<PluginListenerHandle>;
+  /** 3.0.0: a picture shared into the app is waiting (3.0.0 APK; older versions never send it). */
+  addListener(event: 'sharedImage', fn: (p: { error?: string }) => void): Promise<PluginListenerHandle>;
+  takeSharedImage(): Promise<{ data?: string; mime?: string }>;
 }
 export const BudgetNative = registerPlugin<BudgetNativePlugin>('BudgetNative');
 
@@ -106,6 +109,34 @@ export function hapticPattern(kind: 'success' | 'warning') {
   if (!hapticsOn()) return;
   if (isNative()) void Haptics.notification({ type: kind === 'success' ? 'SUCCESS' : 'WARNING' }).catch(() => haptic('MEDIUM'));
   else if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(kind === 'success' ? [14, 60, 22] : [30, 50, 30]);
+}
+
+/**
+ * 3.0.0: share a bit of text (a group invite). The Android share sheet in the app, the browser's own share
+ * where there is one, otherwise copied to the clipboard. Says which happened, so the screen can say "Copied".
+ */
+export async function shareText(text: string, title: string): Promise<'shared' | 'copied' | 'failed'> {
+  try {
+    if (isNative()) {
+      await Share.share({ title, text, dialogTitle: title });
+      return 'shared';
+    }
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      await navigator.share({ title, text });
+      return 'shared';
+    }
+    await navigator.clipboard.writeText(text);
+    return 'copied';
+  } catch (e) {
+    // Closing the share sheet isn't a failure worth a message.
+    if ((e as Error)?.name === 'AbortError') return 'shared';
+    try {
+      await navigator.clipboard.writeText(text);
+      return 'copied';
+    } catch {
+      return 'failed';
+    }
+  }
 }
 
 const toBase64 = (blob: Blob) =>

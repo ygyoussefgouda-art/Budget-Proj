@@ -16,7 +16,8 @@ export async function checkReceiptRoom(q: Queryable, userId: number, adding: num
   const used = (
     await q.query(
       `SELECT (SELECT COALESCE(SUM(size), 0) FROM receipts WHERE user_id = $1 AND expense_id <> $2)
-            + (SELECT COALESCE(SUM(octet_length(receipt_data)), 0) FROM trash WHERE user_id = $1) AS used`,
+            + (SELECT COALESCE(SUM(octet_length(receipt_data)), 0) FROM trash WHERE user_id = $1)
+            + (SELECT COALESCE(SUM(size), 0) FROM loan_proofs WHERE user_id = $1) AS used`,
       [userId, replacingExpenseId],
     )
   ).rows[0].used as number;

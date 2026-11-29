@@ -33,7 +33,8 @@ export interface DueItem {
   description: string;
 }
 
-async function handledDates(q: Queryable, ruleIds: number[]) {
+/** Dates each rule has already handled (added or skipped). Also used by the forecast (3.0.0). */
+export async function handledDates(q: Queryable, ruleIds: number[]) {
   const out = new Map<number, Set<string>>();
   if (!ruleIds.length) return out;
   const r = await q.query('SELECT rule_id, due_date FROM recurring_occurrences WHERE rule_id = ANY($1::bigint[])', [ruleIds]);

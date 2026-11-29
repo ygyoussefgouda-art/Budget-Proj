@@ -1,0 +1,49 @@
+/**
+ * 3.0.0 (owner: "whenever something gets updated, a tab that says what's new, so users don't get lost").
+ * Newest first. English text is the key; every line has Egyptian Arabic in i18n-ar.ts. Add an entry with each
+ * release that changes something people will notice (keep it to a few plain lines).
+ */
+export interface Release { version: string; date: string; items: string[] }
+
+export const RELEASES: Release[] = [
+  {
+    version: '3.0.0',
+    date: '2026-11-29',
+    items: [
+      'Groups: share costs with friends (a flat, a trip). Everyone sees who owes whom, and you settle up in a few taps.',
+      'Only your share counts in your budget: Masrofy asks before adding it.',
+      'Friends: add friends by username, keep loans you both see, and ask a friend for a loan.',
+      'Send the transfer screenshot straight from InstaPay with Share → Masrofy (needs the new Android app).',
+      'Smart forecast: Home tells you where the month is heading, and which categories move it most.',
+      'Budget shows when a category is on pace to go over, and Reports has a new Patterns card.',
+      'A weekly forecast note on Android when the month starts to look short (Settings → Reminders).',
+    ],
+  },
+  {
+    version: '2.8.0',
+    date: '2026-11-29',
+    items: ['A new look: Racing Green, with five calm accent colours to choose from in Settings.', 'New app icon.'],
+  },
+  {
+    version: '2.7.0',
+    date: '2026-11-28',
+    items: [
+      'Saving an expense shows it with Undo, and Home counts to the new amount.',
+      'A small moment when a savings goal is reached or a loan is paid back.',
+      'A short summary when a new budget month starts.',
+    ],
+  },
+];
+
+/** "3.0.0" > "2.8.1": compares dotted versions. */
+export function newer(a: string, b: string): boolean {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) > (pb[i] ?? 0);
+  }
+  return false;
+}
+
+/** Releases newer than the one last seen on this phone (pure, unit-tested). */
+export const unseen = (lastSeen: string, current: string) => RELEASES.filter((r) => newer(r.version, lastSeen) && !newer(r.version, current));

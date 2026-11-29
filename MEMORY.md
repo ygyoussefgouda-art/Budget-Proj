@@ -116,6 +116,47 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - Anything that destroys or replaces data offers "Download backup first" in the same dialog or sheet (`confirmPassword(..., extra)`).
 - Arabic "System" is «تلقائي» (fits one line); Arabic hints quote with «».
 
+## 3.0.0 plan (2026-11-29): Smart forecast + Shared budgets (`docs/PLAN-3.0.md`)
+- Owner's decisions: your share of a group expense is added to your budget only when you say yes (ask each time);
+  invites by expiring link/code **and** by exact username; the weekly forecast nudge is **on by default** (Android,
+  can be turned off); everything ships as **one 3.0.0** (no early 2.9 for the forecast).
+- Groups break the "every row has one `user_id`" rule on purpose: every group route must check membership first.
+- Phase B thresholds (keep them unless the owner asks): pace note only when the projected overshoot is ≥ 5% of the
+  category's budget and it isn't used up already; Patterns says weekends vs weekdays only at 20%+ apart over 28+
+  days (weekend = Friday + Saturday), "this month vs usual" only at 10%+ apart, and a repeating payment needs the
+  same category + description in 3 of the last 4 calendar months with amounts within 10%. Recurring-added expenses
+  are left out of all of it. The weekly forecast note speaks only on the change from fine to short, at most once
+  per 7 days (state in `localStorage` `bm-forecast-note:<uid>`), notification id 1_000_003.
+- Phase C decisions: shared amounts point at **group_members.id**, never users.id (a deleted account becomes
+  "former member" with `user_id` NULL and its amounts kept). Non-members get **404** on every group route (same
+  as a missing group). Only the owner invites (link or username) and renames; only the person who added or paid
+  an expense can change or delete it (soft delete, `deleted_at`). Invite links are multi-use for 7 days (cap =
+  members limit), revocable, the code shown once and stored as sha256. A group's currency is its creator's.
+  Production is APP_ONLY, so a /join link opened in a phone browser shows the get-app page: the share text also
+  carries the code for Groups → Join with a code.
+- Friends + linked loans (owner, 2026-11-29; PLAN-3.0 Part 3, Phase D): friending is **request + accept** by exact
+  username; a loan linked to a friend is **seen by both** (direction flipped, either side logs repayments, one shared
+  record); friends are also picked for **group invites** and **split expenses** (their part becomes a linked loan).
+- Loan requests (owner, 2026-11-29; PLAN-3.0 Part 3, Phase D): ask a friend for a loan → they approve/decline →
+  they tap "I sent it" (optional transfer screenshot) → you're notified and it becomes a linked loan. Masrofy is an
+  Android share target for images (InstaPay → Share → Masrofy) = new APK. Notifications stay local (no Firebase):
+  shown when the other app opens/resumes or while open; real push would be a separate owner decision.
+- Phase D decisions (2026-11-29): a linked loan entry is owned by its writer (`user_id`) and read by the other
+  friend through `loan_links` with the direction flipped (`loansFor` in `server/src/friends.ts`); only the writer
+  edits/deletes it; renaming a linked person is refused. Editing a split expense keeps its friend link while the
+  person stays the same. Unfriending keeps past linked loans. Deleting an account copies its linked entries to the
+  friend as plain entries first (`beforeAccountDelete`, also used by the admin delete). Loan request "I sent it"
+  creates the lender's linked entry; "Not received" removes it. Proof screenshots count towards receipt storage.
+  A personal "my share" expense (`expenses.group_expense_id`) follows shared-expense edits and is deleted with it.
+- Phase E (owner, 2026-11-29): **group payments are two-step** like loan requests (payer marks, person paid
+  confirms; recorded by the person paid = confirmed at once). **One live invite link per group** (a new one revokes
+  the old). Approving a loan always confirms first. **Repeating shared bills** (monthly rent/internet in a group)
+  come after 3.0.0, not before.
+- What's new: add a `RELEASES` entry in `web/src/whatsNew.ts` (+ Arabic) with every release people will notice.
+  It shows once per version for people who used the app before (tutorial done); new accounts skip it.
+- E2E gotcha: data written through the API behind the app's back isn't shown after `page.reload()` for 30 s (the
+  persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
+
 ## Racing Green Tonal (2026-11-29, owner's choice; replaces Night + Lime)
 - **Why:** Night + Lime looked like inDrive's brand (acid lime on black) and didn't fit Masrofy. The owner looked at 15 schemes in three rounds, found the brighter ones "too bright", and chose **Racing Green Tonal**: one green in several depths.
 - Tokens (`styles.css` top): band `--band` #004225 (British racing green) with `--on-band` #E8F0EA / `--on-band-2` #B9CCBF; the only highlight is sage #8FB59C (`--accent`/`--accent-text` in dark, `--lime` everywhere = the soft colour); dark page #09110D, cards #121C17; light page #EEF2EF, light buttons racing green with pale labels. Over budget on the band is #FF9C8F. Red and amber keep their meanings.

@@ -26,6 +26,7 @@ export default function RemindersCard() {
       {row('rem-budget', t('A category reaches 80% or 100% of its budget'), prefs.budget, (v) => void update({ budget: v }))}
       {row('rem-recurring', t('A recurring expense is due'), prefs.recurring, (v) => void update({ recurring: v }))}
       {row('rem-fortnight', t('Every 2 weeks: how much money is left'), prefs.fortnight, (v) => void update({ fortnight: v }))}
+      {row('rem-forecast', t('At most once a week: when the forecast says you will run short'), prefs.forecast, (v) => void update({ forecast: v }))}
       {row('rem-month-end', t('Last evening of the month: a summary'), prefs.monthEnd, (v) => void update({ monthEnd: v }))}
       {row('rem-daily', t("Every day: log today's expenses"), prefs.daily, (v) => void update({ daily: v }))}
       {prefs.daily && (

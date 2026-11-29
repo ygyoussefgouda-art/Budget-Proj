@@ -7,4 +7,5 @@
     <string name="shortcut_add_expense">Add expense</string>
     <string name="widget_description">How much you can spend today, and a button to add an expense.</string>
     <string name="widget_open">Open Masrofy</string>
+    <string name="share_label">Masrofy loan screenshot</string>
 </resources>
