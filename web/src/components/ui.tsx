@@ -21,7 +21,7 @@ export const COLORS = {
 export const tint = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 
 /** Chart colours (readable on both light and dark cards). */
-export const PALETTE = ['#a8cbb4', '#8ec8f5', '#b9a6f5', '#f5d76e', '#f4a28c', '#7edddb', '#f2a7c9', '#8fa39a']; // 2.8.0: sage + pastels (was lime)
+export const PALETTE = ['#8fb59c', '#9db4cf', '#c9a7c0', '#d2be9a', '#c49a7f', '#aab8bf', '#b7b68a', '#8c9c94']; // 2.8.1: the tonal set (was lime + bright pastels)
 
 export function Card({ children, onClick, className = '', style }: { children: ReactNode; onClick?: () => void; className?: string; style?: CSSProperties }) {
   if (onClick) {

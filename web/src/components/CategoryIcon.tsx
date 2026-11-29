@@ -77,10 +77,21 @@ export interface CategoryLook {
 }
 
 /**
- * 2.0.0 pastels (from the dark fintech kit): categories without a colour of their own get one of these.
- * Dark ink on them (all ≥ 9:1).
+ * Categories without a colour of their own get one of these tones (in list order, so the first seven differ).
+ * 2.8.1 (owner: "Tonal pairs"): muted tones at the sage's lightness, from the Racing Green accent pairs, each with
+ * its own deep ink (all ≥ 7:1), replacing the bright lime-era pastels.
  */
-export const PASTELS = ['#7edddb', '#b9a6f5', '#f5d76e', '#f4a28c', '#8ec8f5', '#f2a7c9', '#a8e38a'];
+const TONES = [
+  { hex: '#8fb59c', ink: '#06231a' }, // sage
+  { hex: '#c9a7c0', ink: '#2a1226' }, // mauve
+  { hex: '#d2be9a', ink: '#2a1e12' }, // sand
+  { hex: '#aab8bf', ink: '#142026' }, // slate
+  { hex: '#9db4cf', ink: '#0c1a2c' }, // dusty blue
+  { hex: '#c49a7f', ink: '#2b160b' }, // clay
+  { hex: '#b7b68a', ink: '#22210c' }, // olive
+];
+export const PASTELS = TONES.map((x) => x.hex);
+const inkFor = (hex: string) => TONES.find((x) => x.hex === hex)?.ink ?? '#0d1a14';
 const pastelFor = (name: string) => {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
@@ -113,7 +124,7 @@ export function CategoryIcon({ cat, fallbackColor, size = 18 }: { cat: CategoryL
   const tone = cat?.name || cat?.color ? categoryColor(cat, cats) : null;
   if (tone?.pastel) {
     return (
-      <span className="avatar is-pastel" style={{ color: '#0b0f0d', background: tone.hex }} aria-hidden="true">
+      <span className="avatar is-pastel" style={{ color: inkFor(tone.hex), background: tone.hex }} aria-hidden="true">
         {glyph}
       </span>
     );

@@ -847,12 +847,17 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
    2.0.0 "fintech" update (from four Figma fintech kits, owner's 10 answers).
    Dark first + pastels, no glow anywhere (owner): no coloured shadows, no halos.
    ========================================================================== */
+/* 2.8.1 (Impeccable colour critique, owner chose "Tonal pairs"): the lime-era pastels out-shouted the racing green
+   band and the yellow read as the amber warning. The tones are now the soft halves of the accent pairs (plus clay),
+   at the sage's own lightness, each with its pair's deep colour as the ink on it. Token names stay for the markup:
+   mint = sage, sand = sand, sky = dusty blue, lavender = mauve, coral = clay, pink = slate. */
 :root {
-  --sky: #8ec8f5; --lavender: #b9a6f5; --mint: #7edddb; --sand: #f5d76e; --coral: #f4a28c; --pink: #f2a7c9;
-  --on-pastel: #0b0f0d;
+  --sky: #9db4cf; --lavender: #c9a7c0; --mint: #8fb59c; --sand: #d2be9a; --coral: #c49a7f; --pink: #aab8bf;
+  --on-pastel: #0d1a14;
 }
-.tone-sky { background: var(--sky); } .tone-lavender { background: var(--lavender); } .tone-mint { background: var(--mint); }
-.tone-sand { background: var(--sand); } .tone-coral { background: var(--coral); } .tone-pink { background: var(--pink); }
+.tone-sky { background: var(--sky); --on-pastel: #0c1a2c; } .tone-lavender { background: var(--lavender); --on-pastel: #2a1226; }
+.tone-mint { background: var(--mint); --on-pastel: #06231a; } .tone-sand { background: var(--sand); --on-pastel: #2a1e12; }
+.tone-coral { background: var(--coral); --on-pastel: #2b160b; } .tone-pink { background: var(--pink); --on-pastel: #142026; }
 
 /* Bottom bar: Home · Expenses · (+) · Budget · More, the + raised in the middle */
 .bottom-nav { align-items: center; padding-inline: 6px; }
