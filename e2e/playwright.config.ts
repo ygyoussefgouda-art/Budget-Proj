@@ -55,6 +55,9 @@ export default defineConfig({
       STARTER_CATEGORIES: 'false',
       LOGIN_RATE_LIMIT: '1000',
       SIGNUP_RATE_LIMIT: '1000',
+      // Every test comes from one address; 3.0.0's screens make more requests (inbox, forecast, friends), so a
+      // fast CI run hit the 1500-per-5-minutes network limit and later tests saw "Too many requests".
+      API_RATE_LIMIT: '20000',
     },
   },
 });

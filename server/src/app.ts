@@ -74,6 +74,8 @@ export interface AppOptions {
   accountFailLimit?: number;
   /** Crash reports per IP per 15 minutes (default 30). */
   clientErrorLimit?: number;
+  /** Requests per network per 5 minutes for the whole API (default 1500). */
+  apiLimit?: number;
   /** Invite codes looked up / joined per account per 15 minutes (3.0.0 groups). */
   inviteLimit?: number;
   /** APP_ONLY: only the Android app may use the site; browsers get the "Get the app" page. Default false. */
@@ -168,7 +170,7 @@ export function createApp(db: Db, opts: AppOptions = {}) {
     next();
   });
   // Coarse per-network limit for everything (protects against floods).
-  app.use('/api', limiter(5, 1500, 'Too many requests. Slow down and try again in a few minutes.'));
+  app.use('/api', limiter(5, opts.apiLimit ?? 1500, 'Too many requests. Slow down and try again in a few minutes.'));
 
   // CSRF: writes must come from our own pages. Forms and cross-site pages cannot set this header,
   // and a cross-origin fetch with it needs a CORS preflight, which this app never allows.

@@ -100,6 +100,8 @@ async function main() {
     adminEmail,
     loginLimit: positiveInt(process.env.LOGIN_RATE_LIMIT),
     signupLimit: positiveInt(process.env.SIGNUP_RATE_LIMIT),
+    // Requests per network per 5 minutes (default 1500). Raised only for the E2E run, where every test shares one address.
+    apiLimit: positiveInt(process.env.API_RATE_LIMIT),
     minNativeVersionCode: positiveInt(process.env.MIN_NATIVE_VERSION_CODE),
     mailer,
     contactEmail: process.env.CONTACT_EMAIL || undefined,
