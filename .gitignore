@@ -27,3 +27,5 @@ mobile/android/local.properties
 /downloads/
 # Android release output
 mobile/dist/
+# graphify code map (local, regenerate with: graphify extract . --code-only)
+graphify-out/
