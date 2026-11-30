@@ -1,4 +1,4 @@
-/** Light / dark mode, remembered per device. Default: dark (Emerald night). */
+/** Light / dark mode, remembered per device. Default: dark. */
 export type ThemePref = 'dark' | 'light' | 'system';
 
 const KEY = 'sb-theme';
@@ -14,12 +14,56 @@ export function getThemePref(): ThemePref {
   return 'dark';
 }
 
+/**
+ * Themes, saved on the account. Racing Green is the default (its colours, light mode, icon and splash never change).
+ * 3.3.0 added Dark Aero (fixed dark blue-teal Vista-style glass). 3.4.0 (owner: "remove accent colours and make them
+ * all stand-alone themes, with unique names"): the four accents became themes with their own palette and surface
+ * style, each with light and dark versions: Midnight Ink (was blue), Velvet (mauve), Graphite (slate), Espresso
+ * (coffee). Server migration 021 moved saved accents to their theme. CSS: `:root[data-look=…]` at the end of
+ * styles.css; Racing Green needs no attribute.
+ */
+export const THEMES = ['racing-green', 'dark-aero', 'midnight-ink', 'velvet', 'graphite', 'espresso'] as const;
+export type AppTheme = (typeof THEMES)[number];
+export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
+
+/**
+ * For the picker (labels are translated where shown) and the phone's status bar. The swatch shows the theme's deep
+ * colour with its highlight as the lower-right half. `light` = has a light version (`null` = always dark).
+ */
+export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string | null }> = {
+  'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
+  'dark-aero': { label: 'Dark Aero', band: '#0a1418', soft: '#5ccfcb', dark: '#0a1418', light: null },
+  'midnight-ink': { label: 'Midnight Ink', band: '#1c3150', soft: '#9cbcf0', dark: '#0a0f1c', light: '#f1f4f9' },
+  velvet: { label: 'Velvet', band: '#4a2c45', soft: '#d4b3cb', dark: '#140c13', light: '#f7f0f5' },
+  graphite: { label: 'Graphite', band: '#2e3a40', soft: '#b5c3ca', dark: '#0e1113', light: '#eef0f2' },
+  espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
+};
+export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
+export const hasLightMode = (v: AppTheme) => THEME_INFO[v].light !== null;
+
+const LOOK_KEY = 'sb-look';
+/** Before 3.4.0 this device kept the accent; its theme is the best first paint until /auth/me answers. */
+const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'midnight-ink', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
+function savedLook(): AppTheme {
+  try {
+    const v = localStorage.getItem(LOOK_KEY);
+    if (isAppTheme(v)) return v;
+    const old = OLD_ACCENT_THEME[localStorage.getItem('sb-accent') ?? ''];
+    if (old) return old;
+  } catch {
+    /* storage blocked: Racing Green */
+  }
+  return 'racing-green';
+}
+let look: AppTheme = savedLook();
+export const currentLook = () => look;
+
 export function applyTheme(pref: ThemePref = getThemePref()) {
-  // Dark Aero (3.3.0) is always dark: the light/dark choice belongs to Racing Green.
-  const light = look !== 'dark-aero' && (pref === 'light' || (pref === 'system' && !!media()?.matches));
+  const info = THEME_INFO[look];
+  // A theme without a light version (Dark Aero) is always dark.
+  const light = info.light !== null && (pref === 'light' || (pref === 'system' && !!media()?.matches));
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-  const color = look === 'dark-aero' ? '#0a1418' : light ? '#eef2ef' : '#09110d';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? (info.light as string) : info.dark);
 }
 
 export function setThemePref(pref: ThemePref) {
@@ -31,82 +75,20 @@ export function setThemePref(pref: ThemePref) {
   applyTheme(pref);
 }
 
-/**
- * 2.6.0: accent colour, saved on the account (owner's choice of five). The server is the source of truth;
- * this device keeps a copy only so the splash and sign-in screen open in the right colour before /auth/me answers.
- * The colours themselves are CSS (`:root[data-accent=…]` in styles.css); racing green needs no attribute.
- * 2.8.0 (owner: "Racing Green Tonal"): five muted tonal pairs replace Lime/Sky/Violet/Pink/Lemon; server migration
- * 015 moved saved accents to their nearest pair (lime→green, sky→blue, violet/pink→mauve, lemon→coffee).
- */
-export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
-export type Accent = (typeof ACCENTS)[number];
-/** Labels for the picker (translated where shown); the swatch shows the pair: deep band colour and soft highlight. */
-export const ACCENT_INFO: Record<Accent, { label: string; band: string; soft: string }> = {
-  green: { label: 'Racing green', band: '#004225', soft: '#8fb59c' },
-  blue: { label: 'Midnight blue', band: '#1c3150', soft: '#9db4cf' },
-  mauve: { label: 'Mauve', band: '#4a2c45', soft: '#c9a7c0' },
-  slate: { label: 'Slate', band: '#2e3a40', soft: '#aab8bf' },
-  coffee: { label: 'Ahwa', band: '#3f2f22', soft: '#d2be9a' },
-};
-/** The picker's swatch: the deep colour with the soft one as its lower-right half. */
-export const accentSwatch = (a: Accent) => `linear-gradient(135deg, ${ACCENT_INFO[a].band} 0 55%, ${ACCENT_INFO[a].soft} 55% 100%)`;
-const ACCENT_KEY = 'sb-accent';
-export const isAccent = (v: unknown): v is Accent => typeof v === 'string' && (ACCENTS as readonly string[]).includes(v);
-
-export function applyAccent(accent?: string | null) {
-  let a: Accent = 'green';
-  if (isAccent(accent)) a = accent;
-  else if (accent === undefined) {
-    try {
-      const saved = localStorage.getItem(ACCENT_KEY);
-      if (isAccent(saved)) a = saved;
-    } catch {
-      /* storage blocked: racing green */
-    }
-  }
-  // Dark Aero has its own fixed palette: the account's accent is kept for when Racing Green comes back.
-  if (a === 'green' || look === 'dark-aero') document.documentElement.removeAttribute('data-accent');
-  else document.documentElement.setAttribute('data-accent', a);
-  try {
-    localStorage.setItem(ACCENT_KEY, a);
-  } catch {
-    /* still applies for this visit */
-  }
-}
-
-/**
- * 3.3.0: the theme, saved on the account like the accent. Racing Green is the default (its colours, accents, light
- * mode, icon and splash are unchanged). Dark Aero is a separate, fixed blue-teal palette with light glass surfaces
- * (`:root[data-look='dark-aero']` in styles.css); accents and light mode don't apply to it.
- */
-export const THEMES = ['racing-green', 'dark-aero'] as const;
-export type AppTheme = (typeof THEMES)[number];
-export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
-const LOOK_KEY = 'sb-look';
-function savedLook(): AppTheme {
-  try {
-    const v = localStorage.getItem(LOOK_KEY);
-    if (isAppTheme(v)) return v;
-  } catch {
-    /* storage blocked: Racing Green */
-  }
-  return 'racing-green';
-}
-let look: AppTheme = savedLook();
-export const currentLook = () => look;
-
-/** Applies the theme (undefined = this device's copy) and re-applies light/dark and the accent on top of it. */
+/** Applies the theme (undefined = this device's copy) and light/dark on top of it. */
 export function applyLook(theme?: string | null) {
   look = isAppTheme(theme) ? theme : theme === undefined ? savedLook() : 'racing-green';
-  if (look === 'dark-aero') document.documentElement.setAttribute('data-look', 'dark-aero');
-  else document.documentElement.removeAttribute('data-look');
+  const root = document.documentElement;
+  if (look === 'racing-green') root.removeAttribute('data-look');
+  else root.setAttribute('data-look', look);
+  root.removeAttribute('data-accent'); // 3.4.0: accents are gone
   try {
     localStorage.setItem(LOOK_KEY, look);
+    localStorage.removeItem('sb-accent');
   } catch {
     /* still applies for this visit */
   }
   applyTheme();
-  applyAccent();
 }
 
 /**

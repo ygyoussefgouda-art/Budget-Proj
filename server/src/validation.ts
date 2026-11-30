@@ -27,8 +27,14 @@ const name = (max: number) => z.string().trim().min(1, 'is required').max(max);
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'JOD'] as const;
 /** Accent colours (same list as the CHECK in migration 015 and `web/src/theme.ts`). 2.8.0: muted tonal pairs. */
 export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
-/** 3.3.0 themes (same list as the CHECK in migration 020 and `web/src/theme.ts`). Racing Green is the default. */
-export const THEMES = ['racing-green', 'dark-aero'] as const;
+/**
+ * Themes (same list as the CHECK in migration 021 and `web/src/theme.ts`). Racing Green is the default. 3.4.0: the
+ * accents became themes (blue -> Midnight Ink, mauve -> Velvet, slate -> Graphite, coffee -> Espresso); `accent` is
+ * still accepted from older app versions but no longer changes anything.
+ */
+export const THEMES = ['racing-green', 'dark-aero', 'midnight-ink', 'velvet', 'graphite', 'espresso'] as const;
+/** An old accent's theme (3.4.0), for migration 021 and old backups. */
+export const ACCENT_THEME: Record<string, (typeof THEMES)[number]> = { blue: 'midnight-ink', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
 
 /** Category icons and colours the app can draw (same lists as web/src/components/CategoryIcon.tsx). */
 export const CATEGORY_ICONS = [

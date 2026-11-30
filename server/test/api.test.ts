@@ -378,6 +378,19 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
   });
 
+  it('3.4.0: the accents are themes now (Midnight Ink, Velvet, Graphite, Espresso); old accents map to them', async () => {
+    for (const theme of ['midnight-ink', 'velvet', 'graphite', 'espresso']) {
+      expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
+    }
+    expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);
+    await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
+    const sql = readFileSync(new URL('../migrations/021_accent_themes.sql', import.meta.url), 'utf8');
+    for (const [from, to] of [['blue', 'midnight-ink'], ['mauve', 'velvet'], ['slate', 'graphite'], ['coffee', 'espresso']]) {
+      expect(sql).toMatch(new RegExp(`WHEN '${from}' THEN '${to}'`));
+    }
+    expect(sql).toMatch(/WHERE theme = 'racing-green'/); // someone already on Dark Aero keeps it
+  });
+
   it('migration 015 moved 2.6.0 accents to their nearest tonal pair', async () => {
     const sql = readFileSync(new URL('../migrations/015_accent_pairs.sql', import.meta.url), 'utf8');
     for (const [from, to] of [['sky', 'blue'], ['violet', 'mauve'], ['pink', 'mauve'], ['lemon', 'coffee']]) {

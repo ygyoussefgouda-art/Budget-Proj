@@ -312,14 +312,15 @@ export const AR: Record<string, string> = {
   'Light': 'فاتح',
   'System': 'تلقائي',
   "System follows your phone's light or dark setting. Saved on this device.": '«تلقائي» بيمشي على إعداد الفاتح أو الغامق في موبايلك. بيتحفظ على الجهاز ده.',
-  // 2.6.0: accent colour
-  'Accent colour': 'اللون الأساسي',
-  // 3.3.0: themes
+  // 3.3.0 / 3.4.0: themes (the accents became themes)
   'Theme': 'الثيم',
   'Racing Green': 'أخضر السباق',
   'Dark Aero': 'إيرو الغامق',
-  'Dark Aero has its own blue-teal colours and is always dark, so light mode and accent colours are off. Saved on your account.':
-    'إيرو الغامق ليه ألوانه الأزرق الفيروزي الخاصة وغامق على طول، فالوضع الفاتح واللون الأساسي مش شغالين معاه. بيتحفظ على حسابك.',
+  'Midnight Ink': 'حبر الليل',
+  'Velvet': 'قطيفة',
+  'Graphite': 'جرافيت',
+  'Espresso': 'إسبريسو',
+  'Dark Aero is always dark, so light mode is off. Saved on your account.': 'إيرو الغامق غامق على طول، فالوضع الفاتح مقفول. بيتحفظ على حسابك.',
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
   "At this pace you'll have about {amount} left on {date}.": 'بالمعدل ده هيفضل معاك حوالي {amount} يوم {date}.',
@@ -354,12 +355,6 @@ export const AR: Record<string, string> = {
   'Keep it to {perDay} a day and you finish with about {left}.': 'لو خليتها {perDay} في اليوم هتخلّص الشهر ومعاك حوالي {left}.',
   'Keep it to {perDay} a day and you finish about {short} short.': 'لو خليتها {perDay} في اليوم هتخلّص الشهر ناقصك حوالي {short}.',
   "Worked out from this month so far and your last 3 months, at your current pace. It's a projection, not a promise.": 'محسوب من الشهر ده لحد دلوقتي وآخر ٣ شهور، بالمعدل اللي ماشي بيه. ده توقّع، مش وعد.',
-  // 2.8.0: accent pairs (Racing Green Tonal)
-  'Racing green': 'أخضر غامق',
-  'Midnight blue': 'كحلي',
-  'Mauve': 'موف',
-  'Slate': 'رصاصي',
-  'Ahwa': 'قهوة',
   // 2.7.0: moments (save toast, goal reached, settled loans, month wrap-up, haptics)
   '{name} · {amount} added': '{name} · {amount} اتضافت',
   'Expense removed.': 'المصروف اتشال.',
@@ -1706,6 +1701,11 @@ export const AR: Record<string, string> = {
   // 3.3.0 What's new
   'A new theme, Dark Aero: deep blue-teal with light glass cards. Pick it in Settings → Theme.':
     'ثيم جديد، إيرو الغامق: أزرق فيروزي غامق مع كروت زجاج خفيفة. اختاره من الإعدادات ← الثيم.',
+  // 3.4.0 What's new
+  'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Graphite and Espresso.':
+    'الألوان الأساسية بقت ثيمات كاملة، كل واحد بألوانه وأسطحه: حبر الليل، قطيفة، جرافيت وإسبريسو.',
+  'Each one has a light and a dark version. Pick yours in Settings → Theme.': 'كل واحد ليه نسخة فاتحة ونسخة غامقة. اختار اللي يعجبك من الإعدادات ← الثيم.',
+  'If you used an accent colour, its theme is already on.': 'لو كنت مختار لون أساسي، الثيم بتاعه شغال خلاص.',
   'Racing Green stays the default, with its accent colours and light mode.': 'أخضر السباق فاضل الأساسي، بألوانه الأساسية والوضع الفاتح.',
   'Repeating bills in groups: set up rent, internet or a weekly cleaner once, every month or every week.':
     'فواتير بتتكرر في الجروبات: ظبّط الإيجار أو النت أو التنضيف الأسبوعي مرة واحدة، كل شهر أو كل أسبوع.',

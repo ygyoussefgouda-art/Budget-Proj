@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.0',
+    date: '2026-11-30',
+    items: [
+      'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Graphite and Espresso.',
+      'Each one has a light and a dark version. Pick yours in Settings → Theme.',
+      'If you used an accent colour, its theme is already on.',
+    ],
+  },
+  {
     version: '3.3.0',
     date: '2026-11-30',
     items: [

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Db } from './db.js';
 import { HttpError } from './http.js';
-import { ACCENTS, THEMES, CATEGORY_COLORS, CATEGORY_ICONS, CURRENCIES, isoDate, monthStr, tag, timeOfDay } from './validation.js';
+import { ACCENT_THEME, ACCENTS, THEMES, CATEGORY_COLORS, CATEGORY_ICONS, CURRENCIES, isoDate, monthStr, tag, timeOfDay } from './validation.js';
 
 /**
  * Backup format (version 2). Same table/column names as the original phone
@@ -190,8 +190,9 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     if (settings?.mergeRepeats !== undefined) await q.query('UPDATE users SET merge_repeats = $1 WHERE id = $2', [settings.mergeRepeats, userId]);
     // 2.6.0+: accent colour; older backups have none (the current one stays).
     if (settings?.accent) await q.query('UPDATE users SET accent = $1 WHERE id = $2', [settings.accent, userId]);
-    // 3.3.0+: theme; older backups have none (the current one stays).
-    if (settings?.theme) await q.query('UPDATE users SET theme = $1 WHERE id = $2', [settings.theme, userId]);
+    // 3.3.0+: theme; older backups have none (the current one stays). 3.4.0: an old backup's accent becomes its theme.
+    const theme = settings?.theme ?? (settings?.accent ? ACCENT_THEME[settings.accent] : undefined);
+    if (theme) await q.query('UPDATE users SET theme = $1 WHERE id = $2', [theme, userId]);
     for (const table of ['trash', 'recurring_rules', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
       await q.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
     }

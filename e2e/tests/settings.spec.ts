@@ -28,35 +28,42 @@ test.describe('settings, language and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   });
 
-  test('2.6.0/2.8.1: the accent pair changes the app at once and is saved on the account', async ({ page }) => {
+  test('3.4.0: a theme (Velvet, was the mauve accent) changes the app at once, has a light version, and is saved on the account', async ({ page }) => {
     await setUpBudget(page); // Home shows the coloured band once there is an income
     await tab(page, 'Home').click();
-    // 2.8.1: the band is British racing green by default
+    // The band is British racing green by default
     await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(0, 66, 37)');
     await tab(page, 'Settings').click();
-    const picker = page.getByRole('group', { name: 'Accent colour' });
-    await expect(picker.getByRole('button', { name: 'Racing green' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./);
+    const html = page.locator('html');
+    const picker = page.getByRole('group', { name: 'Theme' });
+    await expect(picker.getByRole('button')).toHaveCount(6);
+    await expect(picker.getByRole('button', { name: 'Racing Green' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0); // accents are gone
+    await expect(html).not.toHaveAttribute('data-look', /./);
 
-    await picker.getByRole('button', { name: 'Mauve' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-accent', 'mauve');
-    await expect(picker.getByRole('button', { name: 'Mauve' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(201, 167, 192)'); // the soft colour (dark theme)
+    await picker.getByRole('button', { name: 'Velvet' }).click();
+    await expect(html).toHaveAttribute('data-look', 'velvet');
+    await expect(picker.getByRole('button', { name: 'Velvet' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(209, 174, 200)'); // Velvet's dark accent
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#140c13');
 
     // It lives on the account, not only on this device: forget the device copy and it comes back
-    await page.evaluate(() => localStorage.removeItem('sb-accent'));
+    await page.evaluate(() => localStorage.removeItem('sb-look'));
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-accent', 'mauve');
+    await expect(html).toHaveAttribute('data-look', 'velvet');
 
-    // The band takes the pair's deep colour, in the light theme too
+    // Velvet has a light version: same band colour, its own light page
     await page.getByRole('tab', { name: 'Light' }).click();
-    await expect(page.getByRole('group', { name: 'Accent colour' })).toBeVisible();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f7f0f5');
     await tab(page, 'Home').click();
     await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(74, 44, 69)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 240, 245)');
 
     await tab(page, 'Settings').click();
-    await page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Racing green' }).click();
-    await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./);
+    await page.getByRole('tab', { name: 'Dark', exact: true }).click();
+    await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Racing Green' }).click();
+    await expect(html).not.toHaveAttribute('data-look', /./);
   });
 
   test('language selector is on the sign-in screen and defaults to the phone language', async ({ browser }) => {
@@ -120,7 +127,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 3.3.1');
+    await expect(footer).toContainText('Masrofy MK1 · Version 3.4.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

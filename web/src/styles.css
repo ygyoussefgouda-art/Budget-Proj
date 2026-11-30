@@ -1169,21 +1169,11 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
   .quick-action:active .qa-icon, .more-item:active, .income-line:active, .list-main:active,
   .card.clickable:active, .budget-row.clickable:active { transform: none; }
 }
-/* ───────────── 2.8.0 accent pairs (owner: "Racing Green Tonal" + a muted accent set; saved on the account) ─────────────
-   Each accent is a tonal pair: a deep colour for the band and filled buttons in the light theme, and a soft colour
-   for highlights and filled buttons in the dark theme. Racing green is the default and needs no attribute.
-   Pale text (#e8f0ea) on every deep colour and every soft colour on the dark cards are >= 4.5:1. */
-:root[data-accent='blue'] { --accent: #9db4cf; --accent-text: #9db4cf; --lime: #9db4cf; --on-accent: #0c1a2c; --band: #1c3150; }
-:root[data-accent='mauve'] { --accent: #c9a7c0; --accent-text: #c9a7c0; --lime: #c9a7c0; --on-accent: #2a1226; --band: #4a2c45; }
-:root[data-accent='slate'] { --accent: #aab8bf; --accent-text: #aab8bf; --lime: #aab8bf; --on-accent: #142026; --band: #2e3a40; }
-:root[data-accent='coffee'] { --accent: #d2be9a; --accent-text: #d2be9a; --lime: #d2be9a; --on-accent: #2a1e12; --band: #3f2f22; }
-:root[data-theme='light'][data-accent='blue'] { --accent: #1c3150; --accent-text: #1c3150; --on-accent: #e8eef6; --lime: #9db4cf; }
-:root[data-theme='light'][data-accent='mauve'] { --accent: #4a2c45; --accent-text: #4a2c45; --on-accent: #f4ecf2; --lime: #c9a7c0; }
-:root[data-theme='light'][data-accent='slate'] { --accent: #2e3a40; --accent-text: #2e3a40; --on-accent: #eef2f4; --lime: #aab8bf; }
-:root[data-theme='light'][data-accent='coffee'] { --accent: #3f2f22; --accent-text: #3f2f22; --on-accent: #f5efe5; --lime: #d2be9a; }
+/* 3.4.0: the accent pairs (2.8.0) became themes of their own; their colours are in the theme blocks at the end. */
 
-/* The picker: five round swatches with their names, 44px+ targets, a check on the chosen one */
+/* The theme picker (was the accent picker): round swatches with their names, 44px+ targets, a check on the chosen one */
 .accent-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.theme-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; } /* six themes: two rows of three, room for the names */
 .accent-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; padding: 8px 4px; border: 0;
   border-radius: 16px; background: none; color: var(--text2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
   transition: transform var(--d-fast) var(--ease-out), background-color var(--d-base) var(--ease-out); }
@@ -1371,7 +1361,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 
 /* ==========================================================================
    3.3.0: Dark Aero, a separate theme next to Racing Green (owner). Its own fixed palette on deep blue-teal #0a1418.
-   Accents and light mode don't apply (theme.ts keeps data-theme="dark" and drops data-accent while it's on).
+   Light mode doesn't apply (theme.ts keeps data-theme="dark" while it's on).
    Colours and surfaces only: layout, type, spacing and motion are Racing Green's.
    3.3.1 (owner: "it just looks grey", then "I want it Windows Vista glassy"): Aero glass.
    - A fixed backdrop behind everything: one glow at the top and two faint, still diagonal light streaks, so the
@@ -1501,4 +1491,251 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   :root[data-look='dark-aero'] .card, :root[data-look='dark-aero'] .list, :root[data-look='dark-aero'] .sheet, :root[data-look='dark-aero'] .month-bar,
   :root[data-look='dark-aero'] .page-header .ph-side.right .icon-btn,
   :root[data-look='dark-aero'] .dialog, :root[data-look='dark-aero'] .bottom-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ==========================================================================
+   3.4.0 (owner: "remove accent colours and make them all stand-alone themes like Dark Aero, with different and
+   unique names"; names: the Material set; each with light and dark versions). The four accents became themes, each
+   with its own palette and surface style. Colours and surfaces only: layout, type, spacing and motion are shared.
+   Generated from one palette table with a contrast check: every text token is >= 4.5:1 on --bg, --card, --card2 and
+   the lightest point of the card surface, in both modes (worst 4.72:1, Graphite light amber on card2).
+   ========================================================================== */
+/* Shared hooks: cards and lists take the theme's surface, edge and shadow; the active segment its own colour */
+:root[data-look='midnight-ink'] .card, :root[data-look='velvet'] .card, :root[data-look='graphite'] .card, :root[data-look='espresso'] .card,
+:root[data-look='midnight-ink'] .list, :root[data-look='velvet'] .list, :root[data-look='graphite'] .list, :root[data-look='espresso'] .list {
+  border-color: var(--surface-edge); box-shadow: var(--surface-shadow);
+}
+:root[data-look='midnight-ink'] .segmented button.active, :root[data-look='velvet'] .segmented button.active,
+:root[data-look='graphite'] .segmented button.active, :root[data-look='espresso'] .segmented button.active { background: var(--seg-active); }
+
+/* Midnight Ink (was the blue accent): ink on paper. Cards carry an ink rule on their top edge, like a letterhead. */
+:root[data-look='midnight-ink'] {
+  --bg: #0a0f1c;
+  --card: #111a2e;
+  --card2: #18233b;
+  --line: #26355a;
+  --divider: #1c2742;
+  --press: #0c1222;
+  --hover: #162038;
+  --handle: #33456e;
+  --nav-bg: rgba(10, 15, 28, 0.96);
+  --toast-bg: #18233b;
+  --accent: #8fb3ea;
+  --accent-text: #9cbcf0;
+  --on-accent: #0a1630;
+  --lime: #9cbcf0;
+  --band: #1c3150;
+  --on-band: #e8eef6;
+  --on-band-2: #b3c3db;
+  --text: #eef2f9;
+  --text2: #c3cde0;
+  --mute: #929fb8;
+  --mark-track: #26355a;
+  --seg-active: #24324f;
+  color-scheme: dark;
+  --glass: linear-gradient(180deg, #16213a 0%, #111a2e 60%);
+  --surface-edge: #26355a;
+  --surface-shadow: inset 0 2px 0 rgba(156, 188, 240, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+:root[data-look='midnight-ink'][data-theme='light'] {
+  --bg: #f1f4f9;
+  --card: #ffffff;
+  --card2: #e3e9f3;
+  --line: #d0d8e6;
+  --divider: #e1e7f0;
+  --press: #e8edf5;
+  --hover: #e3e9f3;
+  --handle: #bcc6d8;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --toast-bg: #101a2e;
+  --accent: #1c3150;
+  --accent-text: #1c3a66;
+  --on-accent: #e8eef6;
+  --lime: #9cbcf0;
+  --band: #1c3150;
+  --on-band: #e8eef6;
+  --on-band-2: #b3c3db;
+  --text: #0d1526;
+  --text2: #2d3a52;
+  --mute: #4d5a72;
+  --mark-track: #cbd3e2;
+  --seg-active: #ffffff;
+  color-scheme: light;
+  --glass: #ffffff;
+  --surface-edge: #d0d8e6;
+  --surface-shadow: inset 0 2px 0 #1c3150, 0 1px 2px rgba(13, 21, 38, 0.06), 0 6px 18px rgba(13, 21, 38, 0.06);
+}
+
+/* Velvet (was mauve): satin. A soft diagonal sheen, no hard borders, a plush shadow. */
+:root[data-look='velvet'] {
+  --bg: #140c13;
+  --card: #1e131d;
+  --card2: #291a28;
+  --line: #3c2839;
+  --divider: #2a1b29;
+  --press: #170e16;
+  --hover: #241723;
+  --handle: #4c3449;
+  --nav-bg: rgba(20, 12, 19, 0.96);
+  --toast-bg: #291a28;
+  --accent: #d1aec8;
+  --accent-text: #dab9d1;
+  --on-accent: #2a1226;
+  --lime: #dab9d1;
+  --band: #4a2c45;
+  --on-band: #f6eef4;
+  --on-band-2: #d9c3d3;
+  --text: #f6eff4;
+  --text2: #d7c7d2;
+  --mute: #a993a3;
+  --mark-track: #3c2839;
+  --seg-active: #36233a;
+  color-scheme: dark;
+  --glass: linear-gradient(150deg, #271826 0%, #1e131d 55%);
+  --surface-edge: transparent;
+  --surface-shadow: inset 0 1px 0 rgba(255, 220, 245, 0.07), 0 10px 30px rgba(0, 0, 0, 0.42);
+}
+:root[data-look='velvet'][data-theme='light'] {
+  --bg: #f7f0f5;
+  --card: #ffffff;
+  --card2: #efe3ec;
+  --line: #e0d0db;
+  --divider: #ede2ea;
+  --press: #f1e7ee;
+  --hover: #efe3ec;
+  --handle: #d1bdcb;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --toast-bg: #22121f;
+  --accent: #4a2c45;
+  --accent-text: #5a3354;
+  --on-accent: #f6eef4;
+  --lime: #dab9d1;
+  --band: #4a2c45;
+  --on-band: #f6eef4;
+  --on-band-2: #d9c3d3;
+  --text: #1e1019;
+  --text2: #3f2c3a;
+  --mute: #5f4c5a;
+  --mark-track: #e0d0db;
+  --seg-active: #ffffff;
+  color-scheme: light;
+  --glass: linear-gradient(150deg, #ffffff 0%, #fbf6f9 60%);
+  --surface-edge: transparent;
+  --surface-shadow: 0 1px 2px rgba(74, 44, 69, 0.08), 0 10px 26px rgba(74, 44, 69, 0.1);
+}
+
+/* Graphite (was slate): brushed metal. Fine vertical grain, a bevelled edge (light top, dark bottom). */
+:root[data-look='graphite'] {
+  --bg: #0e1113;
+  --card: #171b1e;
+  --card2: #1f2428;
+  --line: #30373c;
+  --divider: #22282c;
+  --press: #111416;
+  --hover: #1c2124;
+  --handle: #3d464c;
+  --nav-bg: rgba(14, 17, 19, 0.96);
+  --toast-bg: #1f2428;
+  --accent: #b0bec5;
+  --accent-text: #bac8cf;
+  --on-accent: #142026;
+  --lime: #bac8cf;
+  --band: #2e3a40;
+  --on-band: #eef2f4;
+  --on-band-2: #c2ced4;
+  --text: #eef1f3;
+  --text2: #c6ced3;
+  --mute: #96a2a9;
+  --mark-track: #30373c;
+  --seg-active: #2a3136;
+  color-scheme: dark;
+  --glass: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, rgba(255, 255, 255, 0) 1px 4px), linear-gradient(180deg, #1d2226 0%, #171b1e 100%);
+  --surface-edge: #30373c;
+  --surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+:root[data-look='graphite'][data-theme='light'] {
+  --bg: #eef0f2;
+  --card: #ffffff;
+  --card2: #e2e6e9;
+  --line: #cfd5d9;
+  --divider: #e2e6e9;
+  --press: #e7eaec;
+  --hover: #e2e6e9;
+  --handle: #bcc3c8;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --toast-bg: #14191c;
+  --accent: #2e3a40;
+  --accent-text: #2e3a40;
+  --on-accent: #eef2f4;
+  --lime: #bac8cf;
+  --band: #2e3a40;
+  --on-band: #eef2f4;
+  --on-band-2: #c2ced4;
+  --text: #111619;
+  --text2: #2f383d;
+  --mute: #50595f;
+  --mark-track: #cfd5d9;
+  --seg-active: #ffffff;
+  color-scheme: light;
+  --glass: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.014) 0 1px, rgba(0, 0, 0, 0) 1px 4px), linear-gradient(180deg, #ffffff 0%, #f4f6f7 100%);
+  --surface-edge: #cfd5d9;
+  --surface-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.07), 0 1px 3px rgba(17, 22, 25, 0.1);
+}
+
+/* Espresso (was coffee): crema and copper. A warm crema glow at the top of each card, copper hairline borders. */
+:root[data-look='espresso'] {
+  --bg: #120d09;
+  --card: #1c1510;
+  --card2: #271e17;
+  --line: #3b2e23;
+  --divider: #281f18;
+  --press: #150f0b;
+  --hover: #221a14;
+  --handle: #4b3b2e;
+  --nav-bg: rgba(18, 13, 9, 0.96);
+  --toast-bg: #271e17;
+  --accent: #d8c29c;
+  --accent-text: #e0cba7;
+  --on-accent: #2a1e12;
+  --lime: #e0cba7;
+  --band: #3f2f22;
+  --on-band: #f6efe5;
+  --on-band-2: #dccbb2;
+  --text: #f7f1e9;
+  --text2: #d9cdbe;
+  --mute: #a99a8b;
+  --mark-track: #3b2e23;
+  --seg-active: #33271e;
+  color-scheme: dark;
+  --glass: radial-gradient(130% 70% at 50% 0%, rgba(216, 170, 110, 0.1), rgba(216, 170, 110, 0) 65%), #1c1510;
+  --surface-edge: rgba(201, 138, 90, 0.4);
+  --surface-shadow: inset 0 1px 0 rgba(255, 225, 185, 0.07), 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+:root[data-look='espresso'][data-theme='light'] {
+  --bg: #f6f1ea;
+  --card: #fffdf9;
+  --card2: #eee5d8;
+  --line: #ddd0bf;
+  --divider: #ebe2d6;
+  --press: #f0e8dd;
+  --hover: #eee5d8;
+  --handle: #cdbda9;
+  --nav-bg: rgba(255, 253, 249, 0.96);
+  --toast-bg: #1f160e;
+  --accent: #3f2f22;
+  --accent-text: #4e3826;
+  --on-accent: #f6efe5;
+  --lime: #e0cba7;
+  --band: #3f2f22;
+  --on-band: #f6efe5;
+  --on-band-2: #dccbb2;
+  --text: #1e150d;
+  --text2: #41332a;
+  --mute: #5f5045;
+  --mark-track: #ddd0bf;
+  --seg-active: #fffdf9;
+  color-scheme: light;
+  --glass: radial-gradient(130% 70% at 50% 0%, rgba(210, 165, 105, 0.12), rgba(210, 165, 105, 0) 65%), #fffdf9;
+  --surface-edge: rgba(160, 100, 55, 0.35);
+  --surface-shadow: 0 1px 2px rgba(63, 47, 34, 0.08), 0 6px 18px rgba(63, 47, 34, 0.07);
 }

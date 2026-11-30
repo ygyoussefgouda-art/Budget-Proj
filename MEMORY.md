@@ -157,6 +157,11 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - E2E gotcha: data written through the API behind the app's back isn't shown after `page.reload()` for 30 s (the
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
+## Themes replace accents (3.4.0, owner 2026-11-30)
+- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Six themes: Racing Green (default), Dark Aero (always dark), Midnight Ink, Velvet, Graphite, Espresso. Each new theme has its own palette **and** surface style (ink rule / satin / brushed metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
+- All saved on the account (`users.theme`, CHECK in migration 021). `users.accent` stays in the table (append-only migrations) but means nothing; old app versions may still send it.
+- New theme palettes live in one generated block at the end of `styles.css`; keep every text token ≥ 4.5:1 on bg, card, card2 and the lightest card surface in both modes when changing them.
+
 ## Dark Aero theme (3.3.0, owner's brief 2026-11-30)
 - **A separate theme, not an accent and not a dark mode of Racing Green.** Racing Green stays the default and is untouched (colours, five accents, light mode, icon, splash, meta theme-color). Don't fold Dark Aero into the accent list or the light/dark switch.
 - Saved on the account (`users.theme`, migration 020, values `racing-green` | `dark-aero`), same path as the accent; this device keeps a copy (`sb-look`) only so the first paint is right before `/auth/me` answers.
