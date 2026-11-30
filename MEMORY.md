@@ -157,6 +157,12 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - E2E gotcha: data written through the API behind the app's back isn't shown after `page.reload()` for 30 s (the
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
+## Home-screen widgets (3.1.0, owner chose the set 2026-11-30)
+- Four widgets, one data path: the web app computes everything (`widgetText` in `web/src/widget.ts`) and sends already-translated text via `BudgetNative.updateWidget`; `BudgetWidget.save` stores it and redraws all four providers. **Snapshot, not fetch**: widgets never call the API and hold no token; numbers are as fresh as the last time the app was open. A server-fetching widget would need a separate read-only widget token: not built on purpose.
+- Privacy rule: no amounts (nor %/status) on any widget while App lock is on, when signed out, or when Settings → App lock → "Show amounts on home-screen widgets" is off (localStorage `bm-widget-amounts:<uid>`, this phone only). The Quick add 1×1 never shows money.
+- Colours follow the app's dark tokens (`--accent` #8FB59C ok, `--amber` warn = forecast heading over, `--red` over). The 2×2 ring is three ProgressBars (one per colour) because RemoteViews can't recolour one before Android 12.
+- The web build is remote (masrofy.online), so the new fields reach a 3.0.0 APK too; it just ignores them. The new widgets need the 3.1.0 APK.
+
 ## Racing Green Tonal (2026-11-29, owner's choice; replaces Night + Lime)
 - **Why:** Night + Lime looked like inDrive's brand (acid lime on black) and didn't fit Masrofy. The owner looked at 15 schemes in three rounds, found the brighter ones "too bright", and chose **Racing Green Tonal**: one green in several depths.
 - Tokens (`styles.css` top): band `--band` #004225 (British racing green) with `--on-band` #E8F0EA / `--on-band-2` #B9CCBF; the only highlight is sage #8FB59C (`--accent`/`--accent-text` in dark, `--lime` everywhere = the soft colour); dark page #09110D, cards #121C17; light page #EEF2EF, light buttons racing green with pale labels. Over budget on the band is #FF9C8F. Red and amber keep their meanings.

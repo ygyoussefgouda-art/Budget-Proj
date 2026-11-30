@@ -31,11 +31,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- budgetme://add-expense: the "Add expense" home-screen shortcut opens Quick add. -->
+            <!-- budgetme://add-expense: the "Add expense" home-screen shortcut opens Quick add.
+                 budgetme://budget (3.1.0): the "This month" widget opens the Budget tab. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="budgetme" android:host="add-expense" />
+                <data android:scheme="budgetme" android:host="budget" />
             </intent-filter>
 
             <!-- 3.0.0: Share → Masrofy for one picture (e.g. an InstaPay transfer screenshot), attached to a loan request. -->
@@ -54,6 +56,26 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/budget_widget_info" />
+        </receiver>
+
+        <!-- 3.1.0 widgets: 1×1 Quick add, 1×1 Left today, 2×2 This month (same data as BudgetWidget). -->
+        <receiver android:name=".QuickAddWidget" android:exported="false" android:label="@string/widget_quick_add_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_add_info" />
+        </receiver>
+        <receiver android:name=".LeftTodayWidget" android:exported="false" android:label="@string/widget_left_today_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_left_today_info" />
+        </receiver>
+        <receiver android:name=".MonthWidget" android:exported="false" android:label="@string/widget_month_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_month_info" />
         </receiver>
 
         <!-- Shares only: camera photos (Camera plugin) and downloaded updates in cache/updates/. -->

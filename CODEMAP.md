@@ -101,7 +101,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `styles.css` | All styles, CSS variables for themes |
 | `native.ts` | `isNative()`, `BudgetNative` + Capacitor plugins by name (camera, notifications, haptics, app, filesystem, share), `haptic`, `saveFile`, `nativeReceiptPhoto` |
 | `notify.ts` | Local notifications: budget 80/100%, recurring due, daily reminder, 2-weekly money check, month-end summary (pure parts unit-tested) |
-| `widget.ts` | Android home-screen widget text (`widgetText`, no amounts while App lock is on) |
+| `widget.ts` | Android home-screen widget text for all four widgets (`widgetText`, no amounts while App lock is on or the Settings switch is off; `useWidgetAmounts`) |
 | `update.ts` | Android update check (6 h), `updateNeed` (optional / required), download + install flow (unit-tested) |
 
 `pages/`: `Dashboard`, `Budget`, `Expenses` (largest), `Loans`, `Savings` (+ GoalDetail), `Reports`, `Settings`, `Admin`, `Login`, `More` (2.0.0: the More tab, links to Savings, Loans, Reports, Settings).
@@ -131,7 +131,8 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `www/` | Offline/"can't reach server" fallback page |
 | `android/` | Generated Android project; `AndroidManifest.xml` permissions, FileProvider, shortcut |
 | `android/app/src/main/java/com/budgetme/app/BudgetNativePlugin.java` | Self-update, fingerprint unlock, open app settings, widget text |
-| `android/app/src/main/java/com/budgetme/app/BudgetWidget.java` | Home-screen widget ("Left today" + Add expense); layout `res/layout/budget_widget.xml` |
+| `android/app/src/main/java/com/budgetme/app/BudgetWidget.java` | Home-screen widget ("Left today" + Add expense, 3×1); also stores the widget text and redraws every widget; layout `res/layout/budget_widget.xml` |
+| `android/app/src/main/java/com/budgetme/app/{QuickAddWidget,LeftTodayWidget,MonthWidget}.java` | 3.1.0 widgets: 1×1 Quick add, 1×1 Left today, 2×2 This month (ring); layouts `res/layout/widget_*.xml`, info `res/xml/widget_*_info.xml`, rings `res/drawable/widget_ring_*.xml` |
 | `android/app/src/main/res/xml/` | `shortcuts.xml` (Add expense), `file_paths.xml` (FileProvider), `data_extraction_rules.xml` (no backups) |
 | `www/` | Fallback page when the server can't be reached (EN + AR) |
 | `scripts/release.sh` | Build, sign, checksum, upload APK + `latest.json` |

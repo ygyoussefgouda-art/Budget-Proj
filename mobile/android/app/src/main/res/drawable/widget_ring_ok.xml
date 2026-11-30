@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.1.0 "This month" widget ring (on track). A determinate ProgressBar: the progress layer's level is the share used. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="ring" android:innerRadiusRatio="2.7" android:thicknessRatio="10" android:useLevel="false">
+            <solid android:color="#24322B" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <rotate android:fromDegrees="270" android:toDegrees="270" android:pivotX="50%" android:pivotY="50%">
+            <shape android:shape="ring" android:innerRadiusRatio="2.7" android:thicknessRatio="10" android:useLevel="true">
+                <solid android:color="#8FB59C" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>

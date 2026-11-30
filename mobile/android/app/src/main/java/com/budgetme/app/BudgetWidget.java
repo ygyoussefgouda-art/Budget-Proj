@@ -7,35 +7,49 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.net.Uri;
 import android.view.View;
 import android.widget.RemoteViews;
+import java.util.Map;
 
 /**
- * Home-screen widget: "Left today" (or "Over budget") and a + button for Quick add.
+ * Home-screen widget: "Left today" (or "Over budget") and a + button for Quick add (3×1).
+ * Also holds what every Masrofy widget shows (3.1.0: QuickAddWidget, LeftTodayWidget, MonthWidget).
  * The web app sends the text (already translated and formatted) through BudgetNativePlugin.updateWidget;
- * it never holds amounts while App lock is on or after signing out. Kept in private app storage
- * (not in backups: allowBackup=false), so it survives a restart.
+ * it never holds amounts while App lock is on, with "Show amounts on widgets" off, or after signing out.
+ * Kept in private app storage (not in backups: allowBackup=false), so it survives a restart.
  */
 public class BudgetWidget extends AppWidgetProvider {
     static final String PREFS = "budget_widget";
+
+    /** Text fields the web app may send, with their longest allowed length. */
+    static final String[][] FIELDS = {
+        {"title", "40"}, {"value", "40"}, {"sub", "80"}, {"add", "40"},
+        {"short", "24"}, {"shortLabel", "24"}, {"tone", "8"},
+        {"mTitle", "40"}, {"mDays", "40"}, {"mPctText", "8"}, {"mUsed", "80"}, {"mStatus", "80"},
+    };
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
         for (int id : ids) draw(ctx, mgr, id);
     }
 
-    /** Stores the text and redraws every widget on the home screen. */
-    static void save(Context ctx, String title, String value, String sub, String add) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString("title", cap(title, 40))
-            .putString("value", cap(value, 40))
-            .putString("sub", cap(sub, 80))
-            .putString("add", cap(add, 40))
-            .apply();
+    /** Stores the text and redraws every Masrofy widget on the home screen. */
+    static void save(Context ctx, Map<String, String> text, int pct) {
+        SharedPreferences.Editor e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        for (String[] f : FIELDS) e.putString(f[0], cap(text.get(f[0]), Integer.parseInt(f[1])));
+        e.putInt("mPct", Math.max(-1, Math.min(100, pct)));
+        e.apply();
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
         for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, BudgetWidget.class))) draw(ctx, mgr, id);
+        for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, QuickAddWidget.class))) QuickAddWidget.draw(ctx, mgr, id);
+        for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, LeftTodayWidget.class))) LeftTodayWidget.draw(ctx, mgr, id);
+        for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, MonthWidget.class))) MonthWidget.draw(ctx, mgr, id);
+    }
+
+    static SharedPreferences prefs(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
     private static String cap(String s, int max) {
@@ -43,8 +57,30 @@ public class BudgetWidget extends AppWidgetProvider {
         return s.length() > max ? s.substring(0, max) : s;
     }
 
+    /** Colour for a number: on track, heading over, over budget (the app's dark-theme colours). */
+    static int toneColor(String tone) {
+        if ("over".equals(tone)) return Color.parseColor("#F2877A");
+        if ("warn".equals(tone)) return Color.parseColor("#EDB453");
+        return Color.parseColor("#EEF3EF");
+    }
+
+    static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+
+    /** Opens the app as it was. */
+    static PendingIntent openApp(Context ctx) {
+        Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(ctx, 0, open, FLAGS);
+    }
+
+    /** Opens a budgetme:// link inside the app (add-expense = Quick add, budget = the Budget tab). */
+    static PendingIntent openLink(Context ctx, String link, int requestCode) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link), ctx, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(ctx, requestCode, i, FLAGS);
+    }
+
     private static void draw(Context ctx, AppWidgetManager mgr, int id) {
-        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences p = prefs(ctx);
         String value = p.getString("value", "");
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.budget_widget);
         v.setTextViewText(R.id.widget_title, p.getString("title", "Masrofy"));
@@ -53,14 +89,9 @@ public class BudgetWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.widget_sub, p.getString("sub", ctx.getString(R.string.widget_open)));
         String add = p.getString("add", ctx.getString(R.string.shortcut_add_expense));
         v.setContentDescription(R.id.widget_add, add);
-
-        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(ctx, 0, open, flags));
+        v.setOnClickPendingIntent(R.id.widget_root, openApp(ctx));
         // Same link as the "Add expense" home-screen shortcut: opens Quick add.
-        Intent quickAdd = new Intent(Intent.ACTION_VIEW, Uri.parse("budgetme://add-expense"), ctx, MainActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        v.setOnClickPendingIntent(R.id.widget_add, PendingIntent.getActivity(ctx, 1, quickAdd, flags));
+        v.setOnClickPendingIntent(R.id.widget_add, openLink(ctx, "budgetme://add-expense", 1));
         mgr.updateAppWidget(id, v);
     }
 }

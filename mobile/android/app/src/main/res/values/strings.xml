@@ -8,4 +8,12 @@
     <string name="widget_description">How much you can spend today, and a button to add an expense.</string>
     <string name="widget_open">Open Masrofy</string>
     <string name="share_label">Masrofy loan screenshot</string>
+    <!-- 3.1.0 widgets: names in the widget picker, descriptions, and the 1×1 Quick add label -->
+    <string name="widget_quick_add_label">Quick add</string>
+    <string name="widget_quick_add_description">One tap to add an expense.</string>
+    <string name="widget_add_short">Add</string>
+    <string name="widget_left_today_label">Left today</string>
+    <string name="widget_left_today_description">How much you can spend today.</string>
+    <string name="widget_month_label">This month</string>
+    <string name="widget_month_description">How much of this month\'s money is used, and how many days are left.</string>
 </resources>

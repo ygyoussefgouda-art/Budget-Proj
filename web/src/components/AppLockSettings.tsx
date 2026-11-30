@@ -1,9 +1,10 @@
-import { Fingerprint, Lock } from 'lucide-react';
+import { Fingerprint, LayoutGrid, Lock } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../i18n';
 import { BudgetNative, isNative } from '../native';
 import { bioEnabled, makeLock, PIN_RE, pinMatches, readLock, removeLock, saveLock, setBio, type LockConfig } from '../pin';
 import { useApp } from '../state';
+import { setWidgetAmounts, useWidgetAmounts, widgetPrefChanged } from '../widget';
 import { Sheet, useOverlay } from './Overlays';
 import { Card, Field, FormError, SaveButton, SectionTitle } from './ui';
 
@@ -57,6 +58,8 @@ export default function AppLockSettings() {
         </div>
       )}
 
+      <WidgetAmountsToggle locked={!!cfg} />
+
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet === 'off' ? t('Turn off app lock') : sheet === 'change' ? t('Change PIN') : t('Set a PIN')}>
         {sheet && (
           <PinForm
@@ -64,6 +67,7 @@ export default function AppLockSettings() {
             current={cfg}
             onDone={(next, message) => {
               setCfg(next);
+              widgetPrefChanged(); // the widgets hide (or show again) their amounts at once
               setSheet(null);
               toast(message);
             }}
@@ -105,6 +109,25 @@ export function BiometricToggle() {
       ) : (
         <input id="bio-toggle" type="checkbox" className="switch" checked={on} onChange={(e) => void toggle(e.target.checked)} />
       )}
+    </div>
+  );
+}
+
+/** 3.1.0, Android app: home-screen widgets show amounts, or only "Open Masrofy" (always so with App lock on). */
+function WidgetAmountsToggle({ locked }: { locked: boolean }) {
+  const { user } = useApp();
+  const on = useWidgetAmounts(user.id);
+  if (!isNative()) return null;
+  return (
+    <div className="stack" style={{ marginTop: 12 }}>
+      <div className="toggle-row">
+        <label className="row gap grow" htmlFor="widget-amounts">
+          <LayoutGrid size={18} aria-hidden="true" />
+          <span className="small">{t('Show amounts on home-screen widgets')}</span>
+        </label>
+        <input id="widget-amounts" type="checkbox" className="switch" checked={on} disabled={locked} onChange={(e) => setWidgetAmounts(user.id, e.target.checked)} />
+      </div>
+      {locked && <p className="tiny mute">{t('With app lock on, widgets never show amounts.')}</p>}
     </div>
   );
 }

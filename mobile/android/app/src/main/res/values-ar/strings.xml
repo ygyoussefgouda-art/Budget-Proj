@@ -7,4 +7,11 @@
     <string name="widget_description">تقدر تصرف كام النهارده، وزرار تضيف بيه مصروف.</string>
     <string name="widget_open">افتح مصروفي</string>
     <string name="share_label">سكرين شوت سلفة في مصروفي</string>
+    <string name="widget_quick_add_label">إضافة سريعة</string>
+    <string name="widget_quick_add_description">دوسة واحدة وتضيف مصروف.</string>
+    <string name="widget_add_short">ضيف</string>
+    <string name="widget_left_today_label">فاضل النهارده</string>
+    <string name="widget_left_today_description">تقدر تصرف كام النهارده.</string>
+    <string name="widget_month_label">الشهر ده</string>
+    <string name="widget_month_description">صرفت قد إيه من فلوس الشهر، وباقي كام يوم.</string>
 </resources>

@@ -103,13 +103,10 @@ public class BudgetNativePlugin extends Plugin {
     /** New text for the widget (sent by the web app, already translated; no amounts while App lock is on). */
     @PluginMethod
     public void updateWidget(PluginCall call) {
-        BudgetWidget.save(
-            getContext(),
-            call.getString("title", "Masrofy"),
-            call.getString("value", ""),
-            call.getString("sub", ""),
-            call.getString("add", "")
-        );
+        java.util.Map<String, String> text = new java.util.HashMap<>();
+        for (String[] f : BudgetWidget.FIELDS) text.put(f[0], call.getString(f[0], ""));
+        if (text.get("title").isEmpty()) text.put("title", "Masrofy");
+        BudgetWidget.save(getContext(), text, call.getInt("mPct", -1));
         call.resolve();
     }
 

@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.1.0',
+    date: '2026-11-30',
+    items: [
+      'Home-screen widgets (Android app): Quick add, Left today, and This month with a ring for how much of the month is used.',
+      'Long-press your home screen, tap Widgets, and find Masrofy.',
+      'Widgets never show amounts while App lock is on. To hide them anyway, use Settings → App lock.',
+    ],
+  },
+  {
     version: '3.0.0',
     date: '2026-11-29',
     items: [

@@ -3,7 +3,7 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (3.0.0) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
+**Current version:** Masrofy MK1 (3.1.0) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
 
 ## Phase 0: Hand-off setup
 - [-] Clone repo, branch `phase-0-handoff`: worked on `main` in the existing checkout; the owner commits/pushes only when they say so (see `MEMORY.md`)
@@ -90,6 +90,7 @@ Phase 1 test results: see the Log below.
 - [ ] `LICENSE`: owner's choice (none = all rights reserved)
 - [~] Dependency majors: done in 0.6.6: React Router 7 (two moderate advisories), Vite 8 + plugin-react 6, Vitest 5 (server + web), Playwright 1.65 (`npm audit`: 0 vulnerabilities in server, web, mobile, e2e). Still as Dependabot PRs, one at a time with green CI: React 19, TypeScript 7, Express 5, express-rate-limit 8, Node 26 image, upload-artifact 7
 ## Log
+- 2026-11-30: **3.1.0 Home-screen widgets** (owner picked the set): three new Android widgets next to the 3×1 "Left today + Add": **1×1 Quick add** (opens the Add expense form, no amounts), **1×1 Left today** (today's amount in whole units, amber when the forecast says the month is heading over, red when over budget) and **2×2 This month** (ring with the share of the month's income used, days left, "x of y", On track / Heading over / Over budget; tap opens Budget via `budgetme://budget`). Same snapshot path as before: the web app sends translated text through `BudgetNative.updateWidget` (now more fields, `widget.ts`), the APK stores it in private prefs and redraws every widget; nothing runs on a timer and the widgets never call the server. No amounts while App lock is on, signed out, or with the new Settings → App lock → **Show amounts on home-screen widgets** switch off (Android app only). Turning App lock on/off redraws the widgets at once. Unit tests in `notify.test.ts`, E2E `v310.spec.ts` (What's new + the switch stays hidden in a browser). Needs a new APK (versionCode 11).
 - 2026-11-22: Invite code removed (owner's request): sign-up form, Admin page, server, env, docs; migration 011. Deployed as `masrofy` on the owner's VPS (https://masrofy.online); Android 1.2.1 built locally and published there.
 - 2026-11-21: Review of alpha 0.5.6 done; hand-off files written; gaps re-prioritised for a personal sideloaded Android app.
 - 2026-11-21: Phase 0 + Phase 1 done → alpha 0.6.0 (committed `e83525e`, CI green).

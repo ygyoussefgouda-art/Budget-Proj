@@ -48,6 +48,8 @@ export function NativeLayer() {
       }),
       App.addListener('appUrlOpen', ({ url }) => {
         if (url.startsWith('budgetme://add-expense')) nav('/?add=expense');
+        // 3.1.0: the "This month" widget opens the Budget tab.
+        else if (url.startsWith('budgetme://budget')) nav('/budget');
       }),
       App.addListener('resume', () => {
         void continueAfterPermission();

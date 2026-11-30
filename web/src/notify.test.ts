@@ -84,17 +84,43 @@ describe('reminders (local notifications)', () => {
     const early = new Date(2026, 10, 5, 12, 0);
     expect(fortnightNote(x, early)!.body).not.toMatch(/EGP/);
     expect(monthEndNote(x, early)!.body).not.toMatch(/EGP/);
-    const w = widgetText({ perDay: 2000, days: 10, left: 20000, fmt }, true);
+    const w = widgetText({ perDay: 2000, days: 10, left: 20000, income: 50000, projectedLeft: -100, fmt }, true);
     expect(w.value).toBe('');
-    expect(JSON.stringify(w)).not.toMatch(/EGP/);
+    expect(w).toMatchObject({ short: '', tone: 'none', mPct: -1, mPctText: '', mUsed: '', mDays: '10 days left' });
+    // No hint of the month's state either (not even "Heading over").
+    expect(w.mStatus).toBe('Open Masrofy to see your month.');
+    expect(JSON.stringify(w)).not.toMatch(/EGP|%/);
   });
 
   it('the widget: left today, or over budget, or nothing when signed out', () => {
     const fmt = (m: number) => `${m / 100} EGP`;
-    expect(widgetText({ perDay: 2000, days: 10, left: 20000, fmt }, false)).toEqual({ title: 'Left today', value: '20 EGP', sub: '200 EGP left · 10 days to go', add: 'Add expense' });
-    expect(widgetText({ perDay: 2000, days: 1, left: 2000, fmt }, false).sub).toBe('20 EGP left · last day');
-    expect(widgetText({ perDay: -100, days: 3, left: -300, fmt }, false)).toMatchObject({ title: 'Over budget', value: '3 EGP' });
-    expect(widgetText(null, false)).toMatchObject({ title: 'Masrofy', value: '' });
+    const base = { income: 50000, projectedLeft: null, fmt };
+    expect(widgetText({ perDay: 2000, days: 10, left: 20000, ...base }, false)).toEqual({
+      title: 'Left today',
+      value: '20 EGP',
+      sub: '200 EGP left · 10 days to go',
+      add: 'Add expense',
+      short: '20 EGP',
+      shortLabel: 'left today',
+      tone: 'ok',
+      mTitle: 'This month',
+      mDays: '10 days left',
+      mPct: 60,
+      mPctText: '60%',
+      mUsed: '300 EGP of 500 EGP',
+      mStatus: 'On track',
+    });
+    expect(widgetText({ perDay: 2000, days: 1, left: 2000, ...base }, false)).toMatchObject({ sub: '20 EGP left · last day', mDays: 'Last day' });
+    expect(widgetText({ perDay: -100, days: 3, left: -300, ...base }, false)).toMatchObject({ title: 'Over budget', value: '3 EGP', short: '3 EGP', shortLabel: 'over', tone: 'over', mStatus: 'Over budget', mPct: 100, mPctText: '101%' });
+    expect(widgetText(null, false)).toMatchObject({ title: 'Masrofy', value: '', short: '', tone: 'none', mPct: -1, shortLabel: 'Sign in' });
+  });
+
+  it('3.1.0 widgets: heading over, whole amounts on the 1×1, no income set', () => {
+    const fmt = (m: number) => `${m / 100} EGP`;
+    // The forecast says the month ends short: amber, "Heading over".
+    expect(widgetText({ perDay: 1550, days: 8, left: 12400, income: 50000, projectedLeft: -3000, fmt }, false)).toMatchObject({ tone: 'warn', mStatus: 'Heading over', short: '15 EGP', value: '15.5 EGP' });
+    // No budget set: no ring, a hint instead of "x of 0".
+    expect(widgetText({ perDay: 0, days: 8, left: 0, income: 0, projectedLeft: null, fmt }, false)).toMatchObject({ mPct: -1, mPctText: '', mUsed: 'Set your income on the Budget tab.' });
   });
 
   it('respects the settings', () => {

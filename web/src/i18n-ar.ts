@@ -1629,4 +1629,21 @@ export const AR: Record<string, string> = {
   'Each person can be in the split once.': 'كل واحد يتحط في التقسيم مرة واحدة.',
   'Too many invite codes tried. Try again in 15 minutes.': 'جربت أكواد دعوة كتير. جرّب تاني بعد 15 دقيقة.',
   'Too many invitations. Try again in 15 minutes.': 'دعوات كتير. جرّب تاني بعد 15 دقيقة.',
+
+  // 3.1.0: home-screen widgets
+  'Last day': 'آخر يوم',
+  '{n} days left': 'باقي {n} يوم',
+  'Open app': 'افتح التطبيق',
+  '{used} of {total}': '{used} من {total}',
+  'Set your income on the Budget tab.': 'حط دخلك في صفحة الميزانية.',
+  'On track': 'ماشي تمام',
+  'over': 'زيادة',
+  'left today': 'فاضل النهارده',
+  'Show amounts on home-screen widgets': 'اعرض المبالغ في ويدجت الشاشة الرئيسية',
+  'With app lock on, widgets never show amounts.': 'وقفل التطبيق شغال، الويدجت مش بتعرض مبالغ خالص.',
+  'Home-screen widgets (Android app): Quick add, Left today, and This month with a ring for how much of the month is used.':
+    'ويدجت للشاشة الرئيسية (تطبيق أندرويد): إضافة سريعة، فاضل النهارده، والشهر ده بدايرة توريك صرفت قد إيه من الشهر.',
+  'Long-press your home screen, tap Widgets, and find Masrofy.': 'دوس مطوّل على الشاشة الرئيسية، اختار الويدجت، ودوّر على مصروفي.',
+  'Widgets never show amounts while App lock is on. To hide them anyway, use Settings → App lock.':
+    'الويدجت مش بتعرض مبالغ وقفل التطبيق شغال. ولو عايز تخفيها برضه، من الإعدادات ← قفل التطبيق.',
 };

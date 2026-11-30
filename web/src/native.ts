@@ -22,8 +22,8 @@ interface BudgetNativePlugin {
   cleanup(): Promise<void>;
   biometricStatus(): Promise<{ available: boolean; reason: 'ok' | 'none_enrolled' | 'no_hardware' | 'unavailable' }>;
   biometricVerify(o: { title: string; subtitle?: string; cancel?: string }): Promise<{ verified: boolean; code?: number; message?: string }>;
-  /** Home-screen widget text (1.2.0+; older app versions don't have it). */
-  updateWidget(o: { title: string; value: string; sub: string; add: string }): Promise<void>;
+  /** Home-screen widget text (1.2.0+; older app versions don't have it; 3.1.0 APK reads the 1×1 and 2×2 fields too). */
+  updateWidget(o: import('./widget').WidgetText): Promise<void>;
   addListener(event: 'downloadProgress', fn: (p: { received: number; total: number }) => void): Promise<PluginListenerHandle>;
   /** 3.0.0: a picture shared into the app is waiting (3.0.0 APK; older versions never send it). */
   addListener(event: 'sharedImage', fn: (p: { error?: string }) => void): Promise<PluginListenerHandle>;

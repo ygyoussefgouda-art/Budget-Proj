@@ -19,7 +19,7 @@ import { budgetAlerts, dailyAllowance, periodRange } from './domain/calc';
 import { useSeenAlerts } from './alertsSeen';
 import { fmtMoney } from './domain/money';
 import { readLock } from './pin';
-import { sendWidget, widgetText } from './widget';
+import { sendWidget, useWidgetAmounts, widgetText } from './widget';
 import Admin from './pages/Admin';
 import Budget from './pages/Budget';
 import Dashboard from './pages/Dashboard';
@@ -164,11 +164,19 @@ function Shell() {
   );
   // Android app: the same alerts (and due recurring expenses) as notifications on the phone.
   useReminders(user.id, alerts, data?.recurringDue ?? NO_DUE, month, catName, monthEnd);
+  // 3.1.0: Settings → "Show amounts on widgets" (off = the widgets look as they do with App lock on).
+  const widgetAmounts = useWidgetAmounts(user.id);
+  const income = summary?.income ?? 0;
   useEffect(() => {
     if (!monthEnd) return;
     const a = dailyAllowance(monthEnd.left, todayIso(), month, user.monthStartDay || 1);
-    sendWidget(widgetText(a ? { ...a, left: monthEnd.left, fmt: monthEnd.fmt } : null, monthEnd.locked));
-  }, [monthEnd, month, user.id, user.monthStartDay]);
+    sendWidget(
+      widgetText(
+        a ? { ...a, left: monthEnd.left, income, projectedLeft: monthEnd.outlook?.projectedLeft ?? null, fmt: monthEnd.fmt } : null,
+        monthEnd.locked || !widgetAmounts,
+      ),
+    );
+  }, [monthEnd, month, income, widgetAmounts, user.id, user.monthStartDay]);
   // 2.2.1: only alerts not read yet (tapped, marked as read, or seen on the Budget tab) count on the badge.
   const { isSeen } = useSeenAlerts(user.id, month);
   const unread = alerts.filter((a) => !isSeen(a));
