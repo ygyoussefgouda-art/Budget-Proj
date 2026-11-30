@@ -216,6 +216,26 @@ export const schemas = {
       .min(1, 'Pick at least one person to split with.')
       .max(20),
   }),
+  // 3.2.0: a repeating shared bill (monthly on a day, or weekly on a weekday 0 = Sunday … 6 = Saturday)
+  groupBill: z
+    .object({
+      amount: positiveMoney,
+      description: name(200),
+      paidBy: id,
+      split: z.enum(['equal', 'shares', 'exact']).default('equal'),
+      members: z
+        .array(z.object({ memberId: id, weight: z.number().int().min(1).max(100).optional(), share: money.optional() }))
+        .min(1, 'Pick at least one person to split with.')
+        .max(20),
+      every: z.enum(['month', 'week']),
+      day: z.number().int().min(0).max(31),
+      startDate: isoDate.optional(),
+      paused: z.boolean().default(false),
+    })
+    .refine((b) => (b.every === 'month' ? b.day >= 1 : b.day <= 6), { message: 'Pick a valid day.', path: ['day'] }),
+  groupBillSkip: z.object({ date: isoDate }),
+  /** 3.2.0: adding a shared expense for a due repeating bill. */
+  groupBillRef: z.object({ id, date: isoDate }).optional(),
   groupInviteUser: z.object({ username: z.string().trim().min(1, 'is required').max(60) }),
   groupBudgetShare: z.object({ categoryId: id }),
   groupSettlement: z.object({ from: id, to: id, amount: positiveMoney, date: isoDate, note: text(100).default('') }),

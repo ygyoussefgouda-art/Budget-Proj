@@ -37,6 +37,22 @@ export function localToday(req: Request): string {
 }
 
 /**
+ * 3.2.0: dates of a weekly rule ("every week on `weekday`", 0 = Sunday … 6 = Saturday) between `from` and `to`
+ * (inclusive), not before `start`. Looks back at most 8 weeks before `to`.
+ */
+export function weeklyDates(weekday: number, start: string, from: string, to: string): string[] {
+  let lo = start > from ? start : from;
+  const earliest = addDays(to, -56);
+  if (lo < earliest) lo = earliest;
+  if (lo > to) return [];
+  const [y, m, d] = parts(lo);
+  const shift = (weekday - new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 7) % 7;
+  const out: string[] = [];
+  for (let date = addDays(lo, shift); date <= to; date = addDays(date, 7)) out.push(date);
+  return out;
+}
+
+/**
  * Dates of a monthly rule ("every month on day `day`", 29–31 fall back to the month's last day)
  * between `from` and `to` (inclusive), not before `start` and not after `end`.
  * Looks back at most 13 months, so a very old rule can't produce an endless list.

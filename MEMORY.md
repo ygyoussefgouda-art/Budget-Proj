@@ -157,6 +157,12 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - E2E gotcha: data written through the API behind the app's back isn't shown after `page.reload()` for 30 s (the
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
+## Repeating shared bills (3.2.0, owner's choices 2026-11-30)
+- **Ask first**: nothing is added by itself. A due date shows "<name> is due · Add / Skip" in the group; Add opens the shared-expense form filled in from the bill (the amount can change) and saves through `POST /groups/:id/expenses` with `bill: { id, date }`. "Add your share to your budget?" is asked every time, as for any shared expense.
+- **Monthly** (day 1–31, 29–31 = the month's last day when shorter) **or weekly** (0 = Sunday … 6 = Saturday). Up to 6 open dates per bill are listed; older ones drop off.
+- **Who**: any active member can Add; changing a bill is for who set it up or pays it; Skip and Remove also for the group owner (nobody quietly skips the rent). The payer gets the `bill_due` inbox item.
+- A bill stores its split as JSON (`parts`) and is checked with the same `splitAmount` rules. Removing a bill keeps the times it was already added.
+
 ## Home-screen widgets (3.1.0, owner chose the set 2026-11-30)
 - Four widgets, one data path: the web app computes everything (`widgetText` in `web/src/widget.ts`) and sends already-translated text via `BudgetNative.updateWidget`; `BudgetWidget.save` stores it and redraws all four providers. **Snapshot, not fetch**: widgets never call the API and hold no token; numbers are as fresh as the last time the app was open. A server-fetching widget would need a separate read-only widget token: not built on purpose.
 - Privacy rule: no amounts (nor %/status) on any widget while App lock is on, when signed out, or when Settings → App lock → "Show amounts on home-screen widgets" is off (localStorage `bm-widget-amounts:<uid>`, this phone only). The Quick add 1×1 never shows money.

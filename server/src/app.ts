@@ -28,6 +28,7 @@ import { receiptRoutes } from './receipts.js';
 import { recurringRoutes } from './recurring.js';
 import { forecastRoutes } from './forecast.js';
 import { groupRoutes } from './groups.js';
+import { groupBillRoutes } from './groupBills.js';
 import { friendRoutes } from './friends.js';
 import { exportRoutes } from './export.js';
 import { adminRoutes, forgotPasswordHandler, resetPasswordHandler, signupConfig } from './admin.js';
@@ -332,6 +333,7 @@ export function createApp(db: Db, opts: AppOptions = {}) {
     limiter(15, 30, 'Too many invitations. Try again in 15 minutes.', { keyGenerator: (req: Request) => `gm:${req.user!.id}` }),
   );
   api.use(groupRoutes(db));
+  api.use(groupBillRoutes(db)); // 3.2.0 repeating shared bills
   // 3.0.0 Phase D: friend requests and loan requests are limited per account (usernames can't be listed).
   api.post(
     ['/friends', '/loan-requests'],

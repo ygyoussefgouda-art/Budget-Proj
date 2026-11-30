@@ -13,6 +13,8 @@ import { newResetCode, normalizeCode } from './admin.js';
 import { sha256 } from './auth.js';
 import type { Db, Queryable, Row } from './db.js';
 import { ah, HttpError } from './http.js';
+import { localToday } from './dates.js';
+import { claimBillDate, linkBillExpense } from './groupBills.js';
 import { GROUP_LIMITS, underLimit } from './limits.js';
 import { splitAmount } from './split.js';
 import { id as idSchema, schemas } from './validation.js';
@@ -53,7 +55,7 @@ export async function groupBalances(q: Queryable, groupId: number): Promise<Map<
   return new Map(r.rows.map((x) => [Number(x.id), Number(x.balance)]));
 }
 
-const activity = (q: Queryable, groupId: number, memberId: number | null, kind: string, detail: object = {}) =>
+export const activity = (q: Queryable, groupId: number, memberId: number | null, kind: string, detail: object = {}) =>
   q.query('INSERT INTO group_activity(group_id, member_id, kind, detail) VALUES ($1, $2, $3, $4)', [groupId, memberId, kind, JSON.stringify(detail)]);
 
 /** Groups this account is in or invited to (left ones don't count). */
@@ -266,10 +268,13 @@ export function groupRoutes(db: Db): Router {
     ah(async (req, res) => {
       const groupId = pid(req.params.id);
       const b = parseExpense(req.body);
+      // 3.2.0: this month's (or week's) repeating bill, added from "Due: Rent · Add".
+      const billRef = schemas.groupBillRef.parse((req.body as { bill?: unknown } | undefined)?.bill);
       const id = await db.tx(async (q) => {
         const me = await member(q, groupId, uid(req));
         const n = (await q.query('SELECT COUNT(*)::int AS n FROM group_expenses WHERE group_id = $1', [groupId])).rows[0].n;
         if (n >= GROUP_LIMITS.expensesPerGroup) throw new HttpError(409, 'This group has reached the limit for shared expenses.', 'limit');
+        if (billRef) await claimBillDate(q, groupId, billRef, me, localToday(req));
         await checkPeople(q, groupId, [b.paidBy, ...b.shares.map((s) => s.memberId)]);
         const e = (
           await q.query(
@@ -281,7 +286,8 @@ export function groupRoutes(db: Db): Router {
         for (const s of b.shares) {
           await q.query('INSERT INTO group_expense_shares(expense_id, member_id, share, weight) VALUES ($1, $2, $3, $4)', [e.id, s.memberId, s.share, s.weight]);
         }
-        await activity(q, groupId, me.id, 'expense_added', { expenseId: Number(e.id), amount: b.amount, description: b.description });
+        if (billRef) await linkBillExpense(q, billRef, Number(e.id));
+        await activity(q, groupId, me.id, 'expense_added', { expenseId: Number(e.id), amount: b.amount, description: b.description, ...(billRef ? { billId: billRef.id } : {}) });
         return Number(e.id);
       });
       res.status(201).json({ id });

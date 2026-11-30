@@ -11,7 +11,7 @@ export default function More() {
   const { totals, fmt, user } = useApp();
   // 3.0.0: what's waiting for an answer (friend/loan requests, group invitations)
   const inbox = useInbox().data?.items ?? [];
-  const groupKinds = ['group_invite', 'payment_sent'];
+  const groupKinds = ['group_invite', 'payment_sent', 'bill_due'];
   const waitingFriends = inbox.filter((i) => i.action && !groupKinds.includes(i.kind)).length;
   const waitingGroups = inbox.filter((i) => groupKinds.includes(i.kind)).length;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));

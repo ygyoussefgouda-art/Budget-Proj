@@ -9,6 +9,8 @@ test.describe('3.1.0: widgets', () => {
   test("What's new lists the widgets; the widget switch is Android-only", async ({ page }) => {
     await signUpAndSkipTutorial(page);
     await page.goto('/whats-new');
+    // Since 3.2.0, 3.1.0 is folded under "Earlier versions"
+    await page.getByText('Earlier versions').click();
     await expect(page.getByText('3.1.0').first()).toBeVisible();
     await expect(page.getByText(/Home-screen widgets \(Android app\)/)).toBeVisible();
 

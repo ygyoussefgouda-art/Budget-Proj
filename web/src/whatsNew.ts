@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.2.0',
+    date: '2026-11-30',
+    items: [
+      'Repeating bills in groups: set up rent, internet or a weekly cleaner once, every month or every week.',
+      'When a bill is due, the group asks: Add it (you can change the amount) or Skip it. Nothing is added by itself.',
+      'Whoever pays the bill gets a reminder when it’s due.',
+    ],
+  },
+  {
     version: '3.1.0',
     date: '2026-11-30',
     items: [

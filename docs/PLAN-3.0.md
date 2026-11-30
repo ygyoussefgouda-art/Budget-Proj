@@ -189,7 +189,7 @@ greedy settle-up over the balances (largest creditor with largest debtor until a
 
 ## After 3.0.0 (owner, 2026-11-29)
 
-- **Repeating shared bills** in a group (monthly rent, internet), so a flat doesn't re-type them each month.
+- **Repeating shared bills** in a group (monthly rent, internet), so a flat doesn't re-type them each month. **Built in 3.2.0** (ask first, monthly or weekly; see MEMORY.md).
 
 ---
 

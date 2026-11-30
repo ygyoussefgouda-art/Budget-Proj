@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { settleUp, splitShares, unassigned } from './groups';
+import { repeatsKey, settleUp, splitShares, unassigned } from './groups';
+
+describe('3.2.0 repeating bills: repeatsKey', () => {
+  it('says how often a bill repeats', () => {
+    expect(repeatsKey({ every: 'month', day: 1 })).toEqual({ key: 'Every month on day {n}', vars: { n: 1 } });
+    expect(repeatsKey({ every: 'month', day: 31 })).toEqual({ key: 'Every month on day {n} (or the last day)', vars: { n: 31 } });
+    expect(repeatsKey({ every: 'week', day: 5 })).toEqual({ key: 'Every week on {day}', vars: { day: 'Friday' } });
+  });
+});
 
 describe('splitShares (same rules as the server)', () => {
   it('always adds up to the amount', () => {

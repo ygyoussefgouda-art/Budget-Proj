@@ -21,6 +21,37 @@ export interface GroupExpense {
   /** I already added my share of it to my own budget. */
   inMyBudget: boolean;
 }
+/** 3.2.0: a repeating shared bill (GET /groups/:id/bills). */
+export interface GroupBill {
+  id: number;
+  paidBy: number;
+  createdBy: number;
+  amount: number;
+  description: string;
+  split: SplitMode;
+  members: { memberId: number; weight?: number; share?: number }[];
+  every: 'month' | 'week';
+  /** month: 1–31 (29–31 = the month's last day when shorter); week: 0 = Sunday … 6 = Saturday */
+  day: number;
+  startDate: string;
+  paused: boolean;
+  nextDate: string | null;
+  canEdit: boolean;
+  canRemove: boolean;
+}
+/** A date of a bill that is due and nobody added or skipped yet ("ask first"). */
+export interface GroupBillDue { billId: number; date: string; amount: number; description: string; paidBy: number; canAdd: boolean; canSkip: boolean }
+export interface GroupBills { bills: GroupBill[]; due: GroupBillDue[] }
+
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+
+/** "Every month on day 1" / "Every week on Monday", as English keys + values for t() (pure, unit-tested). */
+export function repeatsKey(b: Pick<GroupBill, 'every' | 'day'>): { key: string; vars: Record<string, string | number> } {
+  if (b.every === 'week') return { key: 'Every week on {day}', vars: { day: WEEKDAYS[b.day] ?? '' } };
+  if (b.day >= 29) return { key: 'Every month on day {n} (or the last day)', vars: { n: b.day } };
+  return { key: 'Every month on day {n}', vars: { n: b.day } };
+}
+
 export interface GroupSettlement {
   id: number;
   from: number;

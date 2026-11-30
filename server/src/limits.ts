@@ -18,6 +18,7 @@ export const GROUP_LIMITS = {
   membersPerGroup: 20, // active + invited
   expensesPerGroup: 5_000,
   openInvitesPerGroup: 10,
+  billsPerGroup: 20, // 3.2.0 repeating shared bills
 } as const;
 
 export async function underLimit(q: Queryable, table: keyof typeof LIMITS, u: number) {

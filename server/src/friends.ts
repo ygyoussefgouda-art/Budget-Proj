@@ -13,6 +13,7 @@
 import express, { Router, type Request } from 'express';
 import type { Db, Queryable, Row } from './db.js';
 import { localToday } from './dates.js';
+import { billsDueFor } from './groupBills.js';
 import { ah, HttpError } from './http.js';
 import { underLimit } from './limits.js';
 import { checkReceiptRoom, RECEIPT_MAX_BYTES, sniffReceipt } from './receipts.js';
@@ -381,6 +382,10 @@ export function friendRoutes(db: Db): Router {
         ),
       ]);
       const items: { key: string; kind: string; name: string; amount?: number; id: number; action: boolean; group?: string }[] = [];
+      // 3.2.0: repeating group bills I pay that are due (Add / Skip in the group)
+      for (const b of await billsDueFor(db, u, localToday(req))) {
+        items.push({ key: `gb:${b.billId}:${b.date}`, kind: 'bill_due', name: b.description, amount: b.amount, id: b.groupId, group: b.groupName, action: true });
+      }
       for (const p of payments.rows) {
         items.push({ key: `gp:${p.id}`, kind: 'payment_sent', name: p.from_name, amount: Number(p.amount), id: Number(p.group_id), group: p.group_name, action: true });
       }

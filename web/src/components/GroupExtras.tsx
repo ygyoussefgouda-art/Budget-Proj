@@ -169,7 +169,12 @@ interface Activity { id: number; kind: string; detail: Record<string, unknown>; 
 
 /** Who changed what, newest first (so nobody can quietly change an amount). */
 export function GroupActivity({ g }: { g: GroupDetail }) {
-  const q = useQuery({ queryKey: ['group-activity', g.group.id], queryFn: () => api<{ activity: Activity[] }>(`/groups/${g.group.id}/activity`) });
+  // Fetched fresh each time the sheet opens (3.2.0: a cached list missed changes made since it was last opened).
+  const q = useQuery({
+    queryKey: ['group-activity', g.group.id],
+    queryFn: () => api<{ activity: Activity[] }>(`/groups/${g.group.id}/activity`),
+    refetchOnMount: 'always',
+  });
   const cur = g.group.currency;
   const who = (a: Activity) => (a.memberId === g.me.memberId ? t('You') : a.name ? iso(a.name) : t('Someone'));
   const member = (id: unknown) => {
@@ -209,6 +214,19 @@ export function GroupActivity({ g }: { g: GroupDetail }) {
         return t('{from} marked {amount} as paid to {to}', { from: member(d.from), to: member(d.to), amount });
       case 'payment_rejected':
         return t('{who} said the {amount} payment didn’t arrive', { who: who(a), amount });
+      // 3.2.0 repeating shared bills
+      case 'bill_created':
+        return t('{who} set up {what} to repeat ({amount})', { who: who(a), what, amount });
+      case 'bill_edited':
+        return t('{who} changed the repeating bill {what}', { who: who(a), what });
+      case 'bill_paused':
+        return t('{who} paused {what}', { who: who(a), what });
+      case 'bill_resumed':
+        return t('{who} resumed {what}', { who: who(a), what });
+      case 'bill_deleted':
+        return t('{who} stopped {what} repeating', { who: who(a), what });
+      case 'bill_skipped':
+        return t('{who} skipped {what} for {date}', { who: who(a), what, date: shortDate(String(d.date ?? '')) });
       case 'left':
         return t('{who} left the group', { who: who(a) });
       case 'removed':

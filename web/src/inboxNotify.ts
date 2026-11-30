@@ -32,6 +32,8 @@ export function inboxNote(i: InboxItem, fmt: (minor: number) => string, locked: 
       return { title: t('Money sent'), body: t('{name} sent you {amount}. Confirm it arrived.', { name: i.name, amount }) };
     case 'payment_sent':
       return { title: t('Payment to confirm'), body: t('{name} says they paid you {amount} in {group}. Confirm it arrived.', { name: i.name, amount, group: i.group ?? '' }) };
+    case 'bill_due':
+      return { title: t('Bill due'), body: t('{name} ({amount}) is due in {group}. Add it or skip it.', { name: i.name, amount, group: i.group ?? '' }) };
     case 'group_invite':
       return { title: t('Group invitation'), body: t('You are invited to {group}.', { group: i.name }) };
     default:

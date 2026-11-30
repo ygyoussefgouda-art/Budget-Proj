@@ -3,7 +3,7 @@
  * owner, inviting people. Settle up and "add your share to your budget" come in Phase D (docs/PLAN-3.0.md).
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, HandCoins, History, Plus, Receipt, UserMinus, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, HandCoins, History, Plus, Receipt, Repeat, UserMinus, UserPlus, X } from 'lucide-react';
 import { hapticPattern } from '../native';
 import { AddShareToBudget, GroupActivity, SettleUp } from '../components/GroupExtras';
 import { useOverlay } from '../components/Overlays';
@@ -14,7 +14,18 @@ import { GroupInvite } from '../components/GroupInvite';
 import { Sheet } from '../components/Overlays';
 import { SharedExpenseForm } from '../components/SharedExpenseForm';
 import { Card, Empty, IconButton, PageHeader, SectionTitle } from '../components/ui';
-import { iso, myShare, toneFor, type GroupDetail as Detail, type GroupExpense, type GroupSettlement } from '../domain/groups';
+import {
+  iso,
+  myShare,
+  repeatsKey,
+  toneFor,
+  type GroupBill,
+  type GroupBillDue,
+  type GroupBills,
+  type GroupDetail as Detail,
+  type GroupExpense,
+  type GroupSettlement,
+} from '../domain/groups';
 import { fmtMoney } from '../domain/money';
 import { t } from '../i18n';
 import { shortDate } from '../state';
@@ -27,7 +38,9 @@ export default function GroupDetail() {
   const q = useQuery({ queryKey: ['group', groupId], queryFn: () => api<Detail>(`/groups/${groupId}`), enabled: groupId > 0 });
   const qc = useQueryClient();
   const { toast, confirm } = useOverlay();
-  const [form, setForm] = useState<{ edit?: GroupExpense } | null>(null);
+  const [form, setForm] = useState<{ edit?: GroupExpense; repeating?: boolean; bill?: GroupBill; due?: { bill: GroupBill; date: string } } | null>(null);
+  // 3.2.0 repeating shared bills ("ask first": due ones show Add / Skip here)
+  const billsQ = useQuery({ queryKey: ['group-bills', groupId], queryFn: () => api<GroupBills>(`/groups/${groupId}/bills`), enabled: groupId > 0 });
   const [inviting, setInviting] = useState(false);
   const [settling, setSettling] = useState(false);
   const [history, setHistory] = useState(false);
@@ -96,6 +109,42 @@ export default function GroupDetail() {
       toast((x as Error).message);
     }
   };
+  const bills = billsQ.data?.bills ?? [];
+  const pays = (memberId: number) => (g.members.find((x) => x.id === memberId)?.isMe ? t('You pay') : t('{name} pays', { name: name(memberId) }));
+  const due = billsQ.data?.due ?? [];
+  const billOf = (d: GroupBillDue) => bills.find((b) => b.id === d.billId);
+  const repeats = (b: GroupBill) => {
+    const r = repeatsKey(b);
+    return t(r.key, b.every === 'week' ? { day: t(String(r.vars.day)) } : r.vars);
+  };
+  /** The group owner can remove a bill someone else set up (not change it). */
+  const removeBill = async (b: GroupBill) => {
+    const ok = await confirm(t('Remove {name}?', { name: iso(b.description) }), t('It stops repeating. Times it was already added stay in the group.'), t('Remove'));
+    if (!ok) return;
+    try {
+      await api(`/groups/${groupId}/bills/${b.id}`, 'DELETE');
+      await Promise.all([qc.invalidateQueries({ queryKey: ['group-bills', groupId] }), qc.invalidateQueries({ queryKey: ['inbox'] })]);
+      toast(t('Repeating bill removed.'));
+    } catch (x) {
+      toast((x as Error).message);
+    }
+  };
+  const skipBill = async (d: GroupBillDue) => {
+    const ok = await confirm(
+      t('Skip {name} for {date}?', { name: iso(d.description), date: shortDate(d.date) }),
+      t('Nothing is added for that date. Everyone in {group} sees that you skipped it.', { group: g.group.name }),
+      t('Skip'),
+    );
+    if (!ok) return;
+    try {
+      await api(`/groups/${groupId}/bills/${d.billId}/skip`, 'POST', { date: d.date });
+      await Promise.all([qc.invalidateQueries({ queryKey: ['group-bills', groupId] }), qc.invalidateQueries({ queryKey: ['inbox'] })]);
+      toast(t('Skipped.'));
+    } catch (x) {
+      toast((x as Error).message);
+      void qc.invalidateQueries({ queryKey: ['group-bills', groupId] });
+    }
+  };
   const confirmPayment = async (s: GroupSettlement) => {
     try {
       const r = await api<{ allSettled: boolean }>(`/groups/${groupId}/settlements/${s.id}/confirm`, 'POST');
@@ -153,6 +202,35 @@ export default function GroupDetail() {
           </Card>
         ))}
 
+      {/* 3.2.0 (owner's choice: ask first): a repeating bill that's due waits here for Add or Skip */}
+      {active &&
+        due.map((d) => {
+          const b = billOf(d);
+          return (
+            <Card key={`${d.billId}:${d.date}`} className="loan-request bill-due">
+              <div className="row between">
+                <strong>{t('{name} is due', { name: d.description })}</strong>
+                <strong className="txn-amount">{money(d.amount)}</strong>
+              </div>
+              <p className="tiny mute">
+                {shortDate(d.date)} · {pays(d.paidBy)}
+              </p>
+              <div className="request-actions">
+                {b && d.canAdd && (
+                  <button type="button" className="btn primary grow" onClick={() => setForm({ due: { bill: b, date: d.date } })}>
+                    <Plus size={18} /> {t('Add')}
+                  </button>
+                )}
+                {d.canSkip && (
+                  <button type="button" className="btn tonal grow" onClick={() => skipBill(d)}>
+                    {t('Skip')}
+                  </button>
+                )}
+              </div>
+            </Card>
+          );
+        })}
+
       <SectionTitle>{t('Members')}</SectionTitle>
       <Card className="group-members">
         {shown.map((m) => (
@@ -192,6 +270,56 @@ export default function GroupDetail() {
         <button type="button" className="btn primary block" onClick={() => setForm({})}>
           <Plus size={18} /> {t('Add shared expense')}
         </button>
+      )}
+
+      {/* 3.2.0 repeating shared bills: rent, internet, a weekly cleaner */}
+      {(bills.length > 0 || active) && (
+        <>
+          <SectionTitle>{t('Repeating bills')}</SectionTitle>
+          {bills.length === 0 && <p className="small mute">{t('Rent, internet or a weekly cleaner: set it up once, and Masrofy asks when it’s due.')}</p>}
+          <div className="list">
+            {bills.map((b) => {
+              const body = (
+                <>
+                  <span className="avatar" aria-hidden="true">
+                    <Repeat size={19} />
+                  </span>
+                  <span className="grow">
+                    <span className="txn-title">{b.description}</span>
+                    <span className="tiny mute block">
+                      {repeats(b)} · {pays(b.paidBy)}
+                    </span>
+                    <span className="tiny mute block">
+                      {b.paused ? t('Paused') : b.nextDate ? t('Next: {date}', { date: shortDate(b.nextDate) }) : ''}
+                    </span>
+                  </span>
+                  <span className="txn-amount">{money(b.amount)}</span>
+                </>
+              );
+              return (
+                <div key={b.id} className={`list-item ${b.paused ? 'is-paused' : ''}`}>
+                  {b.canEdit ? (
+                    <button type="button" className="list-main" onClick={() => setForm({ bill: b })}>
+                      {body}
+                    </button>
+                  ) : (
+                    <div className="list-main is-static">{body}</div>
+                  )}
+                  {!b.canEdit && b.canRemove && (
+                    <button type="button" className="icon-btn" aria-label={t('Remove {name}', { name: b.description })} onClick={() => removeBill(b)}>
+                      <X size={18} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {active && (
+            <button type="button" className="btn tonal block" onClick={() => setForm({ repeating: true })}>
+              <Repeat size={18} /> {t('Set up a repeating bill')}
+            </button>
+          )}
+        </>
       )}
 
       <SectionTitle>{t('Shared expenses')}</SectionTitle>
@@ -285,11 +413,28 @@ export default function GroupDetail() {
         {toBudget && <AddShareToBudget groupId={groupId} expenseId={toBudget.id} share={toBudget.share} currency={cur} onDone={() => setToBudget(null)} />}
       </Sheet>
 
-      <Sheet open={!!form} onClose={() => setForm(null)} title={form?.edit ? t('Edit shared expense') : t('Add shared expense')}>
+      <Sheet
+        open={!!form}
+        onClose={() => setForm(null)}
+        title={
+          form?.bill
+            ? t('Repeating bill')
+            : form?.repeating
+              ? t('Set up a repeating bill')
+              : form?.due
+                ? form.due.bill.description
+                : form?.edit
+                  ? t('Edit shared expense')
+                  : t('Add shared expense')
+        }
+      >
         {form && (
           <SharedExpenseForm
             g={g}
             edit={form.edit}
+            repeating={form.repeating}
+            bill={form.bill}
+            due={form.due}
             onDone={(added) => {
               setForm(null);
               // Owner's decision: ask each time whether my share goes into my own budget.
