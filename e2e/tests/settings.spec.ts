@@ -78,7 +78,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe('rgb(238, 242, 239)'); // #eef2ef (2.8.1 Racing Green light page)
-    await page.getByRole('tab', { name: 'Dark' }).click();
+    await page.getByRole('tab', { name: 'Dark', exact: true }).click(); // not "Dark Aero" (3.3.0 theme)
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(9, 17, 13)'); // #09110d (2.8.1 deep night green)
   });
@@ -120,7 +120,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 3.2.0');
+    await expect(footer).toContainText('Masrofy MK1 · Version 3.3.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

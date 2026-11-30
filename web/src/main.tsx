@@ -22,10 +22,11 @@ import '@fontsource/almarai/arabic-700.css';
 import '@fontsource/almarai/arabic-800.css';
 import './styles.css';
 import { registerServiceWorker } from './swUpdate';
-import { applyAccent, applyTheme, watchSystemTheme } from './theme';
+import { applyLook, markLowEnd, watchSystemTheme } from './theme';
 
-applyTheme();
-applyAccent(); // this device's copy until the account's own accent arrives (App)
+markLowEnd();
+// This device's copy of the theme, light/dark and accent until the account's own arrive (App)
+applyLook();
 watchSystemTheme();
 watchGlobalErrors();
 

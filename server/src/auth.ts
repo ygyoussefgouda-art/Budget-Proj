@@ -35,11 +35,13 @@ export interface AuthUser {
   mergeRepeats?: boolean;
   /** Accent colour (2.8.0: green, blue, mauve, slate, coffee). */
   accent?: string;
+  /** 3.3.0 theme: 'racing-green' (default) or 'dark-aero'. */
+  theme?: string;
 }
 
 export const USER_COLUMNS =
   'u.id, u.username, u.currency, u.month_start_day AS "monthStartDay", u.email, (u.totp_enabled_at IS NOT NULL) AS "twoFactor", ' +
-  'u.rollover, u.merge_repeats AS "mergeRepeats", u.accent';
+  'u.rollover, u.merge_repeats AS "mergeRepeats", u.accent, u.theme';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -239,6 +241,7 @@ export const publicUser = (u: AuthUser) => ({
   rollover: !!u.rollover,
   mergeRepeats: !!u.mergeRepeats,
   accent: u.accent ?? 'green',
+  theme: u.theme ?? 'racing-green',
   isAdmin: isAdminUser(u),
 });
 

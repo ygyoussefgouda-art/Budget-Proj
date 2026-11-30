@@ -15,9 +15,11 @@ export function getThemePref(): ThemePref {
 }
 
 export function applyTheme(pref: ThemePref = getThemePref()) {
-  const light = pref === 'light' || (pref === 'system' && !!media()?.matches);
+  // Dark Aero (3.3.0) is always dark: the light/dark choice belongs to Racing Green.
+  const light = look !== 'dark-aero' && (pref === 'light' || (pref === 'system' && !!media()?.matches));
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#eef2ef' : '#09110d');
+  const color = look === 'dark-aero' ? '#0a1418' : light ? '#eef2ef' : '#09110d';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 
 export function setThemePref(pref: ThemePref) {
@@ -62,13 +64,59 @@ export function applyAccent(accent?: string | null) {
       /* storage blocked: racing green */
     }
   }
-  if (a === 'green') document.documentElement.removeAttribute('data-accent');
+  // Dark Aero has its own fixed palette: the account's accent is kept for when Racing Green comes back.
+  if (a === 'green' || look === 'dark-aero') document.documentElement.removeAttribute('data-accent');
   else document.documentElement.setAttribute('data-accent', a);
   try {
     localStorage.setItem(ACCENT_KEY, a);
   } catch {
     /* still applies for this visit */
   }
+}
+
+/**
+ * 3.3.0: the theme, saved on the account like the accent. Racing Green is the default (its colours, accents, light
+ * mode, icon and splash are unchanged). Dark Aero is a separate, fixed blue-teal palette with light glass surfaces
+ * (`:root[data-look='dark-aero']` in styles.css); accents and light mode don't apply to it.
+ */
+export const THEMES = ['racing-green', 'dark-aero'] as const;
+export type AppTheme = (typeof THEMES)[number];
+export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
+const LOOK_KEY = 'sb-look';
+function savedLook(): AppTheme {
+  try {
+    const v = localStorage.getItem(LOOK_KEY);
+    if (isAppTheme(v)) return v;
+  } catch {
+    /* storage blocked: Racing Green */
+  }
+  return 'racing-green';
+}
+let look: AppTheme = savedLook();
+export const currentLook = () => look;
+
+/** Applies the theme (undefined = this device's copy) and re-applies light/dark and the accent on top of it. */
+export function applyLook(theme?: string | null) {
+  look = isAppTheme(theme) ? theme : theme === undefined ? savedLook() : 'racing-green';
+  if (look === 'dark-aero') document.documentElement.setAttribute('data-look', 'dark-aero');
+  else document.documentElement.removeAttribute('data-look');
+  try {
+    localStorage.setItem(LOOK_KEY, look);
+  } catch {
+    /* still applies for this visit */
+  }
+  applyTheme();
+  applyAccent();
+}
+
+/**
+ * Dark Aero's glass falls back to solid tinted surfaces on low-end phones (reduced transparency, reduced motion
+ * and missing backdrop-filter are handled in CSS). Few cores or little memory is the signal.
+ */
+export function markLowEnd() {
+  const n = navigator as Navigator & { deviceMemory?: number };
+  const low = (n.deviceMemory !== undefined && n.deviceMemory <= 3) || (n.hardwareConcurrency !== undefined && n.hardwareConcurrency <= 4);
+  if (low) document.documentElement.setAttribute('data-lite', '');
 }
 
 /** Follow the phone's setting live while "System" is chosen. */

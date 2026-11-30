@@ -27,6 +27,8 @@ const name = (max: number) => z.string().trim().min(1, 'is required').max(max);
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'JOD'] as const;
 /** Accent colours (same list as the CHECK in migration 015 and `web/src/theme.ts`). 2.8.0: muted tonal pairs. */
 export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
+/** 3.3.0 themes (same list as the CHECK in migration 020 and `web/src/theme.ts`). Racing Green is the default. */
+export const THEMES = ['racing-green', 'dark-aero'] as const;
 
 /** Category icons and colours the app can draw (same lists as web/src/components/CategoryIcon.tsx). */
 export const CATEGORY_ICONS = [
@@ -147,6 +149,7 @@ export const schemas = {
       rollover: z.boolean().optional(),
       mergeRepeats: z.boolean().optional(),
       accent: z.enum(ACCENTS).optional(),
+      theme: z.enum(THEMES).optional(),
     })
     .refine((s) => Object.values(s).some((v) => v !== undefined), 'Nothing to change.'),
   budget: z.object({

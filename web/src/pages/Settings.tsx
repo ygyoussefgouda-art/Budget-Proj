@@ -19,7 +19,7 @@ import RemindersCard from '../components/RemindersCard';
 import TwoFactorCard from '../components/TwoFactorCard';
 import ContactCard from '../components/ContactCard';
 import { CURRENCIES, ordinal, periodLabel, thisMonth, useApp } from '../state';
-import { ACCENT_INFO, ACCENTS, accentSwatch, applyAccent, getThemePref, isAccent, setThemePref, type Accent, type ThemePref } from '../theme';
+import { ACCENT_INFO, ACCENTS, accentSwatch, applyAccent, applyLook, getThemePref, isAccent, isAppTheme, setThemePref, type Accent, type AppTheme, type ThemePref } from '../theme';
 import { APP_NAME, APP_VERSION, DEVELOPER, MARK, VERSION_KEY } from '../version';
 
 export default function Settings() {
@@ -33,7 +33,7 @@ export default function Settings() {
   const [sheet, setSheet] = useState<'password' | 'email' | 'delete' | 'month' | null>(null);
 
   /** Saves one setting; false when it failed (the message is shown). */
-  const saveSetting = async (change: { currency?: string; rollover?: boolean; mergeRepeats?: boolean; accent?: Accent }) => {
+  const saveSetting = async (change: { currency?: string; rollover?: boolean; mergeRepeats?: boolean; accent?: Accent; theme?: AppTheme }) => {
     try {
       const r = await api<{ user: typeof user }>('/settings', 'PUT', change);
       qc.setQueryData(['me'], r);
@@ -51,6 +51,13 @@ export default function Settings() {
     if (a === accent) return;
     applyAccent(a);
     if (!(await saveSetting({ accent: a }))) applyAccent(accent);
+  };
+  /** 3.3.0: the theme works the same way (shows at once, goes back if saving fails). */
+  const look: AppTheme = isAppTheme(user.theme) ? user.theme : 'racing-green';
+  const pickLook = async (v: AppTheme) => {
+    if (v === look) return;
+    applyLook(v);
+    if (!(await saveSetting({ theme: v }))) applyLook(look);
   };
 
   const exportBackup = async () => {
@@ -225,6 +232,22 @@ export default function Settings() {
           {t("System uses your phone's language. Arabic shows the app right-to-left. Saved on this device.")}
         </p>
         <div className="settings-block">
+          <SectionTitle>{t('Theme')}</SectionTitle>
+          <Segmented
+            value={look}
+            onChange={(v) => void pickLook(v)}
+            options={[
+              { value: 'racing-green', label: t('Racing Green') },
+              { value: 'dark-aero', label: t('Dark Aero') },
+            ]}
+          />
+          {/* Racing Green's "saved on your account" note sits under the accents below */}
+          {look === 'dark-aero' && (
+            <p className="tiny mute">{t('Dark Aero has its own blue-teal colours and is always dark, so light mode and accent colours are off. Saved on your account.')}</p>
+          )}
+        </div>
+        {look === 'racing-green' && (
+        <div className="settings-block">
           <SectionTitle>{t('Appearance')}</SectionTitle>
           <Segmented
             value={themePref}
@@ -240,6 +263,8 @@ export default function Settings() {
           />
           <p className="tiny mute">{t("System follows your phone's light or dark setting. Saved on this device.")}</p>
         </div>
+        )}
+        {look === 'racing-green' && (
         <div className="settings-block">
           <SectionTitle>{t('Accent colour')}</SectionTitle>
           <div className="accent-picker" role="group" aria-label={t('Accent colour')}>
@@ -254,6 +279,7 @@ export default function Settings() {
           </div>
           <p className="tiny mute">{t('Saved on your account, so every phone and computer you sign in on uses it.')}</p>
         </div>
+        )}
         {/* 2.7.0: haptics are Android-app only and on by default (owner); saved on this phone */}
         {isNative() && (
           <div className="settings-block">

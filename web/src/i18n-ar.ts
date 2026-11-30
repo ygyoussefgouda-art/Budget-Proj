@@ -314,6 +314,12 @@ export const AR: Record<string, string> = {
   "System follows your phone's light or dark setting. Saved on this device.": '«تلقائي» بيمشي على إعداد الفاتح أو الغامق في موبايلك. بيتحفظ على الجهاز ده.',
   // 2.6.0: accent colour
   'Accent colour': 'اللون الأساسي',
+  // 3.3.0: themes
+  'Theme': 'الثيم',
+  'Racing Green': 'أخضر السباق',
+  'Dark Aero': 'إيرو الغامق',
+  'Dark Aero has its own blue-teal colours and is always dark, so light mode and accent colours are off. Saved on your account.':
+    'إيرو الغامق ليه ألوانه الأزرق الفيروزي الخاصة وغامق على طول، فالوضع الفاتح واللون الأساسي مش شغالين معاه. بيتحفظ على حسابك.',
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
   "At this pace you'll have about {amount} left on {date}.": 'بالمعدل ده هيفضل معاك حوالي {amount} يوم {date}.',
@@ -1697,6 +1703,10 @@ export const AR: Record<string, string> = {
   'That repeating bill was not found.': 'الفاتورة دي مش موجودة.',
   'This group has the most repeating bills it can have.': 'الجروب ده وصل لأكبر عدد فواتير بتتكرر.',
   Close: 'اقفل',
+  // 3.3.0 What's new
+  'A new theme, Dark Aero: deep blue-teal with light glass cards. Pick it in Settings → Theme.':
+    'ثيم جديد، إيرو الغامق: أزرق فيروزي غامق مع كروت زجاج خفيفة. اختاره من الإعدادات ← الثيم.',
+  'Racing Green stays the default, with its accent colours and light mode.': 'أخضر السباق فاضل الأساسي، بألوانه الأساسية والوضع الفاتح.',
   'Repeating bills in groups: set up rent, internet or a weekly cleaner once, every month or every week.':
     'فواتير بتتكرر في الجروبات: ظبّط الإيجار أو النت أو التنضيف الأسبوعي مرة واحدة، كل شهر أو كل أسبوع.',
   'When a bill is due, the group asks: Add it (you can change the amount) or Skip it. Nothing is added by itself.':

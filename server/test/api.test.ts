@@ -365,6 +365,19 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     await agent.put('/api/settings').send({ accent: 'green' }).expect(200);
   });
 
+  it('theme (3.3.0): Racing Green by default, Dark Aero saved on the account, kept by other settings, in backups', async () => {
+    expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
+    expect((await agent.put('/api/settings').send({ theme: 'dark-aero' })).body.user.theme).toBe('dark-aero');
+    await agent.put('/api/settings').send({ accent: 'blue' }).expect(200);
+    const me = (await agent.get('/api/auth/me')).body.user;
+    expect(me).toMatchObject({ theme: 'dark-aero', accent: 'blue' }); // the accent is kept for when Racing Green comes back
+    expect((await agent.put('/api/settings').send({ theme: 'aero' })).status).toBe(400);
+    expect((await agent.put('/api/settings').send({ theme: '<b>' })).status).toBe(400);
+    expect((await agent.get('/api/backup')).body.settings.theme).toBe('dark-aero');
+    await agent.put('/api/settings').send({ theme: 'racing-green', accent: 'green' }).expect(200);
+    expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
+  });
+
   it('migration 015 moved 2.6.0 accents to their nearest tonal pair', async () => {
     const sql = readFileSync(new URL('../migrations/015_accent_pairs.sql', import.meta.url), 'utf8');
     for (const [from, to] of [['sky', 'blue'], ['violet', 'mauve'], ['pink', 'mauve'], ['lemon', 'coffee']]) {

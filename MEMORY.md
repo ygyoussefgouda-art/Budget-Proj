@@ -157,6 +157,14 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - E2E gotcha: data written through the API behind the app's back isn't shown after `page.reload()` for 30 s (the
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
+## Dark Aero theme (3.3.0, owner's brief 2026-11-30)
+- **A separate theme, not an accent and not a dark mode of Racing Green.** Racing Green stays the default and is untouched (colours, five accents, light mode, icon, splash, meta theme-color). Don't fold Dark Aero into the accent list or the light/dark switch.
+- Saved on the account (`users.theme`, migration 020, values `racing-green` | `dark-aero`), same path as the accent; this device keeps a copy (`sb-look`) only so the first paint is right before `/auth/me` answers.
+- While Dark Aero is on: always dark (`data-theme="dark"` forced), no `data-accent` (the saved accent comes back with Racing Green), Appearance and Accent pickers hidden, meta theme-color `#0a1418`.
+- Look rules (owner): subtle. One soft radial glow at the top, no bubbles/orbs/flares/animated backgrounds; glass only on cards, sheets and dialogs (light blur, 1px top highlight); gloss only on the primary button; aqua accent; plain white/grey text. Colours and surfaces only: never change layout, type, spacing or motion for it.
+- Glass falls back to solid tinted surfaces with reduced transparency, reduced motion, low-end phones (`data-lite`, `markLowEnd`: ≤4 cores or ≤3 GB) and without backdrop-filter. Racing Green reads `var(--glass, var(--card))`, so it never sees the glass variables.
+- CSP: nothing new (no fonts, images or scripts). No new dependency.
+
 ## Repeating shared bills (3.2.0, owner's choices 2026-11-30)
 - **Ask first**: nothing is added by itself. A due date shows "<name> is due · Add / Skip" in the group; Add opens the shared-expense form filled in from the bill (the amount can change) and saves through `POST /groups/:id/expenses` with `bill: { id, date }`. "Add your share to your budget?" is asked every time, as for any shared expense.
 - **Monthly** (day 1–31, 29–31 = the month's last day when shorter) **or weekly** (0 = Sunday … 6 = Saturday). Up to 6 open dates per bill are listed; older ones drop off.

@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.3.0',
+    date: '2026-11-30',
+    items: [
+      'A new theme, Dark Aero: deep blue-teal with light glass cards. Pick it in Settings → Theme.',
+      'Racing Green stays the default, with its accent colours and light mode.',
+    ],
+  },
+  {
     version: '3.2.0',
     date: '2026-11-30',
     items: [

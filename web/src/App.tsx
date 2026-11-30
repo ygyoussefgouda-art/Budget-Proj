@@ -38,7 +38,7 @@ import { t } from './i18n';
 import { clearKit, isNetworkError, readKit, saveKit } from './offline';
 import { clearOfflineCache, readCacheOwner, writeCacheOwner } from './persist';
 import { AppStateProvider, thisMonth, todayIso, useApp, type User } from './state';
-import { applyAccent } from './theme';
+import { applyAccent, applyLook } from './theme';
 import type { DueItem } from './domain/calc';
 
 const NO_DUE: DueItem[] = [];
@@ -81,6 +81,11 @@ export default function App() {
   useEffect(() => {
     if (accent) applyAccent(accent);
   }, [accent]);
+  // 3.3.0: so does the theme (Racing Green or Dark Aero)
+  const look = me.data?.user.theme;
+  useEffect(() => {
+    if (look) applyLook(look);
+  }, [look]);
 
   if (me.isLoading) return <Splash />;
   // Offline with a saved copy: show the app from it (read-only), not the offline entry screen.

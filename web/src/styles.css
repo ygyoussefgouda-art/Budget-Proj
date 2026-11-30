@@ -152,7 +152,7 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 /* ---------- cards ---------- */
 .card {
   display: block; width: 100%; text-align: start;
-  background: var(--card); border: 0.6px solid var(--line); border-radius: var(--radius);
+  background: var(--glass, var(--card)); border: 0.6px solid var(--line); border-radius: var(--radius);
   padding: 16px; margin-bottom: 14px;
 }
 .card.clickable { cursor: pointer; transition: transform .08s, background .15s; }
@@ -492,7 +492,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .backdrop.center { align-items: center; padding: 16px; }
 .sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
-  background: var(--card); border-radius: 28px 28px 0 0; padding: 8px 20px calc(20px + var(--safe-b));
+  background: var(--glass-sheet, var(--card)); border-radius: 28px 28px 0 0; padding: 8px 20px calc(20px + var(--safe-b));
   animation: up .2s ease-out;
 }
 /* Long sheets (Add expense has ~12 fields): the save button stays in reach at the bottom instead of below the fold.
@@ -780,7 +780,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Sheets and dialogs */
 .sheet { border-radius: 28px 28px 0 0; padding: 10px 24px calc(24px + var(--safe-b)); }
 .sheet-title { font-size: 24px; letter-spacing: -0.02em; }
-.dialog { background: var(--card); border: 1px solid var(--line); }
+.dialog { background: var(--glass-sheet, var(--card)); border: 1px solid var(--line); }
 .backdrop { background: rgba(8, 12, 10, 0.62); }
 
 /* ---------- Home: Option E's open hero (the number sits on the page, no card) ---------- */
@@ -1368,3 +1368,71 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 .pattern-fact p { margin: 0; line-height: 1.5; }
 .pattern-fact .btn { margin-top: 10px; padding-inline: 16px; }
 .pattern-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--card2); color: var(--accent-text); }
+/* ==========================================================================
+   3.3.0: Dark Aero, a separate theme next to Racing Green (owner). It has its own fixed palette: deep blue-teal
+   (#0a1418) with one soft glow at the top, slightly see-through tinted glass cards and sheets with a 1px
+   highlight on the top edge, an aqua accent and a faint gloss on the primary button only. Colours and surfaces
+   only: layout, type, spacing and motion are Racing Green's. Accents and light mode don't apply (theme.ts keeps
+   data-theme="dark" and drops data-accent while it's on). The glass becomes solid tinted surfaces with reduced
+   transparency, reduced motion, on low-end phones (data-lite, theme.ts) and without backdrop-filter.
+   All text tokens are >= 4.5:1 on --bg, --card, --card2, the glass (worst case: over the glow) and the band.
+   ========================================================================== */
+:root[data-look='dark-aero'] {
+  --bg: #0a1418;
+  --card: #10212a;
+  --card2: #172c36;
+  --line: #23404b;
+  --divider: #1a313b;
+  --press: #0c1a20;
+  --hover: #142832;
+  --handle: #2e4b57;
+  --nav-bg: rgba(10, 20, 24, 0.96);
+  --toast-bg: #172c36;
+  --accent: #5ccfcb;
+  --accent-text: #6fd8d3;
+  --on-accent: #032220;
+  --lime: #6fd8d3;
+  --band: #0c3d48;
+  --on-band: #e7f5f7;
+  --on-band-2: #a9cfd6;
+  --highlight: #8eb8f5;
+  --blue: #8eb8f5;
+  --purple: #c3a8f5;
+  --red: #f2877a;
+  --danger: #c0392b;
+  --amber: #edb453;
+  --text: #eef6f8;
+  --text2: #c1d3d9;
+  --mute: #8fa6ae;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --mark-track: #1f3a45;
+  --field-line: #6a838c;
+  color-scheme: dark;
+}
+:root[data-look='dark-aero'] body {
+  background: radial-gradient(130% 520px at 50% -140px, rgba(70, 190, 205, 0.16), rgba(70, 190, 205, 0) 70%) no-repeat, var(--bg);
+}
+:root[data-look='dark-aero'] .segmented button.active { background: #22404b; }
+:root[data-look='dark-aero'] .boot-arrow-cover { stroke: var(--accent-text); }
+/* The primary button only: a faint top-to-bottom gloss. Other buttons stay flat. */
+:root[data-look='dark-aero'] .btn.primary { background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0)); }
+/* Cards, sheets and dialogs: a 1px soft highlight on the top edge (solid or glass) */
+:root[data-look='dark-aero'] .card,
+:root[data-look='dark-aero'] .sheet,
+:root[data-look='dark-aero'] .dialog { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+/* Glass: only where it is cheap and welcome */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-look='dark-aero']:not([data-lite]) {
+      --glass: rgba(16, 33, 42, 0.72);
+      --glass-sheet: rgba(16, 33, 42, 0.9);
+    }
+    :root[data-look='dark-aero']:not([data-lite]) .card { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    :root[data-look='dark-aero']:not([data-lite]) .sheet,
+    :root[data-look='dark-aero']:not([data-lite]) .dialog { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-look='dark-aero'] { --glass: var(--card); --glass-sheet: var(--card); }
+  :root[data-look='dark-aero'] .card, :root[data-look='dark-aero'] .sheet, :root[data-look='dark-aero'] .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

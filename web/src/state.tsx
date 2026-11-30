@@ -35,6 +35,8 @@ export interface User {
   mergeRepeats?: boolean;
   /** Accent colour, saved on the account (2.8.0: 'green' by default; missing on an older server). */
   accent?: string;
+  /** 3.3.0 theme: 'racing-green' (default) or 'dark-aero'; missing on an older server. */
+  theme?: string;
 }
 
 export interface ServerState {
