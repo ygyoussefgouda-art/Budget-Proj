@@ -163,6 +163,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - While Dark Aero is on: always dark (`data-theme="dark"` forced), no `data-accent` (the saved accent comes back with Racing Green), Appearance and Accent pickers hidden, meta theme-color `#0a1418`.
 - Look rules (owner): subtle. One soft radial glow at the top, no bubbles/orbs/flares/animated backgrounds; glass only on cards, sheets and dialogs (light blur, 1px top highlight); gloss only on the primary button; aqua accent; plain white/grey text. Colours and surfaces only: never change layout, type, spacing or motion for it.
 - Glass falls back to solid tinted surfaces with reduced transparency, reduced motion, low-end phones (`data-lite`, `markLowEnd`: ≤4 cores or ≤3 GB) and without backdrop-filter. Racing Green reads `var(--glass, var(--card))`, so it never sees the glass variables.
+- **Glass must read as Windows Vista Aero** (owner, 3.3.1: "it just looks grey", then "I want it Windows Vista glassy"; this replaces "subtle" from the first brief): fixed backdrop with a glow and faint diagonal streaks, see-through blurred panes with a diagonal glint, dark rim + pale inner edge + light top edge + drop shadow, glossy buttons with a sharp midline, a glass bottom bar. Still no orbs, flares or animation, and text stays >= 4.5:1 (that caps how bright the glint/sheen can be over text). The solid fallback keeps tint, glint and edges.
 - CSP: nothing new (no fonts, images or scripts). No new dependency.
 
 ## Repeating shared bills (3.2.0, owner's choices 2026-11-30)

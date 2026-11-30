@@ -1368,26 +1368,32 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 .pattern-fact p { margin: 0; line-height: 1.5; }
 .pattern-fact .btn { margin-top: 10px; padding-inline: 16px; }
 .pattern-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--card2); color: var(--accent-text); }
+
 /* ==========================================================================
-   3.3.0: Dark Aero, a separate theme next to Racing Green (owner). It has its own fixed palette: deep blue-teal
-   (#0a1418) with one soft glow at the top, slightly see-through tinted glass cards and sheets with a 1px
-   highlight on the top edge, an aqua accent and a faint gloss on the primary button only. Colours and surfaces
-   only: layout, type, spacing and motion are Racing Green's. Accents and light mode don't apply (theme.ts keeps
-   data-theme="dark" and drops data-accent while it's on). The glass becomes solid tinted surfaces with reduced
-   transparency, reduced motion, on low-end phones (data-lite, theme.ts) and without backdrop-filter.
-   All text tokens are >= 4.5:1 on --bg, --card, --card2, the glass (worst case: over the glow) and the band.
+   3.3.0: Dark Aero, a separate theme next to Racing Green (owner). Its own fixed palette on deep blue-teal #0a1418.
+   Accents and light mode don't apply (theme.ts keeps data-theme="dark" and drops data-accent while it's on).
+   Colours and surfaces only: layout, type, spacing and motion are Racing Green's.
+   3.3.1 (owner: "it just looks grey", then "I want it Windows Vista glassy"): Aero glass.
+   - A fixed backdrop behind everything: one glow at the top and two faint, still diagonal light streaks, so the
+     glass has something to show through (no orbs, flares or animation).
+   - Glass panes (cards, lists, sheets, dialogs, the bottom bar): see-through teal tint with a strong blur, a
+     diagonal glint across the top corner, a dark outer edge with a pale inner edge, a soft drop shadow.
+   - Glossy primary buttons (Save, the + button, the floating Add): bright top half with a sharp midline.
+   Without blur (reduced transparency, reduced motion, low-end phones = data-lite, no backdrop-filter) the panes
+   are the same tint, opaque, glint and edges included. All text >= 4.5:1 on the panes over the brightest
+   streak (worst case computed), on the band and on the solid surfaces.
    ========================================================================== */
 :root[data-look='dark-aero'] {
   --bg: #0a1418;
-  --card: #10212a;
-  --card2: #172c36;
-  --line: #23404b;
-  --divider: #1a313b;
-  --press: #0c1a20;
-  --hover: #142832;
-  --handle: #2e4b57;
-  --nav-bg: rgba(10, 20, 24, 0.96);
-  --toast-bg: #172c36;
+  --card: #0f2530;
+  --card2: #15323e;
+  --line: #234755;
+  --divider: rgba(170, 235, 245, 0.12);
+  --press: #0b1d24;
+  --hover: #133039;
+  --handle: #3a6a79;
+  --nav-bg: rgba(9, 24, 30, 0.97);
+  --toast-bg: #15323e;
   --accent: #5ccfcb;
   --accent-text: #6fd8d3;
   --on-accent: #032220;
@@ -1395,44 +1401,104 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --band: #0c3d48;
   --on-band: #e7f5f7;
   --on-band-2: #a9cfd6;
-  --highlight: #8eb8f5;
-  --blue: #8eb8f5;
+  --highlight: #9cc2f7;
+  --blue: #9cc2f7;
   --purple: #c3a8f5;
-  --red: #f2877a;
+  --red: #f79c90;
   --danger: #c0392b;
   --amber: #edb453;
-  --text: #eef6f8;
-  --text2: #c1d3d9;
-  --mute: #8fa6ae;
+  --text: #f0f8fa;
+  --text2: #c8d9de;
+  --mute: #a6bcc3;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --mark-track: #1f3a45;
+  --mark-track: #1f3d49;
   --field-line: #6a838c;
+  /* The Aero glint: a bright diagonal sheet across the top corner with a crisp edge */
+  --aero-glint: linear-gradient(118deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.035) 30%, rgba(255, 255, 255, 0) 30.4%);
+  --aero-sheen: linear-gradient(180deg, rgba(150, 235, 245, 0.07) 0%, rgba(150, 235, 245, 0.015) 55%, rgba(150, 235, 245, 0.04) 100%);
+  /* Opaque panes (the fallback); the glass versions are below */
+  --glass: var(--aero-glint), var(--aero-sheen), #0e2833;
+  --glass-sheet: var(--aero-glint), linear-gradient(180deg, rgba(150, 235, 245, 0.07) 0%, rgba(150, 235, 245, 0) 220px), #0e2731;
+  --sheet-end: #0e2731;
+  --nav-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 50.5%), #0b222b;
+  --edge-in: rgba(190, 245, 252, 0.4);
+  --edge-out: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
-:root[data-look='dark-aero'] body {
-  background: radial-gradient(130% 520px at 50% -140px, rgba(70, 190, 205, 0.16), rgba(70, 190, 205, 0) 70%) no-repeat, var(--bg);
+/* The backdrop: fixed behind everything */
+:root[data-look='dark-aero'] body { background: transparent; }
+:root[data-look='dark-aero'] body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(140% 75% at 50% -12%, rgba(52, 178, 196, 0.2), rgba(52, 178, 196, 0.06) 55%, rgba(52, 178, 196, 0) 80%),
+    linear-gradient(116deg, rgba(110, 215, 230, 0) 20%, rgba(110, 215, 230, 0.14) 33%, rgba(110, 215, 230, 0) 45%,
+      rgba(160, 232, 242, 0) 49%, rgba(160, 232, 242, 0.12) 50.2%, rgba(160, 232, 242, 0) 51.6%,
+      rgba(120, 190, 240, 0) 60%, rgba(120, 190, 240, 0.11) 70%, rgba(120, 190, 240, 0) 81%);
 }
-:root[data-look='dark-aero'] .segmented button.active { background: #22404b; }
-:root[data-look='dark-aero'] .boot-arrow-cover { stroke: var(--accent-text); }
-/* The primary button only: a faint top-to-bottom gloss. Other buttons stay flat. */
-:root[data-look='dark-aero'] .btn.primary { background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0)); }
-/* Cards, sheets and dialogs: a 1px soft highlight on the top edge (solid or glass) */
+/* Glass panes: tint + glint + sheen, a dark outer edge with a pale inner edge, a soft shadow */
+:root[data-look='dark-aero'] .list,
+:root[data-look='dark-aero'] .month-bar,
+:root[data-look='dark-aero'] .page-header .ph-side.right .icon-btn { background: var(--glass); }
+:root[data-look='dark-aero'] .month-bar,
+:root[data-look='dark-aero'] .page-header .ph-side.right .icon-btn { border-color: var(--edge-in); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px var(--edge-out), 0 0 14px rgba(90, 210, 225, 0.12); }
 :root[data-look='dark-aero'] .card,
-:root[data-look='dark-aero'] .sheet,
-:root[data-look='dark-aero'] .dialog { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); }
-/* Glass: only where it is cheap and welcome */
+:root[data-look='dark-aero'] .list,
+:root[data-look='dark-aero'] .dialog {
+  border-color: var(--edge-in);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 0 1px var(--edge-out), 0 0 18px rgba(90, 210, 225, 0.14), 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+:root[data-look='dark-aero'] .card.clickable:active { background: var(--aero-sheen), var(--press); }
+:root[data-look='dark-aero'] .sheet { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 -1px 0 var(--edge-in), 0 -12px 40px rgba(0, 0, 0, 0.5); }
+/* The bottom bar is an Aero taskbar */
+:root[data-look='dark-aero'] .bottom-nav { background: var(--nav-glass); border-top-color: var(--edge-in); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 -1px 0 var(--edge-out), 0 -8px 24px rgba(0, 0, 0, 0.35); }
+/* Glossy buttons: bright top half, sharp midline, a dark rim and a light top edge */
+:root[data-look='dark-aero'] .btn.primary,
+:root[data-look='dark-aero'] .tab-add,
+:root[data-look='dark-aero'] .fab {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.24) 49%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.16) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 0 rgba(0, 40, 45, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(0, 40, 45, 0.6), 0 0 16px rgba(92, 207, 203, 0.3), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+:root[data-look='dark-aero'] .segmented button.active {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 49%, rgba(255, 255, 255, 0) 50%), #22495a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+/* The Home band: the same glint and gloss, still opaque (its text stays >= 5:1) */
+:root[data-look='dark-aero'] .home-band {
+  background: var(--aero-glint), linear-gradient(180deg, rgba(150, 235, 245, 0.08) 0%, rgba(150, 235, 245, 0) 55%), var(--band);
+  box-shadow: inset 0 -1px 0 var(--edge-in), 0 1px 0 var(--edge-out);
+}
+:root[data-look='dark-aero'] .boot-arrow-cover { stroke: var(--accent-text); }
+/* The pinned save button's fade matches the sheet, not the solid card colour */
+:root[data-look='dark-aero'] .sheet form > button[type='submit'].block:last-child {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(0, 40, 45, 0.6), 0 0 0 6px var(--sheet-end), 0 -8px 12px 2px var(--sheet-end), 0 calc(26px + var(--safe-b)) 0 14px var(--sheet-end);
+}
+:root[data-look='dark-aero'] .sheet form > .form-error { box-shadow: 0 -8px 12px 2px var(--sheet-end); }
+/* Real glass: see-through + strong blur, only where it is cheap and welcome */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (prefers-reduced-motion: no-preference) {
     :root[data-look='dark-aero']:not([data-lite]) {
-      --glass: rgba(16, 33, 42, 0.72);
-      --glass-sheet: rgba(16, 33, 42, 0.9);
+      --glass: var(--aero-glint), var(--aero-sheen), rgba(0, 10, 15, 0.45);
+      --glass-sheet: var(--aero-glint), linear-gradient(180deg, rgba(150, 235, 245, 0.07) 0%, rgba(150, 235, 245, 0) 220px), rgba(0, 14, 20, 0.66);
+      --sheet-end: #04110f; /* the glass sheet's colour over the dimmed page */
+      --nav-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0) 50.5%), rgba(0, 12, 18, 0.58);
     }
-    :root[data-look='dark-aero']:not([data-lite]) .card { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    :root[data-look='dark-aero']:not([data-lite]) .card,
+    :root[data-look='dark-aero']:not([data-lite]) .month-bar,
+    :root[data-look='dark-aero']:not([data-lite]) .page-header .ph-side.right .icon-btn,
+    :root[data-look='dark-aero']:not([data-lite]) .list { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); }
     :root[data-look='dark-aero']:not([data-lite]) .sheet,
-    :root[data-look='dark-aero']:not([data-lite]) .dialog { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    :root[data-look='dark-aero']:not([data-lite]) .dialog,
+    :root[data-look='dark-aero']:not([data-lite]) .bottom-nav { -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-look='dark-aero'] { --glass: var(--card); --glass-sheet: var(--card); }
-  :root[data-look='dark-aero'] .card, :root[data-look='dark-aero'] .sheet, :root[data-look='dark-aero'] .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-look='dark-aero'] {
+    --glass: var(--aero-glint), var(--aero-sheen), #0e2833;
+    --glass-sheet: var(--aero-glint), linear-gradient(180deg, rgba(150, 235, 245, 0.07) 0%, rgba(150, 235, 245, 0) 220px), #0e2731;
+    --sheet-end: #0e2731;
+    --nav-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0) 50.5%), #0b222b;
+  }
+  :root[data-look='dark-aero'] .card, :root[data-look='dark-aero'] .list, :root[data-look='dark-aero'] .sheet, :root[data-look='dark-aero'] .month-bar,
+  :root[data-look='dark-aero'] .page-header .ph-side.right .icon-btn,
+  :root[data-look='dark-aero'] .dialog, :root[data-look='dark-aero'] .bottom-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

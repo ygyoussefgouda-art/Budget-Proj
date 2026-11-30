@@ -29,8 +29,12 @@ test.describe('3.3.0: Dark Aero theme', () => {
     await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Light' })).toHaveCount(0);
     await expect(page.getByText(/Dark Aero has its own blue-teal colours/)).toBeVisible();
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    // The page colour is on <html>; the body is see-through so the fixed glow sits behind the glass (3.3.1)
+    const bg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
     expect(bg).toBe('rgb(10, 20, 24)');
+    // Cards are tinted glass: a teal sheen over a see-through tint, a pale edge
+    const card = await page.evaluate(() => getComputedStyle(document.querySelector('.card')!).backgroundImage);
+    expect(card).toContain('linear-gradient');
 
     // It lives on the account: still Dark Aero with this device's copy forgotten
     await page.evaluate(() => localStorage.removeItem('sb-look'));
