@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.4.1',
+    date: '2026-11-30',
+    items: [
+      'Dark Aero has a new look: black glass with neon-cyan edges and glossy buttons.',
+      'Dark Aero now has a light version in the Frutiger Aero style: blue sky, white glass and glossy blue buttons.',
+    ],
+  },
+  {
     version: '3.4.0',
     date: '2026-11-30',
     items: [

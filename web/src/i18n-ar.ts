@@ -320,7 +320,10 @@ export const AR: Record<string, string> = {
   'Velvet': 'قطيفة',
   'Graphite': 'جرافيت',
   'Espresso': 'إسبريسو',
-  'Dark Aero is always dark, so light mode is off. Saved on your account.': 'إيرو الغامق غامق على طول، فالوضع الفاتح مقفول. بيتحفظ على حسابك.',
+  // 3.4.1 What's new
+  'Dark Aero has a new look: black glass with neon-cyan edges and glossy buttons.': 'إيرو الغامق بشكل جديد: زجاج أسود بحواف سماوي منوّرة وزراير لامعة.',
+  'Dark Aero now has a light version in the Frutiger Aero style: blue sky, white glass and glossy blue buttons.':
+    'إيرو الغامق بقى ليه نسخة فاتحة بستايل فروتيجر إيرو: سما زرقا، زجاج أبيض وزراير زرقا لامعة.',
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
   "At this pace you'll have about {amount} left on {date}.": 'بالمعدل ده هيفضل معاك حوالي {amount} يوم {date}.',

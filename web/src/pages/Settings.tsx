@@ -19,7 +19,7 @@ import RemindersCard from '../components/RemindersCard';
 import TwoFactorCard from '../components/TwoFactorCard';
 import ContactCard from '../components/ContactCard';
 import { CURRENCIES, ordinal, periodLabel, thisMonth, useApp } from '../state';
-import { applyLook, getThemePref, hasLightMode, isAppTheme, setThemePref, THEME_INFO, THEMES, themeSwatch, type AppTheme, type ThemePref } from '../theme';
+import { applyLook, getThemePref, isAppTheme, setThemePref, THEME_INFO, THEMES, themeSwatch, type AppTheme, type ThemePref } from '../theme';
 import { APP_NAME, APP_VERSION, DEVELOPER, MARK, VERSION_KEY } from '../version';
 
 export default function Settings() {
@@ -237,13 +237,8 @@ export default function Settings() {
               </button>
             ))}
           </div>
-          <p className="tiny mute">
-            {hasLightMode(look)
-              ? t('Saved on your account, so every phone and computer you sign in on uses it.')
-              : t('Dark Aero is always dark, so light mode is off. Saved on your account.')}
-          </p>
+          <p className="tiny mute">{t('Saved on your account, so every phone and computer you sign in on uses it.')}</p>
         </div>
-        {hasLightMode(look) && (
         <div className="settings-block">
           <SectionTitle>{t('Appearance')}</SectionTitle>
           <Segmented
@@ -260,7 +255,6 @@ export default function Settings() {
           />
           <p className="tiny mute">{t("System follows your phone's light or dark setting. Saved on this device.")}</p>
         </div>
-        )}
         {/* 2.7.0: haptics are Android-app only and on by default (owner); saved on this phone */}
         {isNative() && (
           <div className="settings-block">

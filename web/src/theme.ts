@@ -16,7 +16,7 @@ export function getThemePref(): ThemePref {
 
 /**
  * Themes, saved on the account. Racing Green is the default (its colours, light mode, icon and splash never change).
- * 3.3.0 added Dark Aero (fixed dark blue-teal Vista-style glass). 3.4.0 (owner: "remove accent colours and make them
+ * 3.3.0 added Dark Aero (glass); 3.4.1 redesigned it: dark = Ultra Dark (black glass, neon cyan), light = Frutiger Aero. 3.4.0 (owner: "remove accent colours and make them
  * all stand-alone themes, with unique names"): the four accents became themes with their own palette and surface
  * style, each with light and dark versions: Midnight Ink (was blue), Velvet (mauve), Graphite (slate), Espresso
  * (coffee). Server migration 021 moved saved accents to their theme. CSS: `:root[data-look=…]` at the end of
@@ -28,18 +28,17 @@ export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' &
 
 /**
  * For the picker (labels are translated where shown) and the phone's status bar. The swatch shows the theme's deep
- * colour with its highlight as the lower-right half. `light` = has a light version (`null` = always dark).
+ * colour with its highlight as the lower-right half. `dark` / `light` = the status-bar colour in each mode.
  */
-export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string | null }> = {
+export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
-  'dark-aero': { label: 'Dark Aero', band: '#0a1418', soft: '#5ccfcb', dark: '#0a1418', light: null },
+  'dark-aero': { label: 'Dark Aero', band: '#04090c', soft: '#2fcfff', dark: '#04090c', light: '#9ed9f3' }, // 3.4.1: light = Frutiger Aero
   'midnight-ink': { label: 'Midnight Ink', band: '#1c3150', soft: '#9cbcf0', dark: '#0a0f1c', light: '#f1f4f9' },
   velvet: { label: 'Velvet', band: '#4a2c45', soft: '#d4b3cb', dark: '#140c13', light: '#f7f0f5' },
   graphite: { label: 'Graphite', band: '#2e3a40', soft: '#b5c3ca', dark: '#0e1113', light: '#eef0f2' },
   espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
 };
 export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
-export const hasLightMode = (v: AppTheme) => THEME_INFO[v].light !== null;
 
 const LOOK_KEY = 'sb-look';
 /** Before 3.4.0 this device kept the accent; its theme is the best first paint until /auth/me answers. */
@@ -60,10 +59,9 @@ export const currentLook = () => look;
 
 export function applyTheme(pref: ThemePref = getThemePref()) {
   const info = THEME_INFO[look];
-  // A theme without a light version (Dark Aero) is always dark.
-  const light = info.light !== null && (pref === 'light' || (pref === 'system' && !!media()?.matches));
+  const light = pref === 'light' || (pref === 'system' && !!media()?.matches);
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? (info.light as string) : info.dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? info.light : info.dark);
 }
 
 export function setThemePref(pref: ThemePref) {
