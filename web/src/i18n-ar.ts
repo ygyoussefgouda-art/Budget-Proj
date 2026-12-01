@@ -302,7 +302,7 @@ export const AR: Record<string, string> = {
   'Loans repaid': 'السلف اللي اتسددت',
   'Average monthly spending': 'متوسط الصرف في الشهر',
   'Spending vs savings': 'الصرف قصاد التحويش',
-  'Income comes from the budget of each month. Months you never opened show a dash.': 'الدخل جاي من ميزانية كل شهر. الشهور اللي مفتحتهاش بتظهر بشَرطة.',
+  'Income comes from the budget of each month. A dash means nothing was recorded.': 'الدخل جاي من ميزانية كل شهر. الشَرطة معناها إن مفيش حاجة اتسجلت.',
 
   // ---- settings ----
   'Language': 'اللغة',
@@ -315,10 +315,6 @@ export const AR: Record<string, string> = {
   // 3.3.0 / 3.4.0: themes (the accents became themes)
   'Theme': 'الثيم',
   'Racing Green': 'أخضر السباق',
-  'Dark Aero': 'إيرو الغامق',
-  'Frutiger Aero': 'فروتيجر إيرو',
-  'Dark Aero is always dark, so light mode is off. Saved on your account.': 'إيرو الغامق غامق على طول، فالوضع الفاتح مقفول. بيتحفظ على حسابك.',
-  'Frutiger Aero is always light, so dark mode is off. Saved on your account.': 'فروتيجر إيرو فاتح على طول، فالوضع الغامق مقفول. بيتحفظ على حسابك.',
   // 3.6.0: Settings menu
   'Password, two-step sign-in, App lock, sign out': 'الباسورد، الدخول بخطوتين، قفل التطبيق، تسجيل الخروج',
   'Payday on the {day}, carry over, currency': 'القبض يوم {day}، ترحيل الباقي، العملة',
@@ -327,24 +323,13 @@ export const AR: Record<string, string> = {
   'Updates, Android app, contact us, tutorial': 'التحديثات، تطبيق أندرويد، كلّمنا، الشرح',
   'Settings are now a short menu: open an area to change what is in it.': 'الإعدادات بقت قايمة قصيرة: افتح أي جزء وغيّر اللي فيه.',
   // 3.5.1 What's new
-  'Polish for the Aero themes: round calculator keys, text boxes that look like boxes, cleaner lists and savings totals.':
-    'تحسينات لثيمات إيرو: زراير الآلة الحاسبة مدوّرة، خانات الكتابة شكلها خانات، وقوايم ومجموع التحويش أنضف.',
   // 3.5.0 What's new
-  'Dark Aero has new glass: a space backdrop you can see through clear black glass with neon-cyan frames.':
-    'إيرو الغامق بزجاج جديد: خلفية فضاء باينة من ورا زجاج أسود صافي بإطارات سماوي منوّرة.',
-  'Frutiger Aero is its own theme now: blue sky, white glass and glossy buttons. Find it in Settings → Theme.':
-    'فروتيجر إيرو بقى ثيم لوحده: سما زرقا، زجاج أبيض وزراير لامعة. هتلاقيه في الإعدادات ← الثيم.',
-  'Icons match your theme: glossy gel buttons in the Aero themes, the theme’s own colours in the others.':
-    'الأيقونات بقت على لون الثيم: زراير جل لامعة في ثيمات إيرو، وألوان الثيم نفسه في الباقي.',
   'In the Android app, the app icon on your home screen changes with your theme.': 'في تطبيق أندرويد، أيقونة التطبيق على الشاشة الرئيسية بتتغير مع الثيم.',
   'Midnight Ink': 'حبر الليل',
   'Velvet': 'قطيفة',
   'Graphite': 'جرافيت',
   'Espresso': 'إسبريسو',
   // 3.4.1 What's new
-  'Dark Aero has a new look: black glass with neon-cyan edges and glossy buttons.': 'إيرو الغامق بشكل جديد: زجاج أسود بحواف سماوي منوّرة وزراير لامعة.',
-  'Dark Aero now has a light version in the Frutiger Aero style: blue sky, white glass and glossy blue buttons.':
-    'إيرو الغامق بقى ليه نسخة فاتحة بستايل فروتيجر إيرو: سما زرقا، زجاج أبيض وزراير زرقا لامعة.',
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
   "At this pace you'll have about {amount} left on {date}.": 'بالمعدل ده هيفضل معاك حوالي {amount} يوم {date}.',
@@ -1723,8 +1708,6 @@ export const AR: Record<string, string> = {
   'This group has the most repeating bills it can have.': 'الجروب ده وصل لأكبر عدد فواتير بتتكرر.',
   Close: 'اقفل',
   // 3.3.0 What's new
-  'A new theme, Dark Aero: deep blue-teal with light glass cards. Pick it in Settings → Theme.':
-    'ثيم جديد، إيرو الغامق: أزرق فيروزي غامق مع كروت زجاج خفيفة. اختاره من الإعدادات ← الثيم.',
   // 3.4.0 What's new
   'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Graphite and Espresso.':
     'الألوان الأساسية بقت ثيمات كاملة، كل واحد بألوانه وأسطحه: حبر الليل، قطيفة، جرافيت وإسبريسو.',
@@ -1739,4 +1722,25 @@ export const AR: Record<string, string> = {
   'Remove "{name}"?': 'تشيل "{name}"؟',
   'Widgets never show amounts while App lock is on. To hide them anyway, use Settings → App lock.':
     'الويدجت مش بتعرض مبالغ وقفل التطبيق شغال. ولو عايز تخفيها برضه، من الإعدادات ← قفل التطبيق.',
+// ---- 3.6.9: design review fixes ----
+  '{amount} spent': 'صرفت {amount}',
+  '{amount} saved': 'حوّشت {amount}',
+  '{amount} repaid': 'سدّدت {amount}',
+  'Set a budget': 'حط ميزانية',
+  '1 category has spending but no budget yet. Tap it to set one.': 'فيه فئة صرفت فيها ومالهاش ميزانية لسه. دوس عليها عشان تحطلها.',
+  '{n} categories have spending but no budget yet. Tap one to set it.': '{n} فئات صرفت فيها ومالهاش ميزانية لسه. دوس على أي واحدة عشان تحطلها.',
+  'How this adds up': 'الحسبة جاية منين',
+  'Change income': 'غيّر الدخل',
+  '{pct}% of your income left': 'فاضل {pct}% من دخلك',
+  'Recurring': 'المتكرر',
+  'How this works': 'الدنيا ماشية إزاي',
+  'Category budgets': 'ميزانية كل فئة',
+  'Give each category the most you want to spend on it this month. A category without a budget just shows what you spent.': 'حط لكل فئة أقصى مبلغ عايز تصرفه عليها الشهر ده. الفئة اللي مالهاش ميزانية بتوريك بس صرفت قد إيه.',
+  'Income you have not given to a category, savings or loan repayments yet.': 'الدخل اللي لسه مادتهوش لفئة أو للتحويش أو لسداد السلف.',
+  'Your income minus what you spent, saved and repaid this month.': 'دخلك ناقص اللي صرفته وحوّشته وسدّدته الشهر ده.',
+  'A category without a budget no longer counts as over budget: it shows what you spent and offers to set one.': 'الفئة اللي مالهاش ميزانية مبقتش بتتحسب إنها عدّت الميزانية: بتوريك صرفت قد إيه وتقترح تحطلها ميزانية.',
+  'Home is shorter: what you spent, saved and repaid sits under the big number, and the details fold away.': 'الرئيسية بقت أقصر: اللي صرفته وحوّشته وسدّدته تحت الرقم الكبير، والتفاصيل بتتطوي.',
+  'Reports has clearer colours in the ring, and Budget explains its words the first time you open it.': 'التقارير ألوانها أوضح في الدايرة، والميزانية بتشرح كلماتها أول مرة تفتحها.',
+  'The Graphite theme is smooth now, without the brushed lines.': 'ثيم جرافيت بقى ناعم من غير الخطوط.',
+  'Dark Aero and Frutiger Aero are gone. If you used one, the app is back on Racing Green.': 'ثيمات إيرو الغامق وفروتيجر إيرو اتشالت. لو كنت مستخدم واحد منهم، التطبيق رجع على ريسينج جرين.',
 };

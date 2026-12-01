@@ -19,13 +19,17 @@ final class AppIcon {
     /** theme id -> alias class (relative to the package). Racing Green is the default. */
     static final String[][] ALIASES = {
         {"racing-green", ".MainActivity"},
-        {"dark-aero", ".IconDarkAero"},
-        {"frutiger-aero", ".IconFrutigerAero"},
         {"midnight-ink", ".IconMidnightInk"},
         {"velvet", ".IconVelvet"},
         {"graphite", ".IconGraphite"},
         {"espresso", ".IconEspresso"},
     };
+
+    /**
+     * 3.6.9 (owner): the Aero themes are gone. Their launcher entries stay in the manifest (with the Racing Green icon)
+     * so a phone that showed one is never left without an icon after the update; they are only ever switched off.
+     */
+    static final String[] RETIRED = {".IconDarkAero", ".IconFrutigerAero"};
 
     static boolean isKnown(String theme) {
         for (String[] a : ALIASES) if (a[0].equals(theme)) return true;
@@ -48,7 +52,7 @@ final class AppIcon {
         for (String[] a : ALIASES) if (a[0].equals(theme)) wanted = a[1];
         if (wanted == null) return;
         ComponentName target = new ComponentName(pkg, pkg + wanted);
-        if (isEnabled(pm, target, wanted.equals(".MainActivity"))) return; // already showing
+        if (isEnabled(pm, target, wanted.equals(".MainActivity")) && !retiredShowing(pm, pkg)) return; // already showing
         try {
             // Turn the new one on first, so there is never a moment with no launcher entry at all.
             pm.setComponentEnabledSetting(target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
@@ -56,9 +60,17 @@ final class AppIcon {
                 if (a[1].equals(wanted)) continue;
                 pm.setComponentEnabledSetting(new ComponentName(pkg, pkg + a[1]), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
             }
+            for (String r : RETIRED) {
+                pm.setComponentEnabledSetting(new ComponentName(pkg, pkg + r), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            }
         } catch (RuntimeException e) {
             // A launcher change is cosmetic: never let it crash the app.
         }
+    }
+
+    private static boolean retiredShowing(PackageManager pm, String pkg) {
+        for (String r : RETIRED) if (isEnabled(pm, new ComponentName(pkg, pkg + r), false)) return true;
+        return false;
     }
 
     private static boolean isEnabled(PackageManager pm, ComponentName c, boolean enabledByDefault) {

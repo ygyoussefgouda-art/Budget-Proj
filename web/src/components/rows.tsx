@@ -15,7 +15,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSeenAlerts } from '../alertsSeen';
-import { alertLevel, budgetAlerts, rowBar, rowLeft, rowMet, rowStatus, rowUnplanned, type BudgetAlert, type BudgetRow, type Txn } from '../domain/calc';
+import { alertLevel, budgetAlerts, rowBar, rowLeft, rowMet, rowNoPlan, rowStatus, rowUnplanned, type BudgetAlert, type BudgetRow, type Txn } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
 import { t } from '../i18n';
 import { fmtTime, monthLabel, periodLabel, shiftMonth, shortDate, useApp } from '../state';
@@ -68,7 +68,7 @@ export function BudgetRowTile({
       ? COLORS.red
       : alert === 'warn'
         ? COLORS.amber
-        : rowUnplanned(r)
+        : rowUnplanned(r) || rowNoPlan(r)
           ? COLORS.mute
           : r.isGoal && r.planned > 0 && !rowMet(r)
             ? COLORS.amber
@@ -113,15 +113,23 @@ export function BudgetRowTile({
           <TrendingUp size={13} aria-hidden="true" /> {t('On pace to go over by about {amount}', { amount: fmt(wholeUnits(pace.overBy)) })}
         </div>
       )}
-      <div className="row between tiny">
-        <span className="mute">
-          {t('{a} of {b}', { a: fmt(r.actual), b: fmt(r.planned) })}
-          {r.carried ? ` · ${t('{amount} carried over', { amount: fmt(r.carried) })}` : ''}
-        </span>
-        <span style={{ color: left >= 0 ? 'var(--mute)' : COLORS.red }}>
-          {left >= 0 ? t('{amount} left', { amount: fmt(left) }) : t('{amount} over', { amount: fmt(-left) })}
-        </span>
-      </div>
+      {rowNoPlan(r) ? (
+        // 3.6.9 (critique): spending without a budget is information, not "X over": say what was spent, offer a budget
+        <div className="row between tiny">
+          <span className="mute">{t('{amount} spent', { amount: fmt(r.actual) })}</span>
+          {onClick && <span className="set-budget">{t('Set a budget')}</span>}
+        </div>
+      ) : (
+        <div className="row between tiny">
+          <span className="mute">
+            {t('{a} of {b}', { a: fmt(r.actual), b: fmt(r.planned) })}
+            {r.carried ? ` · ${t('{amount} carried over', { amount: fmt(r.carried) })}` : ''}
+          </span>
+          <span style={{ color: left >= 0 ? 'var(--mute)' : COLORS.red }}>
+            {left >= 0 ? t('{amount} left', { amount: fmt(left) }) : t('{amount} over', { amount: fmt(-left) })}
+          </span>
+        </div>
+      )}
     </>
   );
   return onClick ? (

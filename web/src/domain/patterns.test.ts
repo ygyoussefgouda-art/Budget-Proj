@@ -22,5 +22,8 @@ describe('monthFact', () => {
     expect(monthFact({ daysSoFar: 10, thisSoFar: 125, usualSoFar: 100, months: 3 })).toEqual({ pct: 25 });
     expect(monthFact({ daysSoFar: 10, thisSoFar: 80, usualSoFar: 100, months: 3 })).toEqual({ pct: -20 });
     expect(monthFact({ daysSoFar: 10, thisSoFar: 80, usualSoFar: 0, months: 3 })).toBeNull();
+    // 3.6.9: nothing spent yet, or the first week: too early to say "less than usual"
+    expect(monthFact({ daysSoFar: 10, thisSoFar: 0, usualSoFar: 100, months: 3 })).toBeNull();
+    expect(monthFact({ daysSoFar: 3, thisSoFar: 50, usualSoFar: 100, months: 3 })).toBeNull();
   });
 });

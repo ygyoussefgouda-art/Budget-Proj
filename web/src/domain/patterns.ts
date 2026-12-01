@@ -15,9 +15,13 @@ export function weekendFact(w: Patterns['weekend']): { more: boolean } | null {
   return { more: w.weekendPerDay > w.weekdayPerDay };
 }
 
-/** This month vs usual is worth a line when it's 10%+ off (and there is something to compare). */
+/**
+ * This month vs usual is worth a line when it's 10%+ off (and there is something to compare). 3.6.9 (critique):
+ * not in the first week, and not before anything is spent: "100% less than usual (0 so far)" on day 1 said
+ * nothing true, right next to the month's real totals.
+ */
 export function monthFact(m: Patterns['month']): { pct: number } | null {
-  if (!m || m.usualSoFar <= 0) return null;
+  if (!m || m.usualSoFar <= 0 || m.thisSoFar <= 0 || m.daysSoFar < 7) return null;
   const pct = Math.round(((m.thisSoFar - m.usualSoFar) / m.usualSoFar) * 100);
   return Math.abs(pct) >= 10 ? { pct } : null;
 }

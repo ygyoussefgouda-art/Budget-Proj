@@ -18,7 +18,6 @@ import {
   Empty,
   Field,
   FormError,
-  IconButton,
   MoneyInput,
   PageHeader,
   Pill,
@@ -191,7 +190,13 @@ export default function Expenses() {
     <div className="page">
       <PageHeader
         title={t('Expenses')}
-        right={<IconButton icon={Repeat} label={t('Recurring expenses')} onClick={() => setRecurringOpen(true)} />}
+        // 3.6.9 (critique: an unlabelled ⇄ icon): the button says what it opens
+        right={
+          <button type="button" className="head-chip" aria-label={t('Recurring expenses')} onClick={() => setRecurringOpen(true)}>
+            <Repeat size={17} aria-hidden="true" />
+            <span>{t('Recurring')}</span>
+          </button>
+        }
       />
       {scope === 'month' && <MonthBar />}
 
@@ -559,14 +564,16 @@ export function ExpenseForm({
   // 2.4.0: tags, split, receipt and another currency fold under "More details" (open when this expense uses one).
   const [more, setMore] = useState(() => !!(src && ((src.tags?.length ?? 0) > 0 || src.split || src.foreign || edit?.hasReceipt)));
   const knownTags = useQuery({ queryKey: ['tags'], queryFn: () => api<{ tag: string; count: number }[]>('/tags'), enabled: more, staleTime: 60_000 });
+  // 3.6.9 (critique): with no remembered category, start on the one used most this month, not simply the first
+  const mostUsed = summary?.rows.filter((r) => r.catId !== null && !r.isGoal && r.actual > 0 && cats.some((c) => c.id === r.catId)).sort((x, y) => y.actual - x.actual)[0]?.catId ?? undefined;
   const [catId, setCatId] = useState<number>(
-    (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? cats[0]?.id ?? 0,
+    (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0]?.id ?? 0,
   );
   // Categories can arrive after the form opened (a brand-new account making its first one): never keep an id
   // that isn't in the list, or the picker would show one category while another (none) is saved.
   useEffect(() => {
-    if (cats.length && !cats.some((c) => c.id === catId)) setCatId(lastCategory(user, cats.map((c) => c.id)) ?? cats[0].id);
-  }, [cats, catId, user]);
+    if (cats.length && !cats.some((c) => c.id === catId)) setCatId(lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0].id);
+  }, [cats, catId, user, mostUsed]);
   const [desc, setDesc] = useState(src?.description ?? '');
   const [date, setDate] = useState(edit?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
   // 2.2.0: the time it was spent; a new expense starts at the phone's clock now (older ones may have none).

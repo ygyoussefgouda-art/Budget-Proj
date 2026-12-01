@@ -79,7 +79,7 @@ describe('workbook formulas', () => {
       { id: 1, goalId: 1, date: '2026-11-03', deposit: true, amount: 60000, note: '' },
       { id: 2, goalId: 1, date: '2026-11-04', deposit: false, amount: 10000, note: '' },
     ], loans);
-    expect(rowStatus(s.rows[3])).toBe('Over budget'); // planned 0, spent 1
+    expect(rowStatus(s.rows[3])).toBe('No plan'); // planned 0, spent 1: information, not a failure (3.6.9)
     expect(s.netSaved).toBe(50000);
     expect(rowStatus(s.rows[4])).toBe('Goal met');
   });
@@ -173,7 +173,7 @@ describe('budget alerts', () => {
     expect(alertLevel(row(1, 1000, 800))).toBe('warn');
     expect(alertLevel(row(1, 1000, 1000))).toBe('full');
     expect(alertLevel(row(1, 1000, 1001))).toBe('over');
-    expect(alertLevel(row(1, 0, 5))).toBe('over'); // spending with no budget
+    expect(alertLevel(row(1, 0, 5))).toBeNull(); // 3.6.9: spending with no budget is not an alert
     expect(alertLevel(row(1, 0, 0))).toBeNull();
     expect(alertLevel(row(null, 1000, 5000, true))).toBeNull(); // savings / loan rows never alert
     expect(rowStatus(row(1, 1000, 850))).toBe('Almost used up');

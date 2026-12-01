@@ -365,21 +365,29 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     await agent.put('/api/settings').send({ accent: 'green' }).expect(200);
   });
 
-  it('theme (3.3.0): Racing Green by default, Dark Aero saved on the account, kept by other settings, in backups', async () => {
+  it('theme: Racing Green by default, another theme saved on the account, kept by other settings, in backups', async () => {
     expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
-    expect((await agent.put('/api/settings').send({ theme: 'dark-aero' })).body.user.theme).toBe('dark-aero');
+    expect((await agent.put('/api/settings').send({ theme: 'velvet' })).body.user.theme).toBe('velvet');
     await agent.put('/api/settings').send({ accent: 'blue' }).expect(200);
     const me = (await agent.get('/api/auth/me')).body.user;
-    expect(me).toMatchObject({ theme: 'dark-aero', accent: 'blue' }); // the accent is kept for when Racing Green comes back
+    expect(me).toMatchObject({ theme: 'velvet', accent: 'blue' }); // the accent is kept for when Racing Green comes back
     expect((await agent.put('/api/settings').send({ theme: 'aero' })).status).toBe(400);
     expect((await agent.put('/api/settings').send({ theme: '<b>' })).status).toBe(400);
-    expect((await agent.get('/api/backup')).body.settings.theme).toBe('dark-aero');
+    expect((await agent.get('/api/backup')).body.settings.theme).toBe('velvet');
     await agent.put('/api/settings').send({ theme: 'racing-green', accent: 'green' }).expect(200);
     expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
   });
 
+  it('3.6.9: the Aero themes are gone; migration 023 moves their users to Racing Green', async () => {
+    for (const theme of ['dark-aero', 'frutiger-aero']) {
+      expect((await agent.put('/api/settings').send({ theme })).status).toBe(400);
+    }
+    const sql = readFileSync(new URL('../migrations/023_remove_aero.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/SET theme = 'racing-green' WHERE theme IN \('dark-aero', 'frutiger-aero'\)/);
+  });
+
   it('3.4.0: the accents are themes now (Midnight Ink, Velvet, Graphite, Espresso); old accents map to them', async () => {
-    for (const theme of ['midnight-ink', 'velvet', 'graphite', 'espresso', 'frutiger-aero']) { // 3.5.0: Frutiger Aero is its own theme
+    for (const theme of ['midnight-ink', 'velvet', 'graphite', 'espresso']) {
       expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
     }
     expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);
@@ -388,7 +396,7 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     for (const [from, to] of [['blue', 'midnight-ink'], ['mauve', 'velvet'], ['slate', 'graphite'], ['coffee', 'espresso']]) {
       expect(sql).toMatch(new RegExp(`WHEN '${from}' THEN '${to}'`));
     }
-    expect(sql).toMatch(/WHERE theme = 'racing-green'/); // someone already on Dark Aero keeps it
+    expect(sql).toMatch(/WHERE theme = 'racing-green'/); // only accounts still on the default theme were moved
   });
 
   it('migration 015 moved 2.6.0 accents to their nearest tonal pair', async () => {

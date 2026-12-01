@@ -35,7 +35,7 @@ export interface AuthUser {
   mergeRepeats?: boolean;
   /** Accent colour (2.8.0: green, blue, mauve, slate, coffee). */
   accent?: string;
-  /** 3.3.0 theme: 'racing-green' (default) or 'dark-aero'. */
+  /** The account's theme (THEMES in validation.ts); 'racing-green' by default. */
   theme?: string;
 }
 

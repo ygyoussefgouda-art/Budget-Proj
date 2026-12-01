@@ -158,19 +158,15 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
 ## Themes replace accents (3.4.0, owner 2026-11-30)
-- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Seven themes (3.5.0): Racing Green (default), Dark Aero, Frutiger Aero, Midnight Ink, Velvet, Graphite, Espresso. Each new theme has its own palette **and** surface style (ink rule / satin / brushed metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
+- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Five themes (3.6.9): Racing Green (default), Midnight Ink, Velvet, Graphite, Espresso. Each new theme has its own palette **and** surface style (ink rule / satin / smooth metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
 - All saved on the account (`users.theme`, CHECK in migration 021). `users.accent` stays in the table (append-only migrations) but means nothing; old app versions may still send it.
 - New theme palettes live in one generated block at the end of `styles.css`; keep every text token ≥ 4.5:1 on bg, card, card2 and the lightest card surface in both modes when changing them.
 
-## Dark Aero and Frutiger Aero (3.3.0 → 3.5.0, owner's picks 2026-12-01)
-- **Dark Aero** = always dark, "Nebula" glass (owner picked option A of three rendered options): a fixed space backdrop seen through clear black glass with neon-cyan frames (reference: an "Ultra Dark" Windows 7 theme). **Frutiger Aero** = its own theme, always light (sky, white glass, glossy gel). Don't merge them back into one theme with two modes.
-- Glass only shows with shape and colour behind it, and only if it is on: the 3.4.x low-end check (4 cores or fewer) silently turned it off on most phones. Keep markLowEnd at memory ≤ 2 GB. Preview renders must not run with data-lite, and injected test CSS needs Playwright's ypassCSP (the app's CSP blocks inline styles).
-- Keep every text token ≥ 4.5:1 for the worst case, including text straight on the backdrop (page titles, greeting), which caps how bright the Nebula can be.
-- Icons follow the theme (owner): gel orbs in the two Aero themes, the theme's own tones elsewhere (THEME_TONES). The launcher icon follows the theme in the Android app (activity-alias per theme, AppIcon.java); Racing Green's alias must stay named .MainActivity.
-- **Shapes (owner picked "Puffy pebbles" of three rendered bubble options):** in the two Aero themes everything is round (pill buttons, inputs, toggles, round icon buttons, a circle + button, 48px cards, a floating pill bottom bar) with an inflated volume (light top-left, shade bottom-right, no rims). Only the Aero themes; the other themes keep their shapes.
-- **Fonts (owner: Cambria Bold + Corbel for the Aero themes only):** those are Microsoft fonts that can't be bundled, so free look-alikes picked by the owner from rendered options: **Noto Serif** (headings) and **Ubuntu** (text), via `@fontsource/noto-serif` and `@fontsource/ubuntu`, Latin only (new dependencies; reason: the owner's font choice for the Aero themes; bundled like the other fonts, no Google requests, fetched only when an Aero theme is on). Arabic keeps Almarai.
+## Aero themes removed (3.6.9, owner 2026-12-01)
+- Owner: "entirely remove the Aero themes and scrub them from everywhere". Dark Aero and Frutiger Aero are gone from the web app, server (THEMES, migration 023 moves their users to Racing Green), Android icons and tests; their fonts (`@fontsource/noto-serif`, `@fontsource/ubuntu`) were uninstalled. Don't bring them back unless the owner asks.
+- **Android:** the `.IconDarkAero` / `.IconFrutigerAero` launcher aliases stay in the manifest on purpose (Racing Green icon, never switched on, `AppIcon.RETIRED`): a phone that showed one must keep a launcher entry after the update. Never delete them. Racing Green's alias must stay named `.MainActivity`.
 - **Theme surfaces must skip `.list` and `.card.hero`** (3.5.1 bug): a `.list` is a see-through wrapper around separate row cards and a hero total sits on the page. Give the theme's surface/shadow to `.list > .swipe, .list > .list-item` instead.
-- The Frutiger Aero skill page was read as a reference only; its npx installer runs third-party code and was not run.
+
 
 ## Repeating shared bills (3.2.0, owner's choices 2026-11-30)
 - **Ask first**: nothing is added by itself. A due date shows "<name> is due · Add / Skip" in the group; Add opens the shared-expense form filled in from the bill (the amount can change) and saves through `POST /groups/:id/expenses` with `bill: { id, date }`. "Add your share to your budget?" is asked every time, as for any shared expense.
@@ -317,3 +313,9 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 
 ## Settings is a menu (3.6.0, owner 2026-12-01)
 - Owner: declutter Settings; picked "Menu" of three rendered layouts. `/settings` = identity card + six area rows; each area is `/settings/<area>` (account, month, reminders, look, data, help). New settings go into the right area, not onto the menu page. The Danger zone is the last thing in Account and security.
+
+## No budget is not over budget (3.6.9, owner 2026-12-01)
+- A spending category with planned = 0 never alerts and is never red: 
+owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count in alerts, the Budget badge and notifications.
+- Category tones must stay distinguishable side by side (the Reports ring): no two neighbouring hues in one theme's THEME_TONES list.
+- Graphite has no texture (owner removed the brushed grain).

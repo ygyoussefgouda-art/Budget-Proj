@@ -13,9 +13,9 @@ test.describe('budget, expenses and receipts', () => {
 
   test('budget numbers add up on Budget and Home', async ({ page }) => {
     // Planned: Food 1,500 + Uni 1,200 + savings 1,000 + loans 500 = 4,200 of 5,000
-    await expect(page.getByText('Planned total').locator('..')).toContainText('4,200 EGP');
-    await expect(page.getByText('Unallocated income').locator('..')).toContainText('800 EGP');
-    await expect(page.getByText('Money left').locator('..')).toContainText('5,000 EGP');
+    await expect(page.locator('.kv', { hasText: 'Planned total' })).toContainText('4,200 EGP');
+    await expect(page.locator('.kv', { hasText: 'Unallocated income' })).toContainText('800 EGP');
+    await expect(page.locator('.kv', { hasText: 'Money left' })).toContainText('5,000 EGP');
 
     await tab(page, 'Home').click();
     await expect(page.getByText('Your budget left').locator('..')).toContainText('5,000 EGP');

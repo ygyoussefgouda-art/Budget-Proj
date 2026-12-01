@@ -98,28 +98,33 @@ export interface BudgetRow {
 }
 
 export const rowLeft = (r: BudgetRow) => r.planned - r.actual;
-export const rowBar = (r: BudgetRow) =>
-  r.planned === 0 ? (r.actual > 0 && !r.isGoal ? 1 : 0) : Math.min(1, Math.max(0, r.actual / r.planned));
-export const rowOver = (r: BudgetRow) => !r.isGoal && r.actual > r.planned;
+/** 3.6.9 (critique): a spending category with no budget has nothing to fill, so its bar stays empty, not a red full bar. */
+export const rowBar = (r: BudgetRow) => (r.planned === 0 ? 0 : Math.min(1, Math.max(0, r.actual / r.planned)));
+export const rowOver = (r: BudgetRow) => !r.isGoal && r.planned > 0 && r.actual > r.planned;
 /** A savings/loan plan reached. Nothing planned is not a goal met (a new account would show false success). */
 export const rowMet = (r: BudgetRow) => r.isGoal && r.planned > 0 && r.actual >= r.planned;
 /** No plan and nothing spent or saved yet: neutral, neither "OK" nor "Goal met". */
 export const rowUnplanned = (r: BudgetRow) => r.planned === 0 && r.actual === 0;
+/**
+ * 3.6.9 (critique): a spending category with spending but no budget. That is information, not a failure: the
+ * student never promised a limit, so it is shown in a neutral style with "Set a budget", and never counts as an alert.
+ */
+export const rowNoPlan = (r: BudgetRow) => !r.isGoal && r.catId !== null && r.planned === 0 && r.actual > 0;
 
 /**
- * Budget alert for a spending category: 'warn' from 80% of its budget, 'full' at exactly 100%,
- * 'over' above it (or any spending in a category with no budget). Null for savings/loan rows.
+ * Budget alert for a spending category with a budget: 'warn' from 80% of it, 'full' at exactly 100%, 'over' above
+ * it. Null for savings/loan rows and (3.6.9) for categories without a budget.
  */
 export type AlertLevel = 'warn' | 'full' | 'over';
 export function alertLevel(r: BudgetRow): AlertLevel | null {
-  if (r.isGoal || r.catId === null) return null;
+  if (r.isGoal || r.catId === null || r.planned <= 0) return null;
   if (r.actual > r.planned) return 'over';
-  if (r.planned > 0 && r.actual >= r.planned) return 'full';
-  if (r.planned > 0 && r.actual >= r.planned * 0.8) return 'warn';
+  if (r.actual >= r.planned) return 'full';
+  if (r.actual >= r.planned * 0.8) return 'warn';
   return null;
 }
 export const rowStatus = (r: BudgetRow) => {
-  if (rowUnplanned(r)) return 'No plan';
+  if (rowUnplanned(r) || rowNoPlan(r)) return 'No plan';
   if (r.isGoal) return r.planned === 0 ? 'Done' : rowMet(r) ? 'Goal met' : 'Behind';
   const a = alertLevel(r);
   return a === 'over' ? 'Over budget' : a === 'full' ? 'Used up' : a === 'warn' ? 'Almost used up' : 'OK';

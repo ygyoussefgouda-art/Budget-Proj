@@ -118,9 +118,9 @@ export default function Reports() {
                   <tr key={m.month}>
                     <td>{names[i]}</td>
                     <td>{m.hasBudget ? num(m.income) : '—'}</td>
-                    <td>{num(m.spent)}</td>
-                    <td>{num(m.saved)}</td>
-                    <td>{num(m.repaid)}</td>
+                    <td>{m.spent ? num(m.spent) : '—'}</td>
+                    <td>{m.saved ? num(m.saved) : '—'}</td>
+                    <td>{m.repaid ? num(m.repaid) : '—'}</td>
                     <td style={{ color: m.hasBudget && left < 0 ? COLORS.red : undefined }}>{m.hasBudget ? num(left) : '—'}</td>
                   </tr>
                 );
@@ -129,7 +129,7 @@ export default function Reports() {
           </table>
         </div>
       </Card>
-      <p className="tiny mute">{t('Amounts in {currency}.', { currency: curLabel(user.currency) })} {t('Income comes from the budget of each month. Months you never opened show a dash.')}</p>
+      <p className="tiny mute">{t('Amounts in {currency}.', { currency: curLabel(user.currency) })} {t('Income comes from the budget of each month. A dash means nothing was recorded.')}</p>
     </div>
   );
 }

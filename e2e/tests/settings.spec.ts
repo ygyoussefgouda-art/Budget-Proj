@@ -38,7 +38,8 @@ test.describe('settings, language and navigation', () => {
     await settingsArea(page, 'Look and language');
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
-    await expect(picker.getByRole('button')).toHaveCount(7); // 3.5.0: Frutiger Aero is its own theme
+    await expect(picker.getByRole('button')).toHaveCount(5); // 3.6.9: the Aero themes are gone
+    await expect(picker.getByRole('button', { name: /Aero/ })).toHaveCount(0);
     await expect(picker.getByRole('button', { name: 'Racing Green' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0); // accents are gone
     await expect(html).not.toHaveAttribute('data-look', /./);
@@ -89,7 +90,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(bg).toBe('rgb(238, 242, 239)'); // #eef2ef (2.8.1 Racing Green light page)
-    await page.getByRole('tab', { name: 'Dark', exact: true }).click(); // not "Dark Aero" (3.3.0 theme)
+    await page.getByRole('tab', { name: 'Dark', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(9, 17, 13)'); // #09110d (2.8.1 deep night green)
   });
@@ -133,7 +134,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 3.6.0');
+    await expect(footer).toContainText('Masrofy MK1 · Version 3.6.9');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

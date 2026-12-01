@@ -7,31 +7,26 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.6.9',
+    date: '2026-12-01',
+    items: [
+      'A category without a budget no longer counts as over budget: it shows what you spent and offers to set one.',
+      'Home is shorter: what you spent, saved and repaid sits under the big number, and the details fold away.',
+      'Reports has clearer colours in the ring, and Budget explains its words the first time you open it.',
+      'The Graphite theme is smooth now, without the brushed lines.',
+      'Dark Aero and Frutiger Aero are gone. If you used one, the app is back on Racing Green.',
+    ],
+  },
+  {
     version: '3.6.0',
     date: '2026-12-01',
     items: ['Settings are now a short menu: open an area to change what is in it.'],
   },
   {
-    version: '3.5.1',
-    date: '2026-12-01',
-    items: ['Polish for the Aero themes: round calculator keys, text boxes that look like boxes, cleaner lists and savings totals.'],
-  },
-  {
     version: '3.5.0',
     date: '2026-11-30',
     items: [
-      'Dark Aero has new glass: a space backdrop you can see through clear black glass with neon-cyan frames.',
-      'Frutiger Aero is its own theme now: blue sky, white glass and glossy buttons. Find it in Settings → Theme.',
-      'Icons match your theme: glossy gel buttons in the Aero themes, the theme’s own colours in the others.',
       'In the Android app, the app icon on your home screen changes with your theme.',
-    ],
-  },
-  {
-    version: '3.4.1',
-    date: '2026-11-30',
-    items: [
-      'Dark Aero has a new look: black glass with neon-cyan edges and glossy buttons.',
-      'Dark Aero now has a light version in the Frutiger Aero style: blue sky, white glass and glossy blue buttons.',
     ],
   },
   {
@@ -41,14 +36,6 @@ export const RELEASES: Release[] = [
       'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Graphite and Espresso.',
       'Each one has a light and a dark version. Pick yours in Settings → Theme.',
       'If you used an accent colour, its theme is already on.',
-    ],
-  },
-  {
-    version: '3.3.0',
-    date: '2026-11-30',
-    items: [
-      'A new theme, Dark Aero: deep blue-teal with light glass cards. Pick it in Settings → Theme.',
-      'Racing Green stays the default, with its accent colours and light mode.',
     ],
   },
   {

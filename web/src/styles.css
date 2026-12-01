@@ -250,6 +250,18 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
   color: var(--highlight); background: color-mix(in srgb, var(--highlight) 16%, transparent);
   border: 1px solid color-mix(in srgb, var(--highlight) 40%, transparent);
 }
+/* 3.6.9: a category with spending and no budget offers one, in the accent's text colour (an action, not an alarm) */
+.set-budget { color: var(--accent-text); font-weight: 700; }
+.no-plan-note { margin: 4px 0 2px; }
+/* 3.6.9: a labelled header button (Expenses: Recurring), instead of an unlabelled icon */
+.head-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.head-chip:active { background: var(--press); }
+.head-chip:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* 3.6.9: the one-time "How this works" note on Budget */
+.help-note { display: grid; gap: 8px; }
+.help-note dl { display: grid; gap: 6px; margin: 0; }
+.help-note dt { font-weight: 700; font-size: 14px; }
+.help-note dd { margin: 0; color: var(--mute); font-size: 13px; line-height: 1.5; }
 .edit-hint { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-size: 13px; font-weight: 700; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .grid3 .field-label { font-size: 12px; }
@@ -674,6 +686,15 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .hero-days strong { font-size: 20px; font-family: var(--font-head); }
 .hero-days span { font-size: 12px; font-weight: 700; }
 .hero-sum { display: grid; margin: 12px 0 2px; border-top: 1px solid var(--divider); }
+/* 3.6.9: "How this adds up" folds the income/spent/saved/repaid rows away; a 44px row you can tap */
+.hero-details > summary { list-style: none; }
+.hero-details > summary::-webkit-details-marker { display: none; }
+.hero-details-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--on-band-2, var(--mute)); }
+.hero-details-toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 8px; }
+.hero-details-chev { transition: transform 0.2s ease; }
+.hero-details[open] .hero-details-chev { transform: rotate(180deg); }
+.hero-details .hero-sum { margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .hero-details-chev { transition: none; } }
 .sum-row { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--divider); background: none; text-align: start; font-size: 14px; }
 .sum-row:active { background: var(--press); }
 .sum-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 8px; }
@@ -808,6 +829,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .week-bar { width: 100%; min-height: 6px; border-radius: 6px; background: var(--card2); }
 .week-day.today .week-bar { background: var(--accent-text); }
 .week-day.today { color: var(--text); font-weight: 800; }
+/* 3.6.9: on the themed cards the other days' bars (card2 on card) almost vanished; a tint of the theme's accent */
+:root[data-look] .week-day:not(.today) .week-bar { background: color-mix(in srgb, var(--accent-text) 30%, transparent); }
 /* "Where it went": one stacked bar instead of a donut, then a ranked list */
 .stackbar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin: 4px 0 14px; }
 .stackbar span { display: block; height: 100%; min-width: 4px; }
@@ -1360,229 +1383,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 .pattern-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--card2); color: var(--accent-text); }
 
 /* ==========================================================================
-   Dark Aero and Frutiger Aero (3.3.0; 3.4.1 redesign; 3.5.0 owner's choices). Two themes share these rules:
-   - Dark Aero, always dark: "Nebula" glass. A fixed space backdrop (nebula clouds, faint stars, the glowing edge of
-     a planet) seen through clear black glass panes (36% scrim, light 10px blur, so the shapes stay readable through
-     the glass) with neon-cyan frames and glow, glossy cyan gel buttons, a taskbar-like bottom bar.
-   - Frutiger Aero, always light, its own theme since 3.5.0: a sky-to-grass backdrop with a sun glare, white frosted
-     glass with a bright top edge and soft deep shadows, glossy blue gel buttons with etched white text, a glossy
-     blue Home band.
-   Both get gel-orb icon tiles (end of this file). Glass practice: colour and shape behind the glass, blur +
-   saturation, a thin bright edge, faint grain, few layers. Without blur (reduced transparency, reduced motion,
-   low-end phones = data-lite, which since 3.5.0 means 2 GB or less, no backdrop-filter) panes are the same tint,
-   opaque. Contrast is computed for the worst case (panes over the brightest backdrop, text straight on the backdrop,
-   the band, the gel buttons): every text token >= 4.5:1. The rules are written once and read these variables.
-   ========================================================================== */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) {
-  --bg: #02060a;
-  --card: #0a161c;
-  --card2: #132630;
-  --line: #1d3a47;
-  --divider: rgba(98, 222, 255, 0.1);
-  --press: #07121a;
-  --hover: rgba(98, 222, 255, 0.06);
-  --handle: rgba(255, 255, 255, 0.3);
-  --nav-bg: rgba(4, 9, 12, 0.96);
-  --toast-bg: #132630;
-  --accent: #2fcfff;
-  --accent-text: #62deff;
-  --on-accent: #02202c;
-  --lime: #62deff;
-  --band: #071a22;
-  --on-band: #ecf9ff;
-  --on-band-2: #bfe6f2;
-  --highlight: #a6c8fa;
-  --blue: #a6c8fa;
-  --purple: #c9b3f7;
-  --red: #ff9e92;
-  --danger: #c0392b;
-  --amber: #f0bb5e;
-  --text: #ecf9ff;
-  --text2: #c5dde8;
-  --mute: #a3bdc9;
-  --shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-  --mark-track: rgba(98, 222, 255, 0.14);
-  --field-line: #5f8796;
-  --aero-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --backdrop:
-    radial-gradient(circle, rgba(190, 245, 255, 0.55) 0 1px, transparent 1.6px) 0 0 / 90px 90px,
-    radial-gradient(circle, rgba(255, 255, 255, 0.3) 0 1px, transparent 1.6px) 45px 60px / 130px 130px,
-    radial-gradient(circle at 112% 42%, transparent 0 33%, rgba(0, 210, 255, 0.18) 33.4%, rgba(0, 160, 220, 0.06) 35.5%, transparent 44%),
-    radial-gradient(40% 25% at 22% 32%, rgba(0, 180, 230, 0.16), transparent 70%),
-    radial-gradient(50% 30% at 70% 76%, rgba(40, 120, 220, 0.12), transparent 70%),
-    radial-gradient(30% 20% at 82% 12%, rgba(120, 80, 220, 0.14), transparent 70%),
-    #02060a;
-  --sheen: linear-gradient(180deg, rgba(60, 210, 255, 0.05) 0%, rgba(60, 210, 255, 0) 45%);
-  /* Opaque panes (the fallback); the see-through versions are in the @supports block below */
-  --glass: var(--aero-noise), var(--sheen), #0a161c;
-  --glass-sheet: var(--aero-noise), var(--sheen), #0a161c;
-  --glass-band: var(--aero-noise), linear-gradient(180deg, rgba(60, 210, 255, 0.1) 0%, rgba(60, 210, 255, 0) 60%), #071a22;
-  --nav-glass: var(--aero-noise), #060f14;
-  --sheet-end: #0a161c;
-  --edge: rgba(70, 215, 255, 0.58);
-  --pane-shadow: inset 0 1px 0 rgba(140, 235, 255, 0.45), inset 0 0 18px rgba(0, 190, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 18px rgba(0, 190, 255, 0.24), 0 12px 30px rgba(0, 0, 0, 0.5);
-  --small-shadow: inset 0 1px 0 rgba(140, 235, 255, 0.4), 0 0 12px rgba(0, 190, 255, 0.22);
-  --band-shadow: inset 0 -2px 0 rgba(70, 215, 255, 0.8), 0 10px 24px -8px rgba(0, 190, 255, 0.55);
-  --nav-edge: rgba(70, 215, 255, 0.85);
-  --nav-shadow: inset 0 1px 0 rgba(140, 235, 255, 0.35), 0 -1px 0 rgba(0, 0, 0, 0.6), 0 -10px 26px rgba(0, 190, 255, 0.2);
-  --gel: linear-gradient(180deg, #8ce8ff 0%, #2fcfff 49%, #0aa6d8 50%, #2cc6f2 100%);
-  --gel-edge: #057ea6;
-  --gel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 14px rgba(47, 207, 255, 0.35), 0 4px 10px rgba(0, 0, 0, 0.4);
-  --gel-text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-  --seg-bg: rgba(98, 222, 255, 0.06);
-  --seg-active: linear-gradient(180deg, rgba(98, 222, 255, 0.22) 0%, rgba(98, 222, 255, 0.1) 100%);
-  --seg-active-shadow: inset 0 1px 0 rgba(140, 235, 255, 0.35), inset 0 0 0 1px rgba(70, 215, 255, 0.35);
-  --band-over: #ff9c8f;
-  color-scheme: dark;
-}
-/* Light = Frutiger Aero */
-:root[data-look='frutiger-aero'][data-theme='light'] {
-  --bg: #dff3fb;
-  --card: #ffffff;
-  --card2: #d9eef8;
-  --line: #b5d6e6;
-  --divider: rgba(8, 60, 90, 0.12);
-  --press: #e3f2f9;
-  --hover: rgba(255, 255, 255, 0.5);
-  --handle: #9cc3d6;
-  --nav-bg: rgba(255, 255, 255, 0.9);
-  --toast-bg: #0b2a3d;
-  --accent: #0f6fb8;
-  --accent-text: #084f85;
-  --on-accent: #ffffff;
-  --lime: #62deff;
-  --band: #0f62a3;
-  --on-band: #ffffff;
-  --on-band-2: #e8f4fc;
-  --highlight: #164a94;
-  --blue: #164a94;
-  --purple: #5b3fb8;
-  --red: #8f1f16;
-  --danger: #b42a1f;
-  --amber: #6a4500;
-  --text: #082435;
-  --text2: #1f4255;
-  --mute: #2f4f60;
-  --shadow: 0 12px 32px rgba(0, 60, 100, 0.18);
-  --mark-track: #c3dfec;
-  --field-line: #6f93a6;
-  --aero-noise: linear-gradient(transparent, transparent);
-  --backdrop:
-    radial-gradient(45% 28% at 86% 3%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(28% 16% at 12% 68%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(180deg, #9ed9f3 0%, #dff4fc 55%, #b5edbf 100%);
-  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 42%);
-  --glass: var(--sheen), linear-gradient(180deg, #ffffff 0%, #f1f9fd 100%);
-  --glass-sheet: var(--sheen), #f6fbfe;
-  --glass-band: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%), #0f62a3;
-  --nav-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 254, 0.95) 50%, rgba(226, 242, 251, 0.95) 50.5%, rgba(236, 247, 253, 0.95) 100%);
-  --sheet-end: #f6fbfe;
-  --edge: rgba(255, 255, 255, 0.9);
-  --pane-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(60, 140, 190, 0.18), 0 10px 24px rgba(0, 70, 110, 0.16);
-  --small-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(60, 140, 190, 0.18), 0 3px 8px rgba(0, 70, 110, 0.12);
-  --band-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 40, 80, 0.35), 0 10px 24px rgba(0, 70, 110, 0.25);
-  --nav-edge: rgba(255, 255, 255, 0.95);
-  --nav-shadow: inset 0 1px 0 #ffffff, 0 -1px 0 rgba(60, 140, 190, 0.25), 0 -6px 18px rgba(0, 70, 110, 0.12);
-  --gel: linear-gradient(180deg, #6db8ec 0%, #1a76c0 30%, #1272bd 49%, #075596 50%, #116cb5 100%);
-  --gel-edge: #074d86;
-  --gel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 12px 14px rgba(255, 255, 255, 0.12), 0 4px 10px rgba(0, 60, 110, 0.28);
-  --gel-text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.35);
-  --seg-bg: rgba(255, 255, 255, 0.45);
-  --seg-active: linear-gradient(180deg, #ffffff 0%, #ffffff 49%, #eef7fd 50%, #f6fbfe 100%);
-  --seg-active-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgba(60, 140, 190, 0.25), 0 2px 6px rgba(0, 70, 110, 0.15);
-  --band-over: #ffeae5;
-  color-scheme: light;
-}
-/* The backdrop, fixed behind everything (no animation) */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) body { background: transparent; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) body::before {
-  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--backdrop);
-}
-/* Panes */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .month-bar,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .page-header .ph-side.right .icon-btn { background: var(--glass); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .card,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .dialog { border-color: var(--edge); box-shadow: var(--pane-shadow); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .month-bar,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .page-header .ph-side.right .icon-btn { border-color: var(--edge); box-shadow: var(--small-shadow); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .card.clickable:active { background: var(--sheen), var(--press); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet { background: var(--glass-sheet); box-shadow: inset 0 1px 0 var(--edge), 0 -16px 48px rgba(0, 0, 0, 0.45); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .dialog { background: var(--glass-sheet); }
-/* The Home band */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band { background: var(--glass-band); box-shadow: var(--band-shadow); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band .hero-value.is-over, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band .allowance.is-over,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band .over-note.is-over, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band .allowance.is-over svg { color: var(--band-over) !important; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band .bar-fill.is-over { background: var(--band-over) !important; }
-/* The bottom bar */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .bottom-nav { background: var(--nav-glass); border-top-color: var(--nav-edge); box-shadow: var(--nav-shadow); }
-/* Glossy gel actions: bright top, a sharp midline, a rim and a glow */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .btn.primary,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tab-add,
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .fab {
-  background: var(--gel); color: var(--on-accent); border: 1px solid var(--gel-edge);
-  box-shadow: var(--gel-shadow); text-shadow: var(--gel-text-shadow);
-}
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .btn.primary:disabled { background: var(--gel); }
-/* The chosen segment */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .segmented { background: var(--seg-bg); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .segmented button.active { background: var(--seg-active); color: var(--text); box-shadow: var(--seg-active-shadow); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .boot-arrow-cover { stroke: var(--accent-text); }
-/* The pinned save button's fade matches the sheet, not the solid card colour */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet form > button[type='submit'].block:last-child {
-  box-shadow: var(--gel-shadow), 0 0 0 6px var(--sheet-end), 0 -8px 12px 2px var(--sheet-end), 0 calc(26px + var(--safe-b)) 0 14px var(--sheet-end);
-}
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet form > .form-error { box-shadow: 0 -8px 12px 2px var(--sheet-end); }
-/* Real glass: see-through + strong blur, only where it is cheap and welcome */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) {
-      --glass: var(--aero-noise), var(--sheen), linear-gradient(rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03)), rgba(0, 6, 10, 0.36);
-      --glass-sheet: var(--aero-noise), var(--sheen), rgba(2, 10, 14, 0.82);
-      --glass-band: var(--aero-noise), linear-gradient(180deg, rgba(60, 210, 255, 0.12) 0%, rgba(60, 210, 255, 0) 60%), rgba(0, 12, 18, 0.45);
-      --nav-glass: var(--aero-noise), rgba(0, 6, 10, 0.6);
-      --sheet-end: #060f13;
-    }
-    :root[data-look='frutiger-aero'][data-theme='light']:not([data-lite]) {
-      --glass: var(--sheen), rgba(255, 255, 255, 0.62);
-      --glass-sheet: var(--sheen), rgba(255, 255, 255, 0.9);
-      --glass-band: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 55%), #0f62a3;
-      --nav-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0.4) 50.5%, rgba(255, 255, 255, 0.55) 100%);
-      --sheet-end: #e9eced;
-    }
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .card,
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .list,
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .month-bar,
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .page-header .ph-side.right .icon-btn,
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .home-band { -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%); }
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .sheet,
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .dialog,
-    :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .bottom-nav { -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%); }
-  }
-}
-/* Same selectors as the glass block above (so these win, being later) */
-@media (prefers-reduced-transparency: reduce) {
-  :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) {
-    --glass: var(--aero-noise), var(--sheen), #0a161c;
-    --glass-sheet: var(--aero-noise), var(--sheen), #0a161c;
-    --glass-band: var(--aero-noise), linear-gradient(180deg, rgba(60, 210, 255, 0.1) 0%, rgba(60, 210, 255, 0) 60%), #071a22;
-    --nav-glass: var(--aero-noise), #060f14;
-    --sheet-end: #0a161c;
-  }
-  :root[data-look='frutiger-aero'][data-theme='light']:not([data-lite]) {
-    --glass: var(--sheen), linear-gradient(180deg, #ffffff 0%, #f1f9fd 100%);
-    --glass-sheet: var(--sheen), #f6fbfe;
-    --nav-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 249, 254, 0.95) 50%, rgba(226, 242, 251, 0.95) 50.5%, rgba(236, 247, 253, 0.95) 100%);
-    --sheet-end: #f6fbfe;
-  }
-  :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .card, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .list, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .sheet, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .month-bar,
-  :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .page-header .ph-side.right .icon-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .home-band,
-  :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .dialog, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .bottom-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-
-/* ==========================================================================
-   3.4.0 (owner: "remove accent colours and make them all stand-alone themes like Dark Aero, with different and
+   3.4.0 (owner: "remove accent colours and make them all stand-alone themes, with different and
    unique names"; names: the Material set; each with light and dark versions). The four accents became themes, each
    with its own palette and surface style. Colours and surfaces only: layout, type, spacing and motion are shared.
    Generated from one palette table with a contrast check: every text token is >= 4.5:1 on --bg, --card, --card2 and
@@ -1712,7 +1513,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --surface-shadow: 0 1px 2px rgba(74, 44, 69, 0.08), 0 10px 26px rgba(74, 44, 69, 0.1);
 }
 
-/* Graphite (was slate): brushed metal. Fine vertical grain, a bevelled edge (light top, dark bottom). */
+/* Graphite (was slate): smooth metal (3.6.9: the fine brushed grain was removed, owner), a bevelled edge (light top, dark bottom). */
 :root[data-look='graphite'] {
   --bg: #0e1113;
   --card: #171b1e;
@@ -1737,7 +1538,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --mark-track: #30373c;
   --seg-active: #2a3136;
   color-scheme: dark;
-  --glass: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, rgba(255, 255, 255, 0) 1px 4px), linear-gradient(180deg, #1d2226 0%, #171b1e 100%);
+  --glass: linear-gradient(180deg, #1d2226 0%, #171b1e 100%); /* 3.6.9 (owner): brushed texture removed */
   --surface-edge: #30373c;
   --surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.4);
 }
@@ -1765,7 +1566,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --mark-track: #cfd5d9;
   --seg-active: #ffffff;
   color-scheme: light;
-  --glass: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.014) 0 1px, rgba(0, 0, 0, 0) 1px 4px), linear-gradient(180deg, #ffffff 0%, #f4f6f7 100%);
+  --glass: linear-gradient(180deg, #ffffff 0%, #f4f6f7 100%); /* 3.6.9 (owner): brushed texture removed */
   --surface-edge: #cfd5d9;
   --surface-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.07), 0 1px 3px rgba(17, 22, 25, 0.1);
 }
@@ -1829,22 +1630,8 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 }
 
 /* 3.5.0 (owner: "the icons should match every theme"): the coloured tiles (Home's quick actions, More, Groups,
-   goals) and category badges use each theme's own tones (THEME_TONES in theme.ts, same order); the two Aero themes
-   turn the small tiles into glossy gel orbs. Racing Green keeps its tones. Icon ink on every tone >= 4.5:1. */
-:root[data-look='dark-aero'] { --mint: #5fd6ee; --lavender: #7fe3b0; --sand: #8fb8ff; --pink: #b3a6ff; --sky: #ffd27a; --coral: #6fe0d4; }
-:root[data-look='dark-aero'] .tone-mint { --on-pastel: #021a24; }
-:root[data-look='dark-aero'] .tone-lavender { --on-pastel: #04241a; }
-:root[data-look='dark-aero'] .tone-sand { --on-pastel: #0a1a36; }
-:root[data-look='dark-aero'] .tone-pink { --on-pastel: #1a1040; }
-:root[data-look='dark-aero'] .tone-sky { --on-pastel: #2a1c00; }
-:root[data-look='dark-aero'] .tone-coral { --on-pastel: #03241f; }
-:root[data-look='frutiger-aero'] { --mint: #4fb3ea; --lavender: #6fcf6a; --sand: #5f8fe8; --pink: #3fc6c0; --sky: #ffc24a; --coral: #9fd86a; }
-:root[data-look='frutiger-aero'] .tone-mint { --on-pastel: #02213a; }
-:root[data-look='frutiger-aero'] .tone-lavender { --on-pastel: #0a2a08; }
-:root[data-look='frutiger-aero'] .tone-sand { --on-pastel: #061838; }
-:root[data-look='frutiger-aero'] .tone-pink { --on-pastel: #03292a; }
-:root[data-look='frutiger-aero'] .tone-sky { --on-pastel: #2e1e00; }
-:root[data-look='frutiger-aero'] .tone-coral { --on-pastel: #172a04; }
+   goals) and category badges use each theme's own tones (THEME_TONES in theme.ts, same order).
+   Racing Green keeps its tones. Icon ink on every tone >= 4.5:1. */
 :root[data-look='midnight-ink'] { --mint: #9cbcf0; --lavender: #b3c4e0; --sand: #8fa8d8; --pink: #c0b4e6; --sky: #a2c9e0; --coral: #d6c49a; }
 :root[data-look='midnight-ink'] .tone-mint { --on-pastel: #0a1630; }
 :root[data-look='midnight-ink'] .tone-lavender { --on-pastel: #101c30; }
@@ -1873,91 +1660,9 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='espresso'] .tone-pink { --on-pastel: #221a10; }
 :root[data-look='espresso'] .tone-sky { --on-pastel: #2c1806; }
 :root[data-look='espresso'] .tone-coral { --on-pastel: #262010; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon {
-  border-radius: 50%; color: #ffffff; border: 1px solid rgba(0, 30, 50, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -6px 10px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon svg, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon svg { filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.35)); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon.tone-mint, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon.tone-mint { background: linear-gradient(180deg, #8fe3ff 0%, #1597c8 49%, #0b78a6 50%, #1a93c4 100%); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon.tone-lavender, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon.tone-lavender { background: linear-gradient(180deg, #8fefe6 0%, #129a8f 49%, #0d7d74 50%, #16968c 100%); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon.tone-sand, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon.tone-sand { background: linear-gradient(180deg, #a8ec9c 0%, #2f9a3c 49%, #22802e 50%, #2f963a 100%); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon.tone-pink, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon.tone-pink { background: linear-gradient(180deg, #b9a8ff 0%, #6a50d6 49%, #5a40c0 50%, #6a52d2 100%); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon.tone-sky, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon.tone-sky { background: linear-gradient(180deg, #a9c8ff 0%, #2f6fd6 49%, #2257b4 50%, #2e6cd0 100%); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon.tone-coral, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon.tone-coral { background: linear-gradient(180deg, #ffd68a 0%, #c47d0c 49%, #a86a06 50%, #c07b10 100%); }
 
-/* 3.5.0 (owner: "everything in the Aero themes bubbly and round"; picked "Puffy pebbles" of three rendered options):
-   round shapes everywhere in Dark Aero and Frutiger Aero (pill buttons, inputs and toggles, round icon buttons, a
-   circle + button, very round cards and sheets, a floating pill bottom bar) and an inflated, pebble-like volume (soft
-   light top-left, soft shade bottom-right, no rims). The top-left light stays faint (10% in Dark Aero) so text keeps
-   >= 4.5:1. The other themes are unchanged. */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) { --radius: 48px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .card, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list { border-radius: 48px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list > .swipe, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list > .list-item, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-item, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .alert-banner, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .stat-tile, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .goal-card, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .first-step, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .hero .hero-sum { border-radius: 32px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .btn.small, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .add-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .pill-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .chip, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tag, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .pill { border-radius: 999px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .input, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .search { border-radius: 26px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .segmented, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .segmented button, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .month-bar, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tab-icon, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .fab { border-radius: 999px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .icon-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .page-header .icon-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .page-header .ph-side.right .icon-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .month-bar .icon-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .input-icon-btn, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tab-add, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .avatar, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .hero-icon, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .income-icon, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .perm-row .perm-icon, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tutorial-icon { border-radius: 50%; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .check, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .fx-box, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .split-box, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .day-grid, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .receipt-chip, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .menu, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .toast, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .biggest, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .danger-box { border-radius: 24px; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band { border-radius: 0 0 64px 64px; }
-@media (min-width: 592px) { :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band { border-radius: 48px; } }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet { border-radius: 40px 40px 0 0; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .dialog, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tutorial, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .login-card { border-radius: 36px; }
-/* The bottom bar floats as a pill */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .bottom-nav { left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); height: var(--nav-h); padding-bottom: 0; border-radius: 999px; border: 1px solid var(--nav-edge); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .fab { bottom: calc(var(--nav-h) + var(--safe-b) + 26px); }
-/* Pebble volume: light top-left, shade bottom-right, no rims */
-:root[data-look='dark-aero'] .card, :root[data-look='dark-aero'] .list, :root[data-look='dark-aero'] .month-bar { border-color: transparent;
-  box-shadow: inset 8px 10px 20px rgba(140, 235, 255, 0.1), inset -10px -14px 26px rgba(0, 0, 0, 0.55), 0 20px 36px rgba(0, 0, 0, 0.6), 0 0 26px rgba(0, 190, 255, 0.18); }
-:root[data-look='frutiger-aero'] .card, :root[data-look='frutiger-aero'] .list, :root[data-look='frutiger-aero'] .month-bar { border-color: transparent;
-  box-shadow: inset 8px 10px 20px #ffffff, inset -10px -14px 26px rgba(40, 120, 180, 0.22), 0 20px 36px rgba(0, 70, 110, 0.22); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .btn:not(.primary), :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .segmented button.active, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .input {
-  box-shadow: inset 4px 5px 10px rgba(255, 255, 255, 0.3), inset -5px -6px 12px rgba(0, 0, 0, 0.22), 0 6px 14px rgba(0, 0, 0, 0.18); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .btn.primary, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tab-add, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .fab { box-shadow: var(--gel-shadow), inset 6px 8px 12px rgba(255, 255, 255, 0.25), inset -6px -8px 14px rgba(0, 0, 0, 0.18); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .home-band { box-shadow: inset -12px -16px 32px rgba(0, 0, 0, 0.32), inset 10px 12px 26px rgba(255, 255, 255, 0.12), 0 22px 38px rgba(0, 50, 90, 0.32); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .qa-icon, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .more-icon { box-shadow: inset 6px 8px 12px rgba(255, 255, 255, 0.45), inset -6px -8px 14px rgba(0, 0, 0, 0.3), 0 10px 18px rgba(0, 0, 0, 0.3); }
-
-/* 3.5.0 (owner: "use Cambria Bold and Corbel for the Aero themes only"; both are Microsoft fonts that can't be
-   bundled, so free look-alikes picked by the owner from rendered options): Noto Serif for headings, Ubuntu (a round,
-   friendly humanist sans) for text. Arabic letters keep Almarai. Other themes keep Manrope. */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) {
-  --font-body: 'Ubuntu', 'Almarai', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-head: 'Noto Serif', 'Almarai', Georgia, 'Times New Roman', serif;
-}
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) h1, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) h2, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) h3, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet-title, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tutorial-title { font-weight: 700; letter-spacing: 0; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .page-header h1, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet-title { letter-spacing: 0; }
-
-/* 3.5.1 polish (owner: "polish the Aero and fix any visual bugs"), from a full audit of every screen:
-   1. Grouped lists (.list) are invisible wrappers around separate row cards (see the 2026 redesign rule), but the
-      theme surfaces gave the wrapper its own glass/pebble background and shadow: a big shape behind the rows,
-      mismatched corners, white gaps between goal cards. The wrapper is see-through again in every theme; the rows
-      carry the theme's surface.
-   2. Hero totals (Savings, Loans) sit on the page; the Aero pebble gave them a card with the text against its edge.
-   3. Text fields looked raised (pebble shading); in the Aero themes they are pressed in now, like real wells.
-   4. The calculator keys were still square; round now.
-   5. Dark Aero's background stars sat next to labels like stray dots; dimmer now. */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list { background: none; box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .card.hero, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .card.hero { background: none; box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 3.5.1: grouped lists (.list) are invisible wrappers around separate row cards, and hero totals (Savings, Loans)
+   sit on the page: the theme surfaces must not give either their own background. The rows carry the surface. */
+:root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list { background: none; box-shadow: none; border-color: transparent; }
+:root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .card.hero { background: none; box-shadow: none; border-color: transparent; }
 :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list > .swipe, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list > .list-item { border-color: var(--surface-edge); box-shadow: var(--surface-shadow); }
-:root[data-look='dark-aero'] .list > .swipe, :root[data-look='dark-aero'] .list > .list-item { border-color: transparent;
-  box-shadow: inset 6px 8px 16px rgba(140, 235, 255, 0.08), inset -8px -10px 20px rgba(0, 0, 0, 0.5), 0 12px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 190, 255, 0.12); }
-:root[data-look='frutiger-aero'] .list > .swipe, :root[data-look='frutiger-aero'] .list > .list-item { border-color: transparent;
-  box-shadow: inset 6px 8px 16px #ffffff, inset -8px -10px 20px rgba(40, 120, 180, 0.18), 0 12px 24px rgba(0, 70, 110, 0.18); }
-:root[data-look='frutiger-aero'] .list > .goal-card-row, :root[data-look='dark-aero'] .list > .goal-card-row { box-shadow: inset 6px 8px 16px rgba(255, 255, 255, 0.35), inset -8px -10px 20px rgba(0, 0, 0, 0.18), 0 12px 24px rgba(0, 0, 0, 0.22); }
-/* Fields are pressed in (wells), buttons stay raised */
-:root[data-look='dark-aero'] .input, :root[data-look='dark-aero'] .search { box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(140, 235, 255, 0.08), 0 1px 0 rgba(255, 255, 255, 0.04); }
-:root[data-look='frutiger-aero'] .input, :root[data-look='frutiger-aero'] .search { box-shadow: inset 0 3px 8px rgba(40, 120, 180, 0.16), inset 0 -1px 0 #ffffff, 0 1px 0 rgba(255, 255, 255, 0.8); }
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .input:focus { box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.2); }
-/* Round calculator keys */
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .calc-keys button { border-radius: 999px; border-color: transparent; box-shadow: inset 3px 4px 8px rgba(255, 255, 255, 0.2), inset -4px -5px 10px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.15); }
-/* Fainter stars */
-:root[data-look='dark-aero'] {
-  --backdrop:
-    radial-gradient(circle, rgba(190, 245, 255, 0.24) 0 1px, transparent 1.6px) 0 0 / 90px 90px,
-    radial-gradient(circle, rgba(255, 255, 255, 0.12) 0 1px, transparent 1.6px) 45px 60px / 130px 130px,
-    radial-gradient(circle at 112% 42%, transparent 0 33%, rgba(0, 210, 255, 0.18) 33.4%, rgba(0, 160, 220, 0.06) 35.5%, transparent 44%),
-    radial-gradient(40% 25% at 22% 32%, rgba(0, 180, 230, 0.16), transparent 70%),
-    radial-gradient(50% 30% at 70% 76%, rgba(40, 120, 220, 0.12), transparent 70%),
-    radial-gradient(30% 20% at 82% 12%, rgba(120, 80, 220, 0.14), transparent 70%),
-    #02060a;
-}
-:root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .list, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .card.hero { -webkit-backdrop-filter: none; backdrop-filter: none; } /* the wrappers above stay unblurred */

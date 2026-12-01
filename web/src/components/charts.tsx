@@ -14,6 +14,9 @@ export function Donut({ values, colors, size = 150, thickness = 22, children }: 
         {total > 0 &&
           values.map((v, i) => {
             const len = (v / total) * c;
+            // 3.6.9 (critique: neighbouring slices in close tones blurred together): a 2px gap between slices
+            // (when there is more than one, and the slice is big enough to keep a visible arc)
+            const gap = values.filter((x) => x > 0).length > 1 && len > 6 ? 2 : 0;
             const el = (
               <circle
                 key={i}
@@ -23,7 +26,7 @@ export function Donut({ values, colors, size = 150, thickness = 22, children }: 
                 fill="none"
                 stroke={colors[i % colors.length]}
                 strokeWidth={thickness}
-                strokeDasharray={`${len} ${c - len}`}
+                strokeDasharray={`${len - gap} ${c - len + gap}`}
                 strokeDashoffset={-offset}
                 transform={`rotate(-90 ${size / 2} ${size / 2})`}
               />

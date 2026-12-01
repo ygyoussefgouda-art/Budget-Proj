@@ -80,7 +80,8 @@ export default function Loans() {
           <HeroAmount text={fmt(Math.max(0, owed))} />
         </div>
         <div style={{ margin: '12px 0 8px' }}>
-          <Bar value={principal === 0 ? 0 : repaid / principal} />
+          {/* 3.6.9 (critique): the bar takes the number's colour (amber while you owe), not a green that said "fine" */}
+          <Bar value={principal === 0 ? 0 : repaid / principal} color={accent} />
         </div>
         <div className="tiny mute">
           {borrowed

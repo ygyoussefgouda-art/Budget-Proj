@@ -1,7 +1,7 @@
 // 3.5.0: one Android launcher icon per theme (owner: "the icons should match every theme"). Renders the Masrofy
 // wallet mark (web/public/icon.svg) in each theme's colours into the app's mipmaps: an adaptive background and
 // foreground (108dp, art inside the safe zone) plus the legacy square and round icons (48dp) for Android 7.
-// Racing Green keeps the existing ic_launcher. Run from the repo root (uses e2e's Playwright):
+// Racing Green keeps the existing ic_launcher. 3.6.9: the Aero themes (and their glow/shadow options) are gone. Run from the repo root (uses e2e's Playwright):
 //   node mobile/scripts/theme-icons.mjs
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -19,20 +19,6 @@ const VB = { x: 285.83, y: 0, w: 360.85, h: 341.41 };
 
 /** Each theme: background (SVG paint + extra layers), wallet fill, optional glow. */
 const THEMES = {
-  dark_aero: {
-    defs: `<radialGradient id="bgGlow" cx="0.18" cy="0.12" r="0.75"><stop offset="0" stop-color="#0a6f8f"/><stop offset="0.55" stop-color="#05202c"/><stop offset="1" stop-color="#02060a"/></radialGradient>
-      <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f4ff"/><stop offset="0.5" stop-color="#2fcfff"/><stop offset="1" stop-color="#0aa6d8"/></linearGradient>
-      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
-    bg: (s) => `<rect width="${s}" height="${s}" fill="url(#bgGlow)"/><circle cx="${s * 1.12}" cy="${s * 0.42}" r="${s * 0.62}" fill="none" stroke="#2fcfff" stroke-opacity="0.35" stroke-width="${s * 0.012}"/>`,
-    fill: 'url(#fill)', glow: true,
-  },
-  frutiger_aero: {
-    defs: `<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcdf0"/><stop offset="0.6" stop-color="#e0f6ff"/><stop offset="1" stop-color="#a8e8b4"/></linearGradient>
-      <radialGradient id="sun" cx="0.85" cy="0.08" r="0.45"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-      <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6db8ec"/><stop offset="0.49" stop-color="#1272bd"/><stop offset="0.5" stop-color="#075596"/><stop offset="1" stop-color="#1a86d4"/></linearGradient>`,
-    bg: (s) => `<rect width="${s}" height="${s}" fill="url(#sky)"/><rect width="${s}" height="${s}" fill="url(#sun)"/>`,
-    fill: 'url(#fill)', shadow: true,
-  },
   midnight_ink: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1c3150"/>`, fill: '#9cbcf0' },
   velvet: { bg: (s) => `<rect width="${s}" height="${s}" fill="#4a2c45"/>`, fill: '#d4b3cb' },
   graphite: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2e3a40"/>`, fill: '#b5c3ca' },

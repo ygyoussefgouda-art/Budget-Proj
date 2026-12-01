@@ -1,5 +1,6 @@
 import {
   CalendarDays,
+  ChevronDown,
   ChevronRight,
   HandCoins,
   LineChart,
@@ -92,19 +93,34 @@ export default function Dashboard() {
           <div className={`hero-value ${left < 0 ? 'is-over' : ''}`}>
             <HeroAmount text={fmt(shownLeft ?? left)} />
           </div>
+          {/* 3.6.9 (critique): "14,900 used" next to "Spent 11,900" said two different things; the line now names
+              each part ("11,900 spent · 2,500 saved · 500 repaid") */}
           <div className="hero-sub">
-            {t('{used} used of {income}', { used: fmt(s.actualTotal), income: fmt(s.income) })}
+            {[
+              t('{amount} spent', { amount: fmt(s.spending) }),
+              s.netSaved !== 0 ? t('{amount} saved', { amount: fmt(s.netSaved) }) : null,
+              s.repaid !== 0 ? t('{amount} repaid', { amount: fmt(s.repaid) }) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
             {allowance && ` · ${allowance.days} ${allowance.days === 1 ? t('day left') : t('days left')}`}
           </div>
           <Bar2 value={usageIncome} over={s.actualTotal > s.income} />
-          {/* The sum behind "budget left": income minus everything spent or set aside this month. */}
-          <div className="hero-sum">
-            <SumRow label={t('Income')} value={fmt(s.income)} hint={s.extraIncome > 0 ? t('incl. {amount} extra', { amount: fmt(s.extraIncome) }) : t('Change')} onClick={() => setIncomeOpen(true)} />
-            {/* 2.1.0: no minus signs here. These are what the income went to; saving isn't a loss. */}
-            <SumRow label={t('Spent')} value={fmt(s.spending)} onClick={() => nav('/expenses')} />
-            {s.netSaved !== 0 && <SumRow label={t('Saved')} value={fmt(s.netSaved)} onClick={() => nav('/savings')} />}
-            {s.repaid !== 0 && <SumRow label={t('Repaid')} value={fmt(s.repaid)} onClick={() => nav('/loans')} />}
-          </div>
+          {/* The sum behind "budget left": income minus everything spent or set aside this month. 3.6.9: folded
+              away (it repeated the line above); one tap shows how the number adds up. */}
+          <details className="hero-details">
+            <summary className="hero-details-toggle">
+              {t('How this adds up')}
+              <ChevronDown size={15} className="hero-details-chev" aria-hidden="true" />
+            </summary>
+            <div className="hero-sum">
+              <SumRow label={t('Income')} value={fmt(s.income)} hint={s.extraIncome > 0 ? t('incl. {amount} extra', { amount: fmt(s.extraIncome) }) : t('Change income')} onClick={() => setIncomeOpen(true)} />
+              {/* 2.1.0: no minus signs here. These are what the income went to; saving isn't a loss. */}
+              <SumRow label={t('Spent')} value={fmt(s.spending)} onClick={() => nav('/expenses')} />
+              {s.netSaved !== 0 && <SumRow label={t('Saved')} value={fmt(s.netSaved)} onClick={() => nav('/savings')} />}
+              {s.repaid !== 0 && <SumRow label={t('Repaid')} value={fmt(s.repaid)} onClick={() => nav('/loans')} />}
+            </div>
+          </details>
           {allowance && (s.income > 0 || s.actualTotal > 0) && (
             <div className={`allowance small ${allowance.perDay < 0 ? 'is-over' : ''}`}>
               <CalendarDays size={15} aria-hidden="true" />
@@ -141,6 +157,21 @@ export default function Dashboard() {
       {/* 2.1.0: Home is a glance. The four number tiles (they repeated the band above), the big ring and
           "Budget usage" (the alert above says the same) are gone; the ring lives on Reports. */}
       <GoalStrip />
+
+      <Card>
+        <SectionTitle
+          trailing={
+            <Link to="/expenses" className="link">
+              {t('See all')}
+            </Link>
+          }
+        >
+          {t('Recent transactions')}
+        </SectionTitle>
+        {data.recent.length === 0 ? <Empty text={t('Nothing logged yet.')} /> : data.recent.map((x) => <TxnTile key={`${x.kind}-${x.id}`} t={x} />)}
+      </Card>
+
+      {/* 3.6.9 (critique): Home answers "what's left" first; the breakdowns come after what you just did */}
       <Upcoming />
 
       {slices.length > 0 && (
@@ -158,19 +189,6 @@ export default function Dashboard() {
           </ul>
         </Card>
       )}
-
-      <Card>
-        <SectionTitle
-          trailing={
-            <Link to="/expenses" className="link">
-              {t('See all')}
-            </Link>
-          }
-        >
-          {t('Recent transactions')}
-        </SectionTitle>
-        {data.recent.length === 0 ? <Empty text={t('Nothing logged yet.')} /> : data.recent.map((x) => <TxnTile key={`${x.kind}-${x.id}`} t={x} />)}
-      </Card>
 
       <Sheet open={incomeOpen} onClose={() => setIncomeOpen(false)} title={`${t('Income')} · ${monthLabel(month)}`}>
         {incomeOpen && (
@@ -225,7 +243,8 @@ function WeekChart({ expenses }: { expenses: Expense[] }) {
 function Bar2({ value, over }: { value: number; over: boolean }) {
   const v = over ? 1 : 1 - Math.max(0, Math.min(1, value));
   return (
-    <div className="bar" style={{ margin: '16px 0 10px' }}>
+    // 3.6.9 (critique): the bar says what it shows: the part of the income that is left
+    <div className="bar" style={{ margin: '16px 0 10px' }} role="img" aria-label={t('{pct}% of your income left', { pct: Math.round(v * 100) })} title={t('{pct}% of your income left', { pct: Math.round(v * 100) })}>
       {/* Over budget: the whole bar turns red ("nothing left"), never a full dark bar that reads as "all left". */}
       <div className={`bar-fill ${over ? 'is-over' : ''}`} style={{ width: `${v * 100}%`, background: over ? COLORS.red : COLORS.accent }} />
     </div>

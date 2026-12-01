@@ -32,7 +32,8 @@ export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
  * accents became themes (blue -> Midnight Ink, mauve -> Velvet, slate -> Graphite, coffee -> Espresso); `accent` is
  * still accepted from older app versions but no longer changes anything.
  */
-export const THEMES = ['racing-green', 'dark-aero', 'frutiger-aero', 'midnight-ink', 'velvet', 'graphite', 'espresso'] as const;
+// 3.6.9 (owner): the Aero themes are removed (migration 023 moved their users to Racing Green)
+export const THEMES = ['racing-green', 'midnight-ink', 'velvet', 'graphite', 'espresso'] as const;
 /** An old accent's theme (3.4.0), for migration 021 and old backups. */
 export const ACCENT_THEME: Record<string, (typeof THEMES)[number]> = { blue: 'midnight-ink', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
 

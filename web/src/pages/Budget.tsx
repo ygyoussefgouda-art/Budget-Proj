@@ -5,7 +5,7 @@ import { CategoryForm, SettingsForm, useRemoveCategory } from '../components/Bud
 import { useOverlay, Sheet } from '../components/Overlays';
 import { BudgetAlerts, BudgetRowTile, MonthBar } from '../components/rows';
 import { AddButton, Card, COLORS, DeleteButton, Empty, KV, PageHeader, SectionTitle } from '../components/ui';
-import type { Category } from '../domain/calc';
+import { rowNoPlan, type Category } from '../domain/calc';
 import { categoryPace } from '../domain/forecast';
 import { useForecast } from '../components/Forecast';
 import { t } from '../i18n';
@@ -47,7 +47,7 @@ function MoreMenu({ open, setOpen, children }: { open: boolean; setOpen: (v: boo
 }
 
 export default function Budget() {
-  const { data, summary: s, fmt, month, refresh } = useApp();
+  const { data, summary: s, fmt, month, refresh, user } = useApp();
   // 3.0.0 Phase B: where each category is heading this month (nothing for other months or without enough data)
   const fc = useForecast();
   const { confirm, toast } = useOverlay();
@@ -119,6 +119,7 @@ export default function Budget() {
       />
       <MonthBar />
       <BudgetAlerts rows={s.rows} readOnView />
+      <BudgetHelp userId={user.id} />
 
       {data.canCopyPrevious && data.copyFrom && (
         <Card className="copy-card">
@@ -154,6 +155,17 @@ export default function Budget() {
           {t('Spending categories')}
         </SectionTitle>
         {catRows.length === 0 && <Empty text={t('No categories yet. Add your first one.')} />}
+        {/* 3.6.9 (critique): spending without a budget is said once, quietly, instead of as red "over budget" alarms */}
+        {(() => {
+          const n = catRows.filter(rowNoPlan).length;
+          return n > 0 ? (
+            <p className="tiny mute no-plan-note">
+              {n === 1
+                ? t('1 category has spending but no budget yet. Tap it to set one.')
+                : t('{n} categories have spending but no budget yet. Tap one to set it.', { n })}
+            </p>
+          ) : null;
+        })()}
         {catRows.map((r) => {
           const cat = data.categories.find((c) => c.id === r.catId);
           return (
@@ -194,5 +206,45 @@ export default function Budget() {
         {catForm && <CategoryForm edit={catForm.edit} onDone={() => setCatForm(null)} />}
       </Sheet>
     </div>
+  );
+}
+
+/**
+ * 3.6.9 (critique: budgeting words with no help next to them): "How this works", once per account on this phone,
+ * on the first visit to Budget. "Got it" hides it for good.
+ */
+function BudgetHelp({ userId }: { userId: number }) {
+  const key = `bm-budget-help:${userId}`;
+  const [shown, setShown] = useState(() => {
+    try {
+      return localStorage.getItem(key) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  if (!shown) return null;
+  const done = () => {
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      /* private mode: it just shows again next time */
+    }
+    setShown(false);
+  };
+  return (
+    <Card className="help-note">
+      <h2>{t('How this works')}</h2>
+      <dl>
+        <dt>{t('Category budgets')}</dt>
+        <dd>{t('Give each category the most you want to spend on it this month. A category without a budget just shows what you spent.')}</dd>
+        <dt>{t('Unallocated income')}</dt>
+        <dd>{t('Income you have not given to a category, savings or loan repayments yet.')}</dd>
+        <dt>{t('Money left')}</dt>
+        <dd>{t('Your income minus what you spent, saved and repaid this month.')}</dd>
+      </dl>
+      <button type="button" className="btn block" onClick={done}>
+        {t('Got it')}
+      </button>
+    </Card>
   );
 }
