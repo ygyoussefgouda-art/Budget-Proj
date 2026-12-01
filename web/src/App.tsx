@@ -39,6 +39,7 @@ import { clearKit, isNetworkError, readKit, saveKit } from './offline';
 import { clearOfflineCache, readCacheOwner, writeCacheOwner } from './persist';
 import { AppStateProvider, thisMonth, todayIso, useApp, type User } from './state';
 import { applyLook } from './theme';
+import { setAppIcon } from './native';
 import type { DueItem } from './domain/calc';
 
 const NO_DUE: DueItem[] = [];
@@ -79,7 +80,9 @@ export default function App() {
   // The theme lives on the account, so every device follows it once signed in (3.4.0: it replaced the accent).
   const look = me.data?.user.theme;
   useEffect(() => {
-    if (look) applyLook(look);
+    if (!look) return;
+    applyLook(look);
+    setAppIcon(look); // 3.5.0: the Android launcher icon follows the theme
   }, [look]);
 
   if (me.isLoading) return <Splash />;

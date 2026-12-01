@@ -7,6 +7,16 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.5.0',
+    date: '2026-11-30',
+    items: [
+      'Dark Aero has new glass: a space backdrop you can see through clear black glass with neon-cyan frames.',
+      'Frutiger Aero is its own theme now: blue sky, white glass and glossy buttons. Find it in Settings → Theme.',
+      'Icons match your theme: glossy gel buttons in the Aero themes, the theme’s own colours in the others.',
+      'In the Android app, the app icon on your home screen changes with your theme.',
+    ],
+  },
+  {
     version: '3.4.1',
     date: '2026-11-30',
     items: [

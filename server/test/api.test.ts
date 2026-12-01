@@ -379,7 +379,7 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
   });
 
   it('3.4.0: the accents are themes now (Midnight Ink, Velvet, Graphite, Espresso); old accents map to them', async () => {
-    for (const theme of ['midnight-ink', 'velvet', 'graphite', 'espresso']) {
+    for (const theme of ['midnight-ink', 'velvet', 'graphite', 'espresso', 'frutiger-aero']) { // 3.5.0: Frutiger Aero is its own theme
       expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
     }
     expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);

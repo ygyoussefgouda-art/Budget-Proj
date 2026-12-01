@@ -68,13 +68,13 @@ public class BudgetWidget extends AppWidgetProvider {
 
     /** Opens the app as it was. */
     static PendingIntent openApp(Context ctx) {
-        Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent open = new Intent(ctx, AppActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(ctx, 0, open, FLAGS);
     }
 
     /** Opens a budgetme:// link inside the app (add-expense = Quick add, budget = the Budget tab). */
     static PendingIntent openLink(Context ctx, String link, int requestCode) {
-        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link), ctx, MainActivity.class)
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(link), ctx, AppActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(ctx, requestCode, i, FLAGS);
     }

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { t } from '../i18n';
 import { useAppOptional } from '../state';
+import { currentLook, THEME_TONES } from '../theme';
 import { tint } from './ui';
 
 /** Same keys as CATEGORY_ICONS / CATEGORY_COLORS in server/src/validation.ts. */
@@ -81,21 +82,15 @@ export interface CategoryLook {
  * 2.8.1 (owner: "Tonal pairs"): muted tones at the sage's lightness, from the Racing Green accent pairs, each with
  * its own deep ink (all ≥ 7:1), replacing the bright lime-era pastels.
  */
-const TONES = [
-  { hex: '#8fb59c', ink: '#06231a' }, // sage
-  { hex: '#c9a7c0', ink: '#2a1226' }, // mauve
-  { hex: '#d2be9a', ink: '#2a1e12' }, // sand
-  { hex: '#aab8bf', ink: '#142026' }, // slate
-  { hex: '#9db4cf', ink: '#0c1a2c' }, // dusty blue
-  { hex: '#c49a7f', ink: '#2b160b' }, // clay
-  { hex: '#b7b68a', ink: '#22210c' }, // olive
-];
-export const PASTELS = TONES.map((x) => x.hex);
-const inkFor = (hex: string) => TONES.find((x) => x.hex === hex)?.ink ?? '#0d1a14';
+// 3.5.0: the tones follow the theme (owner: "the icons should match every theme"); Racing Green keeps these.
+const tones = () => THEME_TONES[currentLook()];
+const pastels = () => tones().map((x) => x.hex);
+const inkFor = (hex: string) => tones().find((x) => x.hex === hex)?.ink ?? '#0d1a14';
 const pastelFor = (name: string) => {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
-  return PASTELS[h % PASTELS.length];
+  const list = pastels();
+  return list[h % list.length];
 };
 
 /**
@@ -107,7 +102,8 @@ export function categoryColor(cat: CategoryLook | undefined, cats: CategoryLook[
   const own = cat?.color ? CATEGORY_COLORS[cat.color]?.hex : undefined;
   if (own) return { hex: own, pastel: false };
   const i = cats.findIndex((c) => (cat?.id !== undefined ? c.id === cat.id : c.name === cat?.name));
-  return { hex: i >= 0 ? PASTELS[i % PASTELS.length] : pastelFor(cat?.name ?? '?'), pastel: true };
+  const list = pastels();
+  return { hex: i >= 0 ? list[i % list.length] : pastelFor(cat?.name ?? '?'), pastel: true };
 }
 
 /** The colour of one category of the signed-in account (by id or name), for dots and charts. */

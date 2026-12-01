@@ -377,4 +377,16 @@ public class BudgetNativePlugin extends Plugin {
             this.code = code;
         }
     }
+
+    /** 3.5.0: the launcher icon follows the theme; switched when the app goes to the background (AppIcon). */
+    @PluginMethod
+    public void setAppIcon(PluginCall call) {
+        String theme = call.getString("theme", "");
+        if (!AppIcon.isKnown(theme)) {
+            call.reject("Unknown theme");
+            return;
+        }
+        AppIcon.request(getContext(), theme);
+        call.resolve();
+    }
 }

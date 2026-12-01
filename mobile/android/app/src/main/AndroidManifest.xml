@@ -17,19 +17,16 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- 3.5.0: the real activity (AppActivity extends MainActivity). The launcher entries are the aliases below,
+             one per theme with its own icon (AppIcon.java switches them); only one is enabled at a time. -->
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
-            android:name=".MainActivity"
+            android:name=".AppActivity"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:exported="true">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
 
             <!-- budgetme://add-expense: the "Add expense" home-screen shortcut opens Quick add.
                  budgetme://budget (3.1.0): the "This month" widget opens the Budget tab. -->
@@ -46,9 +43,66 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
-
-            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Launcher entries. Racing Green keeps the old ".MainActivity" name, so icons and shortcuts on home screens
+             from earlier versions keep working after the update. -->
+        <activity-alias android:name=".MainActivity" android:targetActivity=".AppActivity" android:exported="true" android:enabled="true"
+            android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconDarkAero" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_launcher_dark_aero" android:roundIcon="@mipmap/ic_launcher_dark_aero_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconFrutigerAero" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_launcher_frutiger_aero" android:roundIcon="@mipmap/ic_launcher_frutiger_aero_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconMidnightInk" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_launcher_midnight_ink" android:roundIcon="@mipmap/ic_launcher_midnight_ink_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconVelvet" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_launcher_velvet" android:roundIcon="@mipmap/ic_launcher_velvet_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconGraphite" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_launcher_graphite" android:roundIcon="@mipmap/ic_launcher_graphite_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconEspresso" android:targetActivity=".AppActivity" android:exported="true" android:enabled="false"
+            android:icon="@mipmap/ic_launcher_espresso" android:roundIcon="@mipmap/ic_launcher_espresso_round" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
 
         <!-- Home-screen widget: "Left today" + Add expense (BudgetWidget.java). Only the system talks to it. -->
         <receiver android:name=".BudgetWidget" android:exported="false">

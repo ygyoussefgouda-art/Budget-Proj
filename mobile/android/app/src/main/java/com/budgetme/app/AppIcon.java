@@ -1,0 +1,73 @@
+package com.budgetme.app;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+
+/**
+ * 3.5.0 (owner: "the icons should match every theme"): one launcher alias per theme, each with its own icon. The web
+ * app asks for a theme's icon (BudgetNativePlugin.setAppIcon); the switch is stored and applied when the app goes to
+ * the background (AppActivity.onStop), because some launchers close an app whose launcher entry changes.
+ * Exactly one alias is enabled at a time; Racing Green's is ".MainActivity", the name earlier versions used.
+ */
+final class AppIcon {
+    private AppIcon() {}
+
+    private static final String PREFS = "app_icon";
+    private static final String PENDING = "pending";
+    /** theme id -> alias class (relative to the package). Racing Green is the default. */
+    static final String[][] ALIASES = {
+        {"racing-green", ".MainActivity"},
+        {"dark-aero", ".IconDarkAero"},
+        {"frutiger-aero", ".IconFrutigerAero"},
+        {"midnight-ink", ".IconMidnightInk"},
+        {"velvet", ".IconVelvet"},
+        {"graphite", ".IconGraphite"},
+        {"espresso", ".IconEspresso"},
+    };
+
+    static boolean isKnown(String theme) {
+        for (String[] a : ALIASES) if (a[0].equals(theme)) return true;
+        return false;
+    }
+
+    /** Remembers the theme whose icon should be shown; it is switched the next time the app goes to the background. */
+    static void request(Context ctx, String theme) {
+        if (!isKnown(theme)) return;
+        prefs(ctx).edit().putString(PENDING, theme).apply();
+    }
+
+    static void applyPending(Context ctx) {
+        String theme = prefs(ctx).getString(PENDING, null);
+        if (theme == null) return;
+        prefs(ctx).edit().remove(PENDING).apply();
+        PackageManager pm = ctx.getPackageManager();
+        String pkg = ctx.getPackageName();
+        String wanted = null;
+        for (String[] a : ALIASES) if (a[0].equals(theme)) wanted = a[1];
+        if (wanted == null) return;
+        ComponentName target = new ComponentName(pkg, pkg + wanted);
+        if (isEnabled(pm, target, wanted.equals(".MainActivity"))) return; // already showing
+        try {
+            // Turn the new one on first, so there is never a moment with no launcher entry at all.
+            pm.setComponentEnabledSetting(target, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            for (String[] a : ALIASES) {
+                if (a[1].equals(wanted)) continue;
+                pm.setComponentEnabledSetting(new ComponentName(pkg, pkg + a[1]), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            }
+        } catch (RuntimeException e) {
+            // A launcher change is cosmetic: never let it crash the app.
+        }
+    }
+
+    private static boolean isEnabled(PackageManager pm, ComponentName c, boolean enabledByDefault) {
+        int s = pm.getComponentEnabledSetting(c);
+        if (s == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) return enabledByDefault;
+        return s == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+    }
+
+    private static SharedPreferences prefs(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+}

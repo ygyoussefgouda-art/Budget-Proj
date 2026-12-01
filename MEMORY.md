@@ -158,14 +158,17 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
 ## Themes replace accents (3.4.0, owner 2026-11-30)
-- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Six themes: Racing Green (default), Dark Aero (Ultra Dark / Frutiger Aero), Midnight Ink, Velvet, Graphite, Espresso. Each new theme has its own palette **and** surface style (ink rule / satin / brushed metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
+- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Seven themes (3.5.0): Racing Green (default), Dark Aero, Frutiger Aero, Midnight Ink, Velvet, Graphite, Espresso. Each new theme has its own palette **and** surface style (ink rule / satin / brushed metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
 - All saved on the account (`users.theme`, CHECK in migration 021). `users.accent` stays in the table (append-only migrations) but means nothing; old app versions may still send it.
 - New theme palettes live in one generated block at the end of `styles.css`; keep every text token ≥ 4.5:1 on bg, card, card2 and the lightest card surface in both modes when changing them.
 
-## Dark Aero (3.3.0; redesigned 3.4.1, owner 2026-11-30)
-- Owner's references: an "Ultra Dark" Windows 7 theme for dark (black glass, neon-cyan edges and glow) and the Frutiger Aero style guide for light (sky/water/grass, white glass, glossy gel buttons with a sharp midline). It has light and dark modes now. It replaced both the subtle 3.3.0 glass and the Vista glint/streak version of 3.3.1; don't go back to those.
-- Glass rules that worked: colour behind the glass (a fixed backdrop), strong blur + saturation, a thin bright edge, faint grain, few layers, solid fallbacks (reduced transparency/motion, low-end phones = data-lite, no backdrop-filter). A see-through tint over a flat background reads as grey.
-- Keep every text token >= 4.5:1 for the worst case (panes over the brightest backdrop, text on the backdrop, band, gel buttons) when changing it.
+## Dark Aero and Frutiger Aero (3.3.0 → 3.5.0, owner's picks 2026-12-01)
+- **Dark Aero** = always dark, "Nebula" glass (owner picked option A of three rendered options): a fixed space backdrop seen through clear black glass with neon-cyan frames (reference: an "Ultra Dark" Windows 7 theme). **Frutiger Aero** = its own theme, always light (sky, white glass, glossy gel). Don't merge them back into one theme with two modes.
+- Glass only shows with shape and colour behind it, and only if it is on: the 3.4.x low-end check (4 cores or fewer) silently turned it off on most phones. Keep markLowEnd at memory ≤ 2 GB. Preview renders must not run with data-lite, and injected test CSS needs Playwright's ypassCSP (the app's CSP blocks inline styles).
+- Keep every text token ≥ 4.5:1 for the worst case, including text straight on the backdrop (page titles, greeting), which caps how bright the Nebula can be.
+- Icons follow the theme (owner): gel orbs in the two Aero themes, the theme's own tones elsewhere (THEME_TONES). The launcher icon follows the theme in the Android app (activity-alias per theme, AppIcon.java); Racing Green's alias must stay named .MainActivity.
+- **Shapes (owner picked "Puffy pebbles" of three rendered bubble options):** in the two Aero themes everything is round (pill buttons, inputs, toggles, round icon buttons, a circle + button, 48px cards, a floating pill bottom bar) with an inflated volume (light top-left, shade bottom-right, no rims). Only the Aero themes; the other themes keep their shapes.
+- **Fonts (owner: Cambria Bold + Corbel for the Aero themes only):** those are Microsoft fonts that can't be bundled, so free look-alikes picked by the owner from rendered options: **Noto Serif** (headings) and **Ubuntu** (text), via `@fontsource/noto-serif` and `@fontsource/ubuntu`, Latin only (new dependencies; reason: the owner's font choice for the Aero themes; bundled like the other fonts, no Google requests, fetched only when an Aero theme is on). Arabic keeps Almarai.
 - The Frutiger Aero skill page was read as a reference only; its npx installer runs third-party code and was not run.
 
 ## Repeating shared bills (3.2.0, owner's choices 2026-11-30)

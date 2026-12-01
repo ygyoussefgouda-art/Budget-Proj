@@ -28,8 +28,18 @@ interface BudgetNativePlugin {
   /** 3.0.0: a picture shared into the app is waiting (3.0.0 APK; older versions never send it). */
   addListener(event: 'sharedImage', fn: (p: { error?: string }) => void): Promise<PluginListenerHandle>;
   takeSharedImage(): Promise<{ data?: string; mime?: string }>;
+  /** 3.5.0: the launcher icon follows the theme (switched when the app goes to the background). Older APKs lack it. */
+  setAppIcon(o: { theme: string }): Promise<void>;
 }
 export const BudgetNative = registerPlugin<BudgetNativePlugin>('BudgetNative');
+
+/** 3.5.0: ask the Android app to use this theme's launcher icon; a no-op in a browser or an older APK. */
+export function setAppIcon(theme: string) {
+  if (!isNative()) return;
+  BudgetNative.setAppIcon({ theme }).catch(() => {
+    /* older app version: keeps its one icon */
+  });
+}
 
 // ---------- Capacitor plugins bundled in the APK (only the methods we use) ----------
 interface CameraPlugin {

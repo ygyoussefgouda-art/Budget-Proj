@@ -20,6 +20,13 @@ import '@fontsource-variable/manrope'; // all Latin text, headings included (202
 import '@fontsource/almarai/arabic-400.css';
 import '@fontsource/almarai/arabic-700.css';
 import '@fontsource/almarai/arabic-800.css';
+// 3.5.0: the Aero themes' fonts (owner: Cambria Bold + Corbel; those are Microsoft fonts that can't be bundled, so
+// free look-alikes, owner picked from rendered options): Noto Serif for headings, Ubuntu for text. Latin only (Arabic
+// keeps Almarai). Only downloaded when an Aero theme is on (the browser fetches a face when it is first used).
+import '@fontsource/noto-serif/latin-700.css';
+import '@fontsource/ubuntu/latin-400.css';
+import '@fontsource/ubuntu/latin-500.css';
+import '@fontsource/ubuntu/latin-700.css';
 import './styles.css';
 import { registerServiceWorker } from './swUpdate';
 import { applyLook, markLowEnd, watchSystemTheme } from './theme';

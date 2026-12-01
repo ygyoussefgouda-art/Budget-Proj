@@ -36,7 +36,7 @@ test.describe('settings, language and navigation', () => {
     await tab(page, 'Settings').click();
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
-    await expect(picker.getByRole('button')).toHaveCount(6);
+    await expect(picker.getByRole('button')).toHaveCount(7); // 3.5.0: Frutiger Aero is its own theme
     await expect(picker.getByRole('button', { name: 'Racing Green' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0); // accents are gone
     await expect(html).not.toHaveAttribute('data-look', /./);
@@ -127,7 +127,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 3.4.1');
+    await expect(footer).toContainText('Masrofy MK1 · Version 3.5.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

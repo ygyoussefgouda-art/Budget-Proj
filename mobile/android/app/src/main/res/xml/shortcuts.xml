@@ -10,7 +10,7 @@
         <intent
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.budgetme.app"
-            android:targetClass="com.budgetme.app.MainActivity"
+            android:targetClass="com.budgetme.app.AppActivity"
             android:data="budgetme://add-expense" />
     </shortcut>
 </shortcuts>

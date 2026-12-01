@@ -316,6 +316,17 @@ export const AR: Record<string, string> = {
   'Theme': 'الثيم',
   'Racing Green': 'أخضر السباق',
   'Dark Aero': 'إيرو الغامق',
+  'Frutiger Aero': 'فروتيجر إيرو',
+  'Dark Aero is always dark, so light mode is off. Saved on your account.': 'إيرو الغامق غامق على طول، فالوضع الفاتح مقفول. بيتحفظ على حسابك.',
+  'Frutiger Aero is always light, so dark mode is off. Saved on your account.': 'فروتيجر إيرو فاتح على طول، فالوضع الغامق مقفول. بيتحفظ على حسابك.',
+  // 3.5.0 What's new
+  'Dark Aero has new glass: a space backdrop you can see through clear black glass with neon-cyan frames.':
+    'إيرو الغامق بزجاج جديد: خلفية فضاء باينة من ورا زجاج أسود صافي بإطارات سماوي منوّرة.',
+  'Frutiger Aero is its own theme now: blue sky, white glass and glossy buttons. Find it in Settings → Theme.':
+    'فروتيجر إيرو بقى ثيم لوحده: سما زرقا، زجاج أبيض وزراير لامعة. هتلاقيه في الإعدادات ← الثيم.',
+  'Icons match your theme: glossy gel buttons in the Aero themes, the theme’s own colours in the others.':
+    'الأيقونات بقت على لون الثيم: زراير جل لامعة في ثيمات إيرو، وألوان الثيم نفسه في الباقي.',
+  'In the Android app, the app icon on your home screen changes with your theme.': 'في تطبيق أندرويد، أيقونة التطبيق على الشاشة الرئيسية بتتغير مع الثيم.',
   'Midnight Ink': 'حبر الليل',
   'Velvet': 'قطيفة',
   'Graphite': 'جرافيت',
