@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.5.1',
+    date: '2026-12-01',
+    items: ['Polish for the Aero themes: round calculator keys, text boxes that look like boxes, cleaner lists and savings totals.'],
+  },
+  {
     version: '3.5.0',
     date: '2026-11-30',
     items: [

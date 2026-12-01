@@ -1925,3 +1925,39 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 }
 :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) h1, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) h2, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) h3, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet-title, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .tutorial-title { font-weight: 700; letter-spacing: 0; }
 :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .page-header h1, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .sheet-title { letter-spacing: 0; }
+
+/* 3.5.1 polish (owner: "polish the Aero and fix any visual bugs"), from a full audit of every screen:
+   1. Grouped lists (.list) are invisible wrappers around separate row cards (see the 2026 redesign rule), but the
+      theme surfaces gave the wrapper its own glass/pebble background and shadow: a big shape behind the rows,
+      mismatched corners, white gaps between goal cards. The wrapper is see-through again in every theme; the rows
+      carry the theme's surface.
+   2. Hero totals (Savings, Loans) sit on the page; the Aero pebble gave them a card with the text against its edge.
+   3. Text fields looked raised (pebble shading); in the Aero themes they are pressed in now, like real wells.
+   4. The calculator keys were still square; round now.
+   5. Dark Aero's background stars sat next to labels like stray dots; dimmer now. */
+:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .list, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list { background: none; box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .card.hero, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .card.hero { background: none; box-shadow: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list > .swipe, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list > .list-item { border-color: var(--surface-edge); box-shadow: var(--surface-shadow); }
+:root[data-look='dark-aero'] .list > .swipe, :root[data-look='dark-aero'] .list > .list-item { border-color: transparent;
+  box-shadow: inset 6px 8px 16px rgba(140, 235, 255, 0.08), inset -8px -10px 20px rgba(0, 0, 0, 0.5), 0 12px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(0, 190, 255, 0.12); }
+:root[data-look='frutiger-aero'] .list > .swipe, :root[data-look='frutiger-aero'] .list > .list-item { border-color: transparent;
+  box-shadow: inset 6px 8px 16px #ffffff, inset -8px -10px 20px rgba(40, 120, 180, 0.18), 0 12px 24px rgba(0, 70, 110, 0.18); }
+:root[data-look='frutiger-aero'] .list > .goal-card-row, :root[data-look='dark-aero'] .list > .goal-card-row { box-shadow: inset 6px 8px 16px rgba(255, 255, 255, 0.35), inset -8px -10px 20px rgba(0, 0, 0, 0.18), 0 12px 24px rgba(0, 0, 0, 0.22); }
+/* Fields are pressed in (wells), buttons stay raised */
+:root[data-look='dark-aero'] .input, :root[data-look='dark-aero'] .search { box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(140, 235, 255, 0.08), 0 1px 0 rgba(255, 255, 255, 0.04); }
+:root[data-look='frutiger-aero'] .input, :root[data-look='frutiger-aero'] .search { box-shadow: inset 0 3px 8px rgba(40, 120, 180, 0.16), inset 0 -1px 0 #ffffff, 0 1px 0 rgba(255, 255, 255, 0.8); }
+:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .input:focus { box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.2); }
+/* Round calculator keys */
+:root:is([data-look='dark-aero'], [data-look='frutiger-aero']) .calc-keys button { border-radius: 999px; border-color: transparent; box-shadow: inset 3px 4px 8px rgba(255, 255, 255, 0.2), inset -4px -5px 10px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(0, 0, 0, 0.15); }
+/* Fainter stars */
+:root[data-look='dark-aero'] {
+  --backdrop:
+    radial-gradient(circle, rgba(190, 245, 255, 0.24) 0 1px, transparent 1.6px) 0 0 / 90px 90px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.12) 0 1px, transparent 1.6px) 45px 60px / 130px 130px,
+    radial-gradient(circle at 112% 42%, transparent 0 33%, rgba(0, 210, 255, 0.18) 33.4%, rgba(0, 160, 220, 0.06) 35.5%, transparent 44%),
+    radial-gradient(40% 25% at 22% 32%, rgba(0, 180, 230, 0.16), transparent 70%),
+    radial-gradient(50% 30% at 70% 76%, rgba(40, 120, 220, 0.12), transparent 70%),
+    radial-gradient(30% 20% at 82% 12%, rgba(120, 80, 220, 0.14), transparent 70%),
+    #02060a;
+}
+:root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .list, :root:is([data-look='dark-aero'], [data-look='frutiger-aero']):not([data-lite]) .card.hero { -webkit-backdrop-filter: none; backdrop-filter: none; } /* the wrappers above stay unblurred */
