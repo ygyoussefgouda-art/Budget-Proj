@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { signUpAndSkipTutorial, tab } from './helpers';
+import { signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 test('Settings → Contact us opens an email for a bug report or a feature idea', async ({ page }) => {
   await signUpAndSkipTutorial(page);
   await tab(page, 'Home').click();
   await tab(page, 'Settings').click();
+  await settingsArea(page, 'Help and about');
   await expect(page.getByRole('heading', { name: 'Contact us' })).toBeVisible();
 
   const bug = await page.getByRole('link', { name: 'Report a bug' }).getAttribute('href');

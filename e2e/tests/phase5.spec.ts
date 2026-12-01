@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newPhonePage, PASSWORD, sheet, signIn, signUpAndSkipTutorial, tab } from './helpers';
+import { newPhonePage, PASSWORD, sheet, signIn, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 const OWNER_PASSWORD = 'e2e-owner-pass-123'; // set for the test server in playwright.config.ts
 
@@ -10,6 +10,7 @@ async function openAdminAsOwner(page: Page) {
   await page.getByRole('button', { name: 'Skip' }).click();
   await tab(page, 'Home').click();
   await tab(page, 'Settings').click();
+  await settingsArea(page, 'Help and about');
   await page.getByRole('button', { name: 'Open the admin page' }).click();
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
 }
@@ -32,6 +33,7 @@ test.describe('phase 5: admin page and password reset', () => {
     // On the user's phone: sign out, then "Forgot password?"
     await tab(phone, 'Home').click();
     await tab(phone, 'Settings').click();
+    await settingsArea(phone, 'Account and security');
     await phone.getByRole('button', { name: 'Sign out', exact: true }).click();
     await phone.getByRole('button', { name: 'Forgot password?' }).click();
     await phone.getByRole('button', { name: 'I already have a code' }).click(); // the code came from the admin, not by email
@@ -84,6 +86,7 @@ test.describe('phase 5: admin page and password reset', () => {
     await signUpAndSkipTutorial(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Help and about');
     await expect(page.getByRole('button', { name: 'Open the admin page' })).toHaveCount(0);
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/$/); // 2.3.0: it doesn't exist for them, so Home

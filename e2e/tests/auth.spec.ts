@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { newPhonePage, newUsername, PASSWORD, signIn, signUp, signUpAndSkipTutorial, tab } from './helpers';
+import { newPhonePage, newUsername, PASSWORD, signIn, signUp, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 test.describe('accounts', () => {
   test('sign-up validates input before sending anything', async ({ page }) => {
@@ -52,6 +52,7 @@ test.describe('accounts', () => {
     await tab(page, 'Settings').click();
     // 2.6.0: who you are opens Settings
     await expect(page.getByRole('region', { name: 'Account' }).locator('.identity-name')).toHaveText(user);
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 
@@ -77,8 +78,9 @@ test.describe('accounts', () => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
     await expect(page).toHaveURL(/\/settings$/);
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-    await expect(page).toHaveURL(/\/settings$/); // still there, on the sign-in screen
+    await expect(page).toHaveURL(/\/settings\/account$/); // still there, on the sign-in screen
 
     // Slow the server down a little so the loading screen can be seen.
     await page.route('**/api/auth/login', async (r) => {
@@ -188,6 +190,7 @@ test.describe('accounts', () => {
 
     // The PIN set in the tour really locks the app (switch Settings to "lock right away", then reopen)
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByLabel('Lock the app').selectOption({ label: 'Right away' });
     await page.reload();
     const lock = page.getByRole('dialog', { name: 'App locked' });
@@ -223,11 +226,14 @@ test.describe('accounts', () => {
 
     // The lock is on; turn it off in Settings, then replay the tour: the lock step asks for a PIN again
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Turn off app lock' }).click();
     const off = page.getByRole('dialog', { name: 'Turn off app lock' });
     await off.getByLabel('Current PIN').fill('1357');
     await off.getByRole('button', { name: 'Turn off' }).click();
     await expect(off).toHaveCount(0);
+    await page.goto('/settings'); // 3.6.0: the tutorial lives under Help and about
+    await settingsArea(page, 'Help and about');
     await page.getByRole('button', { name: 'Show the tutorial again' }).click();
     for (let n = 0; n < 3; n++) await next.click();
     await expect(dlg.getByText('Lock the app with a PIN')).toBeVisible();
@@ -251,6 +257,7 @@ test.describe('accounts', () => {
     const user = await signUpAndSkipTutorial(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
 
     await page.getByRole('button', { name: 'Change password' }).click();
     const s = page.getByRole('dialog', { name: 'Change password' });
@@ -273,6 +280,7 @@ test.describe('accounts', () => {
     // Delete the account: password + confirmation, then it is gone
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Delete my account' }).click();
     const d = page.getByRole('dialog', { name: 'Delete my account' });
     await d.getByLabel('Your password').fill('Brand-new-pass-1');

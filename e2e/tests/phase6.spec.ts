@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setUpBudget, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 test.describe('phase 6: offline viewing', () => {
   test('with no connection the app opens with the last data, read-only, and says when it is from', async ({ page, context }) => {
@@ -35,6 +35,7 @@ test.describe('phase 6: offline viewing', () => {
     await page.waitForTimeout(1500);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
     await page.waitForTimeout(1500);

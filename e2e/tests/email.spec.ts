@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { emailFor, PASSWORD, signUpAndSkipTutorial, tab } from './helpers';
+import { emailFor, PASSWORD, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 const outbox = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'mail-outbox');
 
@@ -31,6 +31,7 @@ test.describe('0.6.3: email', () => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
     await expect(page.getByText(email)).toBeVisible(); // shown under Account
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 
     await page.getByRole('button', { name: 'Forgot password?' }).click();

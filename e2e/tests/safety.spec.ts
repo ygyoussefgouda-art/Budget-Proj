@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PASSWORD, setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { PASSWORD, setUpBudget, sheet, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 test.describe('0.6.1 safety fixes', () => {
   test('with no connection the app lock still asks for the PIN', async ({ page, context }) => {
@@ -7,6 +7,7 @@ test.describe('0.6.1 safety fixes', () => {
     await setUpBudget(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Set a PIN' }).click();
     const s = sheet(page, 'Set a PIN');
     await s.getByLabel('New PIN (4–6 digits)').fill('2468');
@@ -34,6 +35,7 @@ test.describe('0.6.1 safety fixes', () => {
     await setUpBudget(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Erase all data' }).click();
     const dlg = page.getByRole('alertdialog');
     await expect(dlg.getByRole('button', { name: 'Erase' })).toBeDisabled();
@@ -49,6 +51,7 @@ test.describe('0.6.1 safety fixes', () => {
 
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Erase all data' }).click();
     await dlg.getByLabel('Your password').fill(PASSWORD);
     await dlg.getByRole('button', { name: 'Erase' }).click();

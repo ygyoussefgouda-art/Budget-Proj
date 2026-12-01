@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { signUpAndSkipTutorial, tab } from './helpers';
+import { signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 // The E2E server has a fake release in e2e/fixtures/downloads/android (latest.json + a tiny APK).
 test.describe('Android app download (browser side)', () => {
@@ -8,6 +8,7 @@ test.describe('Android app download (browser side)', () => {
     await signUpAndSkipTutorial(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Help and about');
     const card = page.locator('.card', { has: page.getByRole('heading', { name: 'Get the Android app' }) });
     await expect(card).toContainText('Version 0.6.5');
     await expect(card).toContainText('Open the file. If Android asks, allow your browser to install unknown apps.');

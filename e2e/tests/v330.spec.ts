@@ -10,7 +10,7 @@ import { signUpAndSkipTutorial } from './helpers';
 test.describe('3.3.0 / 3.5.0: Dark Aero and Frutiger Aero', () => {
   test('switch to Dark Aero, then Frutiger Aero, then back in Settings', async ({ page }) => {
     await signUpAndSkipTutorial(page);
-    await page.goto('/settings');
+    await page.goto('/settings/look');
     const html = page.locator('html');
     const meta = page.locator('meta[name="theme-color"]');
     const picker = page.getByRole('group', { name: 'Theme' });
@@ -59,7 +59,7 @@ test.describe('3.3.0 / 3.5.0: Dark Aero and Frutiger Aero', () => {
     expect(await page.evaluate(() => getComputedStyle(document.querySelector('.qa-icon')!).backgroundImage)).toContain('linear-gradient');
 
     // Back to Racing Green: light/dark comes back
-    await page.goto('/settings');
+    await page.goto('/settings/look');
     await picker.getByRole('button', { name: 'Racing Green' }).click();
     await expect(html).not.toHaveAttribute('data-look', /.*/);
     await expect(html).toHaveAttribute('data-theme', 'dark');

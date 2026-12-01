@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { setUpBudget, sheet, signIn, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, sheet, signIn, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 async function quickAdd(page: Page, amount: string, description: string) {
   await tab(page, 'Home').click();
@@ -102,6 +102,7 @@ test.describe('phase 4: offline, shortcut, swipe, app lock', () => {
     const user = await signUpAndSkipTutorial(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Account and security');
     await page.getByRole('button', { name: 'Set a PIN' }).click();
     const s = sheet(page, 'Set a PIN');
     await s.getByLabel('New PIN (4–6 digits)').fill('1234');

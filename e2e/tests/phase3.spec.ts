@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, sheet, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 async function openAdd(page: Page) {
   await tab(page, 'Expenses').click();
@@ -126,6 +126,7 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
     // From Settings: CSV of this month
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Your data');
     await expect(page.getByRole('heading', { name: 'Export to a spreadsheet' })).toBeVisible();
     const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download CSV' }).click()]);
     const text = readFileSync((await csv.path())!, 'utf8');

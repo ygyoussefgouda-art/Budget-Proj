@@ -14,7 +14,7 @@ test.describe('3.1.0: widgets', () => {
     await expect(page.getByText('3.1.0').first()).toBeVisible();
     await expect(page.getByText(/Home-screen widgets \(Android app\)/)).toBeVisible();
 
-    await page.goto('/settings');
+    await page.goto('/settings/account');
     await expect(page.getByText('Set a PIN')).toBeVisible();
     await expect(page.getByText('Show amounts on home-screen widgets')).toHaveCount(0);
   });

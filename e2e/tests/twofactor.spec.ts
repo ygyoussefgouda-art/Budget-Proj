@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { PASSWORD, signIn, signUpAndSkipTutorial, tab } from './helpers';
+import { PASSWORD, signIn, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 /** The same TOTP an authenticator app computes (RFC 6238, SHA-1, 30 s, 6 digits). */
 function totp(base32: string, offset = 0) {
@@ -27,6 +27,7 @@ test('two-step sign-in: turn it on, sign in with a code, use a backup code', asy
   const name = await signUpAndSkipTutorial(page);
   await tab(page, 'Home').click();
   await tab(page, 'Settings').click();
+  await settingsArea(page, 'Account and security');
   await page.getByRole('button', { name: 'Turn on two-step sign-in' }).click();
   const s = page.getByRole('dialog', { name: 'Two-step sign-in' });
   await s.getByLabel('Your password').fill(PASSWORD);
@@ -54,6 +55,7 @@ test('two-step sign-in: turn it on, sign in with a code, use a backup code', asy
   // A backup code works too (a lost phone)
   await tab(page, 'Home').click();
   await tab(page, 'Settings').click();
+  await settingsArea(page, 'Account and security');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signIn(page, name);
   await page.getByLabel('Code').fill(codes[0].toLowerCase());

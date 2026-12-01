@@ -105,7 +105,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `widget.ts` | Android home-screen widget text for all four widgets (`widgetText`, no amounts while App lock is on or the Settings switch is off; `useWidgetAmounts`) |
 | `update.ts` | Android update check (6 h), `updateNeed` (optional / required), download + install flow (unit-tested) |
 
-`pages/`: `Dashboard`, `Budget`, `Expenses` (largest), `Loans`, `Savings` (+ GoalDetail), `Reports`, `Settings`, `Admin`, `Login`, `More` (2.0.0: the More tab, links to Savings, Loans, Reports, Settings).
+`pages/`: `Dashboard`, `Budget`, `Expenses` (largest), `Loans`, `Savings` (+ GoalDetail), `Reports`, `Settings`, `Admin`, `Login`, `More` (2.0.0: the More tab, links to Savings, Loans, Reports, Settings). `Settings` (3.6.0) is a menu: identity card + six areas, each at `/settings/:section` (account, month, reminders, look, data, help).
 `Permissions` (first-run permissions screen, Android app only).
 
 `components/`: `ui` (cards, fields, money input, colours), `Overlays` (toasts, dialogs, undo toast), `Brand` (the "Masrofy"/"مصروفي" logo text + `BrandMark`), `Illustration` (2.0.0 line drawings for empty states), `Splash` (loading screen + `SplashExit` fade into Home; same markup in `index.html`), `CategoryIcon` (category icon/colour badge + picker), `PullToRefresh`, `BudgetForms`, `IncomeSheet` (2.2.0: `IncomePanel` = monthly + extra income, `IncomeForm`), `AddExpense` (2.4.0: the one Add expense sheet, `useAddExpense`),

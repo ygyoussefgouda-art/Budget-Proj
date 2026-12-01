@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { setUpBudget, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 test.describe('settings, language and navigation', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,10 +10,11 @@ test.describe('settings, language and navigation', () => {
   test('Arabic (Egyptian) switches the whole app to right-to-left and back', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'عربي' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { name: 'الإعدادات' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'الشكل واللغة' })).toBeVisible(); // 3.6.0: the area's own title
 
     // Survives a reload (saved on the device) and the tabs are Egyptian Arabic
     await page.reload();
@@ -25,7 +26,7 @@ test.describe('settings, language and navigation', () => {
 
     await page.getByRole('tab', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Look and language' })).toBeVisible();
   });
 
   test('3.4.0: a theme (Velvet, was the mauve accent) changes the app at once, has a light version, and is saved on the account', async ({ page }) => {
@@ -34,6 +35,7 @@ test.describe('settings, language and navigation', () => {
     // The band is British racing green by default
     await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(0, 66, 37)');
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Look and language');
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
     await expect(picker.getByRole('button')).toHaveCount(7); // 3.5.0: Frutiger Aero is its own theme
@@ -61,6 +63,7 @@ test.describe('settings, language and navigation', () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(247, 240, 245)');
 
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'Dark', exact: true }).click();
     await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Racing Green' }).click();
     await expect(html).not.toHaveAttribute('data-look', /./);
@@ -81,6 +84,7 @@ test.describe('settings, language and navigation', () => {
   test('light / dark theme', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -93,6 +97,7 @@ test.describe('settings, language and navigation', () => {
   test('month start day changes the budget month range', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Your month');
     // 2.8.1: one row under "Your month" opens the calendar in a sheet
     await page.getByRole('button', { name: /I get my money on day 1st/ }).click();
     const s = page.getByRole('dialog', { name: 'Month start' });
@@ -124,10 +129,11 @@ test.describe('settings, language and navigation', () => {
     await tab(page, 'Home').click();
     await expect(page.locator('.page-header .stage-badge')).toHaveCount(0); // removed in 1.2.0 (owner's call)
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Help and about');
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 3.5.1');
+    await expect(footer).toContainText('Masrofy MK1 · Version 3.6.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 
@@ -135,6 +141,7 @@ test.describe('settings, language and navigation', () => {
     await setUpBudget(page);
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Your data');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download backup' }).click()]);
     expect(dl.suggestedFilename()).toMatch(/^budget-me-backup-\d{4}-\d{2}-\d{2}\.json$/);
     const file = await dl.path();

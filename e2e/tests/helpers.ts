@@ -59,6 +59,12 @@ export const tab = (page: Page, name: 'Home' | 'Budget' | 'Expenses' | 'Loans' |
   return nav.getByRole('link', { name });
 };
 
+/** 3.6.0: Settings is a menu of areas; this opens one from the menu (after `tab(page, 'Settings')`). */
+export async function settingsArea(page: Page, area: 'Account and security' | 'Your month' | 'Reminders' | 'Look and language' | 'Your data' | 'Help and about') {
+  await page.locator('.settings-menu').getByRole('link', { name: new RegExp(`^${area}`) }).click();
+  await expect(page.getByRole('heading', { name: area, level: 1 })).toBeVisible();
+}
+
 /** The open bottom sheet (form). */
 export const sheet = (page: Page, title: string | RegExp) => page.getByRole('dialog', { name: title });
 

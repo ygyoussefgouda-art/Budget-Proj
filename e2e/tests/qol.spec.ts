@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, sheet, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
 
 /** 1.2.0: log again, maths in amounts, icons, remembered filters, pull to refresh, merge repeats, rollover switch. */
 async function addExpense(page: Page, amount: string, desc: string, category = 'Food') {
@@ -113,6 +113,7 @@ test.describe('1.2.0 quality of life', () => {
 
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Your month');
     const merge = page.getByRole('switch', { name: /Add quick repeats together/ });
     await expect(merge).not.toBeChecked();
     await merge.check();
@@ -129,6 +130,7 @@ test.describe('1.2.0 quality of life', () => {
   test('carry over unspent budget: off by default, the switch is saved', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Your month');
     const roll = page.getByRole('switch', { name: /Carry over unspent budget/ });
     await expect(roll).not.toBeChecked();
     await roll.check();
@@ -139,6 +141,7 @@ test.describe('1.2.0 quality of life', () => {
   test('language switch reads English, عربي, System', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
+    await settingsArea(page, 'Look and language');
     // 2.6.0: Language shares the "Look and language" card with Appearance: take the first segmented control
     const lang = page.getByRole('heading', { name: 'Language' }).locator('xpath=ancestor::section[1]').getByRole('tablist').first().getByRole('tab');
     await expect(lang).toHaveText(['English', 'عربي', 'System']);

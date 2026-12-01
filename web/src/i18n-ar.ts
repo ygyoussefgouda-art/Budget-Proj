@@ -319,6 +319,13 @@ export const AR: Record<string, string> = {
   'Frutiger Aero': 'فروتيجر إيرو',
   'Dark Aero is always dark, so light mode is off. Saved on your account.': 'إيرو الغامق غامق على طول، فالوضع الفاتح مقفول. بيتحفظ على حسابك.',
   'Frutiger Aero is always light, so dark mode is off. Saved on your account.': 'فروتيجر إيرو فاتح على طول، فالوضع الغامق مقفول. بيتحفظ على حسابك.',
+  // 3.6.0: Settings menu
+  'Password, two-step sign-in, App lock, sign out': 'الباسورد، الدخول بخطوتين، قفل التطبيق، تسجيل الخروج',
+  'Payday on the {day}, carry over, currency': 'القبض يوم {day}، ترحيل الباقي، العملة',
+  'A daily nudge to add expenses, and the forecast check': 'تذكير يومي تضيف مصاريفك، وتوقّع الشهر',
+  'Export to a spreadsheet, backup and restore': 'تصدير لجدول، نسخة احتياطية واسترجاع',
+  'Updates, Android app, contact us, tutorial': 'التحديثات، تطبيق أندرويد، كلّمنا، الشرح',
+  'Settings are now a short menu: open an area to change what is in it.': 'الإعدادات بقت قايمة قصيرة: افتح أي جزء وغيّر اللي فيه.',
   // 3.5.1 What's new
   'Polish for the Aero themes: round calculator keys, text boxes that look like boxes, cleaner lists and savings totals.':
     'تحسينات لثيمات إيرو: زراير الآلة الحاسبة مدوّرة، خانات الكتابة شكلها خانات، وقوايم ومجموع التحويش أنضف.',

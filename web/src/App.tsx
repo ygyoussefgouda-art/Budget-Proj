@@ -211,6 +211,7 @@ function Shell() {
           <Route path="/friends" element={<Friends />} />
           <Route path="/whats-new" element={<WhatsNewPage />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/settings/:section" element={<Settings />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/more" element={<More />} />
           <Route path="*" element={<Navigate to="/" replace />} />

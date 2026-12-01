@@ -1,7 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CalendarDays, Check, ChevronRight, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarDays, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+
+/** 3.6.0: the areas of Settings, each its own page (/settings/<area>). */
+type SettingsArea = 'account' | 'month' | 'reminders' | 'look' | 'data' | 'help';
 import { api } from '../api';
 import { ExportCardBody } from '../components/ExportLinks';
 import MonthStartPicker from '../components/MonthStartPicker';
@@ -29,6 +32,7 @@ export default function Settings() {
   const { confirm, confirmPassword, toast } = useOverlay();
   const qc = useQueryClient();
   const nav = useNavigate();
+  const { section } = useParams<{ section?: string }>();
   const fileRef = useRef<HTMLInputElement>(null);
   const [sheet, setSheet] = useState<'password' | 'email' | 'delete' | 'month' | null>(null);
 
@@ -132,13 +136,32 @@ export default function Settings() {
 
   const range = periodLabel(thisMonth(startDay), startDay);
 
+  /**
+   * 3.6.0 (owner: "declutter the settings tab, it has way too much"; picked "Menu" of three rendered options):
+   * /settings is who you are plus a short menu of six areas; each area is its own page (/settings/<area>) with the
+   * same controls as before. Nothing was removed.
+   */
+  const langName = langPref === 'ar' ? 'عربي' : langPref === 'en' ? 'English' : t('System');
+  const areas: { key: SettingsArea; icon: typeof Shield; label: string; sub: string; tone: string }[] = [
+    { key: 'account', icon: Shield, label: t('Account and security'), sub: t('Password, two-step sign-in, App lock, sign out'), tone: 'sky' },
+    { key: 'month', icon: CalendarDays, label: t('Your month'), sub: t('Payday on the {day}, carry over, currency', { day: ordinal(startDay) }), tone: 'mint' },
+    { key: 'reminders', icon: Bell, label: t('Reminders'), sub: t('A daily nudge to add expenses, and the forecast check'), tone: 'sand' },
+    { key: 'look', icon: Palette, label: t('Look and language'), sub: `${langName} · ${t(THEME_INFO[look].label)}`, tone: 'lavender' },
+    { key: 'data', icon: Database, label: t('Your data'), sub: t('Export to a spreadsheet, backup and restore'), tone: 'coral' },
+    { key: 'help', icon: CircleHelp, label: t('Help and about'), sub: t('Updates, Android app, contact us, tutorial'), tone: 'pink' },
+  ];
+  const area = areas.find((a) => a.key === section);
+  if (section && !area) return <Navigate to="/settings" replace />;
+
   return (
     <div className="page settings-page">
       <PageHeader
-        title={t('Settings')}
-        left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/')} flip />}
+        title={area ? area.label : t('Settings')}
+        left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav(area ? '/settings' : '/')} flip />}
       />
 
+      {!area && (
+        <>
       {/* 2.6.0 (critique): who you are opens the page; the email is changed right here */}
       <section className="card identity" aria-label={t('Account')}>
         <span className="identity-avatar" aria-hidden="true">
@@ -160,8 +183,25 @@ export default function Settings() {
           <Mail size={16} aria-hidden="true" /> {user.email ? t('Change email') : t('Add email')}
         </button>
       </section>
+      <nav className="more-list settings-menu" aria-label={t('Settings')}>
+        {areas.map(({ key, icon: Icon, label, sub, tone }) => (
+          <Link key={key} to={`/settings/${key}`} className="more-item">
+            <span className={`more-icon tone-${tone}`} aria-hidden="true">
+              <Icon size={22} />
+            </span>
+            <span className="grow">
+              <strong className="block">{label}</strong>
+              <span className="small mute">{sub}</span>
+            </span>
+            <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
+          </Link>
+        ))}
+      </nav>
+        </>
+      )}
 
-      <h2 className="settings-group">{t('Account and security')}</h2>
+      {section === 'account' && (
+        <>
       <Card>
         <div className="stack" style={{ marginTop: 0 }}>
           <button className="btn tonal block" onClick={() => setSheet('password')}>
@@ -178,7 +218,27 @@ export default function Settings() {
       <TwoFactorCard />
       <AppLockSettings />
 
-      <h2 className="settings-group">{t('Your month')}</h2>
+      {/* Last in this area (2.6.0 critique): nothing everyday sits below it. Both can't be undone, so each says
+          what it removes, offers the backup first, and asks for the password. */}
+      <Card className="danger-card">
+        <SectionTitle>{t('Danger zone')}</SectionTitle>
+        <div className="danger-item">
+          <button className="btn outline danger-text block" onClick={erase}>
+            <Trash2 size={18} /> {t('Erase all data')}
+          </button>
+          <p className="tiny mute">{t('Keeps your account and settings. Removes every expense, budget, saving and loan.')}</p>
+        </div>
+        <div className="danger-item">
+          <button className="btn danger block" onClick={() => setSheet('delete')}>
+            <UserX size={18} /> {t('Delete my account')}
+          </button>
+          <p className="tiny mute">{t('Removes your account and everything in it, then signs you out.')}</p>
+        </div>
+      </Card>
+        </>
+      )}
+
+      {section === 'month' && (
       <Card>
         {/* 2.6.0 (critique): changed about once a year, so one row that opens the calendar */}
         <button type="button" className="settings-row" onClick={() => setSheet('month')}>
@@ -215,9 +275,11 @@ export default function Settings() {
           </Field>
         </div>
       </Card>
-      <RemindersCard />
+      )}
 
-      <h2 className="settings-group">{t('Look and language')}</h2>
+      {section === 'reminders' && <RemindersCard />}
+
+      {section === 'look' && (
       <Card>
         <SectionTitle trailing={<Languages size={18} className="mute" />}>{t('Language')}</SectionTitle>
         <Segmented value={langPref} onChange={(v: LangPref) => setLangPref(v)} options={langOptions()} />
@@ -279,8 +341,10 @@ export default function Settings() {
           </div>
         )}
       </Card>
+      )}
 
-      <h2 className="settings-group">{t('Your data')}</h2>
+      {section === 'data' && (
+        <>
       <Card>
         <SectionTitle trailing={<FileSpreadsheet size={18} className="mute" />}>{t('Export to a spreadsheet')}</SectionTitle>
         <ExportCardBody />
@@ -301,8 +365,11 @@ export default function Settings() {
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} />
         </div>
       </Card>
+        </>
+      )}
 
-      <h2 className="settings-group">{t('Help and about')}</h2>
+      {section === 'help' && (
+        <>
       {user.isAdmin && (
         <Card>
           <SectionTitle trailing={<ShieldCheck size={18} className="mute" />}>{t('Admin')}</SectionTitle>
@@ -325,24 +392,8 @@ export default function Settings() {
           </button>
         </div>
       </Card>
-
-      {/* Last on the page (2.6.0 critique): nothing everyday sits below it. Both can't be undone, so each says
-          what it removes, offers the backup first, and asks for the password. */}
-      <Card className="danger-card">
-        <SectionTitle>{t('Danger zone')}</SectionTitle>
-        <div className="danger-item">
-          <button className="btn outline danger-text block" onClick={erase}>
-            <Trash2 size={18} /> {t('Erase all data')}
-          </button>
-          <p className="tiny mute">{t('Keeps your account and settings. Removes every expense, budget, saving and loan.')}</p>
-        </div>
-        <div className="danger-item">
-          <button className="btn danger block" onClick={() => setSheet('delete')}>
-            <UserX size={18} /> {t('Delete my account')}
-          </button>
-          <p className="tiny mute">{t('Removes your account and everything in it, then signs you out.')}</p>
-        </div>
-      </Card>
+        </>
+      )}
 
       <Sheet open={sheet === 'month'} onClose={() => setSheet(null)} title={t('Month start')}>
         {sheet === 'month' && <MonthStartPicker />}
@@ -373,12 +424,14 @@ export default function Settings() {
         {sheet === 'delete' && <DeleteAccountForm onDeleted={signedOut} downloadBackup={exportBackup} />}
       </Sheet>
 
-      <footer className="app-footer">
-        <p>{t('Developed by {name}', { name: DEVELOPER })}</p>
-        <p className="mute">
-          {t(APP_NAME)} {t(VERSION_KEY, { mark: MARK, v: APP_VERSION })}
-        </p>
-      </footer>
+      {(!area || area.key === 'help') && (
+        <footer className="app-footer">
+          <p>{t('Developed by {name}', { name: DEVELOPER })}</p>
+          <p className="mute">
+            {t(APP_NAME)} {t(VERSION_KEY, { mark: MARK, v: APP_VERSION })}
+          </p>
+        </footer>
+      )}
     </div>
   );
 }
