@@ -176,6 +176,12 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - Theme design ideas never use Egyptian references (owner).
 - Shared theme rules use `:root[data-look]` (every theme except Racing Green sets it), so a new theme needs no selector-list edits. A new theme still needs: `theme.ts` (THEMES, THEME_INFO, THEME_TONES), its CSS blocks + tones + `--mark-band/--mark-soft`, `theme-init.js`'s list, server THEMES + a migration, Arabic name, `theme-icons.mjs` + `AppIcon.ALIASES` + a manifest alias.
 
+## Performance pass (after 3.9.11, owner asked to "rewrite the app with ponytail so it runs smoother")
+- No rewrite (owner agreed to measure first). Measured on a Pixel 7 profile with CPU slowed 4x, A/B over 12 runs per build (scratchpad scripts, not in the repo): scrolling and tab switches have no long tasks; tap + and back to Home ~140–200 ms (under the 200 ms "laggy" line).
+- **Kept:** the rarely used pages (Admin, Loans, Reports, Savings/GoalDetail, Groups/JoinGroup, GroupDetail, Friends, Settings) are `React.lazy` in `App.tsx`. Cold start's longest block 453 → 391 ms; warm start unchanged. Offline still works because `vite.config.ts` lists every built .js in sw.js's install precache.
+- **Tried and dropped:** caching `Intl.DateTimeFormat` for the date helpers (no measurable change); removing the body scroll lock while a sheet is open (no change). The add sheet's cost is drawing a large form, with no single waste.
+- Measure with an A/B of two builds over many runs: single 3-run medians on this PC are too noisy to judge a change.
+
 ## Aubergine Ink replaces Velvet (3.9.11, owner 2026-12-02)
 - Owner: "remove velvet and make it a dark purple", then wanted options: of A Midnight Purple / B Amethyst / C Aubergine / D Violet and Gold they asked for "aubergine but darker and richer", and picked **Aubergine Ink** from four aubergine variants (Deep, Ink, Ripe, and Silver). Nearly black (`#050308`), ink-purple band `#1f0f33`, highlight `#b79fd6`.
 - Id `aubergine`; migration 027 moves Velvet accounts; `RETIRED_THEMES` maps `velvet` → `aubergine` (server, web, theme-init); old `mauve` accent → `aubergine`. `.IconVelvet` stays retired in the manifest (Racing Green icon); new alias `.IconAubergine`.

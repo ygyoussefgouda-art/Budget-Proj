@@ -332,6 +332,8 @@ export const AR: Record<string, string> = {
     'ثيم جديد: جينز، أزرق نيلي باهت وكروت بخياطة. بيحل محل "حبر الليل"، ولو كنت مستخدمه هتلاقي نفسك على جينز.',
   'The loading screen takes your theme’s colours.': 'شاشة التحميل بقت بألوان الثيم بتاعك.',
   'Aubergine Ink': 'حبر باذنجاني',
+  'The app starts a little faster: pages you open less often load the first time you open them.':
+    'التطبيق بقى بيفتح أسرع شوية: الصفحات اللي بتفتحها قليل بتتحمّل أول ما تفتحها.',
   'New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.':
     'ثيم جديد: حبر باذنجاني، أسود تقريبًا ببنفسجي غامق. بيحل محل "قطيفة"، ولو كنت مستخدمها هتلاقي نفسك عليه.',
   'Graphite': 'جرافيت',

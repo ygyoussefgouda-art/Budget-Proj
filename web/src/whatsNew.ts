@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.10.0',
+    date: '2026-12-02',
+    items: ['The app starts a little faster: pages you open less often load the first time you open them.'],
+  },
+  {
     version: '3.9.11',
     date: '2026-12-02',
     items: ['New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.'],

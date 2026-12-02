@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Home, LayoutGrid, PieChart, Plus, ReceiptText } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import PullToRefresh from './components/PullToRefresh';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { api, ApiError } from './api';
@@ -20,20 +20,24 @@ import { useSeenAlerts } from './alertsSeen';
 import { fmtMoney } from './domain/money';
 import { readLock } from './pin';
 import { sendWidget, useWidgetAmounts, widgetText } from './widget';
-import Admin from './pages/Admin';
 import Budget from './pages/Budget';
 import Dashboard from './pages/Dashboard';
 import Expenses from './pages/Expenses';
-import Loans from './pages/Loans';
 import More from './pages/More';
 import Login from './pages/Login';
-import Reports from './pages/Reports';
-import Savings, { GoalDetail } from './pages/Savings';
-import Groups, { JoinGroup } from './pages/Groups';
-import GroupDetail from './pages/GroupDetail';
-import Friends from './pages/Friends';
 import WhatsNewPage, { WhatsNewOnUpdate } from './components/WhatsNew';
-import Settings from './pages/Settings';
+// Pages opened less often load on first use, so the phone reads less code at start-up. sw.js stores every built
+// file at install, so they still open offline.
+const Admin = lazy(() => import('./pages/Admin'));
+const Loans = lazy(() => import('./pages/Loans'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Savings = lazy(() => import('./pages/Savings'));
+const GoalDetail = lazy(() => import('./pages/Savings').then((m) => ({ default: m.GoalDetail })));
+const Groups = lazy(() => import('./pages/Groups'));
+const JoinGroup = lazy(() => import('./pages/Groups').then((m) => ({ default: m.JoinGroup })));
+const GroupDetail = lazy(() => import('./pages/GroupDetail'));
+const Friends = lazy(() => import('./pages/Friends'));
+const Settings = lazy(() => import('./pages/Settings'));
 import { t } from './i18n';
 import { clearKit, isNetworkError, readKit, saveKit } from './offline';
 import { clearOfflineCache, readCacheOwner, writeCacheOwner } from './persist';
@@ -197,6 +201,7 @@ function Shell() {
       <PullToRefresh onRefresh={reloadAll} />
       <OfflineBar updatedAt={updatedAt} />
       <main className="content enter">
+        <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/budget" element={<Budget />} />
@@ -216,6 +221,7 @@ function Shell() {
           <Route path="/more" element={<More />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
       <Tutorial />
       <FirstRunPermissions userId={user.id} />
