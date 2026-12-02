@@ -26,9 +26,12 @@ export function getThemePref(): ThemePref {
  * CSS: `:root[data-look=…]` at the end of styles.css; Racing Green needs no attribute.
  */
 // 3.9.10 (owner picked it from five ideas): Sea Glass (migration 026)
-export const THEMES = ['racing-green', 'velvet', 'graphite', 'espresso', 'denim', 'sea-glass'] as const;
+// After 3.9.10 (owner: "remove velvet and make it a dark purple"): Velvet is gone, Aubergine Ink takes its place (migration 027)
+export const THEMES = ['racing-green', 'aubergine', 'graphite', 'espresso', 'denim', 'sea-glass'] as const;
 /** Removed themes and their replacement, for this device's saved copy before /auth/me answers. */
-const RETIRED_THEMES: Record<string, AppTheme> = { 'midnight-ink': 'denim', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green' };
+const RETIRED_THEMES: Record<string, AppTheme> = {
+  'midnight-ink': 'denim', velvet: 'aubergine', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green',
+};
 export type AppTheme = (typeof THEMES)[number];
 export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
 
@@ -38,7 +41,7 @@ export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' &
  */
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
-  velvet: { label: 'Velvet', band: '#4a2c45', soft: '#d4b3cb', dark: '#140c13', light: '#f7f0f5' },
+  aubergine: { label: 'Aubergine Ink', band: '#1f0f33', soft: '#b79fd6', dark: '#050308', light: '#f3f0f7' },
   graphite: { label: 'Graphite', band: '#2e3a40', soft: '#b5c3ca', dark: '#0e1113', light: '#eef0f2' },
   espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
   denim: { label: 'Denim', band: '#2b3f66', soft: '#e6d3ad', dark: '#0b0f17', light: '#eff2f7' },
@@ -57,9 +60,9 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     // 3.6.9 (critique: sand and olive read as one colour in the Reports ring): the seventh tone is a muted teal
     { hex: '#8fbfba', ink: '#06231f' },
   ],
-  velvet: [
-    { hex: '#d9a7c7', ink: '#2a1226' }, { hex: '#e8c1b3', ink: '#2e1610' }, { hex: '#c3a6d9', ink: '#20123a' }, { hex: '#b98fb8', ink: '#24102a' },
-    { hex: '#f0b8c8', ink: '#341420' }, { hex: '#cdb4d4', ink: '#22142a' }, { hex: '#d8b8a8', ink: '#2c1a10' },
+  aubergine: [
+    { hex: '#b79fd6', ink: '#170a27' }, { hex: '#aeb8c4', ink: '#121a22' }, { hex: '#d6a9c9', ink: '#2a1024' }, { hex: '#9fb6dc', ink: '#0c1830' },
+    { hex: '#d9c3a0', ink: '#2a1d08' }, { hex: '#a9cbbf', ink: '#0a221c' }, { hex: '#cfc3d9', ink: '#1e1628' },
   ],
   graphite: [
     { hex: '#b7c4ca', ink: '#141b1f' }, { hex: '#c9c2b5', ink: '#211d16' }, { hex: '#a7b8c9', ink: '#121c26' }, { hex: '#bdb8cc', ink: '#1a1826' },
@@ -81,7 +84,7 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
 };
 const LOOK_KEY = 'sb-look';
 /** Before 3.4.0 this device kept the accent; its theme is the best first paint until /auth/me answers. */
-const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'denim', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
+const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'denim', mauve: 'aubergine', slate: 'graphite', coffee: 'espresso' };
 function savedLook(): AppTheme {
   try {
     const v = localStorage.getItem(LOOK_KEY);

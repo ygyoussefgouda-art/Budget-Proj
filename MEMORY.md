@@ -167,7 +167,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - **Android:** the `.IconDarkAero` / `.IconFrutigerAero` launcher aliases stay in the manifest on purpose (Racing Green icon, never switched on, `AppIcon.RETIRED`): a phone that showed one must keep a launcher entry after the update. Never delete them. Racing Green's alias must stay named `.MainActivity`.
 
 ## Denim replaces Midnight Ink (3.9.10, owner 2026-12-02)
-- Owner first asked to turn Midnight Ink into "midnight purple" and add Denim, then: "remove midnight purple entirely and replace it with denim". Themes now: Racing Green, Velvet, Graphite, Espresso, Denim, Sea Glass.
+- Owner first asked to turn Midnight Ink into "midnight purple" and add Denim, then: "remove midnight purple entirely and replace it with denim". Themes then: Racing Green, Velvet, Graphite, Espresso, Denim, Sea Glass (3.9.11: Velvet became Aubergine Ink).
 - **Midnight Ink is gone** (web, server THEMES, Android icons). Migration 025 moves its accounts to Denim; `RETIRED_THEMES` (server `validation.ts`, web `theme.ts`, `theme-init.js`) maps `midnight-ink` → `denim` for old backups and device copies, and the old `blue` accent now means Denim. Don't bring it back unless the owner asks.
 - **Android:** `.IconMidnightInk` stays in the manifest, retired like the Aero aliases (Racing Green icon, in `AppIcon.RETIRED`). Never delete it.
 - **Denim** (`denim`, migrations 024/025, alias `.IconDenim`): faded indigo, thread-coloured highlight, a dashed "stitch" outline just inside cards and rows (`--stitch`). An older APK ignores the Denim icon request (`AppIcon.isKnown`), so its launcher stays as it was until the new APK.
@@ -175,6 +175,11 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - Theme ideas the owner passed on: round 1 (Petrol/Nile, Oxblood, Brass/Lapis, Moss, Newsprint: "don't look the best"), round 2 (Terracotta, Mono, Glacier, Lavender; Denim taken), round 3 (Onyx, Wine, Copper, Rosewood). Don't re-offer them as new.
 - Theme design ideas never use Egyptian references (owner).
 - Shared theme rules use `:root[data-look]` (every theme except Racing Green sets it), so a new theme needs no selector-list edits. A new theme still needs: `theme.ts` (THEMES, THEME_INFO, THEME_TONES), its CSS blocks + tones + `--mark-band/--mark-soft`, `theme-init.js`'s list, server THEMES + a migration, Arabic name, `theme-icons.mjs` + `AppIcon.ALIASES` + a manifest alias.
+
+## Aubergine Ink replaces Velvet (3.9.11, owner 2026-12-02)
+- Owner: "remove velvet and make it a dark purple", then wanted options: of A Midnight Purple / B Amethyst / C Aubergine / D Violet and Gold they asked for "aubergine but darker and richer", and picked **Aubergine Ink** from four aubergine variants (Deep, Ink, Ripe, and Silver). Nearly black (`#050308`), ink-purple band `#1f0f33`, highlight `#b79fd6`.
+- Id `aubergine`; migration 027 moves Velvet accounts; `RETIRED_THEMES` maps `velvet` → `aubergine` (server, web, theme-init); old `mauve` accent → `aubergine`. `.IconVelvet` stays retired in the manifest (Racing Green icon); new alias `.IconAubergine`.
+- Themes now: Racing Green, Aubergine Ink, Graphite, Espresso, Denim, Sea Glass.
 
 ## Splash "B · Theme tile" (3.9.10, owner 2026-12-02)
 - The loading screen (index.html first paint and `Splash.tsx`) draws the tile in the theme's icon colours (`--mark-band` / `--mark-soft`, the same as its Android launcher icon) with a thin running line instead of the three hopping dots. `theme-init.js` now sets `data-look` before first paint so the tile is right from the first frame.

@@ -22,7 +22,8 @@ const THEMES = {
   // After 3.6.9 (owner): Denim replaced Midnight Ink (whose alias is retired, see AppIcon.RETIRED)
   sea_glass: { bg: (s) => `<rect width="${s}" height="${s}" fill="#123f42"/>`, fill: '#9fd6cb' }, // 3.9.10
   denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2b3f66"/>`, fill: '#e6d3ad' },
-  velvet: { bg: (s) => `<rect width="${s}" height="${s}" fill="#4a2c45"/>`, fill: '#d4b3cb' },
+  // after 3.9.10 (owner): Aubergine Ink replaced Velvet (whose alias is retired)
+  aubergine: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1f0f33"/>`, fill: '#b79fd6' },
   graphite: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2e3a40"/>`, fill: '#b5c3ca' },
   espresso: { bg: (s) => `<rect width="${s}" height="${s}" fill="#3f2f22"/>`, fill: '#dcc8a4' },
 };

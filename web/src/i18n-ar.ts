@@ -331,7 +331,9 @@ export const AR: Record<string, string> = {
   'New theme: Denim, faded indigo with stitched cards. It replaces Midnight Ink; if you used Midnight Ink, you are on Denim now.':
     'ثيم جديد: جينز، أزرق نيلي باهت وكروت بخياطة. بيحل محل "حبر الليل"، ولو كنت مستخدمه هتلاقي نفسك على جينز.',
   'The loading screen takes your theme’s colours.': 'شاشة التحميل بقت بألوان الثيم بتاعك.',
-  'Velvet': 'قطيفة',
+  'Aubergine Ink': 'حبر باذنجاني',
+  'New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.':
+    'ثيم جديد: حبر باذنجاني، أسود تقريبًا ببنفسجي غامق. بيحل محل "قطيفة"، ولو كنت مستخدمها هتلاقي نفسك عليه.',
   'Graphite': 'جرافيت',
   'Espresso': 'إسبريسو',
   // 3.4.1 What's new

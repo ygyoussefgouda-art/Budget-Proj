@@ -570,7 +570,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* After 3.6.9 (owner picked splash "B · Theme tile"): the loading tile wears the theme's icon colours (the same as its
    Android launcher icon), and a thin line runs under the tagline instead of the three hopping dots. */
 :root { --mark-band: #004225; --mark-soft: #8fb59c; }
-:root[data-look='velvet'] { --mark-band: #4a2c45; --mark-soft: #d4b3cb; }
+:root[data-look='aubergine'] { --mark-band: #1f0f33; --mark-soft: #b79fd6; }
 :root[data-look='graphite'] { --mark-band: #2e3a40; --mark-soft: #b5c3ca; }
 :root[data-look='espresso'] { --mark-band: #3f2f22; --mark-soft: #dcc8a4; }
 :root[data-look='denim'] { --mark-band: #2b3f66; --mark-soft: #e6d3ad; }
@@ -1402,62 +1402,63 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 }
 :root[data-look] .segmented button.active { background: var(--seg-active); }
 
-/* Velvet (was mauve): satin. A soft diagonal sheen, no hard borders, a plush shadow. */
-:root[data-look='velvet'] {
-  --bg: #140c13;
-  --card: #1e131d;
-  --card2: #291a28;
-  --line: #3c2839;
-  --divider: #2a1b29;
-  --press: #170e16;
-  --hover: #241723;
-  --handle: #4c3449;
-  --nav-bg: rgba(20, 12, 19, 0.96);
-  --toast-bg: #291a28;
-  --accent: #d1aec8;
-  --accent-text: #dab9d1;
-  --on-accent: #2a1226;
-  --lime: #dab9d1;
-  --band: #4a2c45;
-  --on-band: #f6eef4;
-  --on-band-2: #d9c3d3;
-  --text: #f6eff4;
-  --text2: #d7c7d2;
-  --mute: #a993a3;
-  --mark-track: #3c2839;
-  --seg-active: #36233a;
+/* Aubergine Ink (after 3.9.10, owner: "remove velvet and make it a dark purple", then picked "Aubergine Ink" from
+   eight purples): nearly black, a deep ink-purple band, a soft aubergine highlight. Darkest of the themes (OLED). */
+:root[data-look='aubergine'] {
+  --bg: #050308;
+  --card: #0f0916;
+  --card2: #170e21;
+  --line: #2a1c3b;
+  --divider: #1a1125;
+  --press: #08050c;
+  --hover: #140c1c;
+  --handle: #3a2a50;
+  --nav-bg: rgba(5, 3, 8, 0.96);
+  --toast-bg: #170e21;
+  --accent: #b39bd2;
+  --accent-text: #b79fd6;
+  --on-accent: #170a27;
+  --lime: #b79fd6;
+  --band: #1f0f33;
+  --on-band: #f0eaf7;
+  --on-band-2: #c3b4d6;
+  --text: #eee9f4;
+  --text2: #c7bfd3;
+  --mute: #958aa6;
+  --mark-track: #2a1c3b;
+  --seg-active: #22163a;
   color-scheme: dark;
-  --glass: linear-gradient(150deg, #271826 0%, #1e131d 55%);
-  --surface-edge: transparent;
-  --surface-shadow: inset 0 1px 0 rgba(255, 220, 245, 0.07), 0 10px 30px rgba(0, 0, 0, 0.42);
+  --glass: linear-gradient(180deg, #140c1e 0%, #0f0916 70%);
+  --surface-edge: #21162f;
+  --surface-shadow: inset 0 1px 0 rgba(183, 159, 214, 0.1), 0 8px 24px rgba(0, 0, 0, 0.5);
 }
-:root[data-look='velvet'][data-theme='light'] {
-  --bg: #f7f0f5;
+:root[data-look='aubergine'][data-theme='light'] {
+  --bg: #f3f0f7;
   --card: #ffffff;
-  --card2: #efe3ec;
-  --line: #e0d0db;
-  --divider: #ede2ea;
-  --press: #f1e7ee;
-  --hover: #efe3ec;
-  --handle: #d1bdcb;
+  --card2: #e8e2f0;
+  --line: #d8d0e4;
+  --divider: #e8e3ef;
+  --press: #ece7f3;
+  --hover: #e8e2f0;
+  --handle: #c4b8d6;
   --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #22121f;
-  --accent: #4a2c45;
-  --accent-text: #5a3354;
-  --on-accent: #f6eef4;
-  --lime: #dab9d1;
-  --band: #4a2c45;
-  --on-band: #f6eef4;
-  --on-band-2: #d9c3d3;
-  --text: #1e1019;
-  --text2: #3f2c3a;
-  --mute: #5f4c5a;
-  --mark-track: #e0d0db;
+  --toast-bg: #140a1f;
+  --accent: #1f0f33;
+  --accent-text: #3a2160;
+  --on-accent: #f0eaf7;
+  --lime: #b79fd6;
+  --band: #1f0f33;
+  --on-band: #f0eaf7;
+  --on-band-2: #c3b4d6;
+  --text: #130b1e;
+  --text2: #352a45;
+  --mute: #574c68;
+  --mark-track: #d4cbe1;
   --seg-active: #ffffff;
   color-scheme: light;
-  --glass: linear-gradient(150deg, #ffffff 0%, #fbf6f9 60%);
-  --surface-edge: transparent;
-  --surface-shadow: 0 1px 2px rgba(74, 44, 69, 0.08), 0 10px 26px rgba(74, 44, 69, 0.1);
+  --glass: #ffffff;
+  --surface-edge: #d8d0e4;
+  --surface-shadow: 0 1px 2px rgba(19, 11, 30, 0.06), 0 6px 18px rgba(19, 11, 30, 0.07);
 }
 
 /* Graphite (was slate): smooth metal (3.6.9: the fine brushed grain was removed, owner), a bevelled edge (light top, dark bottom). */
@@ -1713,13 +1714,13 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='sea-glass'] .tone-pink { --on-pastel: #2c140e; }
 :root[data-look='sea-glass'] .tone-sky { --on-pastel: #16220e; }
 :root[data-look='sea-glass'] .tone-coral { --on-pastel: #1c1430; }
-:root[data-look='velvet'] { --mint: #d9a7c7; --lavender: #e8c1b3; --sand: #c3a6d9; --pink: #b98fb8; --sky: #f0b8c8; --coral: #cdb4d4; }
-:root[data-look='velvet'] .tone-mint { --on-pastel: #2a1226; }
-:root[data-look='velvet'] .tone-lavender { --on-pastel: #2e1610; }
-:root[data-look='velvet'] .tone-sand { --on-pastel: #20123a; }
-:root[data-look='velvet'] .tone-pink { --on-pastel: #24102a; }
-:root[data-look='velvet'] .tone-sky { --on-pastel: #341420; }
-:root[data-look='velvet'] .tone-coral { --on-pastel: #22142a; }
+:root[data-look='aubergine'] { --mint: #b79fd6; --lavender: #aeb8c4; --sand: #d6a9c9; --pink: #9fb6dc; --sky: #d9c3a0; --coral: #a9cbbf; }
+:root[data-look='aubergine'] .tone-mint { --on-pastel: #170a27; }
+:root[data-look='aubergine'] .tone-lavender { --on-pastel: #121a22; }
+:root[data-look='aubergine'] .tone-sand { --on-pastel: #2a1024; }
+:root[data-look='aubergine'] .tone-pink { --on-pastel: #0c1830; }
+:root[data-look='aubergine'] .tone-sky { --on-pastel: #2a1d08; }
+:root[data-look='aubergine'] .tone-coral { --on-pastel: #0a221c; }
 :root[data-look='graphite'] { --mint: #b7c4ca; --lavender: #c9c2b5; --sand: #a7b8c9; --pink: #bdb8cc; --sky: #c7b3a6; --coral: #a9bcbc; }
 :root[data-look='graphite'] .tone-mint { --on-pastel: #141b1f; }
 :root[data-look='graphite'] .tone-lavender { --on-pastel: #211d16; }

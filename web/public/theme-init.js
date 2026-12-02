@@ -22,7 +22,8 @@
   try {
     var look = localStorage.getItem('sb-look');
     if (look === 'midnight-ink') look = 'denim';
-    if (look === 'velvet' || look === 'graphite' || look === 'espresso' || look === 'denim' || look === 'sea-glass') root.setAttribute('data-look', look);
+    if (look === 'velvet') look = 'aubergine';
+    if (look === 'aubergine' || look === 'graphite' || look === 'espresso' || look === 'denim' || look === 'sea-glass') root.setAttribute('data-look', look);
   } catch (e) {}
   root.setAttribute('lang', lang);
   root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');

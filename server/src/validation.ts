@@ -35,11 +35,12 @@ export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
 // 3.6.9 (owner): the Aero themes are removed (migration 023 moved their users to Racing Green)
 // After 3.6.9 (owner): Denim added (migration 024), then Midnight Ink removed and replaced by Denim (migration 025)
 // 3.9.10 (owner picked it): Sea Glass (migration 026)
-export const THEMES = ['racing-green', 'velvet', 'graphite', 'espresso', 'denim', 'sea-glass'] as const;
+// After 3.9.10 (owner: "remove velvet and make it a dark purple"): Velvet is replaced by Aubergine Ink (migration 027)
+export const THEMES = ['racing-green', 'aubergine', 'graphite', 'espresso', 'denim', 'sea-glass'] as const;
 /** Removed themes and what replaced them, for old backups (the database was moved by migrations 023 and 025). */
-export const RETIRED_THEMES: Record<string, (typeof THEMES)[number]> = { 'midnight-ink': 'denim', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green' };
+export const RETIRED_THEMES: Record<string, (typeof THEMES)[number]> = { 'midnight-ink': 'denim', velvet: 'aubergine', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green' };
 /** An old accent's theme (3.4.0; blue went to Midnight Ink, now Denim), for old backups. */
-export const ACCENT_THEME: Record<string, (typeof THEMES)[number]> = { blue: 'denim', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
+export const ACCENT_THEME: Record<string, (typeof THEMES)[number]> = { blue: 'denim', mauve: 'aubergine', slate: 'graphite', coffee: 'espresso' };
 
 /** Category icons and colours the app can draw (same lists as web/src/components/CategoryIcon.tsx). */
 export const CATEGORY_ICONS = [
