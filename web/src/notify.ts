@@ -179,7 +179,7 @@ export function remindersToSend(
   const out: { key: string; title: string; body: string }[] = [];
   if (prefs.budget) {
     for (const a of alerts) {
-      const level = a.level === 'warn' ? 'warn' : 'full'; // 100% and over are one step
+      const level = a.level === 'warn' ? 'warn' : 'full'; // over budget (exactly 100% is no alert); key kept so old sends still count
       const key = `b:${month}:${a.catId}:${level}`;
       if (sent.has(key)) continue;
       out.push({

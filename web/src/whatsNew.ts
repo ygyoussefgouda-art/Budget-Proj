@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.10.1',
+    date: '2026-12-02',
+    items: [
+      'A bill paid in full, like rent, no longer shows as an alert. Only going over a budget, or getting close to it, does.',
+      'Add expense starts on the category you use most often.',
+    ],
+  },
+  {
     version: '3.10.0',
     date: '2026-12-02',
     items: ['The app starts a little faster: pages you open less often load the first time you open them.'],

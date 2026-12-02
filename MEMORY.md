@@ -176,6 +176,13 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - Theme design ideas never use Egyptian references (owner).
 - Shared theme rules use `:root[data-look]` (every theme except Racing Green sets it), so a new theme needs no selector-list edits. A new theme still needs: `theme.ts` (THEMES, THEME_INFO, THEME_TONES), its CSS blocks + tones + `--mark-band/--mark-soft`, `theme-init.js`'s list, server THEMES + a migration, Arabic name, `theme-icons.mjs` + `AppIcon.ALIASES` + a manifest alias.
 
+## Version numbers (owner, 2026-12-02)
+- A release that needs a **new APK** bumps the **middle** number (3.10.1 → 3.11.0) together with Android `versionCode`. A **web-only** release (phones get it through remote-URL mode) bumps only the **last** number (3.10.0 → 3.10.1), with no APK and no `mobile/` version change.
+
+## Fixes from the 3.9.10 review (owner: "fix the add expense default and rent alert")
+- **A budget used exactly is not an alert.** `budgetAlerts` skips level `'full'`, so a bill paid in full (rent 6,000 of 6,000) raises no Home banner, Budget badge or notification, and its row keeps the normal colour. The row still says "Used up". Only over budget (red) and from 80% (amber) alert.
+- **Add expense default** (when nothing is remembered from the last save): `mostUsedCategory` counts this month's expenses per category, ties going to the most recent. It no longer sums money, so one big rent can't win over daily coffees.
+
 ## Performance pass (after 3.9.11, owner asked to "rewrite the app with ponytail so it runs smoother")
 - No rewrite (owner agreed to measure first). Measured on a Pixel 7 profile with CPU slowed 4x, A/B over 12 runs per build (scratchpad scripts, not in the repo): scrolling and tab switches have no long tasks; tap + and back to Home ~140–200 ms (under the 200 ms "laggy" line).
 - **Kept:** the rarely used pages (Admin, Loans, Reports, Savings/GoalDetail, Groups/JoinGroup, GroupDetail, Friends, Settings) are `React.lazy` in `App.tsx`. Cold start's longest block 453 → 391 ms; warm start unchanged. Offline still works because `vite.config.ts` lists every built .js in sw.js's install precache.

@@ -61,10 +61,11 @@ export function BudgetRowTile({
 }) {
   const { fmt, data } = useApp();
   const cat = r.catId === null ? undefined : data?.categories.find((c) => c.id === r.catId);
-  // Spending rows: amber from 80% of the budget, red at 100% and over (same colours as the alert banner).
+  // Spending rows: amber from 80% of the budget, red over it (same colours as the alert banner). A budget used
+  // exactly (a bill paid in full) keeps the normal colour: nothing went wrong.
   const alert = alertLevel(r);
   const color =
-    alert === 'over' || alert === 'full'
+    alert === 'over'
       ? COLORS.red
       : alert === 'warn'
         ? COLORS.amber
@@ -237,9 +238,7 @@ function AlertLine({ a, fmt }: { a: BudgetAlert; fmt: (n: number) => string }) {
 function alertText(a: BudgetAlert, fmt: (n: number) => string, name = a.name) {
   return a.level === 'over'
     ? t('{name}: over budget by {amount}', { name, amount: fmt(a.over) })
-    : a.level === 'full'
-      ? t('{name}: budget used up', { name })
-      : t('{name}: {pct}% of the budget used', { name, pct: a.pct ?? 0 });
+    : t('{name}: {pct}% of the budget used', { name, pct: a.pct ?? 0 });
 }
 
 const TXN: Record<string, { icon: LucideIcon; color: string }> = {

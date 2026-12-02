@@ -332,6 +332,9 @@ export const AR: Record<string, string> = {
     'ثيم جديد: جينز، أزرق نيلي باهت وكروت بخياطة. بيحل محل "حبر الليل"، ولو كنت مستخدمه هتلاقي نفسك على جينز.',
   'The loading screen takes your theme’s colours.': 'شاشة التحميل بقت بألوان الثيم بتاعك.',
   'Aubergine Ink': 'حبر باذنجاني',
+  'A bill paid in full, like rent, no longer shows as an alert. Only going over a budget, or getting close to it, does.':
+    'الفاتورة اللي اتدفعت كاملة، زي الإيجار، مبقتش بتطلع كتنبيه. التنبيه بس لما تعدي الميزانية أو تقرب منها.',
+  'Add expense starts on the category you use most often.': 'إضافة مصروف بتبدأ بالفئة اللي بتستخدمها أكتر.',
   'The app starts a little faster: pages you open less often load the first time you open them.':
     'التطبيق بقى بيفتح أسرع شوية: الصفحات اللي بتفتحها قليل بتتحمّل أول ما تفتحها.',
   'New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.':
@@ -689,7 +692,6 @@ export const AR: Record<string, string> = {
   '1 category needs a look': 'فئة محتاجة تبص عليها',
   '{n} categories need a look': '{n} فئات محتاجة تبص عليها',
   '{name}: over budget by {amount}': '{name}: زادت عن الميزانية بـ {amount}',
-  '{name}: budget used up': '{name}: الميزانية خلصت',
   '{name}: {pct}% of the budget used': '{name}: صرفت {pct}% من الميزانية',
   'and {n} more': 'و{n} كمان',
   '1 budget alert': 'تنبيه ميزانية واحد',

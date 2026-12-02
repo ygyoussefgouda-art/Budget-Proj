@@ -14,6 +14,7 @@ import {
   inMonth,
   monthOf,
   monthSummary,
+  mostUsedCategory,
   periodRange,
   monthsToGoal,
   outstanding,
@@ -180,15 +181,26 @@ describe('budget alerts', () => {
     expect(rowStatus(row(1, 1000, 1000))).toBe('Used up');
     expect(rowStatus(row(1, 1000, 1200))).toBe('Over budget');
   });
-  it('lists the worst first: over budget (by how much), used up, then almost used up', () => {
+  it('lists the worst first: over budget (by how much), then almost used up; a budget used exactly is no alert', () => {
     const a = budgetAlerts([row(1, 1000, 850), row(2, 1000, 1500), row(3, 500, 500), row(4, 1000, 1100), row(5, 1000, 100), row(null, 10, 99, true)]);
     expect(a.map((x) => [x.catId, x.level])).toEqual([
       [2, 'over'],
       [4, 'over'],
-      [3, 'full'],
       [1, 'warn'],
     ]);
     expect(a[0]).toMatchObject({ pct: 150, over: 500 });
+  });
+});
+
+describe('most-used category (Add expense default)', () => {
+  const e = (categoryId: number, date: string) => ({ categoryId, date });
+  it('counts expenses, not money: three coffees beat one rent', () => {
+    expect(mostUsedCategory([e(1, '2026-11-01'), e(2, '2026-11-05'), e(2, '2026-11-07'), e(2, '2026-11-12')], [1, 2])).toBe(2);
+  });
+  it('breaks a tie by the most recent use, and skips categories not in the list', () => {
+    expect(mostUsedCategory([e(1, '2026-11-03'), e(2, '2026-11-09')], [1, 2])).toBe(2);
+    expect(mostUsedCategory([e(9, '2026-11-03'), e(9, '2026-11-04'), e(1, '2026-11-02')], [1, 2])).toBe(1);
+    expect(mostUsedCategory([], [1])).toBeUndefined();
   });
 });
 

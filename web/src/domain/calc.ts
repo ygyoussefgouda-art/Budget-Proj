@@ -140,16 +140,33 @@ export interface BudgetAlert {
   over: number;
 }
 
-/** Categories at 80% of their budget or more, worst first: over budget, used up, then almost used up. */
+/**
+ * Categories at 80% of their budget or more, worst first: over budget, then almost used up. A budget used exactly
+ * (a bill paid in full, like rent) is not an alert (review after 3.6.9): its row still says "Used up", calmly.
+ */
 export function budgetAlerts(rows: BudgetRow[]): BudgetAlert[] {
   const rank: Record<AlertLevel, number> = { over: 0, full: 1, warn: 2 };
   return rows
     .flatMap((r) => {
       const level = alertLevel(r);
-      if (!level || r.catId === null) return [];
+      if (!level || level === 'full' || r.catId === null) return [];
       return [{ catId: r.catId, name: r.name, level, pct: r.planned > 0 ? Math.floor((r.actual / r.planned) * 100) : null, over: Math.max(0, r.actual - r.planned) }];
     })
     .sort((a, b) => rank[a.level] - rank[b.level] || b.over - a.over || (b.pct ?? 0) - (a.pct ?? 0));
+}
+
+/**
+ * The category with the most expenses in `list` (counted, not summed: one big rent must not beat daily coffees);
+ * on a tie, the one used most recently. Only ids in `ids` count. (Review after 3.6.9.)
+ */
+export function mostUsedCategory(list: { categoryId: number; date: string }[], ids: number[]): number | undefined {
+  const use = new Map<number, { n: number; last: string }>();
+  for (const e of list) {
+    if (!ids.includes(e.categoryId)) continue;
+    const u = use.get(e.categoryId) ?? { n: 0, last: '' };
+    use.set(e.categoryId, { n: u.n + 1, last: e.date > u.last ? e.date : u.last });
+  }
+  return [...use].sort(([, a], [, b]) => b.n - a.n || b.last.localeCompare(a.last))[0]?.[0];
 }
 
 /** Workbook: uni days per month = days x weeks; cost = that x cost per day. */

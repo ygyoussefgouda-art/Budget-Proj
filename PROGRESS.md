@@ -3,7 +3,7 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (3.10.0) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
+**Current version:** Masrofy MK1 (3.10.1) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
 
 ## Phase 0: Hand-off setup
 - [-] Clone repo, branch `phase-0-handoff`: worked on `main` in the existing checkout; the owner commits/pushes only when they say so (see `MEMORY.md`)
@@ -90,6 +90,7 @@ Phase 1 test results: see the Log below.
 - [ ] `LICENSE`: owner's choice (none = all rights reserved)
 - [~] Dependency majors: done in 0.6.6: React Router 7 (two moderate advisories), Vite 8 + plugin-react 6, Vitest 5 (server + web), Playwright 1.65 (`npm audit`: 0 vulnerabilities in server, web, mobile, e2e). Still as Dependabot PRs, one at a time with green CI: React 19, TypeScript 7, Express 5, express-rate-limit 8, Node 26 image, upload-artifact 7
 ## Log
+- 2026-12-02: **3.10.1 Review fixes** (owner: "fix the add expense default and rent alert"; version picked by the owner). A budget used exactly (a bill paid in full) is no longer an alert; Add expense defaults to the category used most often this month (counted, not summed). Web-only.
 - 2026-12-02: **3.10.0 Faster cold start** (owner asked for a Ponytail rewrite "so it runs smoother"; measured first instead, version picked by the owner). Rarely used pages load on first use (React.lazy in App.tsx); cold start's longest block 453 -> 391 ms on a 4x-slowed phone profile. Web-only: no new APK. Details in MEMORY "Performance pass".
 - 2026-12-02: **3.9.11 Aubergine Ink replaces Velvet** (owner: "remove velvet and make it a dark purple", picked Aubergine Ink from eight purple options; version picked by the owner). Migration 027 moves Velvet accounts; Velvet's Android alias retired, not deleted; Android versionCode 17. Not committed (waiting for the owner).
 - 2026-12-02: **3.9.10 Denim and theme splash** (owner; version number picked by the owner). Impeccable critique of the whole app (two isolated reviews, 27/40, saved under .impeccable/critique). Denim theme added (faded indigo, stitched cards; migration 024) and Midnight Ink removed, its accounts moved to Denim (migration 025; Android alias retired, not deleted). Sea Glass theme added (owner picked it from five ideas; migration 026). Splash "B · Theme tile": the loading tile takes the theme's icon colours with a thin loading line; theme-init sets the theme before first paint; Android splash is a centred 80dp tile (no stretching). Android versionCode 16. Not committed (waiting for the owner).

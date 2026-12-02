@@ -25,7 +25,7 @@ import {
   SectionTitle,
   Segmented,
 } from '../components/ui';
-import { convert, inMonth, parseTags, periodRange, splitShares, type Expense } from '../domain/calc';
+import { convert, inMonth, mostUsedCategory, parseTags, periodRange, splitShares, type Expense } from '../domain/calc';
 import { haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
@@ -564,8 +564,8 @@ export function ExpenseForm({
   // 2.4.0: tags, split, receipt and another currency fold under "More details" (open when this expense uses one).
   const [more, setMore] = useState(() => !!(src && ((src.tags?.length ?? 0) > 0 || src.split || src.foreign || edit?.hasReceipt)));
   const knownTags = useQuery({ queryKey: ['tags'], queryFn: () => api<{ tag: string; count: number }[]>('/tags'), enabled: more, staleTime: 60_000 });
-  // 3.6.9 (critique): with no remembered category, start on the one used most this month, not simply the first
-  const mostUsed = summary?.rows.filter((r) => r.catId !== null && !r.isGoal && r.actual > 0 && cats.some((c) => c.id === r.catId)).sort((x, y) => y.actual - x.actual)[0]?.catId ?? undefined;
+  // 3.6.9 (critique): with no remembered category, start on the one used most often this month, not simply the first
+  const mostUsed = mostUsedCategory(data?.expenses ?? [], cats.map((c) => c.id));
   const [catId, setCatId] = useState<number>(
     (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0]?.id ?? 0,
   );
