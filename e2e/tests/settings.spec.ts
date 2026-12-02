@@ -38,8 +38,19 @@ test.describe('settings, language and navigation', () => {
     await settingsArea(page, 'Look and language');
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
-    await expect(picker.getByRole('button')).toHaveCount(5); // 3.6.9: the Aero themes are gone
-    await expect(picker.getByRole('button', { name: /Aero/ })).toHaveCount(0);
+    await expect(picker.getByRole('button')).toHaveCount(6); // 3.9.10: Denim replaced Midnight Ink, Sea Glass added (Aero gone in 3.6.9)
+    await expect(picker.getByRole('button', { name: /Aero|Midnight/ })).toHaveCount(0);
+    await picker.getByRole('button', { name: 'Sea Glass' }).click();
+    await expect(html).toHaveAttribute('data-look', 'sea-glass');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#081314');
+    await picker.getByRole('button', { name: 'Denim' }).click();
+    await expect(html).toHaveAttribute('data-look', 'denim');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(220, 199, 160)'); // Denim's thread accent
+    // A device that still remembers Midnight Ink (removed) opens in Denim, loading screen included
+    await page.evaluate(() => localStorage.setItem('sb-look', 'midnight-ink'));
+    await page.reload();
+    await expect(html).toHaveAttribute('data-look', 'denim');
+    await picker.getByRole('button', { name: 'Racing Green' }).click();
     await expect(picker.getByRole('button', { name: 'Racing Green' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0); // accents are gone
     await expect(html).not.toHaveAttribute('data-look', /./);
@@ -134,7 +145,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 3.6.9');
+    await expect(footer).toContainText('Masrofy MK1 · Version 3.9.10');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

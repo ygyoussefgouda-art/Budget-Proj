@@ -158,13 +158,29 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
 ## Themes replace accents (3.4.0, owner 2026-11-30)
-- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Five themes (3.6.9): Racing Green (default), Midnight Ink, Velvet, Graphite, Espresso. Each new theme has its own palette **and** surface style (ink rule / satin / smooth metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
+- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Five themes (3.6.9): Racing Green (default), Midnight Ink, Velvet, Graphite, Espresso (3.9.10: Denim replaced Midnight Ink; see below). Each new theme has its own palette **and** surface style (ink rule / satin / smooth metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
 - All saved on the account (`users.theme`, CHECK in migration 021). `users.accent` stays in the table (append-only migrations) but means nothing; old app versions may still send it.
 - New theme palettes live in one generated block at the end of `styles.css`; keep every text token ≥ 4.5:1 on bg, card, card2 and the lightest card surface in both modes when changing them.
 
 ## Aero themes removed (3.6.9, owner 2026-12-01)
 - Owner: "entirely remove the Aero themes and scrub them from everywhere". Dark Aero and Frutiger Aero are gone from the web app, server (THEMES, migration 023 moves their users to Racing Green), Android icons and tests; their fonts (`@fontsource/noto-serif`, `@fontsource/ubuntu`) were uninstalled. Don't bring them back unless the owner asks.
 - **Android:** the `.IconDarkAero` / `.IconFrutigerAero` launcher aliases stay in the manifest on purpose (Racing Green icon, never switched on, `AppIcon.RETIRED`): a phone that showed one must keep a launcher entry after the update. Never delete them. Racing Green's alias must stay named `.MainActivity`.
+
+## Denim replaces Midnight Ink (3.9.10, owner 2026-12-02)
+- Owner first asked to turn Midnight Ink into "midnight purple" and add Denim, then: "remove midnight purple entirely and replace it with denim". Themes now: Racing Green, Velvet, Graphite, Espresso, Denim, Sea Glass.
+- **Midnight Ink is gone** (web, server THEMES, Android icons). Migration 025 moves its accounts to Denim; `RETIRED_THEMES` (server `validation.ts`, web `theme.ts`, `theme-init.js`) maps `midnight-ink` → `denim` for old backups and device copies, and the old `blue` accent now means Denim. Don't bring it back unless the owner asks.
+- **Android:** `.IconMidnightInk` stays in the manifest, retired like the Aero aliases (Racing Green icon, in `AppIcon.RETIRED`). Never delete it.
+- **Denim** (`denim`, migrations 024/025, alias `.IconDenim`): faded indigo, thread-coloured highlight, a dashed "stitch" outline just inside cards and rows (`--stitch`). An older APK ignores the Denim icon request (`AppIcon.isKnown`), so its launcher stays as it was until the new APK.
+- **Sea Glass** (`sea-glass`, migration 026, alias `.IconSeaGlass`, 3.9.10): picked by the owner from a third round of five ideas (Sea Glass, Onyx, Wine, Copper, Rosewood). Deep teal with a frosted mint highlight; cards have a soft frosted top edge. Six themes now.
+- Theme ideas the owner passed on: round 1 (Petrol/Nile, Oxblood, Brass/Lapis, Moss, Newsprint: "don't look the best"), round 2 (Terracotta, Mono, Glacier, Lavender; Denim taken), round 3 (Onyx, Wine, Copper, Rosewood). Don't re-offer them as new.
+- Theme design ideas never use Egyptian references (owner).
+- Shared theme rules use `:root[data-look]` (every theme except Racing Green sets it), so a new theme needs no selector-list edits. A new theme still needs: `theme.ts` (THEMES, THEME_INFO, THEME_TONES), its CSS blocks + tones + `--mark-band/--mark-soft`, `theme-init.js`'s list, server THEMES + a migration, Arabic name, `theme-icons.mjs` + `AppIcon.ALIASES` + a manifest alias.
+
+## Splash "B · Theme tile" (3.9.10, owner 2026-12-02)
+- The loading screen (index.html first paint and `Splash.tsx`) draws the tile in the theme's icon colours (`--mark-band` / `--mark-soft`, the same as its Android launcher icon) with a thin running line instead of the three hopping dots. `theme-init.js` now sets `data-look` before first paint so the tile is right from the first frame.
+- Android: `drawable/splash.xml` = night colour + the 80dp tile (`drawable-*dpi/splash_tile.png`, from `scripts/make-icons.mjs`) centred, so it never stretches; the old full-screen `splash.png` bitmaps are gone. `windowSplashScreenBackground` is the same night colour, so Android 12+ shows the theme's launcher icon on it.
+- Known gap: the native splash can't know the theme or light mode (it runs before the web app), so it is always Racing Green on night; the web screen then switches to the theme. Needs a new APK to reach phones.
+
 - **Theme surfaces must skip `.list` and `.card.hero`** (3.5.1 bug): a `.list` is a see-through wrapper around separate row cards and a hero total sits on the page. Give the theme's surface/shadow to `.list > .swipe, .list > .list-item` instead.
 
 

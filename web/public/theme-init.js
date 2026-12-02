@@ -18,6 +18,12 @@
   var light = pref === 'light' || (pref === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
   var root = document.documentElement;
   root.setAttribute('data-theme', light ? 'light' : 'dark');
+  // The theme too (theme.ts keeps this copy), so the loading screen opens in its colours. Removed themes map to their replacement.
+  try {
+    var look = localStorage.getItem('sb-look');
+    if (look === 'midnight-ink') look = 'denim';
+    if (look === 'velvet' || look === 'graphite' || look === 'espresso' || look === 'denim' || look === 'sea-glass') root.setAttribute('data-look', look);
+  } catch (e) {}
   root.setAttribute('lang', lang);
   root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 })();

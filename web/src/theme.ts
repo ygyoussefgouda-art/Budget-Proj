@@ -21,9 +21,14 @@ export function getThemePref(): ThemePref {
  * Velvet (mauve), Graphite (slate), Espresso (coffee). Server migration 021 moved saved accents to their theme.
  * 3.5.0: icons follow the theme (the theme's own tones) and, in the Android app, so does the launcher icon.
  * 3.6.9 (owner: "entirely remove the Aero themes"): Dark Aero and Frutiger Aero are gone; migration 023 moved them to Racing Green.
+ * After 3.6.9 (owner): Denim added (migration 024), then "remove midnight purple entirely and replace it with denim":
+ * Midnight Ink is gone and its accounts moved to Denim (migration 025). A device still holding it shows Denim.
  * CSS: `:root[data-look=…]` at the end of styles.css; Racing Green needs no attribute.
  */
-export const THEMES = ['racing-green', 'midnight-ink', 'velvet', 'graphite', 'espresso'] as const;
+// 3.9.10 (owner picked it from five ideas): Sea Glass (migration 026)
+export const THEMES = ['racing-green', 'velvet', 'graphite', 'espresso', 'denim', 'sea-glass'] as const;
+/** Removed themes and their replacement, for this device's saved copy before /auth/me answers. */
+const RETIRED_THEMES: Record<string, AppTheme> = { 'midnight-ink': 'denim', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green' };
 export type AppTheme = (typeof THEMES)[number];
 export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
 
@@ -33,10 +38,11 @@ export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' &
  */
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
-  'midnight-ink': { label: 'Midnight Ink', band: '#1c3150', soft: '#9cbcf0', dark: '#0a0f1c', light: '#f1f4f9' },
   velvet: { label: 'Velvet', band: '#4a2c45', soft: '#d4b3cb', dark: '#140c13', light: '#f7f0f5' },
   graphite: { label: 'Graphite', band: '#2e3a40', soft: '#b5c3ca', dark: '#0e1113', light: '#eef0f2' },
   espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
+  denim: { label: 'Denim', band: '#2b3f66', soft: '#e6d3ad', dark: '#0b0f17', light: '#eff2f7' },
+  'sea-glass': { label: 'Sea Glass', band: '#123f42', soft: '#9fd6cb', dark: '#081314', light: '#eef6f5' },
 };
 export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
 
@@ -51,10 +57,6 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     // 3.6.9 (critique: sand and olive read as one colour in the Reports ring): the seventh tone is a muted teal
     { hex: '#8fbfba', ink: '#06231f' },
   ],
-  'midnight-ink': [
-    { hex: '#9cbcf0', ink: '#0a1630' }, { hex: '#b3c4e0', ink: '#101c30' }, { hex: '#8fa8d8', ink: '#0a1430' }, { hex: '#c0b4e6', ink: '#1a1236' },
-    { hex: '#a2c9e0', ink: '#0a2030' }, { hex: '#d6c49a', ink: '#2a1e08' }, { hex: '#9fb7c9', ink: '#0e1c28' },
-  ],
   velvet: [
     { hex: '#d9a7c7', ink: '#2a1226' }, { hex: '#e8c1b3', ink: '#2e1610' }, { hex: '#c3a6d9', ink: '#20123a' }, { hex: '#b98fb8', ink: '#24102a' },
     { hex: '#f0b8c8', ink: '#341420' }, { hex: '#cdb4d4', ink: '#22142a' }, { hex: '#d8b8a8', ink: '#2c1a10' },
@@ -67,14 +69,24 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     { hex: '#dcc8a4', ink: '#2a1e12' }, { hex: '#c9a084', ink: '#2a160a' }, { hex: '#e0b98a', ink: '#2e1a06' }, { hex: '#b8a690', ink: '#221a10' },
     { hex: '#d6a878', ink: '#2c1806' }, { hex: '#c4b48c', ink: '#262010' }, { hex: '#e6cfae', ink: '#2c2010' },
   ],
+  denim: [
+    { hex: '#e6d3ad', ink: '#2a1f08' }, { hex: '#8fa8d6', ink: '#0a1630' }, { hex: '#c9a98f', ink: '#2a160a' }, { hex: '#a9c4cf', ink: '#0e2028' },
+    { hex: '#c7b8d9', ink: '#1c1430' }, { hex: '#b7c9a8', ink: '#16220e' }, { hex: '#d9b3a8', ink: '#2c140e' },
+  ],
+  'sea-glass': [
+    { hex: '#9fd6cb', ink: '#062422' }, { hex: '#d9c79f', ink: '#2a1f08' }, { hex: '#a9bfe0', ink: '#0c1a30' }, { hex: '#e0b4a8', ink: '#2c140e' },
+    // the seventh is a warm grey, so it never reads as the first tone's teal in the Reports ring
+    { hex: '#c3d4a6', ink: '#16220e' }, { hex: '#c9b6d9', ink: '#1c1430' }, { hex: '#cfc6b8', ink: '#221e16' },
+  ],
 };
 const LOOK_KEY = 'sb-look';
 /** Before 3.4.0 this device kept the accent; its theme is the best first paint until /auth/me answers. */
-const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'midnight-ink', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
+const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'denim', mauve: 'velvet', slate: 'graphite', coffee: 'espresso' };
 function savedLook(): AppTheme {
   try {
     const v = localStorage.getItem(LOOK_KEY);
     if (isAppTheme(v)) return v;
+    if (v && RETIRED_THEMES[v]) return RETIRED_THEMES[v];
     const old = OLD_ACCENT_THEME[localStorage.getItem('sb-accent') ?? ''];
     if (old) return old;
   } catch {
@@ -103,7 +115,7 @@ export function setThemePref(pref: ThemePref) {
 
 /** Applies the theme (undefined = this device's copy) and light/dark on top of it. */
 export function applyLook(theme?: string | null) {
-  look = isAppTheme(theme) ? theme : theme === undefined ? savedLook() : 'racing-green';
+  look = isAppTheme(theme) ? theme : theme === undefined ? savedLook() : ((theme && RETIRED_THEMES[theme]) || 'racing-green');
   const root = document.documentElement;
   if (look === 'racing-green') root.removeAttribute('data-look');
   else root.setAttribute('data-look', look);

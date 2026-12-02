@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.9.10',
+    date: '2026-12-02',
+    items: [
+      'New theme: Denim, faded indigo with stitched cards. It replaces Midnight Ink; if you used Midnight Ink, you are on Denim now.',
+      'New theme: Sea Glass, deep teal with a frosted mint highlight.',
+      'The loading screen takes your theme’s colours.',
+    ],
+  },
+  {
     version: '3.6.9',
     date: '2026-12-01',
     items: [

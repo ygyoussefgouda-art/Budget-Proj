@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { Db } from './db.js';
 import { HttpError } from './http.js';
-import { ACCENT_THEME, ACCENTS, THEMES, CATEGORY_COLORS, CATEGORY_ICONS, CURRENCIES, isoDate, monthStr, tag, timeOfDay } from './validation.js';
+import { ACCENT_THEME, ACCENTS, RETIRED_THEMES, THEMES, CATEGORY_COLORS, CATEGORY_ICONS, CURRENCIES, isoDate, monthStr, tag, timeOfDay } from './validation.js';
 
 /**
  * Backup format (version 2). Same table/column names as the original phone
@@ -74,7 +74,7 @@ const backupSchema = z.object({
   app: z.literal('student_budget', { error: 'This is not a Masrofy backup.' }),
   version: z.number().int().min(1).max(2).optional(),
   settings: z
-    .object({ currency: z.enum(CURRENCIES).optional(), monthStartDay: z.number().int().min(1).max(28).optional(), rollover: z.boolean().optional(), mergeRepeats: z.boolean().optional(), accent: z.enum(ACCENTS).optional().catch(undefined), theme: z.enum(THEMES).optional().catch(undefined) })
+    .object({ currency: z.enum(CURRENCIES).optional(), monthStartDay: z.number().int().min(1).max(28).optional(), rollover: z.boolean().optional(), mergeRepeats: z.boolean().optional(), accent: z.enum(ACCENTS).optional().catch(undefined), theme: z.preprocess((v) => RETIRED_THEMES[v as string] ?? v, z.enum(THEMES).optional()).catch(undefined) })
     .optional(),
   tables: z.object({
     categories: z

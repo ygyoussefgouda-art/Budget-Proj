@@ -567,13 +567,20 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .boot-name { font-family: var(--font-head, inherit); font-size: 32px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); line-height: 1.1; }
 .boot-me { color: var(--accent-text); }
 .boot-tagline { margin: -6px 0 0; font-size: 15px; color: var(--mute); }
-/* Three dots hopping in turn: green, white, gold (spruce, indigo, golden earth in light mode) */
-.boot-dots { display: flex; gap: 8px; margin-top: 28px; --dot1: var(--accent-text); --dot2: #f4f7f5; --dot3: #8fa39a; }
-:root[data-theme='light'] .boot-dots { --dot1: var(--accent-text); --dot2: #0b0f0d; --dot3: #4a544f; }
-.boot-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot1); animation: hop 1s ease-in-out infinite; }
-.boot-dots i:nth-child(2) { background: var(--dot2); animation-delay: .15s; }
-.boot-dots i:nth-child(3) { background: var(--dot3); animation-delay: .3s; }
-@keyframes hop { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-12px); opacity: 1; } }
+/* After 3.6.9 (owner picked splash "B · Theme tile"): the loading tile wears the theme's icon colours (the same as its
+   Android launcher icon), and a thin line runs under the tagline instead of the three hopping dots. */
+:root { --mark-band: #004225; --mark-soft: #8fb59c; }
+:root[data-look='velvet'] { --mark-band: #4a2c45; --mark-soft: #d4b3cb; }
+:root[data-look='graphite'] { --mark-band: #2e3a40; --mark-soft: #b5c3ca; }
+:root[data-look='espresso'] { --mark-band: #3f2f22; --mark-soft: #dcc8a4; }
+:root[data-look='denim'] { --mark-band: #2b3f66; --mark-soft: #e6d3ad; }
+:root[data-look='sea-glass'] { --mark-band: #123f42; --mark-soft: #9fd6cb; }
+.boot-tile { fill: var(--mark-band); }
+.boot-art { fill: var(--mark-soft); }
+.boot-bar { width: 96px; height: 3px; margin-top: 28px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--accent-text) 18%, transparent); }
+.boot-bar i { display: block; width: 40%; height: 100%; border-radius: 3px; background: var(--accent-text); animation: boot-run 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes boot-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .boot-bar i { animation: none; width: 100%; opacity: .6; } }
 /* Fading from the loading screen into Home */
 .boot-exit { position: fixed; inset: 0; z-index: 100; pointer-events: none; animation: boot-out .45s ease-in forwards; }
 .boot-exit .boot-inner { animation: boot-shrink .45s ease-in forwards; }
@@ -1247,7 +1254,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 /* Splash: the arrow draws itself up (the one brand moment). A strip in the wallet's ink covers the cut-out
    arrow and retracts from the tail to the tip. */
 svg.boot-logo { display: block; border-radius: 22px; }
-.boot-arrow-cover { fill: none; stroke: #8fb59c; stroke-width: 110; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0;
+.boot-arrow-cover { fill: none; stroke: var(--mark-soft); stroke-width: 110; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 0;
   animation: arrow-draw 650ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both; }
 @keyframes arrow-draw { to { stroke-dashoffset: -1; } }
 
@@ -1390,70 +1397,10 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    the lightest point of the card surface, in both modes (worst 4.72:1, Graphite light amber on card2).
    ========================================================================== */
 /* Shared hooks: cards and lists take the theme's surface, edge and shadow; the active segment its own colour */
-:root[data-look='midnight-ink'] .card, :root[data-look='velvet'] .card, :root[data-look='graphite'] .card, :root[data-look='espresso'] .card,
-:root[data-look='midnight-ink'] .list, :root[data-look='velvet'] .list, :root[data-look='graphite'] .list, :root[data-look='espresso'] .list {
+:root[data-look] .card, :root[data-look] .list {
   border-color: var(--surface-edge); box-shadow: var(--surface-shadow);
 }
-:root[data-look='midnight-ink'] .segmented button.active, :root[data-look='velvet'] .segmented button.active,
-:root[data-look='graphite'] .segmented button.active, :root[data-look='espresso'] .segmented button.active { background: var(--seg-active); }
-
-/* Midnight Ink (was the blue accent): ink on paper. Cards carry an ink rule on their top edge, like a letterhead. */
-:root[data-look='midnight-ink'] {
-  --bg: #0a0f1c;
-  --card: #111a2e;
-  --card2: #18233b;
-  --line: #26355a;
-  --divider: #1c2742;
-  --press: #0c1222;
-  --hover: #162038;
-  --handle: #33456e;
-  --nav-bg: rgba(10, 15, 28, 0.96);
-  --toast-bg: #18233b;
-  --accent: #8fb3ea;
-  --accent-text: #9cbcf0;
-  --on-accent: #0a1630;
-  --lime: #9cbcf0;
-  --band: #1c3150;
-  --on-band: #e8eef6;
-  --on-band-2: #b3c3db;
-  --text: #eef2f9;
-  --text2: #c3cde0;
-  --mute: #929fb8;
-  --mark-track: #26355a;
-  --seg-active: #24324f;
-  color-scheme: dark;
-  --glass: linear-gradient(180deg, #16213a 0%, #111a2e 60%);
-  --surface-edge: #26355a;
-  --surface-shadow: inset 0 2px 0 rgba(156, 188, 240, 0.55), 0 8px 24px rgba(0, 0, 0, 0.35);
-}
-:root[data-look='midnight-ink'][data-theme='light'] {
-  --bg: #f1f4f9;
-  --card: #ffffff;
-  --card2: #e3e9f3;
-  --line: #d0d8e6;
-  --divider: #e1e7f0;
-  --press: #e8edf5;
-  --hover: #e3e9f3;
-  --handle: #bcc6d8;
-  --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #101a2e;
-  --accent: #1c3150;
-  --accent-text: #1c3a66;
-  --on-accent: #e8eef6;
-  --lime: #9cbcf0;
-  --band: #1c3150;
-  --on-band: #e8eef6;
-  --on-band-2: #b3c3db;
-  --text: #0d1526;
-  --text2: #2d3a52;
-  --mute: #4d5a72;
-  --mark-track: #cbd3e2;
-  --seg-active: #ffffff;
-  color-scheme: light;
-  --glass: #ffffff;
-  --surface-edge: #d0d8e6;
-  --surface-shadow: inset 0 2px 0 #1c3150, 0 1px 2px rgba(13, 21, 38, 0.06), 0 6px 18px rgba(13, 21, 38, 0.06);
-}
+:root[data-look] .segmented button.active { background: var(--seg-active); }
 
 /* Velvet (was mauve): satin. A soft diagonal sheen, no hard borders, a plush shadow. */
 :root[data-look='velvet'] {
@@ -1629,16 +1576,143 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --surface-shadow: 0 1px 2px rgba(63, 47, 34, 0.08), 0 6px 18px rgba(63, 47, 34, 0.07);
 }
 
+/* Denim (added after 3.6.9, owner): faded indigo with thread-coloured stitching. Cards and rows carry a dashed seam
+   just inside their edge (--stitch); the highlight is the colour of jeans thread. */
+:root[data-look='denim'] {
+  --bg: #0b0f17;
+  --card: #121a28;
+  --card2: #18233a;
+  --line: #2a3a58;
+  --divider: #1b2538;
+  --press: #0d121c;
+  --hover: #162034;
+  --handle: #364a6e;
+  --nav-bg: rgba(11, 15, 23, 0.96);
+  --toast-bg: #18233a;
+  --accent: #dcc7a0;
+  --accent-text: #e6d3ad;
+  --on-accent: #1f1808;
+  --lime: #e6d3ad;
+  --band: #2b3f66;
+  --on-band: #f3efe6;
+  --on-band-2: #ccd3e2;
+  --text: #eef0f4;
+  --text2: #c8cfdc;
+  --mute: #97a2b6;
+  --mark-track: #2a3a58;
+  --seg-active: #22304c;
+  color-scheme: dark;
+  --glass: linear-gradient(180deg, #152034 0%, #121a28 70%);
+  --surface-edge: #24324d;
+  --surface-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --stitch: rgba(230, 211, 173, 0.24);
+}
+:root[data-look='denim'][data-theme='light'] {
+  --bg: #eff2f7;
+  --card: #ffffff;
+  --card2: #e1e7f1;
+  --line: #cdd6e5;
+  --divider: #e1e7f0;
+  --press: #e7ecf4;
+  --hover: #e1e7f1;
+  --handle: #b9c4d7;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --toast-bg: #121a2b;
+  --accent: #2b3f66;
+  --accent-text: #2b3f66;
+  --on-accent: #f3efe6;
+  --lime: #e6d3ad;
+  --band: #2b3f66;
+  --on-band: #f3efe6;
+  --on-band-2: #ccd3e2;
+  --text: #0f1726;
+  --text2: #2c3a52;
+  --mute: #4c5a71;
+  --mark-track: #ccd5e4;
+  --seg-active: #ffffff;
+  color-scheme: light;
+  --glass: #ffffff;
+  --surface-edge: #cdd6e5;
+  --surface-shadow: 0 1px 2px rgba(15, 23, 38, 0.06), 0 6px 18px rgba(15, 23, 38, 0.06);
+  --stitch: rgba(43, 63, 102, 0.26);
+}
+/* Sea Glass (3.9.10, owner picked it): deep teal water and frosted mint, like glass worn smooth by the sea. Cards
+   have a soft frosted top edge and a gentle downward fade. */
+:root[data-look='sea-glass'] {
+  --bg: #081314;
+  --card: #0f1f20;
+  --card2: #152a2b;
+  --line: #23403f;
+  --divider: #172c2d;
+  --press: #0a1718;
+  --hover: #132627;
+  --handle: #2f5150;
+  --nav-bg: rgba(8, 19, 20, 0.96);
+  --toast-bg: #152a2b;
+  --accent: #93cfc3;
+  --accent-text: #9fd6cb;
+  --on-accent: #062422;
+  --lime: #9fd6cb;
+  --band: #123f42;
+  --on-band: #ecf6f4;
+  --on-band-2: #bcd8d3;
+  --text: #ecf5f3;
+  --text2: #c4d6d3;
+  --mute: #8fa9a5;
+  --mark-track: #23403f;
+  --seg-active: #1c3536;
+  color-scheme: dark;
+  --glass: linear-gradient(180deg, #14292b 0%, #0f1f20 70%);
+  --surface-edge: #1f3a3a;
+  --surface-shadow: inset 0 1px 0 rgba(159, 214, 203, 0.12), 0 8px 24px rgba(0, 0, 0, 0.38);
+}
+:root[data-look='sea-glass'][data-theme='light'] {
+  --bg: #eef6f5;
+  --card: #ffffff;
+  --card2: #ddeeeb;
+  --line: #c9e0dc;
+  --divider: #e0eeec;
+  --press: #e5f1ef;
+  --hover: #ddeeeb;
+  --handle: #b3cfca;
+  --nav-bg: rgba(255, 255, 255, 0.96);
+  --toast-bg: #0d2223;
+  --accent: #123f42;
+  --accent-text: #145056;
+  --on-accent: #ecf6f4;
+  --lime: #9fd6cb;
+  --band: #123f42;
+  --on-band: #ecf6f4;
+  --on-band-2: #bcd8d3;
+  --text: #0c1c1d;
+  --text2: #2a4241;
+  --mute: #4a6361;
+  --mark-track: #c6ddd9;
+  --seg-active: #ffffff;
+  color-scheme: light;
+  --glass: linear-gradient(180deg, #ffffff 0%, #f6fbfa 100%);
+  --surface-edge: #c9e0dc;
+  --surface-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(12, 28, 29, 0.06), 0 6px 18px rgba(12, 28, 29, 0.06);
+}
+:root[data-look='denim'] :is(.card:not(.hero), .list > .swipe, .list > .list-item):not(:focus-visible) { outline: 1px dashed var(--stitch); outline-offset: -5px; }
+
 /* 3.5.0 (owner: "the icons should match every theme"): the coloured tiles (Home's quick actions, More, Groups,
    goals) and category badges use each theme's own tones (THEME_TONES in theme.ts, same order).
    Racing Green keeps its tones. Icon ink on every tone >= 4.5:1. */
-:root[data-look='midnight-ink'] { --mint: #9cbcf0; --lavender: #b3c4e0; --sand: #8fa8d8; --pink: #c0b4e6; --sky: #a2c9e0; --coral: #d6c49a; }
-:root[data-look='midnight-ink'] .tone-mint { --on-pastel: #0a1630; }
-:root[data-look='midnight-ink'] .tone-lavender { --on-pastel: #101c30; }
-:root[data-look='midnight-ink'] .tone-sand { --on-pastel: #0a1430; }
-:root[data-look='midnight-ink'] .tone-pink { --on-pastel: #1a1236; }
-:root[data-look='midnight-ink'] .tone-sky { --on-pastel: #0a2030; }
-:root[data-look='midnight-ink'] .tone-coral { --on-pastel: #2a1e08; }
+:root[data-look='denim'] { --mint: #e6d3ad; --lavender: #8fa8d6; --sand: #c9a98f; --pink: #a9c4cf; --sky: #c7b8d9; --coral: #b7c9a8; }
+:root[data-look='denim'] .tone-mint { --on-pastel: #2a1f08; }
+:root[data-look='denim'] .tone-lavender { --on-pastel: #0a1630; }
+:root[data-look='denim'] .tone-sand { --on-pastel: #2a160a; }
+:root[data-look='denim'] .tone-pink { --on-pastel: #0e2028; }
+:root[data-look='denim'] .tone-sky { --on-pastel: #1c1430; }
+:root[data-look='denim'] .tone-coral { --on-pastel: #16220e; }
+:root[data-look='sea-glass'] { --mint: #9fd6cb; --lavender: #d9c79f; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
+:root[data-look='sea-glass'] .tone-mint { --on-pastel: #062422; }
+:root[data-look='sea-glass'] .tone-lavender { --on-pastel: #2a1f08; }
+:root[data-look='sea-glass'] .tone-sand { --on-pastel: #0c1a30; }
+:root[data-look='sea-glass'] .tone-pink { --on-pastel: #2c140e; }
+:root[data-look='sea-glass'] .tone-sky { --on-pastel: #16220e; }
+:root[data-look='sea-glass'] .tone-coral { --on-pastel: #1c1430; }
 :root[data-look='velvet'] { --mint: #d9a7c7; --lavender: #e8c1b3; --sand: #c3a6d9; --pink: #b98fb8; --sky: #f0b8c8; --coral: #cdb4d4; }
 :root[data-look='velvet'] .tone-mint { --on-pastel: #2a1226; }
 :root[data-look='velvet'] .tone-lavender { --on-pastel: #2e1610; }
@@ -1663,6 +1737,6 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 
 /* 3.5.1: grouped lists (.list) are invisible wrappers around separate row cards, and hero totals (Savings, Loans)
    sit on the page: the theme surfaces must not give either their own background. The rows carry the surface. */
-:root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list { background: none; box-shadow: none; border-color: transparent; }
-:root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .card.hero { background: none; box-shadow: none; border-color: transparent; }
-:root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list > .swipe, :root:is([data-look='midnight-ink'], [data-look='velvet'], [data-look='graphite'], [data-look='espresso']) .list > .list-item { border-color: var(--surface-edge); box-shadow: var(--surface-shadow); }
+:root[data-look] .list { background: none; box-shadow: none; border-color: transparent; }
+:root[data-look] .card.hero { background: none; box-shadow: none; border-color: transparent; }
+:root[data-look] .list > .swipe, :root[data-look] .list > .list-item { border-color: var(--surface-edge); box-shadow: var(--surface-shadow); }

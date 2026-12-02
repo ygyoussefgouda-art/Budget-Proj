@@ -19,17 +19,19 @@ final class AppIcon {
     /** theme id -> alias class (relative to the package). Racing Green is the default. */
     static final String[][] ALIASES = {
         {"racing-green", ".MainActivity"},
-        {"midnight-ink", ".IconMidnightInk"},
         {"velvet", ".IconVelvet"},
         {"graphite", ".IconGraphite"},
         {"espresso", ".IconEspresso"},
+        {"denim", ".IconDenim"}, // 3.9.10 (owner), replacing Midnight Ink
+        {"sea-glass", ".IconSeaGlass"}, // 3.9.10 (owner)
     };
 
     /**
-     * 3.6.9 (owner): the Aero themes are gone. Their launcher entries stay in the manifest (with the Racing Green icon)
-     * so a phone that showed one is never left without an icon after the update; they are only ever switched off.
+     * 3.6.9 (owner): the Aero themes are gone; after 3.6.9 Midnight Ink too (replaced by Denim). Their launcher entries
+     * stay in the manifest (with the Racing Green icon) so a phone that showed one is never left without an icon after
+     * the update; they are only ever switched off.
      */
-    static final String[] RETIRED = {".IconDarkAero", ".IconFrutigerAero"};
+    static final String[] RETIRED = {".IconDarkAero", ".IconFrutigerAero", ".IconMidnightInk"};
 
     static boolean isKnown(String theme) {
         for (String[] a : ALIASES) if (a[0].equals(theme)) return true;

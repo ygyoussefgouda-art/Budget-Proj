@@ -325,7 +325,12 @@ export const AR: Record<string, string> = {
   // 3.5.1 What's new
   // 3.5.0 What's new
   'In the Android app, the app icon on your home screen changes with your theme.': 'في تطبيق أندرويد، أيقونة التطبيق على الشاشة الرئيسية بتتغير مع الثيم.',
-  'Midnight Ink': 'حبر الليل',
+  'Denim': 'جينز',
+  'Sea Glass': 'زجاج البحر',
+  'New theme: Sea Glass, deep teal with a frosted mint highlight.': 'ثيم جديد: زجاج البحر، أزرق مخضر غامق ولمسة نعناعي مطفي.',
+  'New theme: Denim, faded indigo with stitched cards. It replaces Midnight Ink; if you used Midnight Ink, you are on Denim now.':
+    'ثيم جديد: جينز، أزرق نيلي باهت وكروت بخياطة. بيحل محل "حبر الليل"، ولو كنت مستخدمه هتلاقي نفسك على جينز.',
+  'The loading screen takes your theme’s colours.': 'شاشة التحميل بقت بألوان الثيم بتاعك.',
   'Velvet': 'قطيفة',
   'Graphite': 'جرافيت',
   'Espresso': 'إسبريسو',

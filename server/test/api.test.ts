@@ -386,8 +386,17 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     expect(sql).toMatch(/SET theme = 'racing-green' WHERE theme IN \('dark-aero', 'frutiger-aero'\)/);
   });
 
-  it('3.4.0: the accents are themes now (Midnight Ink, Velvet, Graphite, Espresso); old accents map to them', async () => {
-    for (const theme of ['midnight-ink', 'velvet', 'graphite', 'espresso']) {
+  it('Denim replaced Midnight Ink: midnight-ink is refused and migration 025 moves its accounts to Denim', async () => {
+    expect((await agent.put('/api/settings').send({ theme: 'denim' })).body.user.theme).toBe('denim');
+    expect((await agent.put('/api/settings').send({ theme: 'sea-glass' })).body.user.theme).toBe('sea-glass'); // 3.9.10, migration 026
+    expect((await agent.put('/api/settings').send({ theme: 'midnight-ink' })).status).toBe(400);
+    await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
+    const sql = readFileSync(new URL('../migrations/025_remove_midnight.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/SET theme = 'denim' WHERE theme = 'midnight-ink'/);
+  });
+
+  it('3.4.0: the accents are themes now (Velvet, Graphite, Espresso; Midnight Ink is now Denim); old accents map to them', async () => {
+    for (const theme of ['velvet', 'graphite', 'espresso']) {
       expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
     }
     expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);

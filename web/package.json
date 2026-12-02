@@ -1,6 +1,6 @@
 {
   "name": "budget-me-web",
-  "version": "3.6.9",
+  "version": "3.9.10",
   "private": true,
   "type": "module",
   "scripts": {

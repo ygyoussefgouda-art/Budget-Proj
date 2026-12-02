@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- After 3.6.9 (owner picked splash "B · Theme tile"): the night colour with the app's tile centred at 80dp, the same
+     size as on the web loading screen. Fixed-size and centred, so it never stretches on tall phones (the old
+     full-screen bitmaps did). Used as the launch window background and by Capacitor's splash screen. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item android:gravity="center" android:width="80dp" android:height="80dp" android:drawable="@drawable/splash_tile" />
+</layer-list>

@@ -71,7 +71,8 @@ test.describe('accounts', () => {
   test('loading screen while signing in, then always Home (not the page you signed out from)', async ({ page }) => {
     // The page itself carries the loading screen, so there is no blank screen before the app's code loads.
     const html = await (await page.request.get('/')).text();
-    expect(html).toContain('class="boot-dots"');
+    expect(html).toContain('class="boot-bar"');
+    expect(html).toContain('class="boot-tile"'); // the tile takes the theme's colours
     expect(html).toContain('See where every pound goes');
 
     const user = await signUpAndSkipTutorial(page);
@@ -92,7 +93,7 @@ test.describe('accounts', () => {
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     const loading = page.getByRole('status');
     await expect(loading).toContainText('Signing in…');
-    await expect(loading.locator('.boot-dots')).toBeVisible();
+    await expect(loading.locator('.boot-bar')).toBeVisible();
 
     await expect(page).toHaveURL(/\/$/);
     await expect(tab(page, 'Home')).toHaveClass(/active/);

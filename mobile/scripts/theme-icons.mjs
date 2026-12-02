@@ -19,7 +19,9 @@ const VB = { x: 285.83, y: 0, w: 360.85, h: 341.41 };
 
 /** Each theme: background (SVG paint + extra layers), wallet fill, optional glow. */
 const THEMES = {
-  midnight_ink: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1c3150"/>`, fill: '#9cbcf0' },
+  // After 3.6.9 (owner): Denim replaced Midnight Ink (whose alias is retired, see AppIcon.RETIRED)
+  sea_glass: { bg: (s) => `<rect width="${s}" height="${s}" fill="#123f42"/>`, fill: '#9fd6cb' }, // 3.9.10
+  denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2b3f66"/>`, fill: '#e6d3ad' },
   velvet: { bg: (s) => `<rect width="${s}" height="${s}" fill="#4a2c45"/>`, fill: '#d4b3cb' },
   graphite: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2e3a40"/>`, fill: '#b5c3ca' },
   espresso: { bg: (s) => `<rect width="${s}" height="${s}" fill="#3f2f22"/>`, fill: '#dcc8a4' },

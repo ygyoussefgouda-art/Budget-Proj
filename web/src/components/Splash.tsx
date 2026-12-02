@@ -16,7 +16,7 @@ function BootMark() {
   const since = typeof performance !== 'undefined' ? Math.round(performance.now()) : 0;
   return (
     <svg className="boot-logo" viewBox="0 0 512 512" width={80} height={80} aria-hidden="true" focusable="false">
-      <rect width="512" height="512" rx="112" fill="#004225" />
+      <rect className="boot-tile" width="512" height="512" rx="112" fill="#004225" />
       <svg x="97" y="105.56" width="318" height="300.87" viewBox="285.83 0 360.85 341.41">
         <defs>
           {/* The arrow's outline plus the wallet itself: the cover only paints inside the mark, and its edges fall
@@ -27,7 +27,7 @@ function BootMark() {
             <path d={BOOT_MARK[1]} fill="#fff" />
           </mask>
         </defs>
-        <g fill="#8FB59C">
+        <g className="boot-art" fill="#8FB59C">
           {BOOT_MARK.map((d) => (
             <path key={d.slice(0, 12)} d={d} />
           ))}
@@ -44,7 +44,10 @@ function BootMark() {
   );
 }
 
-/** Logo, name, tagline and the hopping dots (same markup as the copy in index.html). */
+/**
+ * Logo, name, tagline and a thin loading line (same markup as the copy in index.html). After 3.6.9 (owner picked
+ * splash "B · Theme tile"): the tile and the line take the theme's colours (--mark-band / --mark-soft), not always green.
+ */
 function BootContent() {
   return (
     <>
@@ -53,9 +56,7 @@ function BootContent() {
         <Brand />
       </div>
       <p className="boot-tagline">{t('See where every pound goes')}</p>
-      <div className="boot-dots">
-        <i />
-        <i />
+      <div className="boot-bar">
         <i />
       </div>
     </>

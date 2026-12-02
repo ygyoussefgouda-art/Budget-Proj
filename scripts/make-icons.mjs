@@ -50,12 +50,11 @@ for (const [d, k] of Object.entries(dens)) {
   // The adaptive background colour (racing green) is in values/ic_launcher_background.xml.
   jobs.push([path.join(res, `mipmap-${d}`, 'ic_launcher_foreground.png'), 108 * k, 108 * k, 'none', 0.42]);
 }
-const splash = {
-  drawable: [480, 320], 'drawable-land-mdpi': [480, 320], 'drawable-land-hdpi': [800, 480], 'drawable-land-xhdpi': [1280, 720],
-  'drawable-land-xxhdpi': [1600, 960], 'drawable-land-xxxhdpi': [1920, 1280], 'drawable-port-mdpi': [320, 480],
-  'drawable-port-hdpi': [480, 800], 'drawable-port-xhdpi': [720, 1280], 'drawable-port-xxhdpi': [960, 1600], 'drawable-port-xxxhdpi': [1280, 1920],
-};
-for (const [dir, [w, h]] of Object.entries(splash)) jobs.push([path.join(res, dir, 'splash.png'), w, h, 'square', 0.3, NIGHT, SAGE]);
+// After 3.6.9 (owner picked splash "B · Theme tile"): the Android splash is drawable/splash.xml, the night colour with
+// this 80dp tile centred (the same tile as the web loading screen). The old full-screen splash.png bitmaps stretched on
+// tall phones and are gone.
+for (const [d, k] of Object.entries(dens)) jobs.push([path.join(res, `drawable-${d}`, 'splash_tile.png'), 80 * k, 80 * k, 'rounded', 0.62]);
+void NIGHT; // the splash background colour lives in values/splash.xml
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
