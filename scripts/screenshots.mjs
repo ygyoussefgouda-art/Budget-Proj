@@ -76,6 +76,8 @@ async function seedAccount(user, N) {
   };
   const me = await ok(api.post('/api/auth/signup', { data: user }));
   await ok(api.put(`/api/budget/${M}`, { data: { income: EGP(18000), uniDays: 0, uniWeeks: 0, uniCost: 0, savePlan: EGP(2500), loanPlan: EGP(500) } }));
+  // New accounts start with default categories: clear them so the demo's own set (and plans) go in cleanly.
+  for (const c of (await ok(api.get(`/api/state?month=${M}`))).categories) await ok(api.delete(`/api/categories/${c.id}`));
   const cat = {};
   // Planned amounts leave a little room, so the demo shows a couple of realistic alerts, not a wall of them.
   for (const [k, planned] of [['rent', 6000], ['food', 3500], ['transport', 1200], ['coffee', 500], ['phone', 600], ['out', 1200], ['health', 600]]) {
@@ -134,6 +136,10 @@ async function phone({ theme = 'dark', lang = 'en', signedIn = true }) {
       localStorage.setItem('sb-theme', t);
       localStorage.setItem('bm-lang', l);
       localStorage.setItem(`bm-tutorial-done:${id}`, '1');
+      // One-time sheets and help cards that would cover the screens
+      localStorage.setItem(`bm-whatsnew-seen:${id}`, '99.0.0');
+      localStorage.setItem(`bm-budget-help:${id}`, '1');
+      localStorage.setItem(`bm-permissions-seen:${id}`, '1');
     },
     [theme, lang, acct.uid],
   );
