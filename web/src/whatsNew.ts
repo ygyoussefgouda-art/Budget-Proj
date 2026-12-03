@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.10.3',
+    date: '2026-12-03',
+    items: ['Sea Glass: the bottom bar is now frosted glass, with your list softly blurred behind it.'],
+  },
+  {
     version: '3.10.2',
     date: '2026-12-03',
     items: ['Sea Glass looks a little frosted now.'],

@@ -3,7 +3,7 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (3.10.2) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
+**Current version:** Masrofy MK1 (3.10.3) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
 
 ## Phase 0: Hand-off setup
 - [-] Clone repo, branch `phase-0-handoff`: worked on `main` in the existing checkout; the owner commits/pushes only when they say so (see `MEMORY.md`)
@@ -90,6 +90,7 @@ Phase 1 test results: see the Log below.
 - [ ] `LICENSE`: owner's choice (none = all rights reserved)
 - [~] Dependency majors: done in 0.6.6: React Router 7 (two moderate advisories), Vite 8 + plugin-react 6, Vitest 5 (server + web), Playwright 1.65 (`npm audit`: 0 vulnerabilities in server, web, mobile, e2e). Still as Dependabot PRs, one at a time with green CI: React 19, TypeScript 7, Express 5, express-rate-limit 8, Node 26 image, upload-artifact 7
 ## Log
+- 2026-12-03: **3.10.3 Sea Glass glass bar** (owner compared Sea Glass with XP, Vista, 7 and Apple Liquid Glass, picked option B). Cards solid again; the bottom bar is frosted glass (52%/58% tint, 34px blur, solid where unsupported). Labels measured >= 4.78:1, scrolling 60 fps. Web-only.
 - 2026-12-03: **3.10.2 Frosty Sea Glass** (owner: "make sea glass look a tad bit frosty glass"). Cards get a pale mint haze, a frosted rim and a brighter top edge over a faint glow at the top of the page; CSS only, no backdrop blur. Web-only.
 - 2026-12-02: **3.10.1 Review fixes** (owner: "fix the add expense default and rent alert"; version picked by the owner). A budget used exactly (a bill paid in full) is no longer an alert; Add expense defaults to the category used most often this month (counted, not summed). Web-only.
 - 2026-12-02: **3.10.0 Faster cold start** (owner asked for a Ponytail rewrite "so it runs smoother"; measured first instead, version picked by the owner). Rarely used pages load on first use (React.lazy in App.tsx); cold start's longest block 453 -> 391 ms on a 4x-slowed phone profile. Web-only: no new APK. Details in MEMORY "Performance pass".
