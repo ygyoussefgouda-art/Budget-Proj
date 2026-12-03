@@ -1757,4 +1757,28 @@ export const AR: Record<string, string> = {
   'Reports has clearer colours in the ring, and Budget explains its words the first time you open it.': 'التقارير ألوانها أوضح في الدايرة، والميزانية بتشرح كلماتها أول مرة تفتحها.',
   'The Graphite theme is smooth now, without the brushed lines.': 'ثيم جرافيت بقى ناعم من غير الخطوط.',
   'Dark Aero and Frutiger Aero are gone. If you used one, the app is back on Racing Green.': 'ثيمات إيرو الغامق وفروتيجر إيرو اتشالت. لو كنت مستخدم واحد منهم، التطبيق رجع على ريسينج جرين.',
+  // 3.11 profile pictures
+  'Profile picture': 'صورة البروفايل',
+  'Add a profile picture': 'حط صورة بروفايل',
+  'Change profile picture': 'غيّر صورة البروفايل',
+  'Choose a photo': 'اختار صورة',
+  'Choose a new photo': 'اختار صورة جديدة',
+  'Remove picture': 'شيل الصورة',
+  'Save picture': 'احفظ الصورة',
+  'Zoom': 'تكبير',
+  'Your friends and the people in your groups see it. Nobody else can.': 'صحابك واللي معاك في المجموعات بس هم اللي بيشوفوها. محدش غيرهم.',
+  'Photo frame. Drag to move, pinch or use the slider to zoom. Arrow keys move it.': 'إطار الصورة. اسحب عشان تحرّكها، وقرّب بصباعين أو بالشريط. الأسهم بتحرّكها.',
+  'Choose a photo (JPEG, PNG or WebP).': 'اختار صورة (JPEG أو PNG أو WebP).',
+  'This photo could not be opened. Try a JPEG or PNG.': 'الصورة دي مافتحتش. جرّب صورة JPEG أو PNG.',
+  'Profile picture saved.': 'صورة البروفايل اتحفظت.',
+  'Profile picture removed.': 'صورة البروفايل اتشالت.',
+  'A profile picture must be a photo (JPEG, PNG or WebP).': 'صورة البروفايل لازم تكون صورة (JPEG أو PNG أو WebP).',
+  'You changed your picture too many times. Try again in 15 minutes.': 'غيّرت صورتك كتير. جرّب تاني بعد ربع ساعة.',
+  'No profile picture.': 'مفيش صورة بروفايل.',
+  'Add a profile picture: tap your circle in Settings. Your friends and the people in your groups see it.':
+    'حط صورة بروفايل: دوس على الدايرة بتاعتك في الإعدادات. صحابك والناس اللي في جروباتك هيشوفوها.',
+  'Each theme now has its own shapes and style, and Racing Green has a polished new finish.':
+    'كل ثيم بقى له أشكاله وستايله، و Racing Green بقى له لمعة جديدة أنيقة.',
+  'Small fixes: lists you pick from show their arrow again, and the + − × ÷ keys are easier to tell apart.':
+    'تصليحات صغيرة: القوايم اللي بتختار منها رجع فيها السهم، وزراير + − × ÷ بقت أسهل تفرق بينها.',
 };

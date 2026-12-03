@@ -356,3 +356,24 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count in alerts, the Budget badge and notifications.
 - Category tones must stay distinguishable side by side (the Reports ring): no two neighbouring hues in one theme's THEME_TONES list.
 - Graphite has no texture (owner removed the brushed grain).
+
+## Profile pictures (owner, 2026-12-03)
+- Owner's choices: seen by **you, accepted friends and people you share a group with** (not strangers; pending friend requests and group invitations don't see it yet); framed with **drag and zoom** in a round frame; set from the **Settings account card** only (tap the circle; no Home header picture).
+- The crop is drawn into a 384×384 square in the app (`ProfilePhoto.tsx`, one canvas, pointer events, no library) and sent as WebP (JPEG where the browser can't make WebP). Server cap 400 KB, photos only (sniffed bytes; no PDF), one per account, own limit of 20 changes per 15 min.
+- `GET /users/:id/avatar` answers 404 both for "no picture" and "not allowed", so a stranger can't tell an account exists. `/api` stays `no-store`; the `?v=` (milliseconds) in the address changes with each picture so the `<img>` reloads.
+- A plain `<input type=file>` works in the APK (as for loan proofs), so this is web-only: no APK needed.
+- Not in backups or exports (receipts aren't either). Deleted with the account (`ON DELETE CASCADE`).
+
+## Theme signatures (owner: "i want each to feel unique", 2026-12-03)
+- Impeccable critique: the six themes were one template recoloured; only hue changed, the materials (bevel, copper, stitch) were too faint to see, and Racing Green and Sea Glass were the same green band.
+- Each theme now has its own **shape and band**, in both modes (CSS only, end of `styles.css`, "3.11 theme signatures"; tokens `--radius`, `--row-radius`, `--tile-radius`, `--add-radius`, `--band-radius`):
+  - **Racing Green**: same colours, now with **Lacquer** (owner asked for "a bit more luxurious without going overboard" and picked A over B · Coachline (brass pinstripe, ivory band text) and C · Ivory and brass (solid brass +)): the band is polished paint (lighter top, deeper bottom, bright top edge, soft shadow under it), the + has the same polish, dark cards a faint top sheen. No new hue; the base `--band` stays #004225. Theme gradients use `background-image` only, so the band's `background-color` stays the plain colour (the settings E2E checks it).
+  - **Aubergine Ink**: tight corners (14/12), flat cards with a violet hairline and no shadow; in dark mode the band is ink that fades into the black page (no bottom edge).
+  - **Graphite**: machined, small corners (10/8), square-ish chips, tabs and segments, a bevelled metal band, even-width figures.
+  - **Espresso**: round (24/20, circle tiles and a round +), a crema glow at the top-left of the band, a copper rim along its edge.
+  - **Denim**: patch corners (16/14), the thread seam also on the band, the + and the selected chip.
+  - **Sea Glass**: pebble tiles and + (no two corners alike), big soft corners (26/22), a bluer band with light catching its top-right corner.
+- Band text measured from pixels: worst 4.75:1 (Sea Glass's light spot, where no text sits), every text spot >= 5.86:1. Keep the crema glow at 0.2 or lower: it sits behind "Your budget left".
+- Layout, type sizes, spacing and motion stay shared across themes.
+- Type weights (unslop, owner, 2026-12-03): headings 700, weight 800 only for money figures, avatars and count badges. No uppercase tracked labels. The owner chose to keep the Home greeting ("Good afternoon, name") and full stops on one-line captions; don't re-propose removing them.
+- Gotcha (polish pass, 2026-12-03): never set `background:` (the shorthand) on `.input` or the band in a later rule; use `background-color` / `background-image`. The shorthand silently wiped every dropdown's chevron and, on the band, the colour the settings E2E checks.

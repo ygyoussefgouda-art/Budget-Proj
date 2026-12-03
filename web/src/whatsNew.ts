@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.10.5',
+    date: '2026-12-03',
+    items: [
+      'Add a profile picture: tap your circle in Settings. Your friends and the people in your groups see it.',
+      'Each theme now has its own shapes and style, and Racing Green has a polished new finish.',
+      'Small fixes: lists you pick from show their arrow again, and the + − × ÷ keys are easier to tell apart.',
+    ],
+  },
+  {
     version: '3.10.3',
     date: '2026-12-03',
     items: ['Sea Glass: the bottom bar is now frosted glass, with your list softly blurred behind it.'],
