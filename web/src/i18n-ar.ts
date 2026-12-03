@@ -332,6 +332,7 @@ export const AR: Record<string, string> = {
     'ثيم جديد: جينز، أزرق نيلي باهت وكروت بخياطة. بيحل محل "حبر الليل"، ولو كنت مستخدمه هتلاقي نفسك على جينز.',
   'The loading screen takes your theme’s colours.': 'شاشة التحميل بقت بألوان الثيم بتاعك.',
   'Aubergine Ink': 'حبر باذنجاني',
+  'Sea Glass looks a little frosted now.': 'ثيم زجاج البحر بقى شكله متلج شوية.',
   'A bill paid in full, like rent, no longer shows as an alert. Only going over a budget, or getting close to it, does.':
     'الفاتورة اللي اتدفعت كاملة، زي الإيجار، مبقتش بتطلع كتنبيه. التنبيه بس لما تعدي الميزانية أو تقرب منها.',
   'Add expense starts on the category you use most often.': 'إضافة مصروف بتبدأ بالفئة اللي بتستخدمها أكتر.',
