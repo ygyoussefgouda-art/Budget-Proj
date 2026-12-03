@@ -180,6 +180,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 
 ## Version numbers (owner, 2026-12-02)
 - A release that needs a **new APK** bumps the **middle** number (3.10.1 → 3.11.0) together with Android `versionCode`. A **web-only** release (phones get it through remote-URL mode) bumps only the **last** number (3.10.0 → 3.10.1), with no APK and no `mobile/` version change.
+- The owner still picks each version, and may override the rule: 3.10.4 (2026-12-03) is an APK (versionCode 18) on the last number, the owner's choice over 3.11.0. Always offer the rule's number first and let them choose.
 
 ## Fixes from the 3.9.10 review (owner: "fix the add expense default and rent alert")
 - **A budget used exactly is not an alert.** `budgetAlerts` skips level `'full'`, so a bill paid in full (rent 6,000 of 6,000) raises no Home banner, Budget badge or notification, and its row keeps the normal colour. The row still says "Used up". Only over budget (red) and from 80% (amber) alert.
