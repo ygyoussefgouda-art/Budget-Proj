@@ -8,6 +8,7 @@ import { passwordProblems } from './validation.js';
 import { startChallenge } from './twoFactor.js';
 import { noteActivity } from './activity.js';
 import { beforeAccountDelete } from './friends.js';
+import { avatarUrlSql } from './avatars.js';
 
 const scrypt = (pw: string, salt: Buffer, keylen: number, opts: ScryptOptions) =>
   new Promise<Buffer>((res, rej) => scryptCb(pw, salt, keylen, opts, (e, k) => (e ? rej(e) : res(k))));
@@ -37,11 +38,13 @@ export interface AuthUser {
   accent?: string;
   /** The account's theme (THEMES in validation.ts); 'racing-green' by default. */
   theme?: string;
+  /** 3.11: the profile picture's address (changes with each new picture), or null. */
+  avatarUrl?: string | null;
 }
 
 export const USER_COLUMNS =
   'u.id, u.username, u.currency, u.month_start_day AS "monthStartDay", u.email, (u.totp_enabled_at IS NOT NULL) AS "twoFactor", ' +
-  'u.rollover, u.merge_repeats AS "mergeRepeats", u.accent, u.theme';
+  `u.rollover, u.merge_repeats AS "mergeRepeats", u.accent, u.theme, ${avatarUrlSql('u.id')} AS "avatarUrl"`;
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -242,6 +245,7 @@ export const publicUser = (u: AuthUser) => ({
   mergeRepeats: !!u.mergeRepeats,
   accent: u.accent ?? 'green',
   theme: u.theme ?? 'racing-green',
+  avatarUrl: u.avatarUrl ?? null,
   isAdmin: isAdminUser(u),
 });
 

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Bell, CalendarDays, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarDays, Camera, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
@@ -8,6 +8,8 @@ type SettingsArea = 'account' | 'month' | 'reminders' | 'look' | 'data' | 'help'
 import { api } from '../api';
 import { ExportCardBody } from '../components/ExportLinks';
 import MonthStartPicker from '../components/MonthStartPicker';
+import { Avatar } from '../components/Avatar';
+import { ProfilePhoto } from '../components/ProfilePhoto';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { newPasswordError, PasswordRules } from '../components/PasswordRules';
 import { restartTutorial } from '../components/Tutorial';
@@ -34,7 +36,7 @@ export default function Settings() {
   const nav = useNavigate();
   const { section } = useParams<{ section?: string }>();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [sheet, setSheet] = useState<'password' | 'email' | 'delete' | 'month' | null>(null);
+  const [sheet, setSheet] = useState<'password' | 'email' | 'delete' | 'month' | 'photo' | null>(null);
 
   /** Saves one setting; false when it failed (the message is shown). */
   const saveSetting = async (change: { currency?: string; rollover?: boolean; mergeRepeats?: boolean; theme?: AppTheme }) => {
@@ -164,9 +166,18 @@ export default function Settings() {
         <>
       {/* 2.6.0 (critique): who you are opens the page; the email is changed right here */}
       <section className="card identity" aria-label={t('Account')}>
-        <span className="identity-avatar" aria-hidden="true">
-          {user.username.slice(0, 1).toUpperCase()}
-        </span>
+        {/* 3.11: tap your circle to add, change or remove your profile picture */}
+        <button
+          type="button"
+          className="identity-photo-btn"
+          aria-label={user.avatarUrl ? t('Change profile picture') : t('Add a profile picture')}
+          onClick={() => setSheet('photo')}
+        >
+          <Avatar name={user.username} url={user.avatarUrl} className="identity-avatar" />
+          <span className="identity-photo-badge" aria-hidden="true">
+            <Camera size={13} />
+          </span>
+        </button>
         <span className="identity-text">
           <strong className="identity-name" dir="ltr">
             {user.username}
@@ -411,6 +422,9 @@ export default function Settings() {
             }}
           />
         )}
+      </Sheet>
+      <Sheet open={sheet === 'photo'} onClose={() => setSheet(null)} title={t('Profile picture')}>
+        {sheet === 'photo' && <ProfilePhoto user={user} onDone={() => setSheet(null)} />}
       </Sheet>
       <Sheet open={sheet === 'delete'} onClose={() => setSheet(null)} title={t('Delete my account')}>
         {sheet === 'delete' && <DeleteAccountForm onDeleted={signedOut} downloadBackup={exportBackup} />}

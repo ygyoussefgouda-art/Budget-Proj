@@ -25,6 +25,7 @@ import { ah, errorHandler, HttpError } from './http.js';
 import { APP_VERSION, log, requestId, requestLogger } from './log.js';
 import { appReleaseRoutes, readAndroidManifest } from './appRelease.js';
 import { receiptRoutes } from './receipts.js';
+import { avatarRoutes } from './avatars.js';
 import { recurringRoutes } from './recurring.js';
 import { forecastRoutes } from './forecast.js';
 import { groupRoutes } from './groups.js';
@@ -319,6 +320,12 @@ export function createApp(db: Db, opts: AppOptions = {}) {
   api.post('/auth/delete-account', passwordLimiter, deleteAccountHandler(db, (b) => schemas.deleteAccount.parse(b)));
 
   api.use(receiptRoutes(db));
+  // 3.11 profile pictures: changing one is limited per account (each upload is a stored photo)
+  api.put(
+    '/me/avatar',
+    limiter(15, 20, 'You changed your picture too many times. Try again in 15 minutes.', { keyGenerator: (req: Request) => `av:${req.user!.id}` }),
+  );
+  api.use(avatarRoutes(db));
   api.use(apiRoutes(db));
   api.use(recurringRoutes(db));
   api.use(forecastRoutes(db));

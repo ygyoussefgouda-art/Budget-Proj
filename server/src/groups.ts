@@ -18,6 +18,7 @@ import { claimBillDate, linkBillExpense } from './groupBills.js';
 import { GROUP_LIMITS, underLimit } from './limits.js';
 import { splitAmount } from './split.js';
 import { id as idSchema, schemas } from './validation.js';
+import { avatarUrlSql } from './avatars.js';
 
 const INVITE_DAYS = 7;
 const NOT_FOUND = () => new HttpError(404, 'Group not found.', 'not_found');
@@ -97,6 +98,8 @@ const mapMember = (m: Row, me: number, balances: Map<number, number>) => ({
   former: m.status === 'left' || m.user_id === null,
   isMe: Number(m.id) === me,
   balance: balances.get(Number(m.id)) ?? 0,
+  /** 3.11: the member's profile picture (null without one, or once they deleted their account). */
+  avatarUrl: (m.avatar_url as string | null | undefined) ?? null,
 });
 
 export function groupRoutes(db: Db): Router {
@@ -163,7 +166,11 @@ export function groupRoutes(db: Db): Router {
       const groupId = pid(req.params.id);
       const me = await member(db, groupId, uid(req), ['active', 'left']);
       const [members, expenses, shares, balances, settlements, inBudget] = await Promise.all([
-        db.query("SELECT * FROM group_members WHERE group_id = $1 AND NOT (status = 'invited' AND user_id IS NULL) ORDER BY role = 'owner' DESC, id", [groupId]),
+        db.query(
+          `SELECT gm.*, ${avatarUrlSql('gm.user_id')} AS avatar_url FROM group_members gm
+           WHERE gm.group_id = $1 AND NOT (gm.status = 'invited' AND gm.user_id IS NULL) ORDER BY gm.role = 'owner' DESC, gm.id`,
+          [groupId],
+        ),
         db.query(
           `SELECT id, paid_by, amount, description, to_char(date, 'YYYY-MM-DD') AS date, split, created_by, created_at, updated_at
            FROM group_expenses WHERE group_id = $1 AND deleted_at IS NULL ORDER BY date DESC, id DESC LIMIT 300`,

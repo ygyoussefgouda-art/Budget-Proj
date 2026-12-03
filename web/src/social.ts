@@ -5,7 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api } from './api';
 
-export interface Friend { id: number; userId: number; username: string }
+export interface Friend { id: number; userId: number; username: string; avatarUrl?: string | null }
 export interface FriendsList { friends: Friend[]; incoming: Friend[]; outgoing: Friend[] }
 export type LoanRequestStatus = 'requested' | 'approved' | 'declined' | 'cancelled' | 'sent' | 'received';
 export interface LoanRequest {

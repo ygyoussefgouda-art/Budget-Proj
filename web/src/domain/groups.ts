@@ -5,7 +5,7 @@
 
 export type SplitMode = 'equal' | 'shares' | 'exact';
 
-export interface GroupMember { id: number; name: string; role: string; status: 'invited' | 'active' | 'left'; former: boolean; isMe: boolean; balance: number }
+export interface GroupMember { id: number; name: string; role: string; status: 'invited' | 'active' | 'left'; former: boolean; isMe: boolean; balance: number; avatarUrl?: string | null }
 export interface GroupShare { memberId: number; share: number; weight: number | null }
 export interface GroupExpense {
   id: number;

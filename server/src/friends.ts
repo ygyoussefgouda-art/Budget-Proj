@@ -19,6 +19,7 @@ import { underLimit } from './limits.js';
 import { checkReceiptRoom, RECEIPT_MAX_BYTES, sniffReceipt } from './receipts.js';
 import { mapLoan } from './repo.js';
 import { id as idSchema, schemas } from './validation.js';
+import { avatarUrlSql } from './avatars.js';
 
 export const FRIEND_LIMITS = { friends: 200, openRequests: 20 } as const;
 
@@ -119,13 +120,15 @@ export function friendRoutes(db: Db): Router {
       const u = uid(req);
       const rows = (
         await db.query(
-          `SELECT f.id, f.status, f.requester, f.created_at, f.accepted_at, o.id AS other_id, o.username
+          `SELECT f.id, f.status, f.requester, f.created_at, f.accepted_at, o.id AS other_id, o.username,
+             CASE WHEN f.status = 'accepted' THEN ${avatarUrlSql('o.id')} END AS avatar_url
            FROM friendships f JOIN users o ON o.id = CASE WHEN f.requester = $1 THEN f.addressee ELSE f.requester END
            WHERE f.requester = $1 OR f.addressee = $1 ORDER BY o.username`,
           [u],
         )
       ).rows;
-      const pick = (x: Row) => ({ id: Number(x.id), userId: Number(x.other_id), username: x.username as string });
+      // 3.11: friends' pictures (pending requests show the initial only: they can't load the picture yet)
+      const pick = (x: Row) => ({ id: Number(x.id), userId: Number(x.other_id), username: x.username as string, avatarUrl: (x.avatar_url as string | null) ?? null });
       res.json({
         friends: rows.filter((x) => x.status === 'accepted').map(pick),
         incoming: rows.filter((x) => x.status === 'pending' && Number(x.requester) !== u).map(pick),

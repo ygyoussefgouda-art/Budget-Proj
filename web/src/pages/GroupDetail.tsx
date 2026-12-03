@@ -7,6 +7,7 @@ import { ArrowLeft, Check, HandCoins, History, Plus, Receipt, Repeat, UserMinus,
 import { hapticPattern } from '../native';
 import { AddShareToBudget, GroupActivity, SettleUp } from '../components/GroupExtras';
 import { useOverlay } from '../components/Overlays';
+import { Avatar } from '../components/Avatar';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
@@ -235,9 +236,7 @@ export default function GroupDetail() {
       <Card className="group-members">
         {shown.map((m) => (
           <div key={m.id} className="member-row">
-            <span className={`avatar is-pastel tone-${toneFor(m.id)}`} aria-hidden="true">
-              {m.name.slice(0, 1).toUpperCase()}
-            </span>
+            <Avatar name={m.name} url={m.avatarUrl} className={`avatar is-pastel tone-${toneFor(m.id)}`} />
             <span className="grow">
               <strong className="block">{m.isMe ? t('You') : m.name}</strong>
               <span className="tiny mute">

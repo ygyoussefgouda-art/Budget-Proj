@@ -74,12 +74,15 @@ export async function saveWithConfirm<T = unknown>(
 }
 
 /** Uploads (or replaces) the receipt of an expense. */
-export const uploadReceipt = (expenseId: number, file: Blob) => uploadFile(`/expenses/${expenseId}/receipt`, file);
+export const uploadReceipt = async (expenseId: number, file: Blob) => void (await uploadFile(`/expenses/${expenseId}/receipt`, file));
 /** 3.0.0: the transfer screenshot of a loan request (e.g. shared from InstaPay). */
-export const uploadLoanProof = (requestId: number, file: Blob) => uploadFile(`/loan-requests/${requestId}/proof`, file);
+export const uploadLoanProof = async (requestId: number, file: Blob) => void (await uploadFile(`/loan-requests/${requestId}/proof`, file));
 export const loanProofUrl = (requestId: number, version = '') => `/api/loan-requests/${requestId}/proof${version ? `?v=${version}` : ''}`;
 
-async function uploadFile(path: string, file: Blob): Promise<void> {
+/** 3.11: the cropped profile picture; returns its new address. */
+export const uploadAvatar = async (file: Blob) => ((await uploadFile('/me/avatar', file)) as { avatarUrl: string }).avatarUrl;
+
+async function uploadFile(path: string, file: Blob): Promise<unknown> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
@@ -95,6 +98,7 @@ async function uploadFile(path: string, file: Blob): Promise<void> {
     const data = await res.json().catch(() => ({}));
     throw new ApiError(res.status, tServer(data.error ?? `Upload failed (${res.status}).`), data.code);
   }
+  return res.json().catch(() => ({}));
 }
 
 export const receiptUrl = (expenseId: number, version = '') => `/api/expenses/${expenseId}/receipt${version ? `?v=${version}` : ''}`;

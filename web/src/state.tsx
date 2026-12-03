@@ -37,6 +37,8 @@ export interface User {
   accent?: string;
   /** The account's theme (see THEMES in theme.ts); missing on an older server. */
   theme?: string;
+  /** 3.11: profile picture address (changes with each new picture), or null; missing on an older server. */
+  avatarUrl?: string | null;
 }
 
 export interface ServerState {
