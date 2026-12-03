@@ -8,6 +8,7 @@ import { ArrowLeft, Check, HandCoins, ImagePlus, UserMinus, X } from 'lucide-rea
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, loanProofUrl, uploadLoanProof } from '../api';
+import { Avatar } from '../components/Avatar';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { Card, Empty, Field, FormError, IconButton, MoneyInput, PageHeader, SaveButton, SectionTitle } from '../components/ui';
 import { toneFor } from '../domain/groups';
@@ -135,13 +136,11 @@ export default function Friends() {
       )}
 
       <SectionTitle>{t('Your friends')}</SectionTitle>
-      {f.data && friends.length === 0 && <Empty text={t('Add friends by their exact username to share loans and ask each other for one.')} />}
+      {f.data && friends.length === 0 && <Empty text={t('Add friends by their exact username to share loans and ask each other for one.')} art="wallet" />}
       <div className="list">
         {friends.map((fr) => (
           <div key={fr.id} className="list-item friend-row">
-            <span className={`avatar is-pastel tone-${toneFor(fr.userId)}`} aria-hidden="true">
-              {fr.username.slice(0, 1).toUpperCase()}
-            </span>
+            <Avatar name={fr.username} url={fr.avatarUrl} className={`avatar is-pastel tone-${toneFor(fr.userId)}`} />
             <strong className="grow friend-name">{fr.username}</strong>
             <button type="button" className="btn small tonal" onClick={() => setAsking(fr)}>
               <HandCoins size={16} /> {t('Ask for a loan')}

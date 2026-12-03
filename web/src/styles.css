@@ -95,7 +95,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
 /* Headings: Manrope ExtraBold (Arabic letters fall back to Almarai) */
-h1, h2, h3, .sheet-title, .tutorial-title { font-family: var(--font-head); font-weight: 800; letter-spacing: -0.015em; }
+h1, h2, h3, .sheet-title, .tutorial-title { font-family: var(--font-head); font-weight: 700; /* unslop: 800 kept for money figures only */ letter-spacing: -0.015em; }
 hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 a { color: inherit; }
 a.btn { text-decoration: none; } /* links that look like buttons (Export, Contact us) */
@@ -246,7 +246,7 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .section-title .row { gap: 10px; }
 .stage-badge {
   display: inline-block; vertical-align: middle; margin-inline-start: 8px; padding: 2px 7px; border-radius: 6px;
-  font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 11px; font-weight: 700; /* unslop: no uppercase tracking (it shows the mark, MK1) */
   color: var(--highlight); background: color-mix(in srgb, var(--highlight) 16%, transparent);
   border: 1px solid color-mix(in srgb, var(--highlight) 40%, transparent);
 }
@@ -537,7 +537,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .toasts { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b) + 80px); z-index: 60; display: grid; justify-items: center; gap: 8px; pointer-events: none; padding: 0 16px; }
 .toast { background: var(--toast-bg); color: #f5f5f5; border: 1px solid var(--line); padding: 12px 16px; border-radius: 14px; max-width: 520px; box-shadow: var(--shadow); animation: up .2s; }
 .toast.with-action { display: flex; align-items: center; gap: 16px; pointer-events: auto; padding-block: 6px; padding-inline: 16px 6px; min-width: 220px; justify-content: space-between; }
-.toast-action { border: 0; background: none; color: var(--lime); font-weight: 800; font-size: 14px; padding: 10px 12px; border-radius: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.toast-action { border: 0; background: none; color: var(--lime); font-weight: 700; font-size: 14px; padding: 10px 12px; border-radius: 10px; } /* unslop: "Undo" in sentence case, no tracking */
 .toast-action:active { background: rgba(255, 255, 255, .08); }
 /* first-run tutorial: card at the bottom, the real screen stays visible above */
 .tutorial-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + var(--safe-b)); animation: fade .15s; }
@@ -675,7 +675,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .perm-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .perm-row + .perm-row { border-top: 1px solid var(--divider); }
 .perm-row .perm-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, var(--accent-text) 14%, transparent); color: var(--accent-text); }
-.chip { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.chip { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
 .chip.ok { background: color-mix(in srgb, var(--accent-text) 18%, transparent); color: var(--accent-text); }
 .chip.no { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
 .backup-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 16px; }
@@ -742,7 +742,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* Titles: large and left-aligned (Android style), actions on the right */
 .page-header { grid-template-columns: auto 1fr auto; gap: 4px; height: 64px; }
-.page-header h1 { text-align: start; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; padding-inline: 2px; }
+.page-header h1 { text-align: start; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; padding-inline: 2px; }
 .ph-side:empty { display: none; }
 .ph-side.right { gap: 8px; }
 .page-header .icon-btn { border-radius: 14px; }
@@ -774,10 +774,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .add-btn:active { background: color-mix(in srgb, var(--accent-text) 24%, transparent); }
 
 /* Inputs: white (card) fields with a border instead of grey wells */
-.input { height: 52px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.input { height: 52px; border-radius: 14px; background-color: var(--card); border: 1px solid var(--line); } /* background-color, not the shorthand: the shorthand wiped select.input's chevron */
 .input:focus { border-color: var(--accent-text); box-shadow: none; outline: 2px solid var(--accent-text); outline-offset: -1px; }
-.sheet .input, .login-card .input { background: var(--card); }
-.calc-keys button { height: 44px; border-radius: 12px; }
+.sheet .input, .login-card .input { background-color: var(--card); }
+.calc-keys button { height: 44px; border-radius: 12px; font-size: 24px; font-weight: 500; line-height: 1; } /* polish: + and ÷ were too small to tell apart */
 .search { background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 50px; }
 .check, .fx-box, .split-box { background: var(--card2); border-radius: 14px; }
 .field-label { font-size: 12.5px; font-weight: 600; }
@@ -829,7 +829,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* "This week": Option E's bar chart, one bar per day (week starts Saturday), today in lime */
 .week { padding: 14px 14px 10px; }
-.week-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
+.week-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
 .week-head .num { color: var(--accent-text); }
 .week-bars { display: flex; align-items: flex-end; gap: 8px; height: 92px; margin-top: 10px; }
 .week-day { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; font-size: 11px; color: var(--mute); }
@@ -1085,7 +1085,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 /* 2.4.0: what an expense does before it is saved */
 .impact-line { margin: -4px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.45;
   background: color-mix(in srgb, var(--accent) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
-.impact-line .impact-label { font-weight: 800; }
+.impact-line .impact-label { font-weight: 700; }
 .impact-line.is-over { background: color-mix(in srgb, var(--red) 11%, var(--card)); border-color: color-mix(in srgb, var(--red) 38%, transparent); color: var(--red); }/* 2.4.0: the rarer Add expense fields fold under this */
 .more-details { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 1px dashed var(--line);
   border-radius: 16px; background: none; color: inherit; font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
@@ -1219,12 +1219,31 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 /* ───────────── 2.6.0 Settings structure (Impeccable critique of Settings, 26/40) ─────────────
    Who you are first, then four labelled groups, the Danger zone last. Group headings are real headings
    (bigger than the card titles under them), with more space above than below. */
-.settings-group { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin: 24px 2px 12px; text-wrap: balance; }
+.settings-group { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin: 24px 2px 12px; text-wrap: balance; }
 [dir='rtl'] .settings-group { letter-spacing: 0; }
 .identity { display: flex; align-items: center; gap: 12px; padding: 16px; }
 .identity-avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
   background: var(--band); color: var(--on-band); font-size: 20px; font-weight: 800; }
 .identity-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+/* 3.11 profile pictures: the photo fills the same circle the initial used */
+.has-photo { overflow: hidden; background: var(--card2); }
+.has-photo > img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.identity-photo-btn { position: relative; flex: none; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.identity-photo-btn:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.identity-photo-badge { position: absolute; inset-inline-end: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+.profile-photo { display: grid; gap: 14px; }
+.profile-photo-big { width: 120px; height: 120px; border-radius: 50%; margin: 4px auto 0; display: grid; place-items: center;
+  background: var(--band); color: var(--on-band); font-size: 48px; font-weight: 800; }
+.crop-stage { position: relative; width: min(300px, 100%); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border-radius: 16px;
+  background: #000; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.crop-stage:active { cursor: grabbing; }
+.crop-stage:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.crop-stage > img { position: absolute; left: 50%; top: 50%; max-width: none; pointer-events: none; }
+.crop-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.55); pointer-events: none; }
+.crop-zoom { display: flex; align-items: center; gap: 10px; color: var(--mute); }
+.crop-zoom input { flex: 1; min-height: 44px; accent-color: var(--accent); }
 .identity-name { font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .identity-email { font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [dir='rtl'] .identity-name, [dir='rtl'] .identity-email[dir='ltr'] { text-align: end; }
@@ -1765,3 +1784,81 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look] .list { background: none; box-shadow: none; border-color: transparent; }
 :root[data-look] .card.hero { background: none; box-shadow: none; border-color: transparent; }
 :root[data-look] .list > .swipe, :root[data-look] .list > .list-item { border-color: var(--surface-edge); box-shadow: var(--surface-shadow); }
+
+/* ==========================================================================
+   3.11 theme signatures (owner: "i want each to feel unique"; Impeccable critique: the six themes were one template
+   recoloured, and Racing Green and Sea Glass read as the same green band). Each theme now has its own shape and
+   band, in both modes: corner radius (cards, rows, tiles, the + button, chips), the Home band's material, and one
+   detail. Racing Green is the reference and stays as it is. Layout, type, spacing and motion stay shared.
+   --row-radius: list rows; --tile-radius: Home's quick actions and More's icons; --add-radius: the + in the bar.
+   ========================================================================== */
+:root[data-look] .list > .swipe, :root[data-look] .list > .list-item { border-radius: var(--row-radius, 16px); }
+:root[data-look] .qa-icon { border-radius: var(--tile-radius, 18px); }
+:root[data-look] .more-icon { border-radius: var(--tile-radius, 15px); }
+:root[data-look] .tab-add { border-radius: var(--add-radius, 20px); }
+:root[data-look] .home-band { border-radius: 0 0 var(--band-radius, 28px) var(--band-radius, 28px); }
+@media (min-width: 592px) { :root[data-look] .home-band { border-radius: var(--band-radius, 28px); } }
+
+/* Aubergine Ink: ink at night. Flat surfaces with a violet hairline and no shadow; in dark mode the band is ink that
+   bleeds down into the black page instead of ending in an edge. Tight, calligraphic corners. */
+:root[data-look='aubergine'] { --radius: 14px; --row-radius: 12px; --tile-radius: 14px; --add-radius: 16px; --band-radius: 0px; }
+:root[data-look='aubergine']:not([data-theme='light']) {
+  --glass: #0b0711; --card: #0b0711; --surface-edge: #2a1c3b; --surface-shadow: none;
+}
+:root[data-look='aubergine']:not([data-theme='light']) .home-band {
+  background-image: linear-gradient(180deg, #24123c 0%, #1c0e2f 45%, #0d0716 82%, var(--bg) 100%);
+}
+:root[data-look='aubergine'][data-theme='light'] { --band-radius: 14px; --surface-shadow: none; }
+:root[data-look='aubergine'][data-theme='light'] .home-band { background-image: linear-gradient(180deg, #2a1544 0%, #1f0f33 100%); }
+
+/* Graphite: machined. Small, exact corners, square-ish chips and tabs, a bevelled metal band (light top edge, dark
+   bottom edge) and numbers set in even-width figures. */
+:root[data-look='graphite'] { --radius: 10px; --row-radius: 8px; --tile-radius: 10px; --add-radius: 12px; --band-radius: 12px; }
+:root[data-look='graphite'] .home-band {
+  background-image: linear-gradient(180deg, #36444b 0%, #2a353b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+}
+:root[data-look='graphite'] :is(.chip, .segmented, .segmented button) { border-radius: 8px; }
+:root[data-look='graphite'] .tab-icon { border-radius: 8px; }
+:root[data-look='graphite'] .home-band :is(.allowance, .hero-sum) { border-radius: 8px; }
+:root[data-look='graphite'] :is(.home-band, .card, .list) { font-variant-numeric: tabular-nums; }
+
+/* Espresso: a cup from above. Soft, round shapes (circle tiles and a round +), a crema glow pooling at the top of the
+   band and a copper rim along its edge. */
+:root[data-look='espresso'] { --radius: 24px; --row-radius: 20px; --tile-radius: 50%; --add-radius: 50%; --band-radius: 36px; }
+:root[data-look='espresso'] .home-band {
+  background-image: radial-gradient(110% 75% at 18% 0%, rgba(226, 178, 116, 0.2) 0%, rgba(226, 178, 116, 0) 70%);
+  box-shadow: inset 0 -1.5px 0 rgba(201, 138, 90, 0.55);
+}
+:root[data-look='espresso'] .home-band :is(.allowance, .hero-sum) { border-radius: 18px; }
+
+/* Denim: a pocket. The band and the + carry the same thread-coloured seam as the cards, and corners are cut like
+   patches. */
+:root[data-look='denim'] { --radius: 16px; --row-radius: 14px; --tile-radius: 14px; --add-radius: 16px; --band-radius: 22px; }
+:root[data-look='denim'] .home-band { outline: 1.5px dashed rgba(230, 211, 173, 0.42); outline-offset: -8px; }
+:root[data-look='denim'] .tab-add:not(:focus-visible) { outline: 1.5px dashed color-mix(in srgb, var(--on-accent) 45%, transparent); outline-offset: -6px; }
+:root[data-look='denim'] .chip.on:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--on-accent) 40%, transparent); outline-offset: -4px; }
+
+/* Sea Glass: worn smooth by water. Pebble shapes (no two corners alike), big soft corners, and a band of deeper,
+   bluer water with light catching its top corner, so it never reads as Racing Green. */
+:root[data-look='sea-glass'] {
+  --radius: 26px; --row-radius: 22px; --band-radius: 40px; --add-radius: 58% 42% 52% 48% / 44% 56% 44% 56%;
+  --tile-radius: 36% 64% 56% 44% / 46% 38% 62% 54%;
+}
+:root[data-look='sea-glass'] .home-band {
+  background-image: radial-gradient(90% 70% at 88% 0%, rgba(159, 214, 203, 0.24) 0%, rgba(159, 214, 203, 0) 65%),
+    linear-gradient(165deg, #14484b 0%, #0f3a44 55%, #0c2f3d 100%);
+}
+:root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { border-radius: 20px; }
+
+/* Racing Green · Lacquer (owner: "a bit more luxurious without going overboard", picked A of three): polished paint.
+   The band is lighter where the light hits its top and deeper below, with a bright top edge and a soft shadow under
+   it; the + gets the same polish and dark cards a faint sheen. Same colours (the base stays #004225), no new hue.
+   background-image only, so the band's background-color is still the plain green. */
+:root:not([data-look]) .home-band {
+  background-image: linear-gradient(180deg, #0a5732 0%, #004225 48%, #00381f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -14px rgba(0, 0, 0, 0.55);
+}
+:root:not([data-look]):not([data-theme='light']) .card:not(.hero) { box-shadow: inset 0 1px 0 rgba(143, 181, 156, 0.08); }
+:root:not([data-look]) .tab-add { background-image: linear-gradient(180deg, #a3c6af 0%, #8fb59c 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+:root:not([data-look])[data-theme='light'] .tab-add { background-image: linear-gradient(180deg, #0a5732 0%, #004225 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }

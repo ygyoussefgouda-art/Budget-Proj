@@ -96,7 +96,7 @@ export default function Loans() {
         {t('People')}
       </SectionTitle>
       {people.length === 0 && (
-        <Empty text={borrowed ? t('You have not borrowed anything.') : t('You have not lent anything.')} icon={HandCoins} />
+        <Empty text={borrowed ? t('You have not borrowed anything.') : t('You have not lent anything.')} icon={HandCoins} art="wallet" />
       )}
       {people.length > 0 && active.length === 0 && (
         <p className="all-settled">
