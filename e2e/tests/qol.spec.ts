@@ -89,18 +89,29 @@ test.describe('1.2.0 quality of life', () => {
 
   test('pull down at the top of a page reloads the data', async ({ page }) => {
     await tab(page, 'Home').click();
-    const reload = page.waitForRequest((r) => r.url().includes('/api/state'));
+    // A person pulls once the page has opened: Home shown, at the top, its entrance (3.12.0) and any closing sheet done.
+    await expect(page.getByRole('region', { name: 'Your budget left' })).toBeVisible();
+    await page.waitForFunction(() => window.scrollY === 0 && !document.querySelector('[aria-modal="true"], .is-leaving') && document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
+    const reload = page.waitForRequest((r) => r.url().includes('/api/state'), { timeout: 15_000 });
     // A finger pulling down 150 px from the top of the page.
-    await page.evaluate(async () => {
+    const gates = await page.evaluate(async () => {
+      const at = (w: string) => `${w}: ${location.pathname} scrollY=${window.scrollY} modal=${!!document.querySelector('[aria-modal="true"]')} ptr=${!!document.querySelector('.ptr')}`;
+      const log = [at('before')];
       const touch = (y: number) => new Touch({ identifier: 1, target: document.body, clientX: 180, clientY: y });
       const fire = (type: string, y: number) =>
         window.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [touch(y)], changedTouches: [touch(y)], bubbles: true }));
       fire('touchstart', 120);
       for (let y = 140; y <= 270; y += 26) fire('touchmove', y);
       await new Promise((r) => setTimeout(r, 50));
+      log.push(at('pulled'));
       fire('touchend', 270);
+      await new Promise((r) => setTimeout(r, 20));
+      log.push(at('released'));
+      return log.join(' | ');
     });
-    await reload;
+    await reload.catch((e) => {
+      throw new Error(`no reload after the pull (${gates}): ${e}`);
+    });
     await expect(page.locator('.ptr')).toHaveCount(0); // the spinner goes away when done
   });
 
