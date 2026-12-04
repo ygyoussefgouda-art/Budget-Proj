@@ -85,6 +85,8 @@ export interface RecurringRule {
 }
 /** One occurrence of a recurring expense waiting for Add / Skip. */
 export interface DueItem { ruleId: number; date: string; amount: number; categoryId: number; description: string }
+/** 3.11.0: an expense planned for a day (upcoming, or due and waiting for "how did it go?"). */
+export interface PlannedItem { id: number; date: string; amount: number; categoryId: number; description: string }
 
 export interface BudgetRow {
   catId: number | null; // null for the Savings / Loan repayment rows

@@ -12,6 +12,7 @@ import Tutorial from './components/Tutorial';
 import { Moments } from './components/Moments';
 import { AddExpenseProvider, useAddExpense } from './components/AddExpense';
 import { useReminders } from './notify';
+import { usePlannedNotes } from './components/Planned';
 import { useForecast } from './components/Forecast';
 import { useInboxNotices } from './inboxNotify';
 import { FirstRunPermissions } from './pages/Permissions';
@@ -37,6 +38,7 @@ const Groups = lazy(() => import('./pages/Groups'));
 const JoinGroup = lazy(() => import('./pages/Groups').then((m) => ({ default: m.JoinGroup })));
 const GroupDetail = lazy(() => import('./pages/GroupDetail'));
 const Friends = lazy(() => import('./pages/Friends'));
+const Planned = lazy(() => import('./pages/Planned'));
 const Settings = lazy(() => import('./pages/Settings'));
 import { t } from './i18n';
 import { clearKit, isNetworkError, readKit, saveKit } from './offline';
@@ -171,6 +173,8 @@ function Shell() {
   );
   // Android app: the same alerts (and due recurring expenses) as notifications on the phone.
   useReminders(user.id, alerts, data?.recurringDue ?? NO_DUE, month, catName, monthEnd);
+  // 3.11.0: a note on the morning of each planned expense (Android app).
+  usePlannedNotes();
   // 3.1.0: Settings → "Show amounts on widgets" (off = the widgets look as they do with App lock on).
   const widgetAmounts = useWidgetAmounts(user.id);
   const income = summary?.income ?? 0;
@@ -218,6 +222,7 @@ function Shell() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/settings/:section" element={<Settings />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/planned" element={<Planned />} />
           <Route path="/more" element={<More />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

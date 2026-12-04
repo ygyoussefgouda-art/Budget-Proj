@@ -1,9 +1,37 @@
 import { describe, expect, it } from 'vitest';
 import type { BudgetAlert, DueItem } from './domain/calc';
-import { forecastNoteStep, fortnightNote, monthEndNote, remindersToSend, type MonthEndInput, type ReminderPrefs } from './notify';
+import { forecastNoteStep, fortnightNote, monthEndNote, plannedNotes, remindersToSend, type MonthEndInput, type ReminderPrefs } from './notify';
 import { widgetText } from './widget';
 
-const prefs: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true };
+const prefs: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true, planned: true };
+
+describe('planned expense notes (3.11.0)', () => {
+  const o = { fmt: (m: number) => `${m / 100} EGP`, catName: () => 'Health', locked: false };
+  const plans = [
+    { id: 4, date: '2026-12-10', amount: 50000, categoryId: 1, description: 'Dentist' },
+    { id: 5, date: '2026-12-12', amount: 20000, categoryId: 1, description: '' },
+    { id: 6, date: '2026-12-08', amount: 100, categoryId: 1, description: 'Already due' },
+  ];
+  const now = new Date(2026, 11, 9, 12, 0);
+
+  it('one note at 09:00 on each day still ahead, with its own id; none for days already here', () => {
+    const notes = plannedNotes(plans, o, now);
+    expect(notes.map((n) => n.id)).toEqual([2_000_004, 2_000_005]);
+    expect(notes[0].at).toEqual(new Date(2026, 11, 10, 9, 0, 0));
+    expect(notes[0].title).toBe('Today: Dentist');
+    expect(notes[0].body).toContain('500 EGP');
+    expect(notes[1].title).toBe('Today: Health'); // no note: the category names it
+  });
+
+  it('the morning of the day itself, after 09:00, is left to the app (no late note)', () => {
+    expect(plannedNotes(plans, o, new Date(2026, 11, 10, 9, 30)).map((n) => n.id)).toEqual([2_000_005]);
+  });
+
+  it('with App lock on, no amount on the lock screen', () => {
+    const [n] = plannedNotes(plans, { ...o, locked: true }, now);
+    expect(n.body).not.toContain('EGP');
+  });
+});
 const alerts = [
   { catId: 1, name: 'Food', level: 'warn', pct: 85, over: 0 },
   { catId: 2, name: 'Transport', level: 'over', pct: 120, over: 500 },

@@ -9,6 +9,7 @@ export const LIMITS = {
   goal_entries: 50_000,
   loan_entries: 20_000,
   recurring_rules: 100,
+  planned_expenses: 200, // 3.11.0: counts answered plans too, so the history can't grow without bound
   incomes: 20_000,
 } as const;
 

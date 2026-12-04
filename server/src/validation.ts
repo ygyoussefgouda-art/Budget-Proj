@@ -218,6 +218,10 @@ export const schemas = {
     paused: z.boolean().default(false),
   }),
   recurringAction: z.object({ date: isoDate }),
+  /** 3.11.0: an expense planned for a later day. */
+  planned: z.object({ date: isoDate, categoryId: id, amount: positiveMoney, description: text(200).default('') }),
+  /** 3.11.0: answering a plan on its day; what's left out keeps the planned value. */
+  plannedAdd: z.object({ amount: positiveMoney, categoryId: id.optional(), description: text(200).optional() }),
   // 3.0.0 groups
   groupName: z.object({ name: name(60) }),
   groupExpense: z.object({

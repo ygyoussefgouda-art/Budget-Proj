@@ -22,6 +22,7 @@ import { exportBackup, restoreBackup } from './backup.js';
 import { localToday } from './dates.js';
 import { underLimit } from './limits.js';
 import { applyAutoAdd, pendingDue } from './recurring.js';
+import { plannedDue } from './planned.js';
 import { friendName, linkFor, loansFor } from './friends.js';
 import { carryover } from './rollover.js';
 import { moveToTrash, purgeTrash, trashGoal, trashLoanPerson } from './undo.js';
@@ -107,7 +108,7 @@ export function apiRoutes(db: Db): Router {
       const today = localToday(req);
       await db.tx((q) => ensureMonth(q, u, month));
       await applyAutoAdd(db, u, today); // recurring expenses set to "add automatically"
-      const [budget, cats, expenses, goals, entries, loans, recent, earlier, due, thisHasData, source, incomes] = await Promise.all([
+      const [budget, cats, expenses, goals, entries, loans, recent, earlier, due, thisHasData, source, incomes, planned] = await Promise.all([
         loadBudget(db, u, month),
         db.query('SELECT * FROM categories WHERE user_id = $1 ORDER BY sort, id', [u]),
         db.query(
@@ -127,6 +128,7 @@ export function apiRoutes(db: Db): Router {
           month,
           req.user!.monthStartDay,
         ]),
+        plannedDue(db, u, today),
       ]);
       // Rollover on: unspent budget per category carried in from earlier months.
       const carry = req.user!.rollover ? await carryover(db, u, month, req.user!.monthStartDay) : {};
@@ -146,6 +148,8 @@ export function apiRoutes(db: Db): Router {
         canCopyPrevious: thisHasData.rows.length === 0 && source !== null,
         copyFrom: source?.month ?? null,
         recurringDue: due,
+        /** 3.11.0: planned expenses whose day has come, waiting for "how did it go?". */
+        plannedDue: planned,
         carry,
       });
     }),
@@ -286,6 +290,10 @@ export function apiRoutes(db: Db): Router {
         if (n > 0) throw new HttpError(400, `This category has ${n} expense(s). Move or delete them first.`);
         const rules = (await q.query('SELECT COUNT(*)::int AS n FROM recurring_rules WHERE category_id = $1', [id])).rows[0].n;
         if (rules > 0) throw new HttpError(400, `This category is used by ${rules} recurring expense(s). Change or delete them first.`);
+        const plans = (
+          await q.query(`SELECT COUNT(*)::int AS n FROM planned_expenses WHERE category_id = $1 AND status = 'planned'`, [id])
+        ).rows[0].n;
+        if (plans > 0) throw new HttpError(400, `This category is used by ${plans} planned expense(s). Change or delete them first.`);
         await q.query('DELETE FROM categories WHERE id = $1', [id]);
       });
       res.status(204).end();
@@ -964,7 +972,7 @@ export function apiRoutes(db: Db): Router {
       // Erases everything: confirm with the password (like deleting the account).
       await checkPassword(db, u, schemas.withPassword.parse(req.body).password);
       await db.tx(async (q) => {
-        for (const t of ['trash', 'recurring_rules', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
+        for (const t of ['trash', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
           await q.query(`DELETE FROM ${t} WHERE user_id = $1`, [u]);
         }
         // Start completely blank: no template categories, the user builds their own.

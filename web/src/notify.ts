@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { BudgetAlert, DueItem } from './domain/calc';
+import type { BudgetAlert, DueItem, PlannedItem } from './domain/calc';
 import { locale, t } from './i18n';
 import { isNative, LocalNotifications, type LocalNotification } from './native';
 
@@ -15,8 +15,9 @@ export interface ReminderPrefs {
   monthEnd: boolean; // a summary on the last evening of the budget month
   fortnight: boolean; // every 2 weeks: how much money is left
   forecast: boolean; // 3.0.0: at most once a week, when the forecast turns short
+  planned: boolean; // 3.11.0: on a planned expense's day, ask how it went
 }
-const DEFAULTS: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true };
+const DEFAULTS: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true, planned: true };
 const prefsKey = (uid: number) => `bm-reminders:${uid}`;
 const sentKey = (uid: number) => `bm-notified:${uid}`;
 const forecastKey = (uid: number) => `bm-forecast-note:${uid}`;
@@ -115,6 +116,54 @@ export function forecastNoteStep(prev: ForecastNoteState, x: MonthEndInput, now 
         })
       : t('At this pace you will be about {amount} short at the end of the month.', { amount: x.fmt(-o.projectedLeft) });
   return { state: { short: true, lastAt: at.getTime() }, note: { at, title, body } };
+}
+
+/** 3.11.0: notification ids for planned expenses: their own range, one per plan. */
+const PLANNED_ID_BASE = 2_000_000;
+const PLANNED_HOUR = 9;
+const plannedNotesKey = (uid: number) => `bm-planned-notes:${uid}`;
+
+/**
+ * 3.11.0 (pure, unit-tested): one note per planned expense, at 09:00 on its day, asking how it went. Only days
+ * still ahead (a plan already due is asked about in the app). With App lock on, no amount on the lock screen.
+ */
+export function plannedNotes(
+  plans: PlannedItem[],
+  o: { fmt: (minor: number) => string; catName: (id: number) => string; locked: boolean },
+  now = new Date(),
+): (Note & { id: number })[] {
+  const out: (Note & { id: number })[] = [];
+  for (const p of plans) {
+    const at = atTime(p.date, PLANNED_HOUR);
+    if (at.getTime() <= now.getTime()) continue;
+    const name = p.description || o.catName(p.categoryId);
+    out.push({
+      id: PLANNED_ID_BASE + (p.id % 1_000_000),
+      at,
+      title: t('Today: {name}', { name }),
+      body: o.locked
+        ? t('You planned this for today. Open Masrofy to say how it went.')
+        : t('You planned {amount}. How much did you spend?', { amount: o.fmt(p.amount) }),
+    });
+  }
+  return out;
+}
+
+/** Schedules the planned-expense notes and cancels the ones that no longer apply (cancelled, answered, moved). */
+export async function syncPlannedNotes(uid: number, plans: PlannedItem[], o: Parameters<typeof plannedNotes>[1]) {
+  if (!isNative()) return;
+  const prev = read<{ ids: number[] }>(plannedNotesKey(uid), { ids: [] }).ids;
+  const notes = readReminderPrefs(uid).planned ? plannedNotes(plans, o) : [];
+  if (prev.length) await LocalNotifications.cancel({ notifications: prev.map((id) => ({ id })) }).catch(() => undefined);
+  if (notes.length) {
+    const perm = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' as const }));
+    if (perm.display === 'granted') {
+      await LocalNotifications.schedule({
+        notifications: notes.map((n) => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true } })),
+      }).catch(() => undefined);
+    }
+  }
+  write(plannedNotesKey(uid), { ids: notes.map((n) => n.id) });
 }
 
 /** Keeps exactly one of `id` scheduled with today's numbers, or none. */
@@ -257,7 +306,7 @@ export function useReminderPrefs(uid: number) {
     const next = { ...prefs, ...p };
     setPrefs(next);
     write(prefsKey(uid), next);
-    if (next.budget || next.recurring || next.daily || next.monthEnd || next.fortnight || next.forecast) {
+    if (next.budget || next.recurring || next.daily || next.monthEnd || next.fortnight || next.forecast || next.planned) {
       const perm = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' as const }));
       if (perm.display !== 'granted') await LocalNotifications.requestPermissions().catch(() => undefined);
     }
@@ -266,6 +315,7 @@ export function useReminderPrefs(uid: number) {
     if (isNative() && !next.monthEnd) await keepOne(MONTH_END_ID, null);
     if (isNative() && !next.fortnight) await keepOne(FORTNIGHT_ID, null);
     if (isNative() && !next.forecast) await keepOne(FORECAST_ID, null);
+    if (isNative() && !next.planned) await syncPlannedNotes(uid, [], { fmt: String, catName: String, locked: true });
   };
   return [prefs, update] as const;
 }

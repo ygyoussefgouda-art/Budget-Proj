@@ -24,6 +24,7 @@ import Brand, { BrandMark } from '../components/Brand';
 import { Sheet } from '../components/Overlays';
 import { QueuedList } from '../components/OfflineQueue';
 import { DueList } from '../components/Recurring';
+import { PlannedDue } from '../components/Planned';
 import { dailyAllowance, goalProgress, type Expense, type RecurringRule } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
@@ -152,6 +153,7 @@ export default function Dashboard() {
       {!fresh && month === thisMonth(startDay) && <WeekChart expenses={data.expenses} />}
       <BudgetAlerts rows={s.rows} />
       <DueList />
+      <PlannedDue />
       <QueuedList categories={data.categories} currency={user.currency} />
 
       {/* 2.1.0: Home is a glance. The four number tiles (they repeated the band above), the big ring and

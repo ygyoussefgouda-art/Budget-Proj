@@ -27,6 +27,7 @@ import { appReleaseRoutes, readAndroidManifest } from './appRelease.js';
 import { receiptRoutes } from './receipts.js';
 import { avatarRoutes } from './avatars.js';
 import { recurringRoutes } from './recurring.js';
+import { plannedRoutes } from './planned.js';
 import { forecastRoutes } from './forecast.js';
 import { groupRoutes } from './groups.js';
 import { groupBillRoutes } from './groupBills.js';
@@ -328,6 +329,7 @@ export function createApp(db: Db, opts: AppOptions = {}) {
   api.use(avatarRoutes(db));
   api.use(apiRoutes(db));
   api.use(recurringRoutes(db));
+  api.use(plannedRoutes(db)); // 3.11.0 planned expenses
   api.use(forecastRoutes(db));
   // 3.0.0 groups: looking up invite codes and inviting by username are limited per account (codes can't be
   // guessed: 10 random characters, stored hashed; usernames can't be listed).

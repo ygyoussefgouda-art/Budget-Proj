@@ -38,7 +38,8 @@ import java.util.concurrent.Executors;
  *  - fingerprint / face unlock for the app lock (the PIN stays as the fallback);
  *  - open this app's system settings (permissions that were permanently denied);
  *  - the home-screen widget's text (BudgetWidget);
- *  - 3.0.0: receiving one shared picture (a transfer screenshot) for a loan request.
+ *  - 3.0.0: receiving one shared picture (a transfer screenshot) for a loan request;
+ *  - 3.11.0: handing a planned expense to the phone's calendar app (no calendar permission).
  */
 @CapacitorPlugin(name = "BudgetNative")
 public class BudgetNativePlugin extends Plugin {
@@ -96,6 +97,45 @@ public class BudgetNativePlugin extends Plugin {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         getContext().startActivity(i);
         call.resolve();
+    }
+
+    // ---------- 3.11.0: phone calendar ----------
+
+    /**
+     * Opens the phone's own calendar app on a new all-day event, filled in (title, day, notes). The user saves it
+     * there. No calendar permission: Masrofy never reads or writes the calendar itself. Resolves { opened: false }
+     * when no calendar app can take it.
+     */
+    @PluginMethod
+    public void addCalendarEvent(PluginCall call) {
+        String title = call.getString("title", "");
+        String date = call.getString("date", "");
+        String notes = call.getString("notes", "");
+        if (!date.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            call.reject("The date is not valid.", "date");
+            return;
+        }
+        // All-day events are stored at UTC midnight.
+        java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+        c.clear();
+        c.set(Integer.parseInt(date.substring(0, 4)), Integer.parseInt(date.substring(5, 7)) - 1, Integer.parseInt(date.substring(8, 10)));
+        long start = c.getTimeInMillis();
+        Intent i = new Intent(Intent.ACTION_INSERT)
+            .setData(android.provider.CalendarContract.Events.CONTENT_URI)
+            .putExtra(android.provider.CalendarContract.Events.TITLE, title)
+            .putExtra(android.provider.CalendarContract.Events.DESCRIPTION, notes)
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+            .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, start + 24L * 60 * 60 * 1000);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        JSObject r = new JSObject();
+        try {
+            getContext().startActivity(i);
+            r.put("opened", true);
+        } catch (android.content.ActivityNotFoundException e) {
+            r.put("opened", false);
+        }
+        call.resolve(r);
     }
 
     // ---------- home-screen widget ----------

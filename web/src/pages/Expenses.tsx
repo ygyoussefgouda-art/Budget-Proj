@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, Camera, ChevronDown, CopyPlus, Download, FileText, Image as ImageIcon, Paperclip, Repeat, Search, X } from 'lucide-react';
+import { CalendarClock, CalendarDays, Camera, ChevronDown, CopyPlus, Download, FileText, Image as ImageIcon, Paperclip, Repeat, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, receiptUrl, saveWithConfirm, uploadReceipt } from '../api';
@@ -8,6 +8,7 @@ import { SwipeRow } from '../components/SwipeRow';
 import { ExportLinks } from '../components/ExportLinks';
 import { QueuedList, useOffline } from '../components/OfflineQueue';
 import { DueList, RecurringManager } from '../components/Recurring';
+import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/Planned';
 import { useUndoDelete } from '../components/useUndoDelete';
 import { MonthBar } from '../components/rows';
 import {
@@ -25,8 +26,8 @@ import {
   SectionTitle,
   Segmented,
 } from '../components/ui';
-import { convert, inMonth, mostUsedCategory, parseTags, periodRange, splitShares, type Expense } from '../domain/calc';
-import { haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
+import { convert, inMonth, mostUsedCategory, parseTags, periodRange, splitShares, type Expense, type PlannedItem } from '../domain/calc';
+import { canAddToCalendar, haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
 import { t } from '../i18n';
@@ -273,6 +274,7 @@ export default function Expenses() {
       </Card>
 
       <DueList />
+      <PlannedDue />
       <QueuedList categories={data?.categories ?? []} currency={user.currency} />
 
       <SectionTitle trailing={<AddButton label={t('Add')} onClick={() => setForm({})} title={t('Add an expense')} />}>
@@ -588,6 +590,22 @@ export function ExpenseForm({
   const chips = (suggestions.data ?? []).filter((s) => s.description.toLowerCase() !== desc.trim().toLowerCase()).slice(0, 6);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // 3.11.0 (owner: "Use a Plan tab"): Spent / Plan at the top of a new expense. A plan is for a day still to come,
+  // asked about on that day, optionally in the phone calendar. Picking a later day under Spent moves to Plan.
+  const [mode, setMode] = useState<'spent' | 'plan'>('spent');
+  const [planDate, setPlanDate] = useState(() => dayAfter(todayIso()));
+  const planning = !edit && mode === 'plan';
+  const pickDate = (v: string) => {
+    if (!edit && v > todayIso()) {
+      setPlanDate(v);
+      setMode('plan');
+    } else setDate(v);
+  };
+  const [toCalendar, setToCalendar] = useState(true);
+  const [calendarOk, setCalendarOk] = useState(false);
+  useEffect(() => {
+    void canAddToCalendar().then(setCalendarOk);
+  }, []);
 
   // Receipt: keep the existing one, replace it with a new file, or remove it.
   const [file, setFile] = useState<File | null>(null);
@@ -628,6 +646,25 @@ export function ExpenseForm({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
+    if (planning) {
+      const planned = parseMoney(amount);
+      if (!planned || planned <= 0) return setErr(t('Enter an amount greater than 0.'));
+      if (!planDate || planDate <= todayIso()) return setErr(t('Pick a day after today to plan an expense.'));
+      setBusy(true);
+      try {
+        const p = await api<PlannedItem>('/planned', 'POST', { date: planDate, categoryId: catId, amount: planned, description: desc.trim() });
+        rememberCategory(user, catId);
+        haptic();
+        await qc.invalidateQueries({ queryKey: plannedKey });
+        toast(t('Planned for {date}. Masrofy will ask you how it went that day.', { date: shortDate(planDate) }));
+        onDone();
+        if (calendarOk && toCalendar) void planToCalendar(p, p.description || cats.find((c) => c.id === catId)?.name || '', user.currency);
+      } catch (x) {
+        setErr((x as Error).message);
+        setBusy(false);
+      }
+      return;
+    }
     if (fxOn && (!fxMinor || !(rate > 0))) return setErr(t('Enter the amount in {currency} and the rate.', { currency: fxCurrency }));
     if (total === null || total <= 0) return setErr(t('Enter an amount greater than 0.'));
     if (!date) return setErr(t('Pick a date.'));
@@ -719,7 +756,17 @@ export function ExpenseForm({
 
   return (
     <form onSubmit={submit} className="form">
-      {fxOn ? (
+      {!edit && (
+        <Segmented
+          value={mode}
+          onChange={(m) => (setMode(m), setErr(null))}
+          options={[
+            { value: 'spent', label: t('Spent') },
+            { value: 'plan', label: t('Plan') },
+          ]}
+        />
+      )}
+      {fxOn && !planning ? (
         <div className="fx-box">
           <div className="grid2">
             <Field label={t('Amount in {currency}', { currency: fxCurrency })}>
@@ -741,7 +788,7 @@ export function ExpenseForm({
           </p>
         </div>
       ) : (
-        <Field label={splitOn ? t('Total paid') : t('Amount')}>
+        <Field label={splitOn && !planning ? t('Total paid') : t('Amount')}>
           <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit && !copy} calc />
         </Field>
       )}
@@ -754,7 +801,7 @@ export function ExpenseForm({
           ))}
         </select>
       </Field>
-      <ImpactLine catId={catId} amount={shares ? shares.mine : total} date={date} edit={edit} />
+      {!planning && <ImpactLine catId={catId} amount={shares ? shares.mine : total} date={date} edit={edit} />}
       <NewCategory month={month} onCreated={setCatId} />
       <Field label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
@@ -776,13 +823,35 @@ export function ExpenseForm({
           ))}
         </div>
       )}
-      <DateChips value={date} onChange={setDate} />
-      <Field label={t('Time')} hint={edit && !edit.time ? t('Older expenses have no time. Add one if you like.') : undefined}>
-        <input type="time" className="input time-input" dir="ltr" value={time} onChange={(e) => setTime(e.target.value)} />
-      </Field>
+      {planning ? (
+        <>
+          <Field label={t('Day')}>
+            <input type="date" className="input" min={dayAfter(todayIso())} value={planDate} onChange={(e) => setPlanDate(e.target.value)} required />
+          </Field>
+          <p className="plan-note small" aria-live="polite">
+            <CalendarClock size={18} aria-hidden="true" />
+            <span>{t('On {date}, Masrofy asks you how much you really spent.', { date: shortDate(planDate) })}</span>
+          </p>
+          {calendarOk && (
+            <div className="toggle-row">
+              <label className="grow small" htmlFor="plan-calendar">
+                {t('Add to phone calendar')}
+              </label>
+              <input id="plan-calendar" type="checkbox" className="switch" checked={toCalendar} onChange={(e) => setToCalendar(e.target.checked)} />
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <DateChips value={date} onChange={pickDate} />
+          <Field label={t('Time')} hint={edit && !edit.time ? t('Older expenses have no time. Add one if you like.') : undefined}>
+            <input type="time" className="input time-input" dir="ltr" value={time} onChange={(e) => setTime(e.target.value)} />
+          </Field>
+        </>
+      )}
 
       {/* 2.4.0 (critique: two different add sheets): one form everywhere; the rarer parts fold away here */}
-      {!more ? (
+      {planning ? null : !more ? (
         <button type="button" className="more-details" aria-expanded={false} onClick={() => setMore(true)}>
           <ChevronDown size={18} aria-hidden="true" />
           <span className="grow">
@@ -797,7 +866,7 @@ export function ExpenseForm({
         </label>
       )}
 
-      {more && (
+      {more && !planning && (
         <>
           <Field label={t('Tags (optional)')} hint={t('Up to 5, like #trip #friends. Tap one below to add it.')}>
             <input className="input" dir="auto" value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder={t('#trip #friends')} autoCapitalize="none" />
@@ -873,7 +942,7 @@ export function ExpenseForm({
         </>
       )}
 
-      {more && (
+      {more && !planning && (
       <div className="field">
         <span className="field-label">{t('Receipt (optional)')}</span>
         <input
@@ -931,7 +1000,7 @@ export function ExpenseForm({
       )}
 
       <FormError text={err} />
-      <SaveButton label={edit ? t('Save changes') : t('Add expense')} busy={busy} />
+      <SaveButton label={edit ? t('Save changes') : planning ? t('Plan for {date}', { date: shortDate(planDate) }) : t('Add expense')} busy={busy} />
       {edit && onLogAgain && (
         <button type="button" className="btn ghost block log-again" onClick={() => onLogAgain(edit)}>
           <CopyPlus size={17} /> {t('Log again today')}

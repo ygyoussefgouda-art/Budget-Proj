@@ -30,8 +30,31 @@ interface BudgetNativePlugin {
   takeSharedImage(): Promise<{ data?: string; mime?: string }>;
   /** 3.5.0: the launcher icon follows the theme (switched when the app goes to the background). Older APKs lack it. */
   setAppIcon(o: { theme: string }): Promise<void>;
+  /** 3.11.0 (versionCode 20): open the phone's calendar app on a filled-in all-day event. Older APKs lack it. */
+  addCalendarEvent(o: { title: string; date: string; notes: string }): Promise<{ opened: boolean }>;
 }
 export const BudgetNative = registerPlugin<BudgetNativePlugin>('BudgetNative');
+
+/** First APK with addCalendarEvent. */
+const CALENDAR_VERSION_CODE = 20;
+let calendarCheck: Promise<boolean> | null = null;
+/** 3.11.0: can this app hand a plan to the phone's calendar? False in a browser and in older APKs. */
+export function canAddToCalendar(): Promise<boolean> {
+  if (!isAndroid() || !isNative()) return Promise.resolve(false);
+  calendarCheck ??= BudgetNative.getInstalledVersion()
+    .then((v) => v.versionCode >= CALENDAR_VERSION_CODE)
+    .catch(() => false);
+  return calendarCheck;
+}
+/** 3.11.0: open the phone's calendar on a new all-day event. Resolves false when nothing could take it. */
+export async function addToCalendar(o: { title: string; date: string; notes: string }): Promise<boolean> {
+  if (!(await canAddToCalendar())) return false;
+  try {
+    return (await BudgetNative.addCalendarEvent(o)).opened;
+  } catch {
+    return false;
+  }
+}
 
 /** 3.5.0: ask the Android app to use this theme's launcher icon; a no-op in a browser or an older APK. */
 export function setAppIcon(theme: string) {

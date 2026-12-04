@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.11.0',
+    date: '2026-12-04',
+    items: [
+      'Plan an expense for a later day: tap + and choose Plan. On that day Masrofy asks how much you really spent.',
+      'See and change what you planned in More → Planned.',
+      'In the Android app it can go in your phone calendar too, and you get a note that morning.',
+    ],
+  },
+  {
     version: '3.10.5',
     date: '2026-12-03',
     items: [

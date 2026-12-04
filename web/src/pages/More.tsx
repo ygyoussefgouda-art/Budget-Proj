@@ -1,10 +1,11 @@
-import { ChevronRight, HandCoins, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, HandCoins, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
 import { useInbox } from '../social';
 import { APP_VERSION } from '../version';
 import { PageHeader } from '../components/ui';
+import { usePlanned } from '../components/Planned';
 
 /** 2.0.0: the "More" tab: the screens that left the bottom bar to make room for the centre +. */
 export default function More() {
@@ -14,6 +15,8 @@ export default function More() {
   const groupKinds = ['group_invite', 'payment_sent', 'bill_due'];
   const waitingFriends = inbox.filter((i) => i.action && !groupKinds.includes(i.kind)).length;
   const waitingGroups = inbox.filter((i) => groupKinds.includes(i.kind)).length;
+  // 3.11.0: plans not answered yet (upcoming and due)
+  const plannedCount = usePlanned().data?.planned.length ?? 0;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
   const items: { to: string; icon: LucideIcon; label: string; sub: string; tone: string }[] = [
     { to: '/savings', icon: PiggyBank, label: t('Savings'), sub: t('{amount} saved in your goals', { amount: fmt(totals.totalSavings) }), tone: 'sky' },
@@ -28,6 +31,13 @@ export default function More() {
     },
     { to: '/friends', icon: UserPlus, label: t('Friends'), sub: waitingFriends ? waitingText(waitingFriends) : t('Share loans, ask for one'), tone: 'coral' },
     { to: '/groups', icon: Users, label: t('Groups'), sub: waitingGroups ? waitingText(waitingGroups) : t('Share costs with friends'), tone: 'pink' },
+    {
+      to: '/planned',
+      icon: CalendarClock,
+      label: t('Planned'),
+      sub: plannedCount === 1 ? t('1 expense planned') : plannedCount > 1 ? t('{n} expenses planned', { n: plannedCount }) : t('Expenses for a later day'),
+      tone: 'sky',
+    },
     { to: '/reports', icon: LineChart, label: t('Reports'), sub: t('Compare with last month, see your year'), tone: 'mint' },
     { to: '/settings', icon: Settings, label: t('Settings'), sub: t('Account, language, theme, backups'), tone: 'sand' },
     { to: '/whats-new', icon: Sparkles, label: t("What's new"), sub: t('Version {v}', { v: APP_VERSION }), tone: 'mint' },

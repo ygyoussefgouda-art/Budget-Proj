@@ -45,6 +45,10 @@ export async function exportBackup(db: Db, userId: number) {
       ),
       // Which occurrences were already added or skipped, so a restore doesn't make them due again.
       recurring_done: await q('SELECT rule_id, due_date, status FROM recurring_occurrences WHERE user_id = $1 ORDER BY rule_id, due_date'),
+      // 3.11.0: plans not answered yet (answered ones already live on as expenses).
+      planned_expenses: await q(
+        `SELECT category_id, due_date, amount, description FROM planned_expenses WHERE user_id = $1 AND status = 'planned' ORDER BY due_date, id`,
+      ),
     },
     // 3.0.0: a read-only copy of the groups you're in (restoring a backup never changes a group).
     shared: {
@@ -168,6 +172,11 @@ const backupSchema = z.object({
       .array(z.object({ rule_id: int, due_date: isoDate, status: z.enum(['added', 'skipped']) }))
       .max(50_000)
       .default([]),
+    // Added in 3.11.0; older backups don't have them.
+    planned_expenses: z
+      .array(z.object({ category_id: int, due_date: isoDate, amount: amount.refine((v) => v > 0), description: str(200) }))
+      .max(200)
+      .default([]),
   }),
 });
 
@@ -193,7 +202,7 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     // 3.3.0+: theme; older backups have none (the current one stays). 3.4.0: an old backup's accent becomes its theme.
     const theme = settings?.theme ?? (settings?.accent ? ACCENT_THEME[settings.accent] : undefined);
     if (theme) await q.query('UPDATE users SET theme = $1 WHERE id = $2', [theme, userId]);
-    for (const table of ['trash', 'recurring_rules', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
+    for (const table of ['trash', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
       await q.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
     }
     const catMap = new Map<number, number>();
@@ -290,6 +299,15 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
         `INSERT INTO recurring_occurrences(rule_id, due_date, user_id, status) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
         [rid, o.due_date, userId, o.status],
       );
+    }
+    for (const p of t.planned_expenses) {
+      await q.query('INSERT INTO planned_expenses(user_id, category_id, due_date, amount, description) VALUES ($1, $2, $3, $4, $5)', [
+        userId,
+        cat(p.category_id),
+        p.due_date,
+        p.amount,
+        p.description,
+      ]);
     }
   });
 }

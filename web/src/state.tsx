@@ -16,6 +16,7 @@ import {
   type LoanEntry,
   type MonthBudget,
   type MonthSummary,
+  type PlannedItem,
   type Txn,
 } from './domain/calc';
 import { fmtMoney } from './domain/money';
@@ -59,6 +60,8 @@ export interface ServerState {
   copyFrom: string | null;
   /** Recurring expenses waiting for Add / Skip. */
   recurringDue: DueItem[];
+  /** 3.11.0: planned expenses whose day has come (missing from an older server). */
+  plannedDue?: PlannedItem[];
   /** Budget rollover on: unspent budget per category carried in from earlier months. */
   carry?: Record<string, number>;
 }

@@ -295,6 +295,12 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .due-row + .due-row { border-top: 1px solid var(--divider); }
 .due-text { min-width: 0; }
 .due-actions { grid-column: 2 / 4; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+/* 3.11.0 planned expenses: the same rows; Add opens the real amount right under the row */
+.planned-row + .planned-row { border-top: 1px solid var(--divider); }
+.planned-answer { display: grid; gap: 8px; padding: 0 0 12px; }
+.planned-answer-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.plan-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--row-radius, 14px); background: var(--card2, var(--card)); }
+.plan-note svg { flex: none; margin-top: 2px; color: var(--accent); }
 .list-item.is-paused .txn-title, .list-item.is-paused .txn-amount { opacity: .55; }
 .back-link { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding-inline: 0; }
 .list-item { display: flex; align-items: center; padding-inline-end: 2px; }
