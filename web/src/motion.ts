@@ -30,6 +30,8 @@ export function leaveLayer(backdrop: HTMLElement) {
     backdrop.setAttribute('inert', '');
     backdrop.setAttribute('aria-hidden', 'true');
     backdrop.style.pointerEvents = 'none'; // a tap right after closing reaches the page underneath
+    // No longer "a sheet is open": pull-to-refresh and Android's back button check for [aria-modal="true"].
+    for (const el of [backdrop, ...backdrop.querySelectorAll('[aria-modal]')]) el.removeAttribute('aria-modal');
     document.body.appendChild(backdrop);
     const opts: KeyframeAnimationOptions = { duration: reduced ? 120 : 180, easing: EASE_IN, fill: 'forwards' };
     const panel = backdrop.firstElementChild;
