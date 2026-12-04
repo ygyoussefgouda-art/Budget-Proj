@@ -19,7 +19,20 @@ const buzz = (ms: number) => {
  * A list row you can swipe: one way to delete, the other way to edit. Only touch/mouse drags:
  * the row's own buttons stay for keyboard and screen-reader users. Vertical scrolling is untouched.
  */
-export function SwipeRow({ children, onDelete, onEdit, className = '' }: { children: ReactNode; onDelete: () => void; onEdit: () => void; className?: string }) {
+export function SwipeRow({
+  children,
+  onDelete,
+  onEdit,
+  className = '',
+  motionKey,
+}: {
+  children: ReactNode;
+  onDelete: () => void;
+  onEdit: () => void;
+  className?: string;
+  /** 3.12.0: lets `useListMotion` slide this row in and fold it away. */
+  motionKey?: string;
+}) {
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const start = useRef<{ x: number; y: number; lock: 'h' | 'v' | null } | null>(null);
@@ -73,7 +86,7 @@ export function SwipeRow({ children, onDelete, onEdit, className = '' }: { child
 
   const dir = dx === 0 ? '' : swipeAction(dx < 0 ? -MAX : MAX, rtl());
   return (
-    <div className={`swipe ${dir ? `is-${dir}` : ''}`}>
+    <div className={`swipe ${dir ? `is-${dir}` : ''}`} data-motion-key={motionKey}>
       <div className="swipe-under" aria-hidden="true">
         <span className="swipe-edit">
           <Pencil size={18} /> {t('Edit')}

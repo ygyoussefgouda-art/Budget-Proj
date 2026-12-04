@@ -1781,6 +1781,11 @@ export const AR: Record<string, string> = {
     'كل ثيم بقى له أشكاله وستايله، و Racing Green بقى له لمعة جديدة أنيقة.',
   'Small fixes: lists you pick from show their arrow again, and the + − × ÷ keys are easier to tell apart.':
     'تصليحات صغيرة: القوايم اللي بتختار منها رجع فيها السهم، وزراير + − × ÷ بقت أسهل تفرق بينها.',
+  // 3.12.0 What's new
+  'Smoother everywhere: pages glide in, charts draw themselves, and sheets slide away when you close them.':
+    'كل حاجة بقت أنعم: الصفحات بتدخل بهدوء، الرسوم بترسم نفسها، والشاشات اللي بتطلع من تحت بتنزل لما تقفلها.',
+  'A new expense slides into the list with a soft glow; a deleted one folds away.':
+    'المصروف الجديد بيدخل القايمة بلمعة خفيفة، واللي بتمسحه بيختفي بهدوء.',
   // 3.11.1 What's new
   'The bottom bar is smoother: the highlight now glides to the tab you tap.':
     'الشريط اللي تحت بقى أنعم: العلامة بتتزحلق للتاب اللي بتدوس عليه.',

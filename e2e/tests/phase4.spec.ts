@@ -56,7 +56,10 @@ test.describe('phase 4: offline, shortcut, swipe, app lock', () => {
     await expect(tab(page, 'Home')).toBeVisible();
 
     // No saved copy of the data (e.g. it expired): the small offline entry screen still lets you log expenses.
-    await page.evaluate(() => new Promise((r) => { const d = indexedDB.deleteDatabase('budget-me-cache'); d.onsuccess = d.onerror = d.onblocked = () => r(null); }));
+    // Deleted at the start of the offline load, before the app runs: deleting it from the open page raced the
+    // app's own throttled save, which could write the copy back just before the reload. (Only while offline, so
+    // the real app that comes back online keeps its copy. The queued expenses live in another database.)
+    await page.addInitScript(() => { if (!navigator.onLine) indexedDB.deleteDatabase('budget-me-cache'); });
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText("You're offline. You can still log expenses; they are sent as soon as you're back online.")).toBeVisible();

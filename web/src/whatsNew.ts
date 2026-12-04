@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '3.12.0',
+    date: '2026-12-04',
+    items: [
+      'Smoother everywhere: pages glide in, charts draw themselves, and sheets slide away when you close them.',
+      'A new expense slides into the list with a soft glow; a deleted one folds away.',
+    ],
+  },
+  {
     version: '3.11.1',
     date: '2026-12-04',
     items: ['The bottom bar is smoother: the highlight now glides to the tab you tap.'],

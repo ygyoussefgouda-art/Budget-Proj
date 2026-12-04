@@ -1888,3 +1888,27 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root:not([data-look]):not([data-theme='light']) .card:not(.hero) { box-shadow: inset 0 1px 0 rgba(143, 181, 156, 0.08); }
 :root:not([data-look]) .tab-add { background-image: linear-gradient(180deg, #a3c6af 0%, #8fb59c 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 :root:not([data-look])[data-theme='light'] .tab-add { background-image: linear-gradient(180deg, #0a5732 0%, #004225 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+
+/* ---------- 3.12.0 motion (owner: "animate some stuff to make the app look pro"; picked page switches, charts
+   drawing in, sheets closing smoothly and list rows arriving/leaving, "quiet and quick"). The scripted parts live in
+   motion.ts; the global reduced-motion rule above turns all of these keyframes off (the finished state shows). */
+/* Charts draw in once, when they appear: the donut sweeps round from the top, bars grow from their base, the
+   savings line draws itself. No fill-mode, so nothing stays clipped or offset after the 0.6 s. */
+.donut-sweep { stroke-dasharray: 1 1; animation: donut-sweep .45s cubic-bezier(.16, 1, .3, 1); }
+@keyframes donut-sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.chart-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-rise .6s cubic-bezier(.16, 1, .3, 1); }
+.week-bar { transform-origin: 50% 100%; animation: bar-rise .6s cubic-bezier(.16, 1, .3, 1); }
+@keyframes bar-rise { from { transform: scaleY(0); } to { transform: none; } }
+.bar-fill, .bar > span { animation: bar-grow .6s cubic-bezier(.16, 1, .3, 1); }
+@keyframes bar-grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+[dir='rtl'] .bar-fill, [dir='rtl'] .bar > span { animation-name: bar-grow-rtl; }
+@keyframes bar-grow-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+.chart-line { stroke-dasharray: 1 1; animation: donut-sweep .7s cubic-bezier(.16, 1, .3, 1); }
+.chart-area, .chart-dot { animation: fade .35s ease-out .3s backwards; }
+/* A sheet or dialog on its way out (motion.ts leaveLayer) must not replay its entrance. */
+.is-leaving, .is-leaving * { animation: none !important; }
+/* Expense rows: the list is the positioning box for a row folding away; a new row glows softly as it lands. */
+.list-motion { position: relative; }
+.list-motion > .swipe.is-leaving { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.row-arrived > .swipe-front { animation: row-glow 1.2s ease-out var(--arrive-delay, 0ms) backwards; }
+@keyframes row-glow { 0%, 15% { background-color: color-mix(in srgb, var(--accent-text) 24%, var(--card)); } }

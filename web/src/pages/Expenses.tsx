@@ -10,6 +10,7 @@ import { QueuedList, useOffline } from '../components/OfflineQueue';
 import { DueList, RecurringManager } from '../components/Recurring';
 import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/Planned';
 import { useUndoDelete } from '../components/useUndoDelete';
+import { useListMotion } from '../motion';
 import { MonthBar } from '../components/rows';
 import {
   AddButton,
@@ -186,6 +187,10 @@ export default function Expenses() {
 
   const items = list.data?.items ?? [];
   const count = list.data?.count ?? 0;
+  // 3.12.0: a new expense slides in, a deleted one folds away. A new filter (or the old list still shown
+  // while the new one loads) is a different list, so it just appears.
+  const listRef = useRef<HTMLDivElement>(null);
+  useListMotion(listRef, `${params}${list.isPlaceholderData ? '~' : ''}`);
 
   return (
     <div className="page">
@@ -290,15 +295,16 @@ export default function Expenses() {
         <p className="tiny mute">{t('Tip: swipe a row left to delete it or right to edit it. Open one to log it again today.')}</p>
       )}
       {/* Grouped by day (newest first): the date is said once in the heading instead of on every row */}
+      <div ref={listRef} className="list-motion">
       {groupByDay(items).map(([day, rows]) => (
       <section key={day} className="day-group" aria-label={dayLabel(day)}>
-      <h3 className="day-head">
+      <h3 className="day-head" data-motion-key={`d${day}`}>
         <span>{dayLabel(day)}</span>
         <span>{fmt(rows.reduce((s, e) => s + e.amount, 0))}</span>
       </h3>
       <div className="list">
         {rows.map((e) => (
-          <SwipeRow key={e.id} className="list-item" onDelete={() => del(e)} onEdit={() => setForm({ edit: e })}>
+          <SwipeRow key={e.id} motionKey={`e${e.id}`} className="list-item" onDelete={() => del(e)} onEdit={() => setForm({ edit: e })}>
             <button className="list-main" onClick={() => setForm({ edit: e })}>
               <CategoryIcon cat={data?.categories.find((c) => c.id === e.categoryId) ?? { name: e.categoryName }} fallbackColor={COLORS.text} />
               <span className="grow">
@@ -333,6 +339,7 @@ export default function Expenses() {
       </div>
       </section>
       ))}
+      </div>
       {count > items.length && (
         <p className="tiny mute center">
           {t('Showing the newest {shown} of {count}. Narrow the filter to see others.', { shown: items.length, count })}

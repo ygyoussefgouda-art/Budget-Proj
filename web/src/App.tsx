@@ -12,6 +12,7 @@ import Tutorial from './components/Tutorial';
 import { Moments } from './components/Moments';
 import { AddExpenseProvider, useAddExpense } from './components/AddExpense';
 import { useReminders } from './notify';
+import { usePageEnter } from './motion';
 import { usePlannedNotes } from './components/Planned';
 import { useForecast } from './components/Forecast';
 import { useInboxNotices } from './inboxNotify';
@@ -192,6 +193,8 @@ function Shell() {
   const { isSeen } = useSeenAlerts(user.id, month);
   const unread = alerts.filter((a) => !isSeen(a));
   const navRef = useTabGlider();
+  const mainRef = useRef<HTMLElement>(null);
+  usePageEnter(mainRef); // 3.12.0: a new page fades in with a short rise
   const alertBadge = unread.length ? { n: unread.length, red: unread.some((a) => a.level !== 'warn') } : undefined;
   // 3.0.0: friend requests, loan requests and group invitations (checked about once a minute while open).
   const inboxFmt = useCallback((m: number) => fmtMoney(m, user.currency), [user.currency]);
@@ -205,7 +208,7 @@ function Shell() {
       <SplashExit />
       <PullToRefresh onRefresh={reloadAll} />
       <OfflineBar updatedAt={updatedAt} />
-      <main className="content enter">
+      <main className="content enter" ref={mainRef}>
         <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Dashboard />} />

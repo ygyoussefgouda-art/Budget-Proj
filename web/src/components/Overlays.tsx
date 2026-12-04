@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { createPortal } from 'react-dom';
 import type { ConfirmFn } from '../api';
 import { t } from '../i18n';
+import { useLeaveLayer } from '../motion';
 
 // ---------- focus handling shared by sheets and dialogs ----------
 
@@ -63,7 +64,9 @@ const SHEET_CLOSE_SPEED = 0.6;
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   useLayer(ref, open, onClose);
+  useLeaveLayer(backdropRef, open); // 3.12.0: slides down instead of vanishing
   useEffect(() => {
     if (!open) return;
     document.body.classList.add('no-scroll');
@@ -111,7 +114,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   const dragging = drag.current !== null;
   return createPortal(
-    <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()} style={dy ? { opacity: Math.max(0.35, 1 - dy / 400) } : undefined}>
+    <div ref={backdropRef} className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()} style={dy ? { opacity: Math.max(0.35, 1 - dy / 400) } : undefined}>
       <div
         ref={ref}
         className="sheet"
@@ -248,9 +251,11 @@ function Dialog({ d, close }: { d: DialogState; close: (v: string | false) => vo
     }
   };
   useLayer(ref, true, () => close(false));
+  const backdropRef = useRef<HTMLDivElement>(null);
+  useLeaveLayer(backdropRef, true);
   const destructive = /delete|remove|erase|clear|restore|حذف|إزالة|مسح|امسح|استعادة|استرجع|تصفير/i.test(d.action);
   return (
-    <div className="backdrop center" onMouseDown={(e) => e.target === e.currentTarget && close(false)}>
+    <div ref={backdropRef} className="backdrop center" onMouseDown={(e) => e.target === e.currentTarget && close(false)}>
       <form
         ref={ref as unknown as RefObject<HTMLFormElement>}
         className="dialog"
