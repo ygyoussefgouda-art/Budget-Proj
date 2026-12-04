@@ -1781,6 +1781,9 @@ export const AR: Record<string, string> = {
     'كل ثيم بقى له أشكاله وستايله، و Racing Green بقى له لمعة جديدة أنيقة.',
   'Small fixes: lists you pick from show their arrow again, and the + − × ÷ keys are easier to tell apart.':
     'تصليحات صغيرة: القوايم اللي بتختار منها رجع فيها السهم، وزراير + − × ÷ بقت أسهل تفرق بينها.',
+  // 3.11.1 What's new
+  'The bottom bar is smoother: the highlight now glides to the tab you tap.':
+    'الشريط اللي تحت بقى أنعم: العلامة بتتزحلق للتاب اللي بتدوس عليه.',
   // 3.11.0 planned expenses
   Planned: 'متخطط له',
   Day: 'اليوم',

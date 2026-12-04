@@ -191,6 +191,7 @@ function Shell() {
   // 2.2.1: only alerts not read yet (tapped, marked as read, or seen on the Budget tab) count on the badge.
   const { isSeen } = useSeenAlerts(user.id, month);
   const unread = alerts.filter((a) => !isSeen(a));
+  const navRef = useTabGlider();
   const alertBadge = unread.length ? { n: unread.length, red: unread.some((a) => a.level !== 'warn') } : undefined;
   // 3.0.0: friend requests, loan requests and group invitations (checked about once a minute while open).
   const inboxFmt = useCallback((m: number) => fmtMoney(m, user.currency), [user.currency]);
@@ -232,8 +233,10 @@ function Shell() {
       <FirstRunPermissions userId={user.id} />
       <Moments />
       <WhatsNewOnUpdate />
-      <nav className="bottom-nav" aria-label={t('Main')}>
+      <nav className="bottom-nav" aria-label={t('Main')} ref={navRef}>
         {/* 2.0.0: four tabs around a centre + (quick add from anywhere); Savings, Loans, Reports and Settings live under More */}
+        <span className="tab-glider" aria-hidden="true" />
+
         <Tab to="/" icon={Home} label={t('Home')} end />
         <Tab to="/expenses" icon={ReceiptText} label={t('Expenses')} />
         <CenterAdd />
@@ -253,7 +256,40 @@ function Shell() {
 }
 
 /** Pages reached from More: the More tab stays highlighted on them. */
-const MORE_PATHS = ['/savings', '/loans', '/reports', '/settings', '/admin', '/groups', '/friends', '/join', '/whats-new'];
+const MORE_PATHS = ['/savings', '/loans', '/reports', '/settings', '/admin', '/groups', '/friends', '/join', '/whats-new', '/planned'];
+
+/**
+ * Owner: "polish the tabs and make it look smoother" (sliding highlight). One highlight in the bar glides to the
+ * active tab's icon instead of each tab lighting up on its own. Measured from the real tab, so it follows RTL,
+ * rotation, font loading and the language switch. No active tab (e.g. a page outside the bar): it fades out.
+ */
+function useTabGlider() {
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const glider = nav?.querySelector<HTMLElement>('.tab-glider');
+    if (!nav || !glider) return;
+    const place = () => {
+      const icon = nav.querySelector<HTMLElement>('.tab.active .tab-icon');
+      if (!icon) return nav.classList.remove('has-glider');
+      const n = nav.getBoundingClientRect();
+      const r = icon.getBoundingClientRect();
+      glider.style.width = `${r.width}px`;
+      glider.style.height = `${r.height}px`;
+      // Positioned from inside the bar's border (its 1px top line), not its outer edge.
+      glider.style.transform = `translate(${r.left - n.left - nav.clientLeft}px, ${r.top - n.top - nav.clientTop}px)`;
+      nav.classList.add('has-glider');
+      // The first placement jumps into position; only later moves glide.
+      if (!nav.classList.contains('glide')) requestAnimationFrame(() => nav.classList.add('glide'));
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [pathname]);
+  return navRef;
+}
 
 /** The raised + in the middle of the bar: add an expense from any tab, right where you are (2.4.0). */
 function CenterAdd() {

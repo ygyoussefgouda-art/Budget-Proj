@@ -148,6 +148,25 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .tab-icon { display: grid; place-items: center; width: 54px; height: 30px; border-radius: 16px; transition: background .15s; }
 .tab.active { color: var(--accent-text); }
 .tab.active .tab-icon { background: color-mix(in srgb, var(--accent-text) 16%, transparent); }
+/* Owner: "polish the tabs and make it look smoother" (chose the sliding highlight). One shape glides between tabs;
+   the per-tab background stays only as the fallback before the glider is placed. */
+.tab { position: relative; transition: color .22s ease; }
+.tab-glider {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0;
+  border-radius: 16px; background: color-mix(in srgb, var(--accent-text) 16%, transparent);
+  transition: opacity .2s ease;
+}
+.bottom-nav.has-glider .tab-glider { opacity: 1; }
+.bottom-nav.has-glider .tab.active .tab-icon { background: transparent; }
+.bottom-nav.glide .tab-glider {
+  transition: transform .28s cubic-bezier(.22, .8, .24, 1), width .28s cubic-bezier(.22, .8, .24, 1), opacity .2s ease;
+}
+.tab.active .tab-icon svg { animation: tab-settle .32s cubic-bezier(.22, .8, .24, 1); }
+@keyframes tab-settle { 0% { transform: scale(.86); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav.glide .tab-glider { transition: opacity .2s ease; }
+  .tab.active .tab-icon svg { animation: none; }
+}
 
 /* ---------- cards ---------- */
 .card {
@@ -764,6 +783,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Bottom navigation */
 .bottom-nav { background: var(--nav-bg); border-top: 1px solid var(--line); backdrop-filter: none; }
 .tab-icon { width: 56px; height: 32px; border-radius: 14px; }
+.tab-glider { border-radius: 14px; background: color-mix(in srgb, var(--accent-text) 15%, transparent); }
 .tab.active .tab-icon { background: color-mix(in srgb, var(--accent-text) 15%, transparent); }
 
 /* Buttons: rounded rectangles, 52px tall */
@@ -1825,7 +1845,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
 }
 :root[data-look='graphite'] :is(.chip, .segmented, .segmented button) { border-radius: 8px; }
-:root[data-look='graphite'] .tab-icon { border-radius: 8px; }
+:root[data-look='graphite'] :is(.tab-icon, .tab-glider) { border-radius: 8px; }
 :root[data-look='graphite'] .home-band :is(.allowance, .hero-sum) { border-radius: 8px; }
 :root[data-look='graphite'] :is(.home-band, .card, .list) { font-variant-numeric: tabular-nums; }
 
