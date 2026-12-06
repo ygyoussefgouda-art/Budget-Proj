@@ -19,16 +19,21 @@ type RowKind = 'expense' | 'goal_entry' | 'loan_entry' | 'goal' | 'income';
 
 const TABLE: Record<RowKind, string> = { expense: 'expenses', goal_entry: 'goal_entries', loan_entry: 'loan_entries', goal: 'goals', income: 'incomes' };
 const COLUMNS: Record<RowKind, string[]> = {
-  expense: ['id', 'user_id', 'date', 'category_id', 'description', 'amount', 'created_at', 'tags', 'orig_amount', 'orig_currency', 'fx_rate', 'client_id', 'time_of_day', 'group_expense_id'],
-  income: ['id', 'user_id', 'date', 'description', 'amount', 'created_at'],
-  goal_entry: ['id', 'user_id', 'goal_id', 'date', 'type', 'amount', 'note', 'created_at'],
-  loan_entry: ['id', 'user_id', 'date', 'person', 'direction', 'kind', 'amount', 'note', 'created_at', 'expense_id', 'link_id'],
+  expense: ['id', 'user_id', 'date', 'category_id', 'description', 'amount', 'created_at', 'tags', 'orig_amount', 'orig_currency', 'fx_rate', 'client_id', 'time_of_day', 'group_expense_id', 'account_id'],
+  income: ['id', 'user_id', 'date', 'description', 'amount', 'created_at', 'account_id'],
+  goal_entry: ['id', 'user_id', 'goal_id', 'date', 'type', 'amount', 'note', 'created_at', 'account_id'],
+  loan_entry: ['id', 'user_id', 'date', 'person', 'direction', 'kind', 'amount', 'note', 'created_at', 'expense_id', 'link_id', 'account_id'],
   goal: ['id', 'user_id', 'name', 'target', 'start_balance', 'monthly', 'sort'],
 };
 
 const pick = (kind: RowKind, row: Row) => Object.fromEntries(COLUMNS[kind].filter((c) => c in row).map((c) => [c, row[c]]));
 
 async function insertRow(q: Queryable, kind: RowKind, item: Row) {
+  // 4.0.0: its account was deleted while it sat in the trash: it comes back without one.
+  if (item.account_id != null) {
+    const a = await q.query('SELECT 1 FROM accounts WHERE id = $1 AND user_id = $2', [item.account_id, item.user_id]);
+    if (!a.rows.length) item = { ...item, account_id: null };
+  }
   const cols = COLUMNS[kind].filter((c) => c in item);
   await q.query(
     `INSERT INTO ${TABLE[kind]}(${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(', ')})`,

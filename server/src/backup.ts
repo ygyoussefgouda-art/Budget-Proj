@@ -22,33 +22,37 @@ export async function exportBackup(db: Db, userId: number) {
     ).rows[0],
     tables: {
       categories: await q('SELECT id, name, is_uni, sort, icon, color FROM categories WHERE user_id = $1 ORDER BY sort, id'),
+      // 4.0.0 accounts
+      accounts: await q('SELECT id, name, kind, start_balance, start_date, sort, archived FROM accounts WHERE user_id = $1 ORDER BY sort, id'),
       month_budgets: await q(
-        `SELECT month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan
+        `SELECT month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan, income_account_id
          FROM month_budgets WHERE user_id = $1 ORDER BY month`,
       ),
       category_plans: await q('SELECT month, category_id, planned FROM category_plans WHERE user_id = $1 ORDER BY month'),
       goals: await q('SELECT id, name, target, start_balance, monthly, sort FROM goals WHERE user_id = $1 ORDER BY sort, id'),
       goal_entries: await q(
-        'SELECT id, goal_id, date, type, amount, note FROM goal_entries WHERE user_id = $1 ORDER BY date, id',
+        'SELECT id, goal_id, date, type, amount, note, account_id FROM goal_entries WHERE user_id = $1 ORDER BY date, id',
       ),
       expenses: await q(
-        `SELECT id, date, category_id, description, amount, tags, orig_amount, orig_currency, fx_rate, time_of_day
+        `SELECT id, date, category_id, description, amount, tags, orig_amount, orig_currency, fx_rate, time_of_day, account_id
          FROM expenses WHERE user_id = $1 ORDER BY date, id`,
       ),
-      incomes: await q('SELECT date, amount, description FROM incomes WHERE user_id = $1 ORDER BY date, id'),
+      incomes: await q('SELECT date, amount, description, account_id FROM incomes WHERE user_id = $1 ORDER BY date, id'),
       loan_entries: await q(
-        'SELECT id, date, person, direction, kind, amount, note, expense_id FROM loan_entries WHERE user_id = $1 ORDER BY date, id',
+        'SELECT id, date, person, direction, kind, amount, note, expense_id, account_id FROM loan_entries WHERE user_id = $1 ORDER BY date, id',
       ),
       recurring_rules: await q(
-        `SELECT id, category_id, amount, description, day_of_month, start_date, end_date, auto_add, paused
+        `SELECT id, category_id, amount, description, day_of_month, start_date, end_date, auto_add, paused, account_id
          FROM recurring_rules WHERE user_id = $1 ORDER BY id`,
       ),
       // Which occurrences were already added or skipped, so a restore doesn't make them due again.
       recurring_done: await q('SELECT rule_id, due_date, status FROM recurring_occurrences WHERE user_id = $1 ORDER BY rule_id, due_date'),
       // 3.11.0: plans not answered yet (answered ones already live on as expenses).
       planned_expenses: await q(
-        `SELECT category_id, due_date, amount, description FROM planned_expenses WHERE user_id = $1 AND status = 'planned' ORDER BY due_date, id`,
+        `SELECT category_id, due_date, amount, description, account_id FROM planned_expenses WHERE user_id = $1 AND status = 'planned' ORDER BY due_date, id`,
       ),
+      account_transfers: await q('SELECT from_account_id, to_account_id, amount, date, note FROM account_transfers WHERE user_id = $1 ORDER BY date, id'),
+      account_adjustments: await q('SELECT account_id, amount, date, note FROM account_adjustments WHERE user_id = $1 ORDER BY date, id'),
     },
     // 3.0.0: a read-only copy of the groups you're in (restoring a backup never changes a group).
     shared: {
@@ -73,6 +77,8 @@ const amount = z.coerce.number().int().min(0).max(1e13);
 const bool = z.union([z.boolean(), z.literal(0), z.literal(1)]).transform((v) => v === true || v === 1);
 const str = (max: number) => z.string().max(max).nullish().transform((v) => (v ?? '').trim());
 const name = (max: number) => z.string().trim().min(1).max(max);
+/** 4.0.0: which account (an id inside the file); older backups have none. */
+const accRef = int.nullish();
 
 const backupSchema = z.object({
   app: z.literal('student_budget', { error: 'This is not a Masrofy backup.' }),
@@ -94,6 +100,21 @@ const backupSchema = z.object({
         }),
       )
       .max(200),
+    // 4.0.0+: accounts; older backups have none.
+    accounts: z
+      .array(
+        z.object({
+          id: int,
+          name: name(40),
+          kind: z.enum(['cash', 'bank', 'wallet', 'other']).catch('other'),
+          start_balance: int,
+          start_date: isoDate,
+          sort: int.default(0),
+          archived: bool.default(false),
+        }),
+      )
+      .max(20)
+      .default([]),
     month_budgets: z
       .array(
         z.object({
@@ -104,6 +125,7 @@ const backupSchema = z.object({
           uni_cost: amount,
           save_plan: amount,
           loan_plan: amount,
+          income_account_id: accRef,
         }),
       )
       .max(1300),
@@ -112,7 +134,7 @@ const backupSchema = z.object({
       .array(z.object({ id: int, name: name(60), target: amount, start_balance: amount, monthly: amount, sort: int.default(0) }))
       .max(200),
     goal_entries: z
-      .array(z.object({ id: int.optional(), goal_id: int, date: isoDate, type: z.enum(['deposit', 'withdrawal']), amount, note: str(200) }))
+      .array(z.object({ id: int.optional(), goal_id: int, date: isoDate, type: z.enum(['deposit', 'withdrawal']), amount, note: str(200), account_id: accRef }))
       .max(50_000),
     expenses: z
       .array(
@@ -129,12 +151,13 @@ const backupSchema = z.object({
           fx_rate: z.coerce.number().positive().max(1_000_000).nullish(),
           // 2.2.0+: time of day; a bad value is dropped rather than failing the restore.
           time_of_day: timeOfDay.nullish().catch(null),
+          account_id: accRef,
         }),
       )
       .max(50_000),
     // 2.2.0+: extra income; older backups have none.
     incomes: z
-      .array(z.object({ date: isoDate, amount: amount.refine((v) => v > 0), description: str(200) }))
+      .array(z.object({ date: isoDate, amount: amount.refine((v) => v > 0), description: str(200), account_id: accRef }))
       .max(20_000)
       .default([]),
     loan_entries: z
@@ -148,6 +171,7 @@ const backupSchema = z.object({
           amount: amount.refine((v) => v > 0),
           note: str(200),
           expense_id: int.nullish(), // 0.5.4+: the split expense it belongs to
+          account_id: accRef,
         }),
       )
       .max(20_000),
@@ -164,6 +188,7 @@ const backupSchema = z.object({
           end_date: isoDate.nullish(),
           auto_add: bool,
           paused: bool,
+          account_id: accRef,
         }),
       )
       .max(100)
@@ -174,8 +199,16 @@ const backupSchema = z.object({
       .default([]),
     // Added in 3.11.0; older backups don't have them.
     planned_expenses: z
-      .array(z.object({ category_id: int, due_date: isoDate, amount: amount.refine((v) => v > 0), description: str(200) }))
+      .array(z.object({ category_id: int, due_date: isoDate, amount: amount.refine((v) => v > 0), description: str(200), account_id: accRef }))
       .max(200)
+      .default([]),
+    account_transfers: z
+      .array(z.object({ from_account_id: int, to_account_id: int, amount: amount.refine((v) => v > 0), date: isoDate, note: str(100) }))
+      .max(20_000)
+      .default([]),
+    account_adjustments: z
+      .array(z.object({ account_id: int, amount: int.refine((v) => v !== 0), date: isoDate, note: str(100) }))
+      .max(5_000)
       .default([]),
   }),
 });
@@ -202,7 +235,7 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     // 3.3.0+: theme; older backups have none (the current one stays). 3.4.0: an old backup's accent becomes its theme.
     const theme = settings?.theme ?? (settings?.accent ? ACCENT_THEME[settings.accent] : undefined);
     if (theme) await q.query('UPDATE users SET theme = $1 WHERE id = $2', [theme, userId]);
-    for (const table of ['trash', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
+    for (const table of ['trash', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
       await q.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
     }
     const catMap = new Map<number, number>();
@@ -222,11 +255,21 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
       if (n === undefined) throw new HttpError(400, `Restore failed, nothing was changed: unknown category ${old}.`);
       return n;
     };
+    // 4.0.0: accounts first; an entry pointing at an account missing from the file just has no account.
+    const accMap = new Map<number, number>();
+    for (const a of t.accounts) {
+      const r = await q.query(
+        'INSERT INTO accounts(user_id, name, kind, start_balance, start_date, sort, archived) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+        [userId, a.name, a.kind, a.start_balance, a.start_date, a.sort, a.archived],
+      );
+      accMap.set(a.id, r.rows[0].id);
+    }
+    const acc = (old: number | null | undefined) => (old == null ? null : (accMap.get(old) ?? null));
     for (const b of t.month_budgets) {
       await q.query(
-        `INSERT INTO month_budgets(user_id, month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-        [userId, b.month, b.income, b.uni_days, b.uni_weeks, b.uni_cost, b.save_plan, b.loan_plan],
+        `INSERT INTO month_budgets(user_id, month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan, income_account_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [userId, b.month, b.income, b.uni_days, b.uni_weeks, b.uni_cost, b.save_plan, b.loan_plan, acc(b.income_account_id)],
       );
     }
     for (const p of t.category_plans) {
@@ -248,13 +291,14 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     for (const e of t.goal_entries) {
       const gid = goalMap.get(e.goal_id);
       if (gid === undefined) throw new HttpError(400, `Restore failed, nothing was changed: unknown goal ${e.goal_id}.`);
-      await q.query('INSERT INTO goal_entries(user_id, goal_id, date, type, amount, note) VALUES ($1, $2, $3, $4, $5, $6)', [
+      await q.query('INSERT INTO goal_entries(user_id, goal_id, date, type, amount, note, account_id) VALUES ($1, $2, $3, $4, $5, $6, $7)', [
         userId,
         gid,
         e.date,
         e.type,
         e.amount,
         e.note,
+        acc(e.account_id),
       ]);
     }
     const expMap = new Map<number, number>();
@@ -262,14 +306,14 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
       // Foreign currency only when all three parts are there.
       const fx = e.orig_amount && e.orig_currency && e.fx_rate ? [e.orig_amount, e.orig_currency, e.fx_rate] : [null, null, null];
       const ins = await q.query(
-        `INSERT INTO expenses(user_id, date, category_id, description, amount, tags, orig_amount, orig_currency, fx_rate, time_of_day)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-        [userId, e.date, cat(e.category_id), e.description, e.amount, e.tags, ...fx, e.time_of_day ?? null],
+        `INSERT INTO expenses(user_id, date, category_id, description, amount, tags, orig_amount, orig_currency, fx_rate, time_of_day, account_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+        [userId, e.date, cat(e.category_id), e.description, e.amount, e.tags, ...fx, e.time_of_day ?? null, acc(e.account_id)],
       );
       if (e.id !== undefined) expMap.set(e.id, ins.rows[0].id);
     }
     for (const i of t.incomes) {
-      await q.query('INSERT INTO incomes(user_id, date, amount, description) VALUES ($1, $2, $3, $4)', [userId, i.date, i.amount, i.description]);
+      await q.query('INSERT INTO incomes(user_id, date, amount, description, account_id) VALUES ($1, $2, $3, $4, $5)', [userId, i.date, i.amount, i.description, acc(i.account_id)]);
     }
     const linked = new Set<number>();
     for (const l of t.loan_entries) {
@@ -278,17 +322,17 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
       if (expenseId !== null && linked.has(expenseId)) expenseId = null;
       if (expenseId !== null) linked.add(expenseId);
       await q.query(
-        'INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, expense_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
-        [userId, l.date, l.person, l.direction, l.kind, l.amount, l.note, expenseId],
+        'INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, expense_id, account_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
+        [userId, l.date, l.person, l.direction, l.kind, l.amount, l.note, expenseId, acc(l.account_id)],
       );
     }
     const ruleMap = new Map<number, number>();
     for (const r of t.recurring_rules) {
       const end = r.end_date && r.end_date >= r.start_date ? r.end_date : null;
       const ins = await q.query(
-        `INSERT INTO recurring_rules(user_id, category_id, amount, description, day_of_month, start_date, end_date, auto_add, paused)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-        [userId, cat(r.category_id), r.amount, r.description, r.day_of_month, r.start_date, end, r.auto_add, r.paused],
+        `INSERT INTO recurring_rules(user_id, category_id, amount, description, day_of_month, start_date, end_date, auto_add, paused, account_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+        [userId, cat(r.category_id), r.amount, r.description, r.day_of_month, r.start_date, end, r.auto_add, r.paused, acc(r.account_id)],
       );
       ruleMap.set(r.id, ins.rows[0].id);
     }
@@ -301,13 +345,27 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
       );
     }
     for (const p of t.planned_expenses) {
-      await q.query('INSERT INTO planned_expenses(user_id, category_id, due_date, amount, description) VALUES ($1, $2, $3, $4, $5)', [
+      await q.query('INSERT INTO planned_expenses(user_id, category_id, due_date, amount, description, account_id) VALUES ($1, $2, $3, $4, $5, $6)', [
         userId,
         cat(p.category_id),
         p.due_date,
         p.amount,
         p.description,
+        acc(p.account_id),
       ]);
+    }
+    for (const x of t.account_transfers) {
+      const from = acc(x.from_account_id);
+      const to = acc(x.to_account_id);
+      if (from === null || to === null || from === to) continue;
+      await q.query('INSERT INTO account_transfers(user_id, from_account_id, to_account_id, amount, date, note) VALUES ($1, $2, $3, $4, $5, $6)', [
+        userId, from, to, x.amount, x.date, x.note,
+      ]);
+    }
+    for (const x of t.account_adjustments) {
+      const a = acc(x.account_id);
+      if (a === null) continue;
+      await q.query('INSERT INTO account_adjustments(user_id, account_id, amount, date, note) VALUES ($1, $2, $3, $4, $5)', [userId, a, x.amount, x.date, x.note]);
     }
   });
 }

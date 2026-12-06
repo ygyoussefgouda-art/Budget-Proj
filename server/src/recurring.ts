@@ -10,6 +10,7 @@ import { addDays, firstOfNextMonth, localToday, monthlyDates } from './dates.js'
 import { ah, HttpError } from './http.js';
 import { underLimit } from './limits.js';
 import { mapExpense } from './repo.js';
+import { ownAccount } from './accounts.js';
 import { id as idSchema, schemas } from './validation.js';
 
 const mapRule = (r: Row, nextDate: string | null) => ({
@@ -22,6 +23,7 @@ const mapRule = (r: Row, nextDate: string | null) => ({
   endDate: r.end_date,
   autoAdd: r.auto_add,
   paused: r.paused,
+  accountId: (r.account_id as number | null) ?? null, // 4.0.0
   nextDate,
 });
 
@@ -62,8 +64,8 @@ async function addOccurrence(q: Queryable, u: number, rule: Row, date: string) {
   await underLimit(q, 'expenses', u);
   const e = (
     await q.query(
-      `INSERT INTO expenses(user_id, date, category_id, description, amount) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [u, date, rule.category_id, rule.description, rule.amount],
+      `INSERT INTO expenses(user_id, date, category_id, description, amount, account_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [u, date, rule.category_id, rule.description, rule.amount, rule.account_id ?? null],
     )
   ).rows[0];
   await q.query('UPDATE recurring_occurrences SET expense_id = $1 WHERE rule_id = $2 AND due_date = $3', [e.id, rule.id, date]);
@@ -142,12 +144,13 @@ export function recurringRoutes(db: Db): Router {
       const row = await db.tx(async (q) => {
         await checkCategory(q, u, b.categoryId);
         await underLimit(q, 'recurring_rules', u);
+        const acc = await ownAccount(q, u, b.accountId);
         // Starts today: an occurrence earlier this month (probably already logged by hand) is not due.
         return (
           await q.query(
-            `INSERT INTO recurring_rules(user_id, category_id, amount, description, day_of_month, start_date, end_date, auto_add, paused)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-            [u, b.categoryId, b.amount, b.description, b.day, today, b.endDate ?? null, b.autoAdd, b.paused],
+            `INSERT INTO recurring_rules(user_id, category_id, amount, description, day_of_month, start_date, end_date, auto_add, paused, account_id)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+            [u, b.categoryId, b.amount, b.description, b.day, today, b.endDate ?? null, b.autoAdd, b.paused, acc],
           )
         ).rows[0];
       });
@@ -176,12 +179,13 @@ export function recurringRoutes(db: Db): Router {
         // Resuming a paused rule continues from today: what fell in the pause is not due.
         if (cur.paused && !b.paused && start < today) start = today;
         if (b.endDate && b.endDate < start) throw new HttpError(400, 'The end date is before the first date of this recurring expense.');
+        const acc = await ownAccount(q, u, b.accountId);
         return (
           await q.query(
             `UPDATE recurring_rules SET category_id = $3, amount = $4, description = $5, day_of_month = $6, start_date = $7,
-               end_date = $8, auto_add = $9, paused = $10
+               end_date = $8, auto_add = $9, paused = $10, account_id = CASE WHEN $12::boolean THEN $11::bigint ELSE account_id END
              WHERE id = $1 AND user_id = $2 RETURNING *`,
-            [ruleId, u, b.categoryId, b.amount, b.description, b.day, start, b.endDate ?? null, b.autoAdd, b.paused],
+            [ruleId, u, b.categoryId, b.amount, b.description, b.day, start, b.endDate ?? null, b.autoAdd, b.paused, acc, b.accountId !== undefined],
           )
         ).rows[0];
       });

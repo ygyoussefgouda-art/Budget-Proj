@@ -54,7 +54,7 @@ describe('planned expenses', () => {
     const { a, cat } = await account('pl.add');
     const p = (await plan(a, { date: tomorrow(), categoryId: cat, amount: 50000, description: 'Dentist' }).expect(201)).body;
     const s = await stateOn(a, tomorrow());
-    expect(s.plannedDue).toEqual([{ id: p.id, date: tomorrow(), amount: 50000, categoryId: cat, description: 'Dentist' }]);
+    expect(s.plannedDue).toEqual([{ id: p.id, date: tomorrow(), amount: 50000, categoryId: cat, description: 'Dentist', accountId: null }]);
 
     const e = (await a.post(`/api/planned/${p.id}/add`).set('X-Local-Date', tomorrow()).send({ amount: 42000 }).expect(201)).body;
     expect(e).toMatchObject({ date: tomorrow(), amount: 42000, categoryId: cat, description: 'Dentist' });

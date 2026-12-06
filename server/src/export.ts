@@ -11,7 +11,7 @@ const WORDS: Record<Lang, Record<string, string>> = {
   en: {
     Date: 'Date', Time: 'Time', Category: 'Category', Description: 'Description', Amount: 'Amount', Currency: 'Currency', Tags: 'Tags',
     'Split with': 'Split with', 'Their share': 'Their share', 'Original amount': 'Original amount',
-    'Original currency': 'Original currency', Rate: 'Rate', Person: 'Person', Side: 'Side', Type: 'Type', Note: 'Note',
+    'Original currency': 'Original currency', Rate: 'Rate', Account: 'Account', Person: 'Person', Side: 'Side', Type: 'Type', Note: 'Note',
     Goal: 'Goal', 'I owe': 'I owe', 'Owed to me': 'Owed to me', Borrowed: 'Borrowed', 'I paid back': 'I paid back',
     Lent: 'Lent', 'Paid me back': 'Paid me back', Deposit: 'Deposit', Withdrawal: 'Withdrawal',
     expenses: 'Expenses', loans: 'Loans', savings: 'Savings',
@@ -19,7 +19,7 @@ const WORDS: Record<Lang, Record<string, string>> = {
   ar: {
     Date: 'التاريخ', Time: 'الوقت', Category: 'الفئة', Description: 'الوصف', Amount: 'المبلغ', Currency: 'العملة', Tags: 'الوسوم',
     'Split with': 'مقسوم مع', 'Their share': 'نصيبه', 'Original amount': 'المبلغ الأصلي', 'Original currency': 'العملة الأصلية',
-    Rate: 'سعر الصرف', Person: 'الشخص', Side: 'الجهة', Type: 'النوع', Note: 'ملاحظة', Goal: 'الهدف',
+    Rate: 'سعر الصرف', Account: 'الحساب', Person: 'الشخص', Side: 'الجهة', Type: 'النوع', Note: 'ملاحظة', Goal: 'الهدف',
     'I owe': 'عليّا', 'Owed to me': 'ليّا', Borrowed: 'استلفت', 'I paid back': 'سدّدت', Lent: 'سلّفت', 'Paid me back': 'رجّعلي',
     Deposit: 'إيداع', Withdrawal: 'سحب', expenses: 'المصاريف', loans: 'السلف', savings: 'التحويش',
   },
@@ -50,13 +50,14 @@ export function exportRoutes(db: Db): Router {
         const { where, params } = expenseWhere(u, f);
         const list = await db.query(
           `SELECT e.date, c.name AS category, e.description, e.amount, e.tags, sl.person AS split_person, sl.amount AS split_share,
-                  e.orig_amount, e.orig_currency, e.fx_rate, e.time_of_day
+                  e.orig_amount, e.orig_currency, e.fx_rate, e.time_of_day, ac.name AS account
            FROM expenses e JOIN categories c ON c.id = e.category_id LEFT JOIN loan_entries sl ON sl.expense_id = e.id
+           LEFT JOIN accounts ac ON ac.id = e.account_id
            WHERE ${where} ORDER BY e.date, e.time_of_day NULLS FIRST, e.id`,
           params,
         );
         rows = [
-          ['Date', 'Time', 'Category', 'Description', 'Amount', 'Currency', 'Tags', 'Split with', 'Their share', 'Original amount', 'Original currency', 'Rate'].map(w),
+          ['Date', 'Time', 'Category', 'Description', 'Amount', 'Currency', 'Tags', 'Split with', 'Their share', 'Original amount', 'Original currency', 'Rate', 'Account'].map(w),
           ...list.rows.map((x): Cell[] => [
             x.date,
             x.time_of_day ?? null,
@@ -70,6 +71,7 @@ export function exportRoutes(db: Db): Router {
             money(x.orig_amount ?? null),
             x.orig_currency ?? null,
             x.fx_rate === null || x.fx_rate === undefined ? null : Number(x.fx_rate),
+            x.account ?? null, // 4.0.0
           ]),
         ];
       } else if (f.kind === 'loans') {

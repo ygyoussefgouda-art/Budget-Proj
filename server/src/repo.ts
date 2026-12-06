@@ -15,6 +15,7 @@ export const mapExpense = (r: Row) => ({
   // Split with someone: the linked "Owed to me" loan entry holds their share.
   split: r.split_loan_id ? { loanId: r.split_loan_id, person: r.split_person, share: r.split_share } : null,
   foreign: r.orig_amount ? { amount: r.orig_amount, currency: r.orig_currency, rate: Number(r.fx_rate) } : null,
+  accountId: (r.account_id as number | null | undefined) ?? null, // 4.0.0
 });
 
 /** SQL column: whether expense alias `e` has a receipt attached. */
@@ -38,8 +39,9 @@ export const mapGoalEntry = (r: Row) => ({
   deposit: r.type === 'deposit',
   amount: r.amount,
   note: r.note,
+  accountId: (r.account_id as number | null | undefined) ?? null,
 });
-export const mapIncome = (r: Row) => ({ id: r.id, date: r.date, amount: r.amount, description: r.description });
+export const mapIncome = (r: Row) => ({ id: r.id, date: r.date, amount: r.amount, description: r.description, accountId: (r.account_id as number | null | undefined) ?? null });
 export const mapLoan = (r: Row) => ({
   id: r.id,
   date: r.date,
@@ -50,6 +52,7 @@ export const mapLoan = (r: Row) => ({
   note: r.note,
   /** Created by splitting this expense (edit the expense to change it). */
   expenseId: r.expense_id ?? null,
+  accountId: (r.account_id as number | null | undefined) ?? null,
 });
 
 /** Expense list filters (also used by the export). Needs `expenses e JOIN categories c`. */
@@ -96,9 +99,9 @@ export async function ensureMonth(q: Queryable, userId: number, month: string) {
   }
   const s = src.rows[0];
   const ins = await q.query(
-    `INSERT INTO month_budgets(user_id, month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT DO NOTHING RETURNING month`,
-    [userId, month, s?.income ?? 0, s?.uni_days ?? 0, s?.uni_weeks ?? 4, s?.uni_cost ?? 0, s?.save_plan ?? 0, s?.loan_plan ?? 0],
+    `INSERT INTO month_budgets(user_id, month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan, income_account_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING RETURNING month`,
+    [userId, month, s?.income ?? 0, s?.uni_days ?? 0, s?.uni_weeks ?? 4, s?.uni_cost ?? 0, s?.save_plan ?? 0, s?.loan_plan ?? 0, s?.income_account_id ?? null],
   );
   if (s && ins.rows.length) {
     await q.query(
@@ -123,6 +126,7 @@ export async function loadBudget(q: Queryable, userId: number, month: string) {
     uniCost: r.uni_cost,
     savePlan: r.save_plan,
     loanPlan: r.loan_plan,
+    incomeAccountId: (r.income_account_id as number | null) ?? null, // 4.0.0
     plans: Object.fromEntries(plans.rows.map((p) => [p.category_id, p.planned])) as Record<string, number>,
   };
 }

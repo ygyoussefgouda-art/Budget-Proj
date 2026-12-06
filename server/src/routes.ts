@@ -18,6 +18,8 @@ import {
   SPLIT_JOIN,
 } from './repo.js';
 import { checkPassword, publicUser } from './auth.js';
+import { accountBalances, ownAccount } from './accounts.js';
+import { yearMonths, yearReview } from './yearReview.js';
 import { exportBackup, restoreBackup } from './backup.js';
 import { localToday } from './dates.js';
 import { underLimit } from './limits.js';
@@ -132,6 +134,8 @@ export function apiRoutes(db: Db): Router {
       ]);
       // Rollover on: unspent budget per category carried in from earlier months.
       const carry = req.user!.rollover ? await carryover(db, u, month, req.user!.monthStartDay) : {};
+      // 4.0.0: accounts with today's balance (empty for everyone who hasn't added one).
+      const accounts = await db.tx((q) => accountBalances(q, u, today));
       res.json({
         month,
         budget,
@@ -151,6 +155,7 @@ export function apiRoutes(db: Db): Router {
         /** 3.11.0: planned expenses whose day has come, waiting for "how did it go?". */
         plannedDue: planned,
         carry,
+        accounts,
       });
     }),
   );
@@ -168,6 +173,11 @@ export function apiRoutes(db: Db): Router {
            WHERE user_id = $1 AND month = $2`,
           [uid(req), month, b.income, b.uniDays, b.uniWeeks, b.uniCost, b.savePlan, b.loanPlan],
         );
+        // 4.0.0: left out (older app versions) keeps the account the income lands in.
+        if (b.incomeAccountId !== undefined) {
+          const acc = await ownAccount(q, uid(req), b.incomeAccountId);
+          await q.query('UPDATE month_budgets SET income_account_id = $3 WHERE user_id = $1 AND month = $2', [uid(req), month, acc]);
+        }
       });
       res.json({ ok: true });
     }),
@@ -349,6 +359,7 @@ export function apiRoutes(db: Db): Router {
         }
         const cat = await q.query('SELECT name FROM categories WHERE id = $1 AND user_id = $2', [e.categoryId, u]);
         if (!cat.rows.length) throw new HttpError(400, 'Pick a valid category.');
+        const acc = await ownAccount(q, u, e.accountId); // 4.0.0
         // Merge repeats (Settings, off by default): "Transport 10" right after "Transport 10" becomes one
         // "Transport 20". Only into the very last expense added, within 5 minutes, same category, date and
         // description, and never with splits, other currencies, offline syncs or a new receipt.
@@ -360,9 +371,10 @@ export function apiRoutes(db: Db): Router {
                  AND e.created_at > now() - interval '5 minutes'
                  AND e.date = $2 AND e.category_id = $3 AND lower(trim(e.description)) = lower(trim($4))
                  AND e.orig_currency IS NULL AND e.amount + $5 <= 10000000000000
+                 AND e.account_id IS NOT DISTINCT FROM $6::bigint
                  AND NOT EXISTS (SELECT 1 FROM loan_entries l WHERE l.expense_id = e.id)
                FOR UPDATE`,
-              [u, e.date, e.categoryId, e.description, e.amount],
+              [u, e.date, e.categoryId, e.description, e.amount, acc],
             )
           ).rows[0];
           if (last) {
@@ -388,10 +400,10 @@ export function apiRoutes(db: Db): Router {
         if (mode === 'create') {
           await underLimit(q, 'expenses', u);
           const ins = await q.query(
-            `INSERT INTO expenses(user_id, date, category_id, description, amount, tags, orig_amount, orig_currency, fx_rate, client_id, time_of_day)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+            `INSERT INTO expenses(user_id, date, category_id, description, amount, tags, orig_amount, orig_currency, fx_rate, client_id, time_of_day, account_id)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
              ON CONFLICT (user_id, client_id) WHERE client_id IS NOT NULL DO NOTHING RETURNING id`,
-            [u, e.date, e.categoryId, e.description, e.amount, e.tags, ...fx, e.clientId ?? null, e.time ?? null],
+            [u, e.date, e.categoryId, e.description, e.amount, e.tags, ...fx, e.clientId ?? null, e.time ?? null, acc],
           );
           if (!ins.rows.length) {
             // Sent before (offline sync retried): hand back the expense it already created, change nothing.
@@ -404,10 +416,11 @@ export function apiRoutes(db: Db): Router {
           const up = await q.query(
             `UPDATE expenses SET date = $3, category_id = $4, description = $5, amount = $6, tags = $7,
                orig_amount = $8, orig_currency = $9, fx_rate = $10,
-               time_of_day = CASE WHEN $12::boolean THEN $11 ELSE time_of_day END
+               time_of_day = CASE WHEN $12::boolean THEN $11 ELSE time_of_day END,
+               account_id = CASE WHEN $14::boolean THEN $13::bigint ELSE account_id END
              WHERE id = $1 AND user_id = $2 RETURNING id`,
-            // A client that doesn't send `time` (older app) leaves it as it is; null clears it.
-            [id, u, e.date, e.categoryId, e.description, e.amount, e.tags, ...fx, e.time ?? null, e.time !== undefined],
+            // A client that doesn't send `time` / `accountId` (older app) leaves it as it is; null clears it.
+            [id, u, e.date, e.categoryId, e.description, e.amount, e.tags, ...fx, e.time ?? null, e.time !== undefined, acc, e.accountId !== undefined],
           );
           if (!up.rows.length) throw new HttpError(404, 'Expense not found.');
           expenseId = id;
@@ -427,7 +440,8 @@ export function apiRoutes(db: Db): Router {
             // No friend picked this time: an existing link stays while it's still the same person.
             await q.query(
               `UPDATE loan_entries SET date = $2, person = $3, amount = $4, note = $5,
-                 link_id = CASE WHEN $6::bigint IS NOT NULL THEN $6 WHEN lower(trim(person)) = lower(trim($3)) THEN link_id ELSE NULL END
+                 link_id = CASE WHEN $6::bigint IS NOT NULL THEN $6 WHEN lower(trim(person)) = lower(trim($3)) THEN link_id ELSE NULL END,
+                 account_id = (SELECT account_id FROM expenses WHERE id = $7)
                WHERE id = $1`,
               [
               link.id,
@@ -436,12 +450,14 @@ export function apiRoutes(db: Db): Router {
               e.split.share,
               note,
               loanLink,
+              expenseId,
             ]);
           } else {
             await underLimit(q, 'loan_entries', u);
+            // 4.0.0: their share left the same account as mine (I paid the whole bill from it).
             await q.query(
-              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, expense_id, link_id)
-               VALUES ($1, $2, $3, 'lent', 'principal', $4, $5, $6, $7)`,
+              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, expense_id, link_id, account_id)
+               VALUES ($1, $2, $3, 'lent', 'principal', $4, $5, $6, $7, (SELECT account_id FROM expenses WHERE id = $6))`,
               [u, e.date, person, e.split.share, note, expenseId, loanLink],
             );
           }
@@ -519,12 +535,14 @@ export function apiRoutes(db: Db): Router {
           if (dup.rows.length) throw new ConfirmNeeded('An identical income already exists. Save it anyway?');
         }
         await underLimit(q, 'incomes', u);
+        const acc = await ownAccount(q, u, i.accountId);
         return (
-          await q.query('INSERT INTO incomes(user_id, date, amount, description) VALUES ($1, $2, $3, $4) RETURNING *', [
+          await q.query('INSERT INTO incomes(user_id, date, amount, description, account_id) VALUES ($1, $2, $3, $4, $5) RETURNING *', [
             u,
             i.date,
             i.amount,
             i.description,
+            acc,
           ])
         ).rows[0];
       });
@@ -536,10 +554,14 @@ export function apiRoutes(db: Db): Router {
     '/incomes/:id',
     ah(async (req, res) => {
       const i = schemas.income.parse(req.body);
-      const up = await db.query(
-        'UPDATE incomes SET date = $3, amount = $4, description = $5 WHERE id = $1 AND user_id = $2 RETURNING *',
-        [pid(req.params.id), uid(req), i.date, i.amount, i.description],
-      );
+      const up = await db.tx(async (q) => {
+        const acc = await ownAccount(q, uid(req), i.accountId);
+        return q.query(
+          `UPDATE incomes SET date = $3, amount = $4, description = $5, account_id = CASE WHEN $7::boolean THEN $6::bigint ELSE account_id END
+           WHERE id = $1 AND user_id = $2 RETURNING *`,
+          [pid(req.params.id), uid(req), i.date, i.amount, i.description, acc, i.accountId !== undefined],
+        );
+      });
       if (!up.rows.length) throw new HttpError(404, 'Income not found.');
       res.json(mapIncome(up.rows[0]));
     }),
@@ -660,19 +682,21 @@ export function apiRoutes(db: Db): Router {
           );
           if (dup.rows.length) throw new ConfirmNeeded('An identical entry already exists. Save it anyway?');
         }
+        const acc = await ownAccount(q, u, e.accountId); // 4.0.0
         if (mode === 'create') {
           await underLimit(q, 'goal_entries', u);
           return (
             await q.query(
-              `INSERT INTO goal_entries(user_id, goal_id, date, type, amount, note) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-              [u, goalId, e.date, e.deposit ? 'deposit' : 'withdrawal', e.amount, e.note],
+              `INSERT INTO goal_entries(user_id, goal_id, date, type, amount, note, account_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+              [u, goalId, e.date, e.deposit ? 'deposit' : 'withdrawal', e.amount, e.note, acc],
             )
           ).rows[0];
         }
         return (
           await q.query(
-            `UPDATE goal_entries SET date = $2, type = $3, amount = $4, note = $5 WHERE id = $1 RETURNING *`,
-            [entryId, e.date, e.deposit ? 'deposit' : 'withdrawal', e.amount, e.note],
+            `UPDATE goal_entries SET date = $2, type = $3, amount = $4, note = $5,
+               account_id = CASE WHEN $7::boolean THEN $6::bigint ELSE account_id END WHERE id = $1 RETURNING *`,
+            [entryId, e.date, e.deposit ? 'deposit' : 'withdrawal', e.amount, e.note, acc, e.accountId !== undefined],
           )
         ).rows[0];
       });
@@ -751,20 +775,22 @@ export function apiRoutes(db: Db): Router {
           );
           if (dup.rows.length) throw new ConfirmNeeded('An identical entry already exists. Save it anyway?');
         }
+        const acc = await ownAccount(q, u, l.accountId); // 4.0.0
         if (mode === 'create') {
           await underLimit(q, 'loan_entries', u);
           return (
             await q.query(
-              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, link_id)
-               VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-              [u, l.date, l.person, direction, kind, l.amount, l.note, loanLink],
+              `INSERT INTO loan_entries(user_id, date, person, direction, kind, amount, note, link_id, account_id)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+              [u, l.date, l.person, direction, kind, l.amount, l.note, loanLink, acc],
             )
           ).rows[0];
         }
         const up = await q.query(
-          `UPDATE loan_entries SET date = $3, person = $4, direction = $5, kind = $6, amount = $7, note = $8, link_id = $9
+          `UPDATE loan_entries SET date = $3, person = $4, direction = $5, kind = $6, amount = $7, note = $8, link_id = $9,
+             account_id = CASE WHEN $11::boolean THEN $10::bigint ELSE account_id END
            WHERE id = $1 AND user_id = $2 RETURNING *`,
-          [id, u, l.date, l.person, direction, kind, l.amount, l.note, loanLink],
+          [id, u, l.date, l.person, direction, kind, l.amount, l.note, loanLink, acc, l.accountId !== undefined],
         );
         if (!up.rows.length) throw new HttpError(404, 'Entry not found.');
         return up.rows[0];
@@ -842,33 +868,16 @@ export function apiRoutes(db: Db): Router {
     '/reports/year',
     ah(async (req, res) => {
       const y = z.coerce.number().int().min(2000).max(2100).parse(req.query.y);
-      const u = uid(req);
-      const rows = await db.query(
-        `WITH m AS (SELECT to_char(make_date($2::int, g, 1), 'YYYY-MM') AS month FROM generate_series(1, 12) g)
-         SELECT m.month,
-           (mb.month IS NOT NULL) AS has_budget,
-           COALESCE(mb.income, 0)
-             + (SELECT COALESCE(SUM(amount), 0) FROM incomes WHERE user_id = $1 AND ${inMonth('date', 'm.month', '$3')}) AS income,
-           (SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = $1 AND ${inMonth('date', 'm.month', '$3')}) AS spent,
-           (SELECT COALESCE(SUM(CASE WHEN type = 'deposit' THEN amount ELSE -amount END), 0)
-              FROM goal_entries WHERE user_id = $1 AND ${inMonth('date', 'm.month', '$3')}) AS saved,
-           (SELECT COALESCE(SUM(amount), 0) FROM loan_entries
-              WHERE user_id = $1 AND direction = 'borrowed' AND kind = 'repayment' AND ${inMonth('date', 'm.month', '$3')}) AS repaid
-         FROM m LEFT JOIN month_budgets mb ON mb.user_id = $1 AND mb.month = m.month
-         ORDER BY m.month`,
-        [u, y, req.user!.monthStartDay],
-      );
-      res.json({
-        year: y,
-        months: rows.rows.map((x) => ({
-          month: x.month,
-          hasBudget: x.has_budget,
-          income: x.income,
-          spent: x.spent,
-          saved: x.saved,
-          repaid: x.repaid,
-        })),
-      });
+      res.json({ year: y, months: await yearMonths(db, uid(req), y, req.user!.monthStartDay) });
+    }),
+  );
+
+  // 4.0.0: everything the Year in review cards show, in one request.
+  r.get(
+    '/reports/year-review',
+    ah(async (req, res) => {
+      const y = z.coerce.number().int().min(2000).max(2100).parse(req.query.y);
+      res.json(await yearReview(db, uid(req), y, req.user!.monthStartDay));
     }),
   );
 
@@ -972,7 +981,7 @@ export function apiRoutes(db: Db): Router {
       // Erases everything: confirm with the password (like deleting the account).
       await checkPassword(db, u, schemas.withPassword.parse(req.body).password);
       await db.tx(async (q) => {
-        for (const t of ['trash', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'categories']) {
+        for (const t of ['trash', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
           await q.query(`DELETE FROM ${t} WHERE user_id = $1`, [u]);
         }
         // Start completely blank: no template categories, the user builds their own.

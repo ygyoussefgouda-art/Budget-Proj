@@ -9,6 +9,7 @@ import { addDays, localToday } from './dates.js';
 import { ah, HttpError } from './http.js';
 import { underLimit } from './limits.js';
 import { mapExpense } from './repo.js';
+import { ownAccount } from './accounts.js';
 import { id as idSchema, schemas } from './validation.js';
 
 /** How far back an unanswered plan still asks (older ones stay listed as planned, without the prompt). */
@@ -20,6 +21,7 @@ export interface PlannedItem {
   amount: number;
   categoryId: number;
   description: string;
+  accountId: number | null;
 }
 
 const mapPlanned = (r: Row): PlannedItem => ({
@@ -28,6 +30,7 @@ const mapPlanned = (r: Row): PlannedItem => ({
   amount: r.amount,
   categoryId: r.category_id,
   description: r.description,
+  accountId: (r.account_id as number | null) ?? null, // 4.0.0
 });
 
 /** Plans that are due (today or earlier, within the look-back) and not answered yet, oldest first. */
@@ -70,10 +73,11 @@ export function plannedRoutes(db: Db): Router {
       const row = await db.tx(async (q) => {
         await checkCategory(q, u, b.categoryId);
         await underLimit(q, 'planned_expenses', u);
+        const acc = await ownAccount(q, u, b.accountId);
         return (
           await q.query(
-            `INSERT INTO planned_expenses(user_id, category_id, due_date, amount, description) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-            [u, b.categoryId, b.date, b.amount, b.description],
+            `INSERT INTO planned_expenses(user_id, category_id, due_date, amount, description, account_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+            [u, b.categoryId, b.date, b.amount, b.description, acc],
           )
         ).rows[0];
       });
@@ -90,11 +94,13 @@ export function plannedRoutes(db: Db): Router {
       if (b.date <= localToday(req)) throw new HttpError(400, 'Pick a day after today to plan an expense.');
       const row = await db.tx(async (q) => {
         await checkCategory(q, u, b.categoryId);
+        const acc = await ownAccount(q, u, b.accountId);
         return (
           await q.query(
-            `UPDATE planned_expenses SET category_id = $3, due_date = $4, amount = $5, description = $6
+            `UPDATE planned_expenses SET category_id = $3, due_date = $4, amount = $5, description = $6,
+               account_id = CASE WHEN $8::boolean THEN $7::bigint ELSE account_id END
              WHERE id = $1 AND user_id = $2 AND status = 'planned' RETURNING *`,
-            [planId, u, b.categoryId, b.date, b.amount, b.description],
+            [planId, u, b.categoryId, b.date, b.amount, b.description, acc, b.accountId !== undefined],
           )
         ).rows[0];
       });
@@ -135,10 +141,12 @@ export function plannedRoutes(db: Db): Router {
         const categoryId = b.categoryId ?? plan.category_id;
         await checkCategory(q, u, categoryId);
         await underLimit(q, 'expenses', u);
+        // 4.0.0: the account named when answering, else the plan's own.
+        const acc = b.accountId !== undefined ? await ownAccount(q, u, b.accountId) : (plan.account_id ?? null);
         const exp = (
           await q.query(
-            `INSERT INTO expenses(user_id, date, category_id, description, amount) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-            [u, plan.due_date, categoryId, b.description ?? plan.description, b.amount],
+            `INSERT INTO expenses(user_id, date, category_id, description, amount, account_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+            [u, plan.due_date, categoryId, b.description ?? plan.description, b.amount, acc],
           )
         ).rows[0];
         await q.query('UPDATE planned_expenses SET expense_id = $1 WHERE id = $2', [exp.id, planId]);

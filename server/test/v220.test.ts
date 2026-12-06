@@ -61,7 +61,7 @@ describe('extra income', () => {
     await a.post('/api/incomes').send({ date: '2026-12-02', amount: 5000, description: 'Gift' }).expect(201);
 
     const state = (await a.get('/api/state?month=2026-11').expect(200)).body;
-    expect(state.incomes).toEqual([{ id: inc.id, date: '2026-11-10', amount: 120000, description: 'Freelance' }]);
+    expect(state.incomes).toEqual([{ id: inc.id, date: '2026-11-10', amount: 120000, description: 'Freelance', accountId: null }]);
     expect(state.recent.filter((r: { kind: string }) => r.kind === 'income')).toMatchObject([
       { title: 'Gift', amount: 5000 }, // newest first (recent activity is not limited to the month)
       { title: 'Freelance', amount: 120000 },
@@ -101,7 +101,7 @@ describe('extra income', () => {
     await a.post('/api/incomes').send({ date: '2026-11-10', amount: 7000, description: 'Tutoring' }).expect(201);
     await a.post('/api/expenses').send({ date: '2026-11-11', categoryId: cat, amount: 500, time: '13:45' }).expect(201);
     const backup = (await a.get('/api/backup').expect(200)).body;
-    expect(backup.tables.incomes).toEqual([{ date: '2026-11-10', amount: 7000, description: 'Tutoring' }]);
+    expect(backup.tables.incomes).toEqual([{ date: '2026-11-10', amount: 7000, description: 'Tutoring', account_id: null }]);
     expect(backup.tables.expenses[0].time_of_day).toBe('13:45');
 
     await a.post('/api/backup/restore').send({ password: 'long-enough-pass', backup }).expect(200);

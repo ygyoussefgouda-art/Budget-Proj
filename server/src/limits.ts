@@ -11,6 +11,9 @@ export const LIMITS = {
   recurring_rules: 100,
   planned_expenses: 200, // 3.11.0: counts answered plans too, so the history can't grow without bound
   incomes: 20_000,
+  accounts: 20, // 4.0.0
+  account_transfers: 20_000,
+  account_adjustments: 5_000,
 } as const;
 
 /** 3.0.0 groups (docs/PLAN-3.0.md): checked in groups.ts, since group rows aren't owned by one account. */

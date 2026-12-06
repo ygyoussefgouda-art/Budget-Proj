@@ -21,6 +21,13 @@ export const monthStr = z
 
 export const id = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 
+/** 4.0.0: a balance can be below zero (an overdrawn card); same bound as money. */
+export const signedMoney = z.number().int().min(-MAX).max(MAX);
+/** 4.0.0: what an account is (only picks its icon). Same list as the CHECK in migration 030. */
+export const ACCOUNT_KINDS = ['cash', 'bank', 'wallet', 'other'] as const;
+/** 4.0.0: which account a movement used; null = none (left out keeps "none" too). */
+const accountRef = id.nullable().optional();
+
 const text = (max: number) => z.string().trim().max(max);
 const name = (max: number) => z.string().trim().min(1, 'is required').max(max);
 
@@ -171,6 +178,8 @@ export const schemas = {
     uniCost: money,
     savePlan: money,
     loanPlan: money,
+    /** 4.0.0: the account the month's income lands in (first day of the month). */
+    incomeAccountId: accountRef,
   }),
   plan: z.object({ planned: money }),
   categoryCreate: z.object({ name: name(60), planned: money.default(0), month: monthStr, perDay: z.boolean().default(false), ...categoryLook }),
@@ -193,11 +202,12 @@ export const schemas = {
     noMerge: z.boolean().optional(),
     /** 2.2.0: time of day, "HH:MM" on the phone's clock (none on older expenses). */
     time: timeOfDay.nullable().optional(),
+    accountId: accountRef,
   }),
   /** 2.2.0: extra income on top of the month's fixed income. */
-  income: z.object({ date: isoDate, amount: positiveMoney, description: text(200).default('') }),
+  income: z.object({ date: isoDate, amount: positiveMoney, description: text(200).default(''), accountId: accountRef }),
   goal: z.object({ name: name(60), target: positiveMoney, start: money.default(0), monthly: money.default(0) }),
-  goalEntry: z.object({ date: isoDate, deposit: z.boolean(), amount: positiveMoney, note: text(200).default('') }),
+  goalEntry: z.object({ date: isoDate, deposit: z.boolean(), amount: positiveMoney, note: text(200).default(''), accountId: accountRef }),
   loan: z.object({
     date: isoDate,
     person: name(60),
@@ -207,6 +217,7 @@ export const schemas = {
     note: text(200).default(''),
     /** 3.0.0: a friend on Masrofy. The entry becomes a linked loan they see too (`person` is then their username). */
     friendId: id.nullable().optional(),
+    accountId: accountRef,
   }),
   recurringRule: z.object({
     categoryId: id,
@@ -216,12 +227,31 @@ export const schemas = {
     endDate: isoDate.nullable().optional(),
     autoAdd: z.boolean().default(false),
     paused: z.boolean().default(false),
+    accountId: accountRef,
   }),
   recurringAction: z.object({ date: isoDate }),
   /** 3.11.0: an expense planned for a later day. */
-  planned: z.object({ date: isoDate, categoryId: id, amount: positiveMoney, description: text(200).default('') }),
+  planned: z.object({ date: isoDate, categoryId: id, amount: positiveMoney, description: text(200).default(''), accountId: accountRef }),
   /** 3.11.0: answering a plan on its day; what's left out keeps the planned value. */
-  plannedAdd: z.object({ amount: positiveMoney, categoryId: id.optional(), description: text(200).optional() }),
+  plannedAdd: z.object({ amount: positiveMoney, categoryId: id.optional(), description: text(200).optional(), accountId: accountRef }),
+  // 4.0.0 accounts
+  account: z.object({
+    name: name(40),
+    kind: z.enum(ACCOUNT_KINDS).default('other'),
+    /** What is in it today (may be negative, e.g. an overdrawn card). */
+    balance: signedMoney.default(0),
+  }),
+  accountUpdate: z
+    .object({ name: name(40).optional(), kind: z.enum(ACCOUNT_KINDS).optional(), archived: z.boolean().optional() })
+    .refine((s) => Object.values(s).some((v) => v !== undefined), 'Nothing to change.'),
+  accountFix: z.object({ actual: signedMoney, note: text(100).default('') }),
+  transfer: z
+    .object({ from: id, to: id, amount: positiveMoney, date: isoDate, note: text(100).default('') })
+    .refine((t) => t.from !== t.to, { message: 'Pick two different accounts.', path: ['to'] }),
+  accountMovesQuery: z.object({
+    offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+  }),
   // 3.0.0 groups
   groupName: z.object({ name: name(60) }),
   groupExpense: z.object({
