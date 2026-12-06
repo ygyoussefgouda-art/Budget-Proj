@@ -57,6 +57,7 @@ export default function Loans() {
   const history = data.loans
     .filter((l) => l.borrowed === borrowed)
     .sort((x, y) => y.date.localeCompare(x.date) || y.id - x.id);
+  const nothing = people.length === 0 && history.length === 0;
 
   // A person with all their entries, or one entry: deleted at once, with Undo in the toast.
   const removePerson = (name: string) =>
@@ -75,6 +76,8 @@ export default function Loans() {
         ]}
       />
 
+      {/* 4.0.1 (Impeccable distill): with nothing on this side, one empty state instead of a zero hero and two empty lists */}
+      {!nothing && (
       <Card className="hero">
         <div className="mute small">{borrowed ? t('Still owed by you') : t('Still owed to you')}</div>
         <div className="hero-value" style={{ color: owed > 0 ? accent : COLORS.accent }}>
@@ -90,6 +93,7 @@ export default function Loans() {
             : t('Lent {a} · received back {b}', { a: fmt(principal), b: fmt(repaid) })}
         </div>
       </Card>
+      )}
 
       <SectionTitle
         trailing={<AddButton onClick={() => setForm({})} title={borrowed ? t('Add money you borrowed') : t('Add money you lent')} />}
@@ -150,8 +154,8 @@ export default function Loans() {
         </details>
       )}
       {people.length > 0 && <p className="tiny mute">{t('Tap a person to rename them or add an entry for them.')}</p>}
-      <SectionTitle trailing={<AddButton onClick={() => setForm({})} title={t('Add a loan entry')} />}>{t('History')}</SectionTitle>
-      {history.length === 0 && <Empty text={t('Nothing logged yet.')} />}
+      {!nothing && <SectionTitle trailing={<AddButton onClick={() => setForm({})} title={t('Add a loan entry')} />}>{t('History')}</SectionTitle>}
+      {!nothing && history.length === 0 && <Empty text={t('Nothing logged yet.')} />}
       <div className="list">
         {history.map((l) => {
           const inflow = l.borrowed ? !l.repayment : l.repayment;

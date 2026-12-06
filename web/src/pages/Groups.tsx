@@ -9,7 +9,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { AddButton, Card, Empty, Field, FormError, IconButton, PageHeader, SaveButton, SectionTitle } from '../components/ui';
-import { toneFor, type GroupInvitation, type GroupSummary } from '../domain/groups';
+import { type GroupInvitation, type GroupSummary } from '../domain/groups';
 import { fmtMoney } from '../domain/money';
 import { t } from '../i18n';
 
@@ -70,21 +70,23 @@ export default function Groups() {
 
       <SectionTitle trailing={<AddButton onClick={() => setCreating(true)} title={t('New group')} />}>{t('Your groups')}</SectionTitle>
       {q.data && groups.length === 0 && <Empty text={t('Split shared costs with friends: a flat, a trip, study snacks. Make a group or join one with a code.')} />}
-      <nav className="more-list" aria-label={t('Your groups')}>
+      {/* 4.0.1 (Impeccable distill): plain rows in one group, the balance and the members on one line */}
+      {groups.length > 0 && (
+      <nav className="more-rows group-rows" aria-label={t('Your groups')}>
         {groups.map((g) => (
-          <button key={g.id} type="button" className="more-item" onClick={() => nav(`/groups/${g.id}`)}>
-            <span className={`more-icon tone-${toneFor(g.id)}`} aria-hidden="true">
-              <Users size={22} />
-            </span>
-            <span className="grow">
-              <strong className="block">{g.name}</strong>
-              <span className={`small ${g.balance > 0 ? 'owed-text' : 'mute'}`}>{myBalanceText(g.balance, g.currency)}</span>
-              <span className="tiny mute block">{membersText(g.members)}</span>
+          <button key={g.id} type="button" className="more-row" onClick={() => nav(`/groups/${g.id}`)}>
+            <Users size={20} className="more-row-icon" aria-hidden="true" />
+            <span className="grow more-row-text">
+              <span className="more-row-label">{g.name}</span>
+              <span className="small block mute">
+                <span className={g.balance > 0 ? 'owed-text' : undefined}>{myBalanceText(g.balance, g.currency)}</span> · {membersText(g.members)}
+              </span>
             </span>
             <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
           </button>
         ))}
       </nav>
+      )}
       <button type="button" className="btn tonal block" style={{ marginTop: 14 }} onClick={() => setJoining(true)}>
         <Ticket size={18} /> {t('Join with a code')}
       </button>

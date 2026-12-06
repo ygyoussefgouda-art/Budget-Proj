@@ -211,7 +211,8 @@ test.describe('savings and loans', () => {
     // Remove the person and all their entries: instant, and Undo brings every entry back
     await page.getByRole('button', { name: 'Remove Ahmed Ali' }).click();
     await expect(page.getByText('You have not borrowed anything.')).toBeVisible();
-    await expect(page.locator('.hero')).toContainText('0 EGP');
+    // 4.1.0: with nothing on this side, one empty state and no zero hero
+    await expect(page.locator('.hero')).toHaveCount(0);
     await page.locator('.toast', { hasText: 'Ahmed Ali removed.' }).getByRole('button', { name: 'Undo' }).click();
     await expect(page.locator('.hero')).toContainText('200 EGP');
     await expect(page.getByText('Paid back · Ahmed Ali')).toBeVisible();

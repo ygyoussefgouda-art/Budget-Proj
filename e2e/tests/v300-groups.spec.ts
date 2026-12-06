@@ -64,7 +64,7 @@ test.describe('3.0.0: groups', () => {
     await expect(page.locator('.group-hero')).toContainText('You owe 100 EGP');
     await expect(page.locator('.list-item', { hasText: 'Groceries' })).toContainText('Your share');
     await cara.page.goto('/groups');
-    await expect(cara.page.locator('.more-item', { hasText: 'Flat 4B' })).toContainText('You owe 100 EGP');
+    await expect(cara.page.locator('.more-row', { hasText: 'Flat 4B' })).toContainText('You owe 100 EGP');
 
     // Only who added or paid can change it: Ann's view of Bob's expense is a plain row, not a button
     const row = page.locator('.list-item', { hasText: 'Groceries' });

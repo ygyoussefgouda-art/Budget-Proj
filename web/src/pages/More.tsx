@@ -7,7 +7,22 @@ import { APP_VERSION } from '../version';
 import { PageHeader } from '../components/ui';
 import { usePlanned } from '../components/Planned';
 
-/** 2.0.0: the "More" tab: the screens that left the bottom bar to make room for the centre +. */
+type Item = {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  /** a short live value on the trailing side (a balance, a count, the version) */
+  value?: string;
+  /** what the value means, read by screen readers instead of the bare value */
+  valueLabel?: string;
+  /** a second line, only when it says something live */
+  sub?: string;
+  /** things waiting for an answer: an accent dot with the count */
+  waiting?: number;
+};
+
+/** 2.0.0: the "More" tab: the screens that left the bottom bar to make room for the centre +.
+ *  4.0.1 (Impeccable distill, owner chose "Grouped list"): three quiet groups of plain rows instead of nine coloured cards. */
 export default function More() {
   const { totals, fmt, user, data } = useApp();
   // 4.0.0: accounts (where the money is)
@@ -21,55 +36,72 @@ export default function More() {
   // 3.11.0: plans not answered yet (upcoming and due)
   const plannedCount = usePlanned().data?.planned.length ?? 0;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
-  const items: { to: string; icon: LucideIcon; label: string; sub: string; tone: string }[] = [
-    {
-      to: '/accounts',
-      icon: Landmark,
-      label: t('Accounts'),
-      sub: accounts.length ? t('{amount} in your accounts', { amount: fmt(accountTotal) }) : t('Cash, bank, wallet: how much is in each'),
-      tone: 'mint',
-    },
-    { to: '/savings', icon: PiggyBank, label: t('Savings'), sub: t('{amount} saved in your goals', { amount: fmt(totals.totalSavings) }), tone: 'sky' },
+
+  const money: Item[] = [
+    { to: '/accounts', icon: Landmark, label: t('Accounts'), value: accounts.length ? fmt(accountTotal) : undefined },
+    { to: '/savings', icon: PiggyBank, label: t('Savings'), value: totals.totalSavings > 0 ? fmt(totals.totalSavings) : undefined },
     {
       to: '/loans',
       icon: HandCoins,
       label: t('Loans'),
       sub: totals.owedByMe > 0 || totals.owedToMe > 0
         ? t('You owe {a} · owed to you {b}', { a: fmt(totals.owedByMe), b: fmt(totals.owedToMe) })
-        : t('Money you borrowed or lent'),
-      tone: 'lavender',
+        : undefined,
     },
-    { to: '/friends', icon: UserPlus, label: t('Friends'), sub: waitingFriends ? waitingText(waitingFriends) : t('Share loans, ask for one'), tone: 'coral' },
-    { to: '/groups', icon: Users, label: t('Groups'), sub: waitingGroups ? waitingText(waitingGroups) : t('Share costs with friends'), tone: 'pink' },
-    {
-      to: '/planned',
-      icon: CalendarClock,
-      label: t('Planned'),
-      sub: plannedCount === 1 ? t('1 expense planned') : plannedCount > 1 ? t('{n} expenses planned', { n: plannedCount }) : t('Expenses for a later day'),
-      tone: 'sky',
-    },
-    { to: '/reports', icon: LineChart, label: t('Reports'), sub: t('Compare with last month, see your year'), tone: 'mint' },
-    { to: '/settings', icon: Settings, label: t('Settings'), sub: t('Account, language, theme, backups'), tone: 'sand' },
-    { to: '/whats-new', icon: Sparkles, label: t("What's new"), sub: t('Version {v}', { v: APP_VERSION }), tone: 'mint' },
+    { to: '/planned', icon: CalendarClock, label: t('Planned'), value: plannedCount ? String(plannedCount) : undefined,
+      valueLabel: plannedCount === 1 ? t('1 expense planned') : t('{n} expenses planned', { n: plannedCount }) },
+    { to: '/reports', icon: LineChart, label: t('Reports') },
   ];
-  if (user.isAdmin) items.push({ to: '/admin', icon: ShieldCheck, label: t('Admin'), sub: t('Manage accounts, sign-ups and password resets.'), tone: 'coral' });
+  const people: Item[] = [
+    { to: '/friends', icon: UserPlus, label: t('Friends'), waiting: waitingFriends },
+    { to: '/groups', icon: Users, label: t('Groups'), waiting: waitingGroups },
+  ];
+  const app: Item[] = [
+    { to: '/settings', icon: Settings, label: t('Settings') },
+    { to: '/whats-new', icon: Sparkles, label: t("What's new"), value: APP_VERSION },
+  ];
+  if (user.isAdmin) app.push({ to: '/admin', icon: ShieldCheck, label: t('Admin') });
+
+  const groups = [
+    { id: 'money', title: t('Your money'), items: money },
+    { id: 'people', title: t('People'), items: people },
+    { id: 'app', title: t('App'), items: app },
+  ];
+
   return (
     <div className="page">
       <PageHeader title={t('More')} />
-      <nav className="more-list" aria-label={t('More')}>
-        {items.map(({ to, icon: Icon, label, sub, tone }) => (
-          <Link key={to} to={to} className="more-item">
-            <span className={`more-icon tone-${tone}`} aria-hidden="true">
-              <Icon size={22} />
-            </span>
-            <span className="grow">
-              <strong className="block">{label}</strong>
-              <span className="small mute">{sub}</span>
-            </span>
-            <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
-          </Link>
+      <div className="more-list more-groups">
+        {groups.map((g) => (
+          <section key={g.id} className="more-group" aria-labelledby={`more-${g.id}`}>
+            <h2 id={`more-${g.id}`} className="more-group-title">{g.title}</h2>
+            <nav className="more-rows" aria-labelledby={`more-${g.id}`}>
+              {g.items.map(({ to, icon: Icon, label, value, valueLabel, sub, waiting }) => (
+                <Link key={to} to={to} className="more-row">
+                  <Icon size={20} className="more-row-icon" aria-hidden="true" />
+                  <span className="grow more-row-text">
+                    <span className="more-row-label">{label}</span>
+                    {sub && <span className="small mute block">{sub}</span>}
+                  </span>
+                  {value && (
+                    <span className="more-row-value">
+                      <span aria-hidden={valueLabel ? true : undefined}>{value}</span>
+                      {valueLabel && <span className="sr-only">{valueLabel}</span>}
+                    </span>
+                  )}
+                  {!!waiting && (
+                    <span className="more-row-count">
+                      <span aria-hidden="true">{waiting}</span>
+                      <span className="sr-only">{waitingText(waiting)}</span>
+                    </span>
+                  )}
+                  <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
+                </Link>
+              ))}
+            </nav>
+          </section>
         ))}
-      </nav>
+      </div>
     </div>
   );
 }

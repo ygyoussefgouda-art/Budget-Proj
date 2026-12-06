@@ -88,7 +88,9 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
     await page.locator('.list-item', { hasText: 'Dinner' }).getByRole('button', { name: 'Delete expense' }).click();
     await tab(page, 'Loans').click();
     await page.getByRole('tab', { name: 'Owed to me' }).click();
-    await expect(page.locator('.hero')).toContainText('0 EGP');
+    // 4.1.0: nothing lent any more, so one empty state and no zero hero
+    await expect(page.getByText('You have not lent anything.')).toBeVisible();
+    await expect(page.locator('.hero')).toHaveCount(0);
   });
 
   test('paid in another currency: converted at my rate, original shown on the row', async ({ page }) => {

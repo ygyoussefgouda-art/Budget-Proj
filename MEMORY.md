@@ -351,6 +351,13 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Settings is a menu (3.6.0, owner 2026-12-01)
 - Owner: declutter Settings; picked "Menu" of three rendered layouts. `/settings` = identity card + six area rows; each area is `/settings/<area>` (account, month, reminders, look, data, help). New settings go into the right area, not onto the menu page. The Danger zone is the last thing in Account and security.
 
+## More tab and the screens inside it: grouped rows (owner, 2026-12-06)
+- Owner: "the more tab feels too cluttered", picked **Grouped list** (Impeccable distill), then "do the same" for the screens inside it.
+- More = three groups (Your money: Accounts, Savings, Loans, Planned, Reports · People: Friends, Groups · App: Settings, What's new, Admin). Rows are `.more-rows` > `.more-row`: a plain 20px icon in `--text2`, the label, a live value on the trailing side (balance, count, version), and a waiting count as a small accent badge (full sentence in `.sr-only`). No coloured icon tiles and no subtitle that only describes the screen.
+- Settings menu and the Groups list use the same rows. Settings keeps its subtitles (they are how people find App lock etc.). A group row shows balance · members on one line.
+- Empty screens show one empty state: Loans hides its zero hero and the History section when that side has nothing; Planned hides its hint when nothing is planned.
+- `.more-list` stays as the More wrapper (E2E helpers find links inside it); don't use the old `.more-item` cards for new menus. Accounts keeps the app-wide `.list` pattern on purpose (same as Expenses).
+
 ## No budget is not over budget (3.6.9, owner 2026-12-01)
 - A spending category with planned = 0 never alerts and is never red: 
 owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count in alerts, the Budget badge and notifications.

@@ -930,6 +930,25 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .more-item:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .more-icon { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; color: var(--on-pastel); flex: none; }
 
+/* 4.0.1 (Impeccable distill, owner chose "Grouped list"): the More tab is three quiet groups of plain rows.
+   Icons take the secondary text colour, live values sit on the trailing side, hairlines join the rows. */
+.more-groups { gap: 20px; }
+.more-group-title { font-size: 14px; font-weight: 600; color: var(--mute); margin: 0 4px 8px; }
+.more-rows { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.more-row { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 16px; color: inherit; text-decoration: none; position: relative; }
+.more-row + .more-row::before { content: ''; position: absolute; top: 0; inset-inline: 50px 0; border-top: 1px solid var(--line); }
+.more-row:active { background: var(--press); }
+.more-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; border-radius: 20px; }
+.more-row-icon { flex: none; color: var(--text2); }
+button.more-row { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+.settings-menu { margin-top: 16px; }
+.group-rows { margin-bottom: 14px; }
+.more-row-text { min-width: 0; }
+.more-row-label { display: block; font-weight: 600; }
+.more-row-value { flex: none; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
+.more-row-count { flex: none; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* Greeting under the month switcher */
 .greeting { margin: -4px 2px 12px; font-size: 15px; font-weight: 700; color: var(--text2); }
 

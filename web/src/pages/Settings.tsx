@@ -194,15 +194,14 @@ export default function Settings() {
           <Mail size={16} aria-hidden="true" /> {user.email ? t('Change email') : t('Add email')}
         </button>
       </section>
-      <nav className="more-list settings-menu" aria-label={t('Settings')}>
-        {areas.map(({ key, icon: Icon, label, sub, tone }) => (
-          <Link key={key} to={`/settings/${key}`} className="more-item">
-            <span className={`more-icon tone-${tone}`} aria-hidden="true">
-              <Icon size={22} />
-            </span>
-            <span className="grow">
-              <strong className="block">{label}</strong>
-              <span className="small mute">{sub}</span>
+      {/* 4.0.1 (Impeccable distill): one quiet group of plain rows, like the More tab */}
+      <nav className="more-rows settings-menu" aria-label={t('Settings')}>
+        {areas.map(({ key, icon: Icon, label, sub }) => (
+          <Link key={key} to={`/settings/${key}`} className="more-row">
+            <Icon size={20} className="more-row-icon" aria-hidden="true" />
+            <span className="grow more-row-text">
+              <span className="more-row-label">{label}</span>
+              <span className="small mute block">{sub}</span>
             </span>
             <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
           </Link>
