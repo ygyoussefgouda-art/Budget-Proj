@@ -222,6 +222,7 @@ export const AR: Record<string, string> = {
   'People': 'الناس',
   'Your money': 'فلوسك',
   'App': 'التطبيق',
+  "Every theme's Home band now has its own gradient: two colours from the theme's story, with a soft light at the top.": 'الشريط اللي فوق في الرئيسية بقى ليه تدرّج لون في كل ثيم: لونين من حكاية الثيم، ونور خفيف من فوق.',
   'A calmer More tab: everything in three short groups, with your balances and counts at a glance.': 'تبويب المزيد بقى أهدى: كل حاجة في تلات مجموعات قصيرة، وأرصدتك والأعداد قدامك على طول.',
   'Settings and Groups are tidier, and empty pages show one clear message instead of several.': 'الإعدادات والجروبات بقت أنضف، والصفحات الفاضية بتقول رسالة واحدة واضحة بدل كذا رسالة.',
   'Add money you borrowed': 'ضيف فلوس اتسلفتها',

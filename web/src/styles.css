@@ -1859,16 +1859,22 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --glass: #0b0711; --card: #0b0711; --surface-edge: #2a1c3b; --surface-shadow: none;
 }
 :root[data-look='aubergine']:not([data-theme='light']) .home-band {
-  background-image: linear-gradient(180deg, #24123c 0%, #1c0e2f 45%, #0d0716 82%, var(--bg) 100%);
+  /* 4.1.1 (owner picked "all six" theme gradients): violet ink pooling into wine before it bleeds into the page */
+  background-image: radial-gradient(80% 60% at 90% 0%, rgba(214, 120, 170, 0.22) 0%, rgba(214, 120, 170, 0) 70%),
+    linear-gradient(170deg, #2a1544 0%, #3a1640 55%, #4f1a3a 85%, var(--bg) 100%);
 }
 :root[data-look='aubergine'][data-theme='light'] { --band-radius: 14px; --surface-shadow: none; }
-:root[data-look='aubergine'][data-theme='light'] .home-band { background-image: linear-gradient(180deg, #2a1544 0%, #1f0f33 100%); }
+:root[data-look='aubergine'][data-theme='light'] .home-band {
+  background-image: radial-gradient(80% 60% at 90% 0%, rgba(214, 120, 170, 0.22) 0%, rgba(214, 120, 170, 0) 70%),
+    linear-gradient(170deg, #2a1544 0%, #3a1640 55%, #4f1a3a 100%);
+}
 
 /* Graphite: machined. Small, exact corners, square-ish chips and tabs, a bevelled metal band (light top edge, dark
    bottom edge) and numbers set in even-width figures. */
 :root[data-look='graphite'] { --radius: 10px; --row-radius: 8px; --tile-radius: 10px; --add-radius: 12px; --band-radius: 12px; }
 :root[data-look='graphite'] .home-band {
-  background-image: linear-gradient(180deg, #36444b 0%, #2a353b 100%);
+  /* 4.1.1 gradient: machined steel, light slate at the top edge cooling into tempered blue */
+  background-image: linear-gradient(160deg, #4a5b63 0%, #2e3a40 45%, #243f5e 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
 }
 :root[data-look='graphite'] :is(.chip, .segmented, .segmented button) { border-radius: 8px; }
@@ -1880,7 +1886,9 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    band and a copper rim along its edge. */
 :root[data-look='espresso'] { --radius: 24px; --row-radius: 20px; --tile-radius: 50%; --add-radius: 50%; --band-radius: 36px; }
 :root[data-look='espresso'] .home-band {
-  background-image: radial-gradient(110% 75% at 18% 0%, rgba(226, 178, 116, 0.2) 0%, rgba(226, 178, 116, 0) 70%);
+  /* 4.1.1 gradient: a dark roast lightening into caramel crema */
+  background-image: radial-gradient(110% 75% at 18% 0%, rgba(226, 178, 116, 0.3) 0%, rgba(226, 178, 116, 0) 70%),
+    linear-gradient(170deg, #3f2f22 0%, #5a3e28 60%, #7a5432 100%);
   box-shadow: inset 0 -1.5px 0 rgba(201, 138, 90, 0.55);
 }
 :root[data-look='espresso'] .home-band :is(.allowance, .hero-sum) { border-radius: 18px; }
@@ -1888,7 +1896,12 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 /* Denim: a pocket. The band and the + carry the same thread-coloured seam as the cards, and corners are cut like
    patches. */
 :root[data-look='denim'] { --radius: 16px; --row-radius: 14px; --tile-radius: 14px; --add-radius: 16px; --band-radius: 22px; }
-:root[data-look='denim'] .home-band { outline: 1.5px dashed rgba(230, 211, 173, 0.42); outline-offset: -8px; }
+:root[data-look='denim'] .home-band {
+  outline: 1.5px dashed rgba(230, 211, 173, 0.42); outline-offset: -8px;
+  /* 4.1.1 gradient: indigo fading lighter where the fabric wears */
+  background-image: radial-gradient(70% 55% at 85% 10%, rgba(143, 168, 214, 0.28) 0%, rgba(143, 168, 214, 0) 70%),
+    linear-gradient(160deg, #1d2c52 0%, #2b3f66 50%, #4a6290 100%);
+}
 :root[data-look='denim'] .tab-add:not(:focus-visible) { outline: 1.5px dashed color-mix(in srgb, var(--on-accent) 45%, transparent); outline-offset: -6px; }
 :root[data-look='denim'] .chip.on:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--on-accent) 40%, transparent); outline-offset: -4px; }
 
@@ -1899,8 +1912,9 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --tile-radius: 36% 64% 56% 44% / 46% 38% 62% 54%;
 }
 :root[data-look='sea-glass'] .home-band {
-  background-image: radial-gradient(90% 70% at 88% 0%, rgba(159, 214, 203, 0.24) 0%, rgba(159, 214, 203, 0) 65%),
-    linear-gradient(165deg, #14484b 0%, #0f3a44 55%, #0c2f3d 100%);
+  /* 4.1.1 gradient: deep water turning into shallow sea green */
+  background-image: radial-gradient(90% 70% at 88% 0%, rgba(159, 214, 203, 0.3) 0%, rgba(159, 214, 203, 0) 65%),
+    linear-gradient(165deg, #0f3a44 0%, #14504f 55%, #2a6b5e 100%);
 }
 :root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { border-radius: 20px; }
 
@@ -1909,7 +1923,9 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    it; the + gets the same polish and dark cards a faint sheen. Same colours (the base stays #004225), no new hue.
    background-image only, so the band's background-color is still the plain green. */
 :root:not([data-look]) .home-band {
-  background-image: linear-gradient(180deg, #0a5732 0%, #004225 48%, #00381f 100%);
+  /* 4.1.1 gradient: lacquered racing green running into a deep petrol teal */
+  background-image: radial-gradient(80% 60% at 100% 0%, rgba(140, 210, 170, 0.26) 0%, rgba(140, 210, 170, 0) 70%),
+    linear-gradient(150deg, #12753f 0%, #004225 50%, #07525a 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -14px rgba(0, 0, 0, 0.55);
 }
 :root:not([data-look]):not([data-theme='light']) .card:not(.hero) { box-shadow: inset 0 1px 0 rgba(143, 181, 156, 0.08); }

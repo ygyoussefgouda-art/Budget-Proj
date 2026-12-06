@@ -351,6 +351,9 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Settings is a menu (3.6.0, owner 2026-12-01)
 - Owner: declutter Settings; picked "Menu" of three rendered layouts. `/settings` = identity card + six area rows; each area is `/settings/<area>` (account, month, reminders, look, data, help). New settings go into the right area, not onto the menu page. The Danger zone is the last thing in Account and security.
 
+## Theme gradients on the Home band (4.1.1, owner picked "all six", 2026-12-06)
+- Each theme's `.home-band` is a two-hue gradient from its story plus a soft corner light (Racing Green → petrol teal, Denim indigo → washed blue, Sea Glass deep teal → sea green, Aubergine plum → wine, Graphite slate → tempered blue, Espresso roast → caramel). The band stays the one rich element: no gradients on cards, buttons or the page. White text keeps ≥4.5:1 at the lightest corner. Light mode uses the same band (Aubergine has its own light rule without the fade into the page).
+
 ## More tab and the screens inside it: grouped rows (owner, 2026-12-06)
 - Owner: "the more tab feels too cluttered", picked **Grouped list** (Impeccable distill), then "do the same" for the screens inside it.
 - More = three groups (Your money: Accounts, Savings, Loans, Planned, Reports · People: Friends, Groups · App: Settings, What's new, Admin). Rows are `.more-rows` > `.more-row`: a plain 20px icon in `--text2`, the label, a live value on the trailing side (balance, count, version), and a waiting count as a small accent badge (full sentence in `.sr-only`). No coloured icon tiles and no subtitle that only describes the screen.
