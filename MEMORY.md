@@ -351,6 +351,12 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Settings is a menu (3.6.0, owner 2026-12-01)
 - Owner: declutter Settings; picked "Menu" of three rendered layouts. `/settings` = identity card + six area rows; each area is `/settings/<area>` (account, month, reminders, look, data, help). New settings go into the right area, not onto the menu page. The Danger zone is the last thing in Account and security.
 
+## Graphite is Concrete (4.1.3, owner picked it from five ideas, 2026-12-06)
+- Owner scrapped square and hexagonal Graphite, then picked **Concrete** from Pencil / Slate & chalk / Night gauges / Concrete / Blueprint. The theme keeps the name "Graphite" and the id `graphite` (saved on accounts).
+- Warm stone greys (dark bg #1b1a19, light bg #f1eeea), band #4a4742 with a 6px speckle, `--surface-shadow: none` with 1.5px outlines, one accent: #ff8a3d in dark, #b84508 in light (white text needs it darker for 4.5:1). The band's bar is always orange.
+- Corners: `:root[data-look='graphite'] body :not(.switch) { border-radius: 2px }`. On/off switches stay round on purpose. Don't add rounded components to this theme.
+- The brushed texture stays gone (owner, 3.6.9).
+
 ## Smoother everywhere (4.1.2, owner picked every option + "and more", 2026-12-06)
 - Same "quiet and quick" rules as 3.12.0 (one ease-out curve, 0.2-0.3 s, numbers ~0.4 s, nothing hidden if an animation never runs, reduced motion = off or a short fade). No new dependency.
 - **Switches:** `Segmented` sets `--seg-i/--seg-n/--seg-o`; one `.segmented::before` highlight slides (mirrored in RTL, `--seg-active` per theme, Graphite 8px corners). The active button's own background is transparent; don't give it one back.

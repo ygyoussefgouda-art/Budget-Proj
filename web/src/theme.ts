@@ -42,7 +42,7 @@ export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' &
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
   aubergine: { label: 'Aubergine Ink', band: '#1f0f33', soft: '#b79fd6', dark: '#050308', light: '#f3f0f7' },
-  graphite: { label: 'Graphite', band: '#2e3a40', soft: '#b5c3ca', dark: '#0e1113', light: '#eef0f2' },
+  graphite: { label: 'Graphite', band: '#4a4742', soft: '#ff8a3d', dark: '#1b1a19', light: '#f1eeea' },
   espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
   denim: { label: 'Denim', band: '#2b3f66', soft: '#e6d3ad', dark: '#0b0f17', light: '#eff2f7' },
   'sea-glass': { label: 'Sea Glass', band: '#123f42', soft: '#9fd6cb', dark: '#081314', light: '#eef6f5' },
@@ -65,8 +65,9 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     { hex: '#d9c3a0', ink: '#2a1d08' }, { hex: '#a9cbbf', ink: '#0a221c' }, { hex: '#cfc3d9', ink: '#1e1628' },
   ],
   graphite: [
-    { hex: '#b7c4ca', ink: '#141b1f' }, { hex: '#c9c2b5', ink: '#211d16' }, { hex: '#a7b8c9', ink: '#121c26' }, { hex: '#bdb8cc', ink: '#1a1826' },
-    { hex: '#c7b3a6', ink: '#241812' }, { hex: '#a9bcbc', ink: '#121e1e' }, { hex: '#b9bdb0', ink: '#1c1e14' },
+    // 4.1.3 Concrete: warm stones with one safety orange
+    { hex: '#c9c2b5', ink: '#211d16' }, { hex: '#e3b394', ink: '#2a1406' }, { hex: '#b8bcbd', ink: '#161a1b' }, { hex: '#d8c6a8', ink: '#261c0c' },
+    { hex: '#c9b2a4', ink: '#26170e' }, { hex: '#b3b9b4', ink: '#151a16' }, { hex: '#d2c9ba', ink: '#221d14' },
   ],
   espresso: [
     { hex: '#dcc8a4', ink: '#2a1e12' }, { hex: '#c9a084', ink: '#2a160a' }, { hex: '#e0b98a', ink: '#2e1a06' }, { hex: '#b8a690', ink: '#221a10' },

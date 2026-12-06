@@ -222,6 +222,8 @@ export const AR: Record<string, string> = {
   'People': 'الناس',
   'Your money': 'فلوسك',
   'App': 'التطبيق',
+  'Graphite has a new look, Concrete: warm stone greys, a speckled Home band, square corners and one safety-orange accent, in dark and light.':
+    'ثيم الجرافيت بقى ليه شكل جديد، الخرسانة: رمادي دافي زي الحجر، شريط الرئيسية منقّط، زوايا مربعة، ولون برتقالي واحد زي علامات الأمان، في الغامق والفاتح.',
   'Smoother everywhere: switches slide, months slide in, big numbers glide to their new value, and sections fold open gently. Theme and language changes fade instead of snapping.':
     'كل حاجة بقت أنعم: الاختيارات بتتزحلق، الشهور بتدخل بالراحة، الأرقام الكبيرة بتوصل لقيمتها الجديدة بهدوء، والأجزاء بتتفتح براحة. وتغيير الثيم أو اللغة بقى بيختفي ويظهر بدل ما يقلب فجأة.',
   "Every theme's Home band now has its own gradient: two colours from the theme's story, with a soft light at the top.": 'الشريط اللي فوق في الرئيسية بقى ليه تدرّج لون في كل ثيم: لونين من حكاية الثيم، ونور خفيف من فوق.',

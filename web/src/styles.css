@@ -596,7 +596,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
    Android launcher icon), and a thin line runs under the tagline instead of the three hopping dots. */
 :root { --mark-band: #004225; --mark-soft: #8fb59c; }
 :root[data-look='aubergine'] { --mark-band: #1f0f33; --mark-soft: #b79fd6; }
-:root[data-look='graphite'] { --mark-band: #2e3a40; --mark-soft: #b5c3ca; }
+:root[data-look='graphite'] { --mark-band: #4a4742; --mark-soft: #ff9a55; }
 :root[data-look='espresso'] { --mark-band: #3f2f22; --mark-soft: #dcc8a4; }
 :root[data-look='denim'] { --mark-band: #2b3f66; --mark-soft: #e6d3ad; }
 :root[data-look='sea-glass'] { --mark-band: #123f42; --mark-soft: #9fd6cb; }
@@ -1534,61 +1534,63 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 }
 
 /* Graphite (was slate): smooth metal (3.6.9: the fine brushed grain was removed, owner), a bevelled edge (light top, dark bottom). */
+/* 4.1.3 Graphite is Concrete (owner picked it from five ideas): poured concrete and a safety-orange marker. Warm
+   stone greys, flat surfaces with firm outlines, nearly square corners, one orange accent. */
 :root[data-look='graphite'] {
-  --bg: #0e1113;
-  --card: #171b1e;
-  --card2: #1f2428;
-  --line: #30373c;
-  --divider: #22282c;
-  --press: #111416;
-  --hover: #1c2124;
-  --handle: #3d464c;
-  --nav-bg: rgba(14, 17, 19, 0.96);
-  --toast-bg: #1f2428;
-  --accent: #b0bec5;
-  --accent-text: #bac8cf;
-  --on-accent: #142026;
-  --lime: #bac8cf;
-  --band: #2e3a40;
-  --on-band: #eef2f4;
-  --on-band-2: #c2ced4;
-  --text: #eef1f3;
-  --text2: #c6ced3;
-  --mute: #96a2a9;
-  --mark-track: #30373c;
-  --seg-active: #2a3136;
+  --bg: #1b1a19;
+  --card: #252422;
+  --card2: #2e2d2a;
+  --line: #3e3c38;
+  --divider: #302e2b;
+  --press: #181716;
+  --hover: #2a2927;
+  --handle: #4a4743;
+  --nav-bg: rgba(27, 26, 25, 0.97);
+  --toast-bg: #2e2d2a;
+  --accent: #ff8a3d;
+  --accent-text: #ff9a55;
+  --on-accent: #1e0d02;
+  --lime: #ff9a55;
+  --band: #4a4742;
+  --on-band: #f6f3ee;
+  --on-band-2: #d8d2c9;
+  --text: #f1eee9;
+  --text2: #d2cdc5;
+  --mute: #a29c93;
+  --mark-track: #3e3c38;
+  --seg-active: #3a3834;
   color-scheme: dark;
-  --glass: linear-gradient(180deg, #1d2226 0%, #171b1e 100%); /* 3.6.9 (owner): brushed texture removed */
-  --surface-edge: #30373c;
-  --surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --glass: #252422;
+  --surface-edge: #3e3c38;
+  --surface-shadow: none;
 }
 :root[data-look='graphite'][data-theme='light'] {
-  --bg: #eef0f2;
-  --card: #ffffff;
-  --card2: #e2e6e9;
-  --line: #cfd5d9;
-  --divider: #e2e6e9;
-  --press: #e7eaec;
-  --hover: #e2e6e9;
-  --handle: #bcc3c8;
-  --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #14191c;
-  --accent: #2e3a40;
-  --accent-text: #2e3a40;
-  --on-accent: #eef2f4;
-  --lime: #bac8cf;
-  --band: #2e3a40;
-  --on-band: #eef2f4;
-  --on-band-2: #c2ced4;
-  --text: #111619;
-  --text2: #2f383d;
-  --mute: #50595f;
-  --mark-track: #cfd5d9;
+  --bg: #f1eeea;
+  --card: #fbfaf8;
+  --card2: #e6e2dc;
+  --line: #cdc7bf;
+  --divider: #e3dfd8;
+  --press: #e9e5df;
+  --hover: #ebe7e1;
+  --handle: #bdb6ad;
+  --nav-bg: rgba(251, 250, 248, 0.97);
+  --toast-bg: #252422;
+  --accent: #b84508;
+  --accent-text: #a63f08;
+  --on-accent: #ffffff;
+  --lime: #ff9a55;
+  --band: #4a4742;
+  --on-band: #f6f3ee;
+  --on-band-2: #d8d2c9;
+  --text: #1c1a18;
+  --text2: #3a3631;
+  --mute: #5e5850;
+  --mark-track: #cdc7bf;
   --seg-active: #ffffff;
   color-scheme: light;
-  --glass: linear-gradient(180deg, #ffffff 0%, #f4f6f7 100%); /* 3.6.9 (owner): brushed texture removed */
-  --surface-edge: #cfd5d9;
-  --surface-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(0, 0, 0, 0.07), 0 1px 3px rgba(17, 22, 25, 0.1);
+  --glass: #fbfaf8;
+  --surface-edge: #cdc7bf;
+  --surface-shadow: none;
 }
 
 /* Espresso (was coffee): crema and copper. A warm crema glow at the top of each card, copper hairline borders. */
@@ -1817,13 +1819,13 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='aubergine'] .tone-pink { --on-pastel: #0c1830; }
 :root[data-look='aubergine'] .tone-sky { --on-pastel: #2a1d08; }
 :root[data-look='aubergine'] .tone-coral { --on-pastel: #0a221c; }
-:root[data-look='graphite'] { --mint: #b7c4ca; --lavender: #c9c2b5; --sand: #a7b8c9; --pink: #bdb8cc; --sky: #c7b3a6; --coral: #a9bcbc; }
-:root[data-look='graphite'] .tone-mint { --on-pastel: #141b1f; }
-:root[data-look='graphite'] .tone-lavender { --on-pastel: #211d16; }
-:root[data-look='graphite'] .tone-sand { --on-pastel: #121c26; }
-:root[data-look='graphite'] .tone-pink { --on-pastel: #1a1826; }
-:root[data-look='graphite'] .tone-sky { --on-pastel: #241812; }
-:root[data-look='graphite'] .tone-coral { --on-pastel: #121e1e; }
+:root[data-look='graphite'] { --mint: #c9c2b5; --lavender: #b8bcbd; --sand: #d8c6a8; --pink: #c9b2a4; --sky: #b3b9b4; --coral: #e3b394; }
+:root[data-look='graphite'] .tone-mint { --on-pastel: #211d16; }
+:root[data-look='graphite'] .tone-lavender { --on-pastel: #161a1b; }
+:root[data-look='graphite'] .tone-sand { --on-pastel: #261c0c; }
+:root[data-look='graphite'] .tone-pink { --on-pastel: #26170e; }
+:root[data-look='graphite'] .tone-sky { --on-pastel: #151a16; }
+:root[data-look='graphite'] .tone-coral { --on-pastel: #2a1406; }
 :root[data-look='espresso'] { --mint: #dcc8a4; --lavender: #c9a084; --sand: #e0b98a; --pink: #b8a690; --sky: #d6a878; --coral: #c4b48c; }
 :root[data-look='espresso'] .tone-mint { --on-pastel: #2a1e12; }
 :root[data-look='espresso'] .tone-lavender { --on-pastel: #2a160a; }
@@ -1871,15 +1873,20 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 
 /* Graphite: machined. Small, exact corners, square-ish chips and tabs, a bevelled metal band (light top edge, dark
    bottom edge) and numbers set in even-width figures. */
-:root[data-look='graphite'] { --radius: 10px; --row-radius: 8px; --tile-radius: 10px; --add-radius: 12px; --band-radius: 12px; }
+:root[data-look='graphite'] { --radius: 2px; --row-radius: 2px; --tile-radius: 2px; --add-radius: 2px; --band-radius: 2px; }
 :root[data-look='graphite'] .home-band {
-  /* 4.1.1 gradient: machined steel, light slate at the top edge cooling into tempered blue */
-  background-image: linear-gradient(160deg, #4a5b63 0%, #2e3a40 45%, #243f5e 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.28);
+  /* 4.1.3 Concrete: a fine speckle over a warm stone slab, lighter at the top */
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 1.5px), linear-gradient(170deg, #55514b 0%, #3f3c37 100%);
+  background-size: 6px 6px, auto;
+  box-shadow: none;
 }
-:root[data-look='graphite'] :is(.chip, .segmented, .segmented button) { border-radius: 8px; }
-:root[data-look='graphite'] :is(.tab-icon, .tab-glider) { border-radius: 8px; }
-:root[data-look='graphite'] .home-band :is(.allowance, .hero-sum) { border-radius: 8px; }
+:root[data-look='graphite'] .home-band .bar-fill { background: #ff8a3d !important; }
+/* Concrete: every corner is nearly square (on/off switches stay round so they still read as switches) */
+:root[data-look='graphite'] body :not(.switch) { border-radius: 2px; }
+:root[data-look='graphite'] :is(.tab-icon, .tab-glider) { border-radius: 2px; }
+:root[data-look='graphite'] .home-band :is(.allowance, .hero-sum) { border-radius: 2px; }
+:root[data-look='graphite'] :is(.card:not(.hero), .list > .list-item, .list > .swipe, .month-bar, .accounts-line, .more-rows) { box-shadow: none; border-width: 1.5px; border-style: solid; border-color: var(--surface-edge); }
+:root[data-look='graphite'] ::selection { background: rgba(255, 138, 61, 0.35); }
 :root[data-look='graphite'] :is(.home-band, .card, .list) { font-variant-numeric: tabular-nums; }
 
 /* Espresso: a cup from above. Soft, round shapes (circle tiles and a round +), a crema glow pooling at the top of the
@@ -2006,7 +2013,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 [dir='rtl'] .segmented::before { transform: translateX(calc(-100% * var(--seg-i, 0))); }
 :root:not([data-theme='light']) .segmented::before { background: #24332b; }
 :root[data-look] .segmented::before { background: var(--seg-active); }
-:root[data-look='graphite'] .segmented::before { border-radius: 8px; }
+:root[data-look='graphite'] .segmented::before { border-radius: 2px; }
 .segmented > button.active, :root:not([data-theme='light']) .segmented > button.active, :root[data-look] .segmented > button.active { background: transparent; }
 /* Fold-outs (How this adds up, Settled, What's new) open and close by sliding their height, where supported. */
 details { interpolate-size: allow-keywords; }
