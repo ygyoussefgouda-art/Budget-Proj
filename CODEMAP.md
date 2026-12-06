@@ -105,7 +105,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `version.ts` | Version label text |
 | `styles.css` | All styles, CSS variables for themes |
 | `native.ts` | `isNative()`, `BudgetNative` + Capacitor plugins by name (camera, notifications, haptics, app, filesystem, share), `haptic`, `saveFile`, `nativeReceiptPhoto` |
-| `motion.ts` | 3.12.0 motion helpers: `usePageEnter` (page fade/rise), `useLeaveLayer`/`leaveLayer` (sheets and dialogs slide/fade out), `useListMotion` (rows arrive/leave, FLIP), `reducedMotion` |
+| `motion.ts` | 3.12.0 motion helpers: `usePageEnter` (page fade/rise), `useLeaveLayer`/`leaveLayer` (sheets and dialogs slide/fade out), `useListMotion` (rows arrive/leave, FLIP), `reducedMotion`; 4.1.2: `crossfade` (theme/language view transition), `useSlideOnChange` (month slide). `ui.tsx` has `HeroMoney` (gliding hero number) and `MotionList` |
 | `notify.ts` | Local notifications: budget 80/100%, recurring due, daily reminder, 2-weekly money check, month-end summary (pure parts unit-tested) |
 | `widget.ts` | Android home-screen widget text for all four widgets (`widgetText`, no amounts while App lock is on or the Settings switch is off; `useWidgetAmounts`) |
 | `update.ts` | Android update check (6 h), `updateNeed` (optional / required), download + install flow (unit-tested) |

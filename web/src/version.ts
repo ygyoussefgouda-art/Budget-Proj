@@ -1,6 +1,6 @@
 /** The app's name. Shown translated (Arabic: مصروفي) through t(APP_NAME); the technical ids stay "budget-me". */
 export const APP_NAME = 'Masrofy';
-export const APP_VERSION = '4.1.1';
+export const APP_VERSION = '4.1.2';
 /** The release mark, shown under the logo and in Settings: MK1 is the first full release (after the alphas). */
 export const MARK = 'MK1';
 /** Kept for the small badge's tooltip. */

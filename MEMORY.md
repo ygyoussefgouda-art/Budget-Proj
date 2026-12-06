@@ -351,6 +351,15 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Settings is a menu (3.6.0, owner 2026-12-01)
 - Owner: declutter Settings; picked "Menu" of three rendered layouts. `/settings` = identity card + six area rows; each area is `/settings/<area>` (account, month, reminders, look, data, help). New settings go into the right area, not onto the menu page. The Danger zone is the last thing in Account and security.
 
+## Smoother everywhere (4.1.2, owner picked every option + "and more", 2026-12-06)
+- Same "quiet and quick" rules as 3.12.0 (one ease-out curve, 0.2-0.3 s, numbers ~0.4 s, nothing hidden if an animation never runs, reduced motion = off or a short fade). No new dependency.
+- **Switches:** `Segmented` sets `--seg-i/--seg-n/--seg-o`; one `.segmented::before` highlight slides (mirrored in RTL, `--seg-active` per theme, Graphite 8px corners). The active button's own background is transparent; don't give it one back.
+- **Month slide:** `useSlideOnChange` in MonthBar keys off `dataMonth` from `useApp()` (undefined while a new month loads), so the slide starts when the numbers are there. Things holding the `.fab` only fade (a transform would carry the fixed button).
+- **Numbers:** `HeroMoney` (ui.tsx) wraps `useCountTo`; Home's hero now also glides on a month change (resetKey is constant).
+- **Fold-outs:** pure CSS `details::details-content` + `interpolate-size: allow-keywords` on `details`; browsers without it just open at once.
+- **Theme / light-dark / language:** `crossfade()` in motion.ts (View Transitions + `flushSync`).
+- **Lists:** `MotionList` (ui.tsx) gives Budget categories, Accounts, Savings goals and Loans people the Expenses row motion; rows need `data-motion-key`.
+
 ## Theme gradients on the Home band (4.1.1, owner picked "all six", 2026-12-06)
 - Each theme's `.home-band` is a two-hue gradient from its story plus a soft corner light (Racing Green → petrol teal, Denim indigo → washed blue, Sea Glass deep teal → sea green, Aubergine plum → wine, Graphite slate → tempered blue, Espresso roast → caramel). The band stays the one rich element: no gradients on cards, buttons or the page. White text keeps ≥4.5:1 at the lightest corner. Light mode uses the same band (Aubergine has its own light rule without the fade into the page).
 

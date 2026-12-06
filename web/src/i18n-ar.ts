@@ -222,6 +222,8 @@ export const AR: Record<string, string> = {
   'People': 'الناس',
   'Your money': 'فلوسك',
   'App': 'التطبيق',
+  'Smoother everywhere: switches slide, months slide in, big numbers glide to their new value, and sections fold open gently. Theme and language changes fade instead of snapping.':
+    'كل حاجة بقت أنعم: الاختيارات بتتزحلق، الشهور بتدخل بالراحة، الأرقام الكبيرة بتوصل لقيمتها الجديدة بهدوء، والأجزاء بتتفتح براحة. وتغيير الثيم أو اللغة بقى بيختفي ويظهر بدل ما يقلب فجأة.',
   "Every theme's Home band now has its own gradient: two colours from the theme's story, with a soft light at the top.": 'الشريط اللي فوق في الرئيسية بقى ليه تدرّج لون في كل ثيم: لونين من حكاية الثيم، ونور خفيف من فوق.',
   'A calmer More tab: everything in three short groups, with your balances and counts at a glance.': 'تبويب المزيد بقى أهدى: كل حاجة في تلات مجموعات قصيرة، وأرصدتك والأعداد قدامك على طول.',
   'Settings and Groups are tidier, and empty pages show one clear message instead of several.': 'الإعدادات والجروبات بقت أنضف، والصفحات الفاضية بتقول رسالة واحدة واضحة بدل كذا رسالة.',

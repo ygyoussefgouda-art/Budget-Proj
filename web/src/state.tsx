@@ -144,6 +144,8 @@ interface AppCtx {
   user: User;
   month: string;
   setMonth: (m: string) => void;
+  /** 4.1.2: the month the shown data belongs to (undefined while a newly picked month is still loading). */
+  dataMonth: string | undefined;
   data: ServerState | undefined;
   summary: MonthSummary | undefined;
   loading: boolean;
@@ -213,6 +215,7 @@ export function AppStateProvider({ user, children }: { user: User; children: Rea
     user,
     month,
     setMonth,
+    dataMonth: q.isPlaceholderData ? undefined : month,
     data,
     summary,
     loading: q.isLoading,

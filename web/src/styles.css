@@ -1994,3 +1994,37 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   .yr-card { animation: yr-open .16s ease; }
   .yr-bar-track span { animation: none; }
 }
+
+/* ---------- 4.1.2 motion (owner: "animate stuff so everything can be smooth"; picked gliding numbers, smooth
+   open/close, sliding switches, a month slide, a theme/language fade, rows moving in other lists, "and more").
+   Same "quiet and quick" feel as 3.12.0: 0.2-0.3 s, one ease-out curve, nothing hidden if it never runs. */
+/* Switches: one highlight slides under the chosen option (Segmented sets --seg-i / --seg-n / --seg-o). */
+.segmented { position: relative; isolation: isolate; }
+.segmented::before { content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; inset-inline-start: 4px;
+  width: calc((100% - 8px) / var(--seg-n, 1)); border-radius: 12px; background: var(--card); opacity: var(--seg-o, 1);
+  transform: translateX(calc(100% * var(--seg-i, 0))); transition: transform .28s var(--ease-out), opacity .2s ease; pointer-events: none; }
+[dir='rtl'] .segmented::before { transform: translateX(calc(-100% * var(--seg-i, 0))); }
+:root:not([data-theme='light']) .segmented::before { background: #24332b; }
+:root[data-look] .segmented::before { background: var(--seg-active); }
+:root[data-look='graphite'] .segmented::before { border-radius: 8px; }
+.segmented > button.active, :root:not([data-theme='light']) .segmented > button.active, :root[data-look] .segmented > button.active { background: transparent; }
+/* Fold-outs (How this adds up, Settled, What's new) open and close by sliding their height, where supported. */
+details { interpolate-size: allow-keywords; }
+details::details-content { block-size: 0; overflow: clip; transition: block-size .26s var(--ease-out), content-visibility .26s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+/* Theme, light/dark and language changes cross-fade (motion.ts crossfade). */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; animation-timing-function: ease; }
+/* Rows in Budget, Accounts, Savings and Loans: a new one glows softly as it lands, like an expense. */
+.row-arrived.list-item, .row-arrived.cat-row { animation: row-glow 1.2s ease-out var(--arrive-delay, 0ms) backwards; }
+.list-motion > .cat-row.is-leaving { background: var(--card); }
+/* And more: small things that used to pop in now arrive. */
+.menu { transform-origin: top right; animation: pop-in .16s var(--ease-out); }
+[dir='rtl'] .menu { transform-origin: top left; }
+.form-error, .calc-result { animation: rise-in .18s var(--ease-out); }
+.calc-keys { animation: rise-in .2s var(--ease-out); }
+@keyframes pop-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .segmented::before, details::details-content { transition: none; }
+  .menu, .form-error, .calc-result, .calc-keys { animation: fade .12s ease; }
+}

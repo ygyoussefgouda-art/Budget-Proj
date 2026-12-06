@@ -48,8 +48,9 @@ export default function Dashboard() {
     if (params.get('add') === 'expense') addExpense();
     if (params.has('add')) setParams({}, { replace: true });
   }, [params, setParams, addExpense]);
-  // 2.7.0: the big number counts to its new value after a save, so you see where the money went
-  const shownLeft = useCountTo(s ? s.moneyLeft : null, month);
+  // 2.7.0: the big number counts to its new value after a save, so you see where the money went.
+  // 4.1.2: and when you move to another month (it used to jump there).
+  const shownLeft = useCountTo(s ? s.moneyLeft : null, 'home');
   if (!data || !s) return null;
 
   const left = s.moneyLeft;

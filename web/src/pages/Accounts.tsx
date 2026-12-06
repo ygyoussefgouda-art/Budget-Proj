@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { ACCOUNT_ICONS } from '../components/AccountPicker';
 import { Sheet, useOverlay } from '../components/Overlays';
-import { AddButton, Card, COLORS, Empty, Field, FormError, HeroAmount, IconButton, MoneyInput, PageHeader, SaveButton, SectionTitle, Segmented, tint } from '../components/ui';
+import { AddButton, Card, COLORS, Empty, Field, FormError, HeroMoney, IconButton, MoneyInput, MotionList, PageHeader, SaveButton, SectionTitle, Segmented, tint } from '../components/ui';
 import type { Account } from '../domain/calc';
 import { parseMoney, parseSignedMoney, plain } from '../domain/money';
 import { t } from '../i18n';
@@ -62,7 +62,7 @@ export default function Accounts() {
   const archived = all.filter((a) => a.archived);
 
   const row = (a: Account) => (
-    <div key={a.id} className="list-item">
+    <div key={a.id} data-motion-key={a.id} className="list-item">
       <button type="button" className="list-main" onClick={() => nav(`/accounts/${a.id}`)}>
         <KindIcon kind={a.kind} />
         <span className="grow">
@@ -91,13 +91,13 @@ export default function Accounts() {
           <Card className="hero">
             <div className="mute small">{t('Total money')}</div>
             <div className="hero-value">
-              <HeroAmount text={fmt(list.data?.total ?? 0)} />
+              <HeroMoney value={list.data?.total ?? 0} format={fmt} />
             </div>
             <div className="tiny mute">{active.length === 1 ? t('In 1 account') : t('In {n} accounts', { n: active.length })}</div>
           </Card>
           <SectionTitle trailing={<AddButton onClick={() => setAdding(true)} title={t('Add an account')} />}>{t('Your accounts')}</SectionTitle>
           {active.length === 0 && <p className="small mute">{t('All your accounts are archived.')}</p>}
-          <div className="list">{active.map(row)}</div>
+          <MotionList className="list">{active.map(row)}</MotionList>
           <p className="tiny mute">{t('Pick the account when you add an expense or income. Set where your monthly income lands on Budget → Monthly income.')}</p>
           {archived.length > 0 && (
             <>
@@ -266,7 +266,7 @@ export function AccountDetail() {
       <Card className="hero">
         <div className="mute small">{a.archived ? t('Archived') : t('Balance today')}</div>
         <div className="hero-value" style={{ color: a.balance < 0 ? COLORS.red : undefined }}>
-          <HeroAmount text={fmt(a.balance)} />
+          <HeroMoney value={a.balance} format={fmt} />
         </div>
         <div className="tiny mute">{t('Started with {amount} on {date}', { amount: fmt(a.startBalance), date: shortDate(a.startDate) })}</div>
       </Card>

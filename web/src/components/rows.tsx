@@ -12,20 +12,24 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSeenAlerts } from '../alertsSeen';
 import { alertLevel, budgetAlerts, rowBar, rowLeft, rowMet, rowNoPlan, rowStatus, rowUnplanned, type BudgetAlert, type BudgetRow, type Txn } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
 import { t } from '../i18n';
+import { useSlideOnChange } from '../motion';
 import { fmtTime, monthLabel, periodLabel, shiftMonth, shortDate, useApp } from '../state';
 import { CategoryIcon } from './CategoryIcon';
 import { Bar, COLORS, Pill } from './ui';
 
 export function MonthBar() {
-  const { month, setMonth, startDay } = useApp();
+  const { month, setMonth, startDay, dataMonth } = useApp();
+  // 4.1.2: the page below slides in from the side the new month came from
+  const ref = useRef<HTMLDivElement>(null);
+  useSlideOnChange(ref, dataMonth);
   return (
-    <div className="month-bar">
+    <div className="month-bar" ref={ref}>
       <button type="button" className="icon-btn" aria-label={t('Previous month')} onClick={() => setMonth(shiftMonth(month, -1))}>
         <ChevronLeft size={22} className="flip-rtl" />
       </button>

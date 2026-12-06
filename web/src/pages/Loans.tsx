@@ -16,7 +16,8 @@ import {
   Empty,
   Field,
   FormError,
-  HeroAmount,
+  HeroMoney,
+  MotionList,
   IconButton,
   MoneyInput,
   PageHeader,
@@ -81,7 +82,7 @@ export default function Loans() {
       <Card className="hero">
         <div className="mute small">{borrowed ? t('Still owed by you') : t('Still owed to you')}</div>
         <div className="hero-value" style={{ color: owed > 0 ? accent : COLORS.accent }}>
-          <HeroAmount text={fmt(Math.max(0, owed))} />
+          <HeroMoney value={Math.max(0, owed)} format={fmt} />
         </div>
         <div style={{ margin: '12px 0 8px' }}>
           {/* 3.6.9 (critique): the bar takes the number's colour (amber while you owe), not a green that said "fine" */}
@@ -108,9 +109,9 @@ export default function Loans() {
           <CheckCircle2 size={18} aria-hidden="true" /> {borrowed ? t('Everything you borrowed is paid back.') : t('Everyone has paid you back.')}
         </p>
       )}
-      <div className="list">
+      <MotionList className="list" resetKey={String(borrowed)}>
         {active.map((p) => (
-          <div key={p.name.toLowerCase()} className="list-item">
+          <div key={p.name.toLowerCase()} data-motion-key={p.name.toLowerCase()} className="list-item">
             <button type="button" className="list-row grow" onClick={() => setPerson(p.name)}>
               <div className="row between">
                 <strong className="big-name">{p.name}</strong>
@@ -128,7 +129,7 @@ export default function Loans() {
             <DeleteButton label={t('Remove {name}', { name: p.name })} onClick={() => removePerson(p.name)} />
           </div>
         ))}
-      </div>
+      </MotionList>
       {settled.length > 0 && (
         <details className="settled-list">
           <summary>

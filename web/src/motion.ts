@@ -5,6 +5,7 @@
  * if an animation never runs, the page simply shows its final state.
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 
 export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -99,6 +100,56 @@ export function usePageEnter(ref: RefObject<HTMLElement | null>) {
     a.finished.then(clear, clear);
     return () => a.cancel();
   }, [pathname, ref]);
+}
+
+/**
+ * 4.1.2 (owner: "animate stuff so everything can be smooth"). A change that repaints the whole screen (theme,
+ * light/dark, language) cross-fades over ~0.3 s instead of snapping, where the browser can (View Transitions).
+ * React state set inside `update` is flushed at once so the new screen is the one faded to. Without support, or
+ * with reduced motion, `update` just runs.
+ */
+export function crossfade(update: () => void) {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (typeof d.startViewTransition !== 'function' || reducedMotion()) {
+    update();
+    return;
+  }
+  d.startViewTransition(() => flushSync(update));
+}
+
+/**
+ * 4.1.2: when `key` (a month, "YYYY-MM") moves on, everything after `ref` in its page slides in from the side
+ * the month came from (later months from the end side, mirrored in Arabic) while it fades up from 30%. `key` is
+ * undefined while the new month is still loading, so the slide starts when its numbers are there. Anything
+ * holding the floating Add button only fades (a transform would carry the button along).
+ */
+export function useSlideOnChange(ref: RefObject<HTMLElement | null>, key: string | undefined) {
+  const last = useRef(key);
+  useLayoutEffect(() => {
+    if (key === undefined) return;
+    const prev = last.current;
+    last.current = key;
+    if (prev === undefined || prev === key) return;
+    const anchor = ref.current;
+    const page = anchor?.parentElement;
+    if (!anchor || !page) return;
+    const reduced = reducedMotion();
+    const rtl = document.documentElement.dir === 'rtl';
+    const dx = (key > prev ? 1 : -1) * (rtl ? -1 : 1) * 18;
+    let after = false;
+    for (const el of page.children) {
+      if (el === anchor) {
+        after = true;
+        continue;
+      }
+      if (!after || !canAnimate(el)) continue;
+      const fadeOnly = reduced || !!el.querySelector('.fab') || el.classList.contains('fab');
+      el.animate(
+        fadeOnly ? [{ opacity: 0.5 }, { opacity: 1 }] : [{ opacity: 0.3, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }],
+        { duration: reduced ? 140 : 260, easing: EASE_OUT },
+      );
+    }
+  }, [key, ref]);
 }
 
 /**

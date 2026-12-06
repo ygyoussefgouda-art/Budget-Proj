@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { crossfade } from '../motion';
 import { ArrowLeft, Bell, CalendarDays, Camera, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -55,7 +56,7 @@ export default function Settings() {
   const look: AppTheme = isAppTheme(user.theme) ? user.theme : 'racing-green';
   const pickLook = async (v: AppTheme) => {
     if (v === look) return;
-    applyLook(v);
+    crossfade(() => applyLook(v)); // 4.1.2: the new theme fades in
     if (!(await saveSetting({ theme: v }))) applyLook(look);
   };
 
@@ -315,10 +316,12 @@ export default function Settings() {
           <SectionTitle>{t('Appearance')}</SectionTitle>
           <Segmented
             value={themePref}
-            onChange={(v) => {
-              setThemePrefState(v);
-              setThemePref(v);
-            }}
+            onChange={(v) =>
+              crossfade(() => {
+                setThemePrefState(v);
+                setThemePref(v);
+              })
+            }
             options={[
               { value: 'dark', label: t('Dark') },
               { value: 'light', label: t('Light') },

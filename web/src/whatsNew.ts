@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.2',
+    date: '2026-12-06',
+    items: ['Smoother everywhere: switches slide, months slide in, big numbers glide to their new value, and sections fold open gently. Theme and language changes fade instead of snapping.'],
+  },
+  {
     version: '4.1.1',
     date: '2026-12-06',
     items: ["Every theme's Home band now has its own gradient: two colours from the theme's story, with a soft light at the top."],

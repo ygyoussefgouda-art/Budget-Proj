@@ -4,6 +4,7 @@
  * the first paint by public/theme-init.js, so Arabic never flashes left-to-right.
  */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { crossfade } from './motion';
 import { AR } from './i18n-ar';
 
 export type Lang = 'en' | 'ar';
@@ -124,9 +125,12 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       /* still applies for this visit */
     }
     const l = resolve(p);
-    apply(l);
-    setPrefState(p);
-    setLangState(l);
+    // 4.1.2: the screen fades into the other language (and direction) instead of snapping
+    crossfade(() => {
+      apply(l);
+      setPrefState(p);
+      setLangState(l);
+    });
   }, []);
   return (
     <Ctx.Provider value={{ lang, pref, setPref }}>

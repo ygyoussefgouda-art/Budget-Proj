@@ -4,7 +4,7 @@ import { api } from '../api';
 import { CategoryForm, SettingsForm, useRemoveCategory } from '../components/BudgetForms';
 import { useOverlay, Sheet } from '../components/Overlays';
 import { BudgetAlerts, BudgetRowTile, MonthBar } from '../components/rows';
-import { AddButton, Card, COLORS, DeleteButton, Empty, KV, PageHeader, SectionTitle } from '../components/ui';
+import { AddButton, Card, COLORS, DeleteButton, Empty, KV, MotionList, PageHeader, SectionTitle } from '../components/ui';
 import { rowNoPlan, type Category } from '../domain/calc';
 import { categoryPace } from '../domain/forecast';
 import { useForecast } from '../components/Forecast';
@@ -166,15 +166,17 @@ export default function Budget() {
             </p>
           ) : null;
         })()}
+        <MotionList className="cat-rows">
         {catRows.map((r) => {
           const cat = data.categories.find((c) => c.id === r.catId);
           return (
-            <div key={r.catId} className="cat-row">
+            <div key={r.catId} data-motion-key={r.catId ?? 'none'} className="cat-row">
               <BudgetRowTile r={r} onClick={() => setCatForm({ edit: cat })} pace={categoryPace(r, fc?.f ?? null)} />
               {cat && <DeleteButton label={t('Remove {name}', { name: cat.name })} onClick={() => removeCategory(cat)} />}
             </div>
           );
         })}
+        </MotionList>
         {catRows.length > 0 && (
           <p className="tiny mute">
             {t('Tap a category to rename it or change its budget.')}

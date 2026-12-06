@@ -16,7 +16,8 @@ import {
   Empty,
   Field,
   FormError,
-  HeroAmount,
+  HeroMoney,
+  MotionList,
   IconButton,
   MoneyInput,
   PageHeader,
@@ -100,7 +101,7 @@ export default function Savings() {
       <Card className="hero">
         <div className="mute small">{t('Total savings')}</div>
         <div className="hero-value" style={{ color: COLORS.accent }}>
-          <HeroAmount text={fmt(totals.totalSavings)} />
+          <HeroMoney value={totals.totalSavings} format={fmt} />
         </div>
         <div className="tiny mute">
           {t('{amount} net saved in {month}', { amount: fmt(summary.netSaved), month: monthLabel(month) })}
@@ -109,7 +110,7 @@ export default function Savings() {
 
       <SectionTitle trailing={<AddButton onClick={() => setForm(true)} title={t('Add a savings goal')} />}>{t('Goals')}</SectionTitle>
       {data.goals.length === 0 && <Empty text={t('No savings goals yet. Tap "+ Add" to create one.')} art="goal" />}
-      <div className="list">
+      <MotionList className="list">
         {data.goals.map((g, i) => {
           const bal = g.balance ?? 0;
           const rem = remaining(g, bal);
@@ -117,7 +118,7 @@ export default function Savings() {
           const monthly = goalMonthly(g, data.goals, data.budget.savePlan);
           const months = monthsToGoal(rem, monthly);
           return (
-            <div key={g.id} className={`list-item goal-card-row tone-${GOAL_TONES[i % GOAL_TONES.length]}`}>
+            <div key={g.id} data-motion-key={g.id} className={`list-item goal-card-row tone-${GOAL_TONES[i % GOAL_TONES.length]}`}>
               <button type="button" className="list-row grow" onClick={() => nav(`/savings/${g.id}`)}>
                 <div className="row gap">
                   <RingIcon icon={PiggyBank} color={COLORS.highlight} progress={prog} size={52} />
@@ -141,7 +142,7 @@ export default function Savings() {
             </div>
           );
         })}
-      </div>
+      </MotionList>
 
       <Sheet open={form} onClose={() => setForm(false)} title={t('New savings goal')}>
         {form && <GoalForm onDone={() => setForm(false)} />}
@@ -201,7 +202,7 @@ export function GoalDetail() {
       <Card className="hero">
         <div className="mute small">{t('{pct}% there', { pct: Math.round(prog * 100) })}</div>
         <div className="hero-value" style={{ color: COLORS.accent }}>
-          <HeroAmount text={fmt(bal)} />
+          <HeroMoney value={bal} format={fmt} />
         </div>
         <div style={{ margin: '12px 0 8px' }}>
           <Bar value={prog} />

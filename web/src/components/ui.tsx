@@ -3,6 +3,8 @@ import { Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { curLabel, evalMoney, fmtMoney, groupThousands, hasMaths, plain, ungroupThousands } from '../domain/money';
 import Illustration from './Illustration';
 import { t } from '../i18n';
+import { useListMotion } from '../motion';
+import { useCountTo } from './useCountTo';
 
 /** Theme colours as CSS variables, so they follow light/dark mode (see styles.css). */
 export const COLORS = {
@@ -67,6 +69,25 @@ export function HeroAmount({ text }: { text: string }) {
       {text.slice(0, i)}
       <span className="hero-cur">{' '}{text.slice(i + 1)}</span>
     </>
+  );
+}
+
+/** 4.1.2: a hero money figure that glides to its new value when it changes on screen (see useCountTo). */
+export function HeroMoney({ value, format }: { value: number; format: (minor: number) => string }) {
+  return <HeroAmount text={format(useCountTo(value, '') ?? value)} />;
+}
+
+/**
+ * 4.1.2: a list whose rows (`data-motion-key`) slide in, fold away and glide to their new places on an add,
+ * delete or undo, like the Expenses list. A new `resetKey` (another month, another filter) just shows the new list.
+ */
+export function MotionList({ className, resetKey = '', children }: { className: string; resetKey?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useListMotion(ref, resetKey);
+  return (
+    <div ref={ref} className={`${className} list-motion`}>
+      {children}
+    </div>
   );
 }
 
@@ -291,8 +312,10 @@ export function MoneyInput({
 }
 
 export function Segmented<T extends string | boolean>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  // 4.1.2: one highlight slides under the chosen option (styles.css .segmented::before) instead of jumping
+  const i = options.findIndex((o) => o.value === value);
   return (
-    <div className="segmented" role="tablist">
+    <div className="segmented" role="tablist" style={{ '--seg-i': Math.max(0, i), '--seg-n': options.length, '--seg-o': i < 0 ? 0 : 1 } as CSSProperties}>
       {options.map((o) => (
         <button
           key={String(o.value)}
