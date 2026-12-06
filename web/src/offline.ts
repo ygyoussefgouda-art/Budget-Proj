@@ -17,6 +17,8 @@ export interface QueuedBody {
   tags?: string[];
   split?: { person: string; share: number } | null;
   foreign?: { amount: number | null; currency: string; rate: number } | null;
+  /** 4.0.0: the account it was paid from. */
+  accountId?: number | null;
 }
 export interface Queued {
   clientId: string;

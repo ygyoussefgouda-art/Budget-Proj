@@ -7,6 +7,7 @@ import {
   monthSummary,
   outstanding,
   periodRange,
+  type Account,
   type Category,
   type DueItem,
   type Expense,
@@ -64,6 +65,8 @@ export interface ServerState {
   plannedDue?: PlannedItem[];
   /** Budget rollover on: unspent budget per category carried in from earlier months. */
   carry?: Record<string, number>;
+  /** 4.0.0: active accounts with today's balance (missing from an older server). */
+  accounts?: Account[];
 }
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'JOD'];

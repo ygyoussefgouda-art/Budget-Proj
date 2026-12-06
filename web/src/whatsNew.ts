@@ -7,6 +7,16 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '4.0.0',
+    date: '2026-12-06',
+    items: [
+      'Accounts: add your cash, bank account or phone wallet in More → Accounts and see how much is in each one.',
+      'Pick the account when you add an expense or income; Home shows all your money in one line.',
+      'Move money between accounts, and fix a balance in one tap when it does not match your bank.',
+      'Your year in review: tap through how your year went from Reports. In January it opens by itself.',
+    ],
+  },
+  {
     version: '3.12.0',
     date: '2026-12-04',
     items: [

@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronRight, HandCoins, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, HandCoins, Landmark, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
@@ -9,7 +9,10 @@ import { usePlanned } from '../components/Planned';
 
 /** 2.0.0: the "More" tab: the screens that left the bottom bar to make room for the centre +. */
 export default function More() {
-  const { totals, fmt, user } = useApp();
+  const { totals, fmt, user, data } = useApp();
+  // 4.0.0: accounts (where the money is)
+  const accounts = (data?.accounts ?? []).filter((a) => !a.archived);
+  const accountTotal = accounts.reduce((s, a) => s + a.balance, 0);
   // 3.0.0: what's waiting for an answer (friend/loan requests, group invitations)
   const inbox = useInbox().data?.items ?? [];
   const groupKinds = ['group_invite', 'payment_sent', 'bill_due'];
@@ -19,6 +22,13 @@ export default function More() {
   const plannedCount = usePlanned().data?.planned.length ?? 0;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
   const items: { to: string; icon: LucideIcon; label: string; sub: string; tone: string }[] = [
+    {
+      to: '/accounts',
+      icon: Landmark,
+      label: t('Accounts'),
+      sub: accounts.length ? t('{amount} in your accounts', { amount: fmt(accountTotal) }) : t('Cash, bank, wallet: how much is in each'),
+      tone: 'mint',
+    },
     { to: '/savings', icon: PiggyBank, label: t('Savings'), sub: t('{amount} saved in your goals', { amount: fmt(totals.totalSavings) }), tone: 'sky' },
     {
       to: '/loans',

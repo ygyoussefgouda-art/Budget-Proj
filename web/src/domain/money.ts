@@ -125,6 +125,14 @@ export function parseMoney(s: string): number | null {
   return hasMaths(s) ? evalMoney(s) : parsePlainMoney(s);
 }
 
+/** 4.0.0: like parseMoney, but a leading minus is allowed (an overdrawn account). Empty → null. */
+export function parseSignedMoney(s: string): number | null {
+  const t = s.trim();
+  const neg = /^[-−‐]/.test(t);
+  const v = parseMoney(neg ? t.slice(1) : t);
+  return v === null ? null : neg ? -v : v;
+}
+
 export function parseNum(s: string): number | null {
   const t = norm(s);
   if (!t || !/^\d*\.?\d*$/.test(t) || t === '.') return null;

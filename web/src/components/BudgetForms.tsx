@@ -5,6 +5,7 @@ import { num2, parseMoneyOrZero, parseNumOrZero, plainOrEmpty } from '../domain/
 import { t } from '../i18n';
 import { monthLabel, useApp } from '../state';
 import { CategoryLookPicker } from './CategoryIcon';
+import { AccountPicker, useAccounts } from './AccountPicker';
 import { useOverlay } from './Overlays';
 import { Field, FormError, MoneyInput, SaveButton } from './ui';
 
@@ -32,6 +33,11 @@ export function SettingsForm({ onDone }: { onDone: () => void }) {
   const [income, setIncome] = useState(plainOrEmpty(b.income));
   const [save, setSave] = useState(plainOrEmpty(b.savePlan));
   const [loan, setLoan] = useState(plainOrEmpty(b.loanPlan));
+  // 4.0.0: the account the monthly income lands in (first bank account suggested when none is set yet)
+  const accounts = useAccounts();
+  const [incomeAccount, setIncomeAccount] = useState<number | null>(
+    () => b.incomeAccountId ?? (accounts.find((a) => a.kind === 'bank') ?? accounts[0])?.id ?? null,
+  );
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -41,7 +47,7 @@ export function SettingsForm({ onDone }: { onDone: () => void }) {
     if (i === null || s === null || l === null) return setErr(t('Use numbers only (leave a field empty for 0).'));
     setBusy(true);
     try {
-      await saveBudget(month, b, { income: i, savePlan: s, loanPlan: l });
+      await saveBudget(month, b, { income: i, savePlan: s, loanPlan: l, ...(accounts.length ? { incomeAccountId: incomeAccount } : {}) });
       await refresh();
       onDone();
     } catch (x) {
@@ -55,6 +61,7 @@ export function SettingsForm({ onDone }: { onDone: () => void }) {
       <Field label={t('Income for {month}', { month: monthLabel(month) })}>
         <MoneyInput value={income} onChange={setIncome} suffix={user.currency} autoFocus />
       </Field>
+      <AccountPicker value={incomeAccount} onChange={setIncomeAccount} label={t('Income lands in')} />
       <Field label={t('Monthly saving plan')}>
         <MoneyInput value={save} onChange={setSave} suffix={user.currency} />
       </Field>
@@ -80,6 +87,8 @@ export function saveBudget(month: string, b: MonthBudget, patch: Partial<Omit<Mo
     uniCost: next.uniCost,
     savePlan: next.savePlan,
     loanPlan: next.loanPlan,
+    // 4.0.0: only sent when changed, so the tutorial and older callers never clear it
+    ...(patch.incomeAccountId !== undefined ? { incomeAccountId: patch.incomeAccountId } : {}),
   });
 }
 

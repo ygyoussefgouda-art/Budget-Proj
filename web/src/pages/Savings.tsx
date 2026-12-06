@@ -2,6 +2,7 @@ import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Minus, Pencil, PiggyBank, Plus,
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
+import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from '../components/AccountPicker';
 import { LineArea } from '../components/charts';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
@@ -335,6 +336,8 @@ function GoalEntryForm({ goalId, deposit: dep, edit, onDone }: { goalId: number;
   const [amount, setAmount] = useState(edit ? plain(edit.amount) : '');
   const [note, setNote] = useState(edit?.note ?? '');
   const [date, setDate] = useState(edit?.date ?? defaultDate(month, startDay));
+  const accounts = useAccounts();
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : defaultAccountId(user, accounts)));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -345,9 +348,10 @@ function GoalEntryForm({ goalId, deposit: dep, edit, onDone }: { goalId: number;
     if (v === null || v <= 0) return setErr(t('Enter an amount greater than 0.'));
     setBusy(true);
     try {
-      const body = { date, deposit, amount: v, note: note.trim() };
+      const body = { date, deposit, amount: v, note: note.trim(), accountId: account };
       const ok = await saveWithConfirm(edit ? `/goal-entries/${edit.id}` : `/goals/${goalId}/entries`, edit ? 'PUT' : 'POST', body, confirm);
       if (ok === false) return setBusy(false);
+      if (!edit) rememberAccount(user, account);
       await refresh();
       onDone();
     } catch (x) {
@@ -372,6 +376,7 @@ function GoalEntryForm({ goalId, deposit: dep, edit, onDone }: { goalId: number;
       <Field label={t('Note (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       </Field>
+      <AccountPicker value={account} onChange={setAccount} incoming={!deposit} />
       <Field label={t('Date')}>
         <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>

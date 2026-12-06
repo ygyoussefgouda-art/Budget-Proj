@@ -9,6 +9,7 @@ import { addToCalendar, isNative } from '../native';
 import { syncPlannedNotes } from '../notify';
 import { readLock } from '../pin';
 import { shortDate, todayIso, useApp } from '../state';
+import { AccountPicker } from './AccountPicker';
 import { Sheet, useOverlay } from './Overlays';
 import { Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, Pill, SaveButton, SectionTitle, tint } from './ui';
 
@@ -215,6 +216,7 @@ function PlannedForm({ plan, onDone }: { plan: PlannedItem; onDone: () => void }
   const [catId, setCatId] = useState(plan.categoryId);
   const [desc, setDesc] = useState(plan.description);
   const [date, setDate] = useState(plan.date);
+  const [account, setAccount] = useState<number | null>(plan.accountId ?? null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const min = dayAfter(todayIso());
@@ -226,7 +228,7 @@ function PlannedForm({ plan, onDone }: { plan: PlannedItem; onDone: () => void }
     if (!date || date < min) return setErr(t('Pick a day after today to plan an expense.'));
     setBusy(true);
     try {
-      await api(`/planned/${plan.id}`, 'PUT', { date, categoryId: catId, amount: minor, description: desc.trim() });
+      await api(`/planned/${plan.id}`, 'PUT', { date, categoryId: catId, amount: minor, description: desc.trim(), accountId: account });
       await qc.invalidateQueries({ queryKey: plannedKey });
       await refresh();
       onDone();
@@ -253,6 +255,7 @@ function PlannedForm({ plan, onDone }: { plan: PlannedItem; onDone: () => void }
       <Field label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
       </Field>
+      <AccountPicker value={account} onChange={setAccount} />
       <Field label={t('Day')} hint={t('If you put it in your phone calendar, move it there too.')}>
         <input type="date" className="input" min={min} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>

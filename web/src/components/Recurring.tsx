@@ -6,6 +6,7 @@ import type { DueItem, RecurringRule } from '../domain/calc';
 import { parseMoney, plain } from '../domain/money';
 import { t } from '../i18n';
 import { ordinal, shortDate, todayIso, useApp } from '../state';
+import { AccountPicker, defaultAccountId, useAccounts } from './AccountPicker';
 import { useOverlay } from './Overlays';
 import { AddButton, Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, Pill, SaveButton, SectionTitle, tint } from './ui';
 
@@ -153,6 +154,8 @@ function RuleForm({ edit, onDone }: { edit?: RecurringRule; onDone: () => void }
   const [end, setEnd] = useState(edit?.endDate ?? '');
   const [autoAdd, setAutoAdd] = useState(edit?.autoAdd ?? false);
   const [paused, setPaused] = useState(edit?.paused ?? false);
+  const accounts = useAccounts();
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : defaultAccountId(user, accounts)));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -163,7 +166,7 @@ function RuleForm({ edit, onDone }: { edit?: RecurringRule; onDone: () => void }
     if (!catId) return setErr(t('Pick a valid category.'));
     setBusy(true);
     try {
-      const body = { categoryId: catId, amount: v, description: desc.trim(), day, endDate: end || null, autoAdd, paused };
+      const body = { categoryId: catId, amount: v, description: desc.trim(), day, endDate: end || null, autoAdd, paused, accountId: account };
       await api(edit ? `/recurring/${edit.id}` : '/recurring', edit ? 'PUT' : 'POST', body);
       await refresh();
       toast(t('Saved.'));
@@ -199,6 +202,7 @@ function RuleForm({ edit, onDone }: { edit?: RecurringRule; onDone: () => void }
       <Field label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} placeholder={t('e.g. Rent, Internet')} />
       </Field>
+      <AccountPicker value={account} onChange={setAccount} />
       <Field label={t('Every month on day')} hint={t('29, 30 or 31: in shorter months it uses the last day.')}>
         <select className="input" value={day} onChange={(e) => setDay(Number(e.target.value))}>
           {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (

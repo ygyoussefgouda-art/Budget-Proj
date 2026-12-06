@@ -8,6 +8,8 @@ import { hapticPattern } from '../native';
 import { monthLabel, shiftMonth, thisMonth, todayIso, shortDate, useApp } from '../state';
 import { Sheet, useOverlay } from './Overlays';
 import { alreadyDone as tutorialDone } from './Tutorial';
+import { worthReviewing, yearToReview } from '../domain/yearReview';
+import { fetchYearReview, YearReview, yearReviewKey } from './YearReview';
 
 /**
  * 2.7.0 (owner's picks after "what would make the app feel nicer"): the few moments that earn more than a toast.
@@ -21,6 +23,7 @@ export function Moments() {
     <>
       <GoalAndLoanWatcher />
       <MonthWrapUp />
+      <YearWrapUp />
     </>
   );
 }
@@ -228,4 +231,37 @@ function MonthWrapUp() {
       )}
     </Sheet>
   );
+}
+
+/**
+ * 4.0.0 (owner: "1 January only"): during January, once per device, the Year in review for the year that ended opens
+ * by itself on Home. It waits for December's wrap-up (that one goes first; this opens on a later visit to Home) and
+ * stays away when fewer than two months had anything in them. Reports → "Your {year} in review" opens it any time.
+ */
+function YearWrapUp() {
+  const { user } = useApp();
+  const { pathname } = useLocation();
+  const year = yearToReview(todayIso());
+  const key = `bm-year:${user.id}:${year}`;
+  const [done, setDone] = useState(() => year === null || seen(key));
+  const [open, setOpen] = useState(false);
+  // Read on every render: once December's wrap-up was shown, the next visit to Home may open this.
+  const decemberSeen = year !== null && seen(`bm-wrapup:${user.id}:${year}-12`);
+  const eligible = !done && year !== null && pathname === '/' && tutorialDone(user.id) && decemberSeen;
+  const review = useQuery({
+    queryKey: yearReviewKey(year ?? 0),
+    queryFn: () => fetchYearReview(year!),
+    enabled: eligible,
+    refetchOnMount: 'always',
+  });
+
+  useEffect(() => {
+    if (!eligible || !review.data || !review.isFetchedAfterMount || review.isFetching) return;
+    if (document.querySelector('.perm-page, [aria-modal="true"]')) return; // never over the permissions page or a sheet
+    markSeen(key);
+    setDone(true);
+    if (worthReviewing(review.data)) setOpen(true);
+  }, [eligible, review.data, review.isFetchedAfterMount, review.isFetching, key, pathname]);
+
+  return open && year !== null ? <YearReview year={year} onClose={() => setOpen(false)} /> : null;
 }

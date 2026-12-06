@@ -1027,6 +1027,14 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Expense date: Today / Yesterday / another day (the native picker sits invisibly over the third chip) */
 .date-chips { margin-bottom: 0; }
 .date-pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+/* 4.0.0: account chips on the entry forms ("Paid from" / "Goes into") */
+.account-chips { margin-bottom: 0; }
+.account-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+/* 4.0.0: Home's "Total money" line under the band */
+.accounts-line { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--text); text-decoration: none; font-size: 14px; min-height: 48px; }
+.accounts-line svg:first-child { color: var(--accent-text); flex: none; }
+.accounts-line strong { font-variant-numeric: tabular-nums; }
+.accounts-line .is-over { color: var(--red); }
 .date-overlay { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 
 /* First-run tour (2.1.0): the card never runs off the screen. Head (Skip) and buttons stay put, the middle scrolls. */
@@ -1912,3 +1920,42 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 .list-motion > .swipe.is-leaving { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .row-arrived > .swipe-front { animation: row-glow 1.2s ease-out var(--arrive-delay, 0ms) backwards; }
 @keyframes row-glow { 0%, 15% { background-color: color-mix(in srgb, var(--accent-text) 24%, var(--card)); } }
+/* ---------- 4.0.0 Year in review: full-screen tap-through cards ---------- */
+.yr { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px calc(env(safe-area-inset-bottom, 0px) + 16px); outline: none;
+  animation: yr-open .24s var(--ease-out, ease-out); }
+.yr-top { display: flex; align-items: center; gap: 12px; }
+.yr-progress { flex: 1; display: flex; gap: 4px; }
+.yr-progress span { flex: 1; height: 3px; border-radius: 2px; background: var(--line); transition: background-color .2s ease; }
+.yr-progress span.on { background: var(--accent-text); }
+.yr-close { flex: none; }
+.yr-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; overflow-y: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.yr-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; padding: 24px 0; animation: yr-card-in .28s var(--ease-out, ease-out); }
+.yr-card p { margin: 0; }
+.yr-kicker { font-size: 15px; font-weight: 600; color: var(--mute); }
+.yr-year { font-family: var(--font-head); font-size: 88px; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.yr-figure { font-family: var(--font-head); font-size: 44px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.yr-lead { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.yr-num { font-variant-numeric: tabular-nums; font-weight: 700; }
+.yr-num.is-over { color: var(--red); }
+.yr-aside { margin-top: 18px !important; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.yr-bars { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 14px; }
+.yr-bar-label { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.yr-bar-track { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; }
+.yr-bar-track span { display: block; height: 100%; width: var(--w); border-radius: 4px; background: var(--mute); opacity: .55; transform-origin: left center; animation: yr-bar .5s var(--ease-out, ease-out) both; }
+.yr-bar-track span.lead { background: var(--accent-text); opacity: 1; }
+[dir='rtl'] .yr-bar-track span { transform-origin: right center; }
+.yr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 6px 0; }
+.yr-pair > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 4px; }
+.yr-month { font-family: var(--font-head); font-size: 22px; font-weight: 700; }
+.yr-goals { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.yr-goals li { display: grid; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.yr-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.yr-nav .btn { min-width: 112px; }
+@keyframes yr-open { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yr-card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes yr-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .yr-card { animation: yr-open .16s ease; }
+  .yr-bar-track span { animation: none; }
+}

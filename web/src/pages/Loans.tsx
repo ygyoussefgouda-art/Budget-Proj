@@ -3,6 +3,7 @@ import { useFriends } from '../social';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
+import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from '../components/AccountPicker';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
 import { useUndoDelete } from '../components/useUndoDelete';
@@ -270,6 +271,8 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
   const [amount, setAmount] = useState(edit ? plain(edit.amount) : '');
   const [note, setNote] = useState(edit?.note ?? '');
   const [date, setDate] = useState(edit?.date ?? defaultDate(month, startDay));
+  const accounts = useAccounts();
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : defaultAccountId(user, accounts)));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const friendList = useFriends().data?.friends ?? [];
@@ -289,9 +292,10 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
     if (v === null || v <= 0) return setErr(t('Enter an amount greater than 0.'));
     setBusy(true);
     try {
-      const body = { date, person: name, borrowed, repayment, amount: v, note: note.trim(), ...(friendId && !edit ? { friendId } : {}) };
+      const body = { date, person: name, borrowed, repayment, amount: v, note: note.trim(), accountId: account, ...(friendId && !edit ? { friendId } : {}) };
       const ok = await saveWithConfirm(edit ? `/loans/${edit.id}` : '/loans', edit ? 'PUT' : 'POST', body, confirm);
       if (ok === false) return setBusy(false);
+      if (!edit) rememberAccount(user, account);
       await refresh();
       onDone();
     } catch (x) {
@@ -355,6 +359,8 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
       <Field label={t('Note (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       </Field>
+      {/* Money comes in when I borrow or they pay me back; it goes out when I lend or pay back */}
+      <AccountPicker value={account} onChange={setAccount} incoming={borrowed !== repayment} />
       <Field label={t('Date')}>
         <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>

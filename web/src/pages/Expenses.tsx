@@ -12,6 +12,7 @@ import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/
 import { useUndoDelete } from '../components/useUndoDelete';
 import { useListMotion } from '../motion';
 import { MonthBar } from '../components/rows';
+import { AccountPicker, defaultAccountId, rememberAccount, useAccountName, useAccounts } from '../components/AccountPicker';
 import {
   AddButton,
   Card,
@@ -111,6 +112,7 @@ export function DateChips({ value, onChange }: { value: string; onChange: (v: st
 
 export default function Expenses() {
   const { data, fmt, month, startDay, user } = useApp();
+  const accountName = useAccountName();
   const undoDelete = useUndoDelete();
   const saved = rememberedFilters.get(user.id);
   // Home's "Upcoming payments → See all" opens /expenses?recurring=1: the recurring list straight away.
@@ -314,6 +316,7 @@ export default function Expenses() {
                   {e.categoryName}
                   {e.split ? ` · ${t('Split with {name}', { name: e.split.person })}` : ''}
                   {e.foreign ? ` · ${fmtMoney(e.foreign.amount, e.foreign.currency)}` : ''}
+                  {accountName(e.accountId) ? ` · ${accountName(e.accountId)}` : ''}
                 </span>
                 {(e.tags?.length ?? 0) > 0 && (
                   <span className="row-tags">
@@ -584,6 +587,9 @@ export function ExpenseForm({
     if (cats.length && !cats.some((c) => c.id === catId)) setCatId(lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0].id);
   }, [cats, catId, user, mostUsed]);
   const [desc, setDesc] = useState(src?.description ?? '');
+  // 4.0.0: the account it was paid from (the picker only shows once the user has an account)
+  const accounts = useAccounts();
+  const [account, setAccount] = useState<number | null>(() => (src ? (src.accountId ?? null) : defaultAccountId(user, accounts)));
   const [date, setDate] = useState(edit?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
   // 2.2.0: the time it was spent; a new expense starts at the phone's clock now (older ones may have none).
   const [time, setTime] = useState(edit ? (edit.time ?? '') : nowTime());
@@ -659,8 +665,9 @@ export function ExpenseForm({
       if (!planDate || planDate <= todayIso()) return setErr(t('Pick a day after today to plan an expense.'));
       setBusy(true);
       try {
-        const p = await api<PlannedItem>('/planned', 'POST', { date: planDate, categoryId: catId, amount: planned, description: desc.trim() });
+        const p = await api<PlannedItem>('/planned', 'POST', { date: planDate, categoryId: catId, amount: planned, description: desc.trim(), accountId: account });
         rememberCategory(user, catId);
+        rememberAccount(user, account);
         haptic();
         await qc.invalidateQueries({ queryKey: plannedKey });
         toast(t('Planned for {date}. Masrofy will ask you how it went that day.', { date: shortDate(planDate) }));
@@ -692,6 +699,7 @@ export function ExpenseForm({
       time: time || null,
       split: shares ? { person: person.trim(), share: shares.their, ...(splitFriend ? { friendId: splitFriend } : {}) } : null,
       foreign: fxOn ? { amount: fxMinor, currency: fxCurrency, rate } : null,
+      accountId: account,
       // A receipt belongs to this one expense: never add it into the last one ("Add quick repeats together").
       ...(file ? { noMerge: true } : {}),
     };
@@ -703,6 +711,7 @@ export function ExpenseForm({
       }
       await offline!.queue(body);
       rememberCategory(user, catId);
+      rememberAccount(user, account);
       haptic();
       toast(t('Saved on this phone. It will be sent when you are back online.'));
       onDone();
@@ -735,6 +744,7 @@ export function ExpenseForm({
         });
       }
       if (!edit) rememberCategory(user, catId);
+      if (!edit) rememberAccount(user, account);
       try {
         if (file) await uploadReceipt(saved.id, await prepareReceipt(file));
         else if (edit?.hasReceipt && removeExisting) await api(`/expenses/${edit.id}/receipt`, 'DELETE');
@@ -830,6 +840,7 @@ export function ExpenseForm({
           ))}
         </div>
       )}
+      <AccountPicker value={account} onChange={setAccount} />
       {planning ? (
         <>
           <Field label={t('Day')}>

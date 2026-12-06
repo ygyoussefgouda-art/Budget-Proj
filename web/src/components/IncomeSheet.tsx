@@ -6,6 +6,7 @@ import { parseMoney, plain } from '../domain/money';
 import { t } from '../i18n';
 import { DateChips } from '../pages/Expenses';
 import { defaultDate, monthLabel, shortDate, useApp } from '../state';
+import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from './AccountPicker';
 import { useOverlay } from './Overlays';
 import { COLORS, DeleteButton, Field, FormError, MoneyInput, SaveButton, SectionTitle } from './ui';
 import { useUndoDelete } from './useUndoDelete';
@@ -82,6 +83,8 @@ export function IncomeForm({ edit, onDone }: { edit?: Income; onDone: () => void
   const [amount, setAmount] = useState(edit ? plain(edit.amount) : '');
   const [desc, setDesc] = useState(edit?.description ?? '');
   const [date, setDate] = useState(edit?.date ?? defaultDate(month, startDay));
+  const accounts = useAccounts();
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : defaultAccountId(user, accounts)));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -94,9 +97,10 @@ export function IncomeForm({ edit, onDone }: { edit?: Income; onDone: () => void
     setBusy(true);
     setErr(null);
     try {
-      const body = { date, amount: v, description: desc.trim() };
+      const body = { date, amount: v, description: desc.trim(), accountId: account };
       const saved = await saveWithConfirm(edit ? `/incomes/${edit.id}` : '/incomes', edit ? 'PUT' : 'POST', body, confirm);
       if (saved === false) return setBusy(false);
+      if (!edit) rememberAccount(user, account);
       await refresh();
       onDone();
     } catch (x) {
@@ -113,6 +117,7 @@ export function IncomeForm({ edit, onDone }: { edit?: Income; onDone: () => void
       <Field label={t('What was it? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} placeholder={t('Freelance, gift, bonus…')} />
       </Field>
+      <AccountPicker value={account} onChange={setAccount} incoming />
       <DateChips value={date} onChange={setDate} />
       <FormError text={err} />
       <SaveButton label={edit ? t('Save changes') : t('Add extra income')} busy={busy} />

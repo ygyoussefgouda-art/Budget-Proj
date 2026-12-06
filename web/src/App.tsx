@@ -41,6 +41,8 @@ const GroupDetail = lazy(() => import('./pages/GroupDetail'));
 const Friends = lazy(() => import('./pages/Friends'));
 const Planned = lazy(() => import('./pages/Planned'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Accounts = lazy(() => import('./pages/Accounts'));
+const AccountDetail = lazy(() => import('./pages/Accounts').then((m) => ({ default: m.AccountDetail })));
 import { t } from './i18n';
 import { clearKit, isNetworkError, readKit, saveKit } from './offline';
 import { clearOfflineCache, readCacheOwner, writeCacheOwner } from './persist';
@@ -227,6 +229,8 @@ function Shell() {
           <Route path="/settings/:section" element={<Settings />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/planned" element={<Planned />} />
+          <Route path="/accounts" element={<Accounts />} />
+          <Route path="/accounts/:id" element={<AccountDetail />} />
           <Route path="/more" element={<More />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -259,7 +263,7 @@ function Shell() {
 }
 
 /** Pages reached from More: the More tab stays highlighted on them. */
-const MORE_PATHS = ['/savings', '/loans', '/reports', '/settings', '/admin', '/groups', '/friends', '/join', '/whats-new', '/planned'];
+const MORE_PATHS = ['/savings', '/loans', '/reports', '/settings', '/admin', '/groups', '/friends', '/join', '/whats-new', '/planned', '/accounts'];
 
 /**
  * Owner: "polish the tabs and make it look smoother" (sliding highlight). One highlight in the bar glides to the

@@ -1,11 +1,12 @@
 import { curLabel } from '../domain/money';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { PairBars } from '../components/charts';
 import { PatternsCard } from '../components/Patterns';
+import { YearReview } from '../components/YearReview';
 import { MonthCompare, TagSpending, WeekdaySpending, WhereItWent } from '../components/ReportCards';
 import { Card, COLORS, IconButton, KV, PageHeader, SectionTitle } from '../components/ui';
 import { isRtl, locale, t } from '../i18n';
@@ -23,6 +24,7 @@ export default function Reports() {
   const num = (minor: number) => fmtMoney(minor, '');
   const nav = useNavigate();
   const [year, setYear] = useState(new Date().getFullYear());
+  const [review, setReview] = useState<number | null>(null); // 4.0.0: Year in review for this year
   const q = useQuery({
     queryKey: ['reports', year],
     queryFn: () => api<{ months: MonthTotals[] }>(`/reports/year?y=${year}`),
@@ -73,6 +75,12 @@ export default function Reports() {
         <KV k={t('Loans repaid')} v={fmt(repaid)} color={repaid > 0 ? COLORS.amber : undefined} bold />
         <KV k={t('Average monthly spending')} v={fmt(active === 0 ? 0 : wholeUnits(Math.floor(spent / active)))} bold />
       </Card>
+      {active > 0 && (
+        <button type="button" className="btn tonal block" onClick={() => setReview(year)}>
+          <Sparkles size={18} aria-hidden="true" /> {t('Your {year} in review', { year })}
+        </button>
+      )}
+      {review !== null && <YearReview year={review} onClose={() => setReview(null)} />}
 
       <Card>
         <SectionTitle

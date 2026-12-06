@@ -3,6 +3,7 @@ import {
   ChevronDown,
   ChevronRight,
   HandCoins,
+  Landmark,
   LineChart,
   PiggyBank,
   ReceiptText,
@@ -141,6 +142,8 @@ export default function Dashboard() {
           )}
         </section>
       )}
+
+      <AccountsLine />
 
       {/* Quick actions (Fintech-style): the four everyday entries, one tap each */}
       <div className="quick-actions" role="group" aria-label={t('Quick actions')}>
@@ -340,5 +343,24 @@ function Upcoming() {
         );
       })}
     </Card>
+  );
+}
+
+/** 4.0.0: one quiet line under the band with all the money in the user's accounts (only once they have one). */
+function AccountsLine() {
+  const { data, fmt } = useApp();
+  const accounts = (data?.accounts ?? []).filter((a) => !a.archived);
+  if (!accounts.length) return null;
+  const total = accounts.reduce((sum, a) => sum + a.balance, 0);
+  return (
+    <Link to="/accounts" className="accounts-line">
+      <Landmark size={17} aria-hidden="true" />
+      <span className="grow">
+        {t('Total money')}
+        <span className="tiny mute"> · {accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length })}</span>
+      </span>
+      <strong className={total < 0 ? 'is-over' : undefined}>{fmt(total)}</strong>
+      <ChevronRight size={16} className="flip-rtl mute" aria-hidden="true" />
+    </Link>
   );
 }

@@ -18,9 +18,21 @@ export interface Expense {
   foreign?: { amount: number; currency: string; rate: number } | null;
   /** 2.2.0: time of day "HH:MM" on the phone's clock (null on older expenses). */
   time?: string | null;
+  /** 4.0.0: the account it was paid from (null: none). */
+  accountId?: number | null;
 }
 /** 2.2.0: extra (variable) income on top of the month's fixed income. */
-export interface Income { id: number; date: string; amount: number; description: string }
+export interface Income { id: number; date: string; amount: number; description: string; accountId?: number | null }
+/** 4.0.0: where money is (Cash, a bank, a wallet). `balance` is today's, from the amount typed when it was added. */
+export interface Account {
+  id: number;
+  name: string;
+  kind: 'cash' | 'bank' | 'wallet' | 'other';
+  startBalance: number;
+  startDate: string;
+  archived: boolean;
+  balance: number;
+}
 export interface MonthBudget {
   month: string;
   income: number;
@@ -29,10 +41,12 @@ export interface MonthBudget {
   uniCost: number;
   savePlan: number;
   loanPlan: number;
+  /** 4.0.0: the account the month's income lands in. */
+  incomeAccountId?: number | null;
   plans: Record<string, number>;
 }
 export interface Goal { id: number; name: string; target: number; start: number; monthly: number; sort: number; balance?: number }
-export interface GoalEntry { id: number; goalId: number; date: string; deposit: boolean; amount: number; note: string }
+export interface GoalEntry { id: number; goalId: number; date: string; deposit: boolean; amount: number; note: string; accountId?: number | null }
 export interface LoanEntry {
   id: number;
   date: string;
@@ -45,6 +59,7 @@ export interface LoanEntry {
   expenseId?: number | null;
   /** 3.0.0: a loan with a friend on Masrofy that both see; `mine` = I wrote it (only the writer can change it). */
   linked?: { mine: boolean } | null;
+  accountId?: number | null;
 }
 
 /** Same rounding as the server: converted amount in the account currency. */
@@ -82,11 +97,12 @@ export interface RecurringRule {
   paused: boolean;
   /** Oldest occurrence waiting for Add/Skip, else the next one to come (null when paused/ended). */
   nextDate: string | null;
+  accountId?: number | null;
 }
 /** One occurrence of a recurring expense waiting for Add / Skip. */
 export interface DueItem { ruleId: number; date: string; amount: number; categoryId: number; description: string }
 /** 3.11.0: an expense planned for a day (upcoming, or due and waiting for "how did it go?"). */
-export interface PlannedItem { id: number; date: string; amount: number; categoryId: number; description: string }
+export interface PlannedItem { id: number; date: string; amount: number; categoryId: number; description: string; accountId?: number | null }
 
 export interface BudgetRow {
   catId: number | null; // null for the Savings / Loan repayment rows
