@@ -153,5 +153,5 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `version.json` | `versionCode` / `versionName` source of truth |
 
 ## On the VPS
-`/opt/budget-me/` (repo checkout + `.env`), `backups/` (daily dumps), `downloads/android/`
+`/opt/masrofy/` on the live server, `/opt/budget-me/` in the setup guide (repo checkout + `.env`), `backups/` (daily dumps), `downloads/android/`
 (`latest.json` + last 3 APKs). Reverse proxy → `127.0.0.1:8090`.

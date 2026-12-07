@@ -2136,4 +2136,11 @@ export const AR: Record<string, string> = {
   "Import a bank statement: pick a CSV or Excel file from your bank, check every row, and add them all at once. The same file never adds anything twice, and a whole import can be undone.": "استورد كشف حساب البنك: اختار ملف CSV أو Excel من البنك، راجع كل سطر، وضيفهم كلهم مرة واحدة. نفس الملف عمره ما يضيف حاجة مرتين، وتقدر تتراجع عن الاستيراد كله.",
   "In the Android app, Masrofy can spot payments in the alerts from your bank, InstaPay or wallet, and asks you before adding each one. Turn it on in Settings, Payment alerts.": "في تطبيق أندرويد، مصروفي يقدر يلاقي الدفعات في إشعارات البنك أو إنستاباي أو المحفظة، ويسألك قبل ما يضيف أي واحدة. شغّلها من الإعدادات، إشعارات الدفع.",
   "Masrofy remembers the category you pick for a shop and suggests it next time.": "مصروفي بيفتكر الفئة اللي بتختارها لكل محل ويقترحها عليك المرة الجاية.",
+  // ---- 5.0.1 first-run setup ----
+  "A new first-run setup: four short screens (payday, income, an optional PIN, your first expense), with your daily amount worked out live as you type your income.": "بداية جديدة للحسابات الجديدة: أربع شاشات قصيرة (يوم القبض، الدخل، رقم سري لو حابب، وأول مصروف)، ومصروفك اليومي بيتحسب قدامك وانت بتكتب دخلك.",
+  "Log what you spend": "سجّل اللي بتصرفه",
+  "Tap + at the bottom each time you pay for something. Your daily amount goes down as you spend.": "دوس على + تحت كل ما تدفع في حاجة. مصروفك اليومي بيقل وانت بتصرف.",
+  "Your daily amount": "مصروفك اليومي",
+  "Add your income to see it.": "اكتب دخلك عشان تشوفه.",
+  "{amount} left, until {date}": "فاضل {amount} لحد {date}",
 };

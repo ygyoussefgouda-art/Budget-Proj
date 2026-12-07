@@ -564,18 +564,29 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .toast.with-action { display: flex; align-items: center; gap: 16px; pointer-events: auto; padding-block: 6px; padding-inline: 16px 6px; min-width: 220px; justify-content: space-between; }
 .toast-action { border: 0; background: none; color: var(--lime); font-weight: 700; font-size: 14px; padding: 10px 12px; border-radius: 10px; } /* unslop: "Undo" in sentence case, no tracking */
 .toast-action:active { background: rgba(255, 255, 255, .08); }
-/* first-run tutorial: card at the bottom, the real screen stays visible above */
-.tutorial-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; justify-content: center; padding: 12px 12px calc(12px + var(--safe-b)); animation: fade .15s; }
-.tutorial { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 18px 20px 16px; box-shadow: var(--shadow); animation: up .2s ease-out; }
-.tutorial-icon { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: var(--on-accent); background: var(--accent); }
-.tutorial-title { font-size: 21px; margin: 2px 0 8px; }
-.tutorial p { color: var(--text2); }
-.tutorial-tips { margin: 10px 0 0; padding-inline-start: 18px; color: var(--mute); font-size: 13.5px; display: grid; gap: 4px; }
-.tutorial-dots { display: flex; justify-content: center; gap: 6px; margin: 16px 0 12px; }
-.tutorial-dots span { width: 7px; height: 7px; border-radius: 99px; background: var(--line); transition: width .2s; }
-.tutorial-dots span.on { width: 22px; background: var(--accent-text); }
-.tutorial-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* first-run setup (5.0.1): a full screen of its own, one question at a time, a live daily-amount preview on top */
+.tutorial-backdrop { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; justify-content: center; padding: env(safe-area-inset-top, 0px) 0 var(--safe-b); animation: fade .15s; }
+.tutorial { width: 100%; max-width: 520px; padding: 12px 20px 16px; }
+.tutorial-brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 18px; }
+.tutorial-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 12px 0 4px; flex: none; }
+.tutorial-progress span { height: 4px; border-radius: 4px; background: var(--card2); transition: background-color .3s cubic-bezier(.16, 1, .3, 1); }
+.tutorial-progress span.on { background: var(--accent-text); }
+.tutorial-step { margin: 20px 0 4px; }
+.tutorial-title { font-size: 24px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+.tutorial-text { color: var(--text2); max-width: 44ch; }
+.tutorial-field { margin-top: 16px; }
+.tutorial-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 12px; }
 .tutorial-actions .btn:disabled { opacity: 0.35; }
+/* The preview is the real Home band in miniature: the number Home will show, moving as you answer */
+.setup-preview { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; margin-top: 12px; padding: 14px 18px; border-radius: 20px; background: var(--band); color: var(--on-band); }
+.setup-preview-label { font-size: 13.5px; color: var(--on-band-2); }
+.setup-preview-sum { font-family: var(--font-head); font-size: 28px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.setup-preview-sum .hero-cur { font-size: 14px; }
+.setup-preview-sum .hero-cur { color: var(--on-band-2); }
+.setup-preview-sub { grid-column: 1 / -1; font-size: 13.5px; color: var(--on-band-2); }
+.setup-preview.is-empty .setup-preview-sum { color: var(--on-band-2); }
+.tutorial-plus { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 16px; background: var(--card2); color: var(--text2); }
+.tutorial-plus-key { flex: none; width: 32px; height: 32px; border-radius: 99px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 @keyframes up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1056,19 +1067,17 @@ button.more-row { width: 100%; border: 0; background: none; font: inherit; text-
 .accounts-line .is-over { color: var(--red); }
 .date-overlay { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 
-/* First-run tour (2.1.0): the card never runs off the screen. Head (Skip) and buttons stay put, the middle scrolls. */
-.tutorial { display: flex; flex-direction: column; max-height: calc(100dvh - 24px - var(--safe-b)); }
+/* First-run setup: the head (Skip) and buttons stay put, the middle scrolls on a small phone. */
+.tutorial { display: flex; flex-direction: column; height: 100%; }
 .tutorial:focus { outline: none; }
-.tutorial-head { display: flex; align-items: center; gap: 12px; flex: none; }
+.tutorial-head { display: flex; align-items: center; gap: 12px; flex: none; min-height: 44px; }
 .tutorial-skip { margin-inline-start: auto; }
-.tutorial-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: 10px; }
-.tutorial-dots, .tutorial-actions { flex: none; }
-.tutorial-note { margin-top: 10px; font-size: 13.5px; color: var(--mute); }
+.tutorial-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.tutorial-actions { flex: none; }
 .tutorial .btn:focus:not(:focus-visible) { outline: none; }
-/* On "Where things are" and "Log your first expense" the bottom bar shows above the dim layer, the + outlined */
+/* On "Log what you spend" the real bottom bar shows under the setup screen, its + outlined */
 body.tutorial-nav .bottom-nav { z-index: 71; pointer-events: none; }
-body.tutorial-nav .tutorial-backdrop { padding-bottom: calc(var(--nav-h) + 12px + var(--safe-b)); }
-body.tutorial-nav .tutorial { max-height: calc(100dvh - var(--nav-h) - 24px - var(--safe-b)); }
+body.tutorial-nav .tutorial-backdrop { padding-bottom: calc(var(--nav-h) + var(--safe-b)); }
 body.tutorial-nav .tab-add { outline: 3px solid var(--text); outline-offset: 3px; }
 /* Month-start days: 44 px tall to tap; "Saved" after a pick */
 .day-grid .day { aspect-ratio: auto; min-height: 44px; border-radius: 14px; }
@@ -1206,8 +1215,6 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .section-title { min-height: 44px; margin-bottom: 8px; }
 .add-btn { position: relative; min-height: 36px; }
 .add-btn::after { content: ''; position: absolute; inset: -4px; }
-.tutorial { padding: 20px; }
-.tutorial-dots { margin: 16px 0; }
 .goal-card, .stat-tile, .alert-banner { padding: 16px; }
 .budget-row { gap: 8px; }
 .legend { gap: 12px; }

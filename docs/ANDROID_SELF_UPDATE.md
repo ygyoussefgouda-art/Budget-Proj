@@ -24,7 +24,7 @@ The web layer must check compatibility with the native layer: `GET /api/version`
 Served by the reverse proxy (or by the app container from a mounted read-only volume):
 
 ```
-/opt/budget-me/downloads/android/
+/opt/masrofy/downloads/android/      (downloads/android/ inside the checkout)
   latest.json
   budget-me-0.6.0.apk
   budget-me-0.5.9.apk        # keep the last 3 for rollback
@@ -125,7 +125,7 @@ Script `mobile/scripts/release.sh` (also used by CI):
 3. `apksigner verify --print-certs` (sanity check that the expected certificate signed it).
 4. `sha256sum` + file size → write `latest.json`.
 5. Upload APK first, then `latest.json` (so the manifest never points to a missing file):
-   `rsync`/`scp` to `/opt/budget-me/downloads/android/`.
+   `rsync`/`scp` to `/opt/masrofy/downloads/android/`.
 6. Delete APKs older than the last 3.
 7. Git tag `android-v<versionName>`; add a line to `PROGRESS.md` / release notes.
 

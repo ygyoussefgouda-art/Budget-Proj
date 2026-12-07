@@ -3,7 +3,12 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (5.0.0) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+**Current version:** Masrofy MK1 (5.0.1) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+
+## 5.0.1: first-run setup rework (owner: "rework the tutorial", 2026-12-07)
+- [x] Tutorial is a full-screen setup: payday, income, optional PIN, first expense; live daily-amount preview
+- [x] Arabic strings, What's new, E2E tour tests updated (`auth.spec.ts`); web-only, no new APK
+- [x] Docs: DEPLOY.md / ANDROID_SELF_UPDATE.md / CODEMAP.md give the real APK folder (/opt/masrofy/downloads/android)
 
 ## 5.0.0: statement import and payment alerts (owner: "plan everything", 2026-12-07)
 - [x] Server: migration `032_imports_and_rules.sql`, `server/src/imports.ts` (`/categorize`, `/imports/preview`, `/imports`, undo), `learn` on expense save, limits, backup/restore/reset; `server/test/imports.test.ts`

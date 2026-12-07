@@ -141,14 +141,15 @@ test.describe('accounts', () => {
     }
   });
 
-  test('first-run tour (2.1.0): payday, income, where things are, then the first expense', async ({ page }) => {
+  test('first-run setup (5.0.1): payday, income, lock, then the first expense', async ({ page }) => {
     await signUp(page);
     const dlg = page.getByRole('dialog');
-    await expect(dlg.getByText('Step 1 of 6')).toBeVisible();
+    await expect(dlg.getByText('Step 1 of 4')).toBeVisible();
     await expect(dlg.getByRole('button', { name: 'Back' })).toHaveCount(0); // nothing to go back to
-    await dlg.getByRole('button', { name: 'Next' }).click();
+    // No income yet: the daily-amount preview asks for it
+    await expect(dlg.getByText('Add your income to see it.')).toBeVisible();
 
-    // Step 2: the day the money arrives, saved at once
+    // Step 1: the day the money arrives, saved at once
     await expect(dlg.getByText('When do you get your money?')).toBeVisible();
     await dlg.getByRole('radio', { name: '25' }).click();
     await expect(dlg.getByRole('radio', { name: '25' })).toHaveAttribute('aria-checked', 'true');
@@ -158,15 +159,16 @@ test.describe('accounts', () => {
     // Arrow keys move between days; they don't change the step
     await dlg.getByRole('radio', { name: '25' }).press('ArrowRight');
     await expect(dlg.getByRole('radio', { name: '26' })).toBeFocused();
-    await expect(dlg.getByText('Step 2 of 6')).toBeVisible();
+    await expect(dlg.getByText('Step 1 of 4')).toBeVisible();
     await dlg.getByRole('button', { name: 'Next' }).click();
 
-    // Step 3: the monthly income, saved when going on
+    // Step 2: the monthly income, saved when going on; the preview works out the daily amount as it is typed
     await expect(dlg.getByText('How much do you get a month?')).toBeVisible();
     await dlg.getByLabel(/Income for/).fill('4500');
+    await expect(dlg.getByText(/4,500\sEGP left, until/)).toBeVisible();
     await dlg.getByRole('button', { name: 'Next' }).click();
 
-    // Step 4 (2.1.3): app lock. A mismatch is refused, then the PIN turns the lock on.
+    // Step 3 (2.1.3): app lock. A mismatch is refused, then the PIN turns the lock on.
     await expect(dlg.getByText('Lock the app with a PIN')).toBeVisible();
     await dlg.getByLabel('PIN (4–6 digits)').fill('2468');
     await dlg.getByLabel('Repeat the PIN').fill('2469');
@@ -177,13 +179,10 @@ test.describe('accounts', () => {
     await expect(dlg.getByText('App lock is on.')).toBeVisible();
     await dlg.getByRole('button', { name: 'Next' }).click();
 
-    // Step 5: where things are (the bottom bar shows above the dim layer)
-    await expect(dlg.getByText('Where things are')).toBeVisible();
+    // Step 4: log the first expense (the bottom bar shows under the setup); it ends on Home with quick add open
+    await expect(dlg.getByText('Step 4 of 4')).toBeVisible();
+    await expect(dlg.getByText('Log what you spend')).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
-    await dlg.getByRole('button', { name: 'Next' }).click();
-
-    // Step 6: log the first expense; the tour ends on Home with quick add open
-    await expect(dlg.getByText('Step 6 of 6')).toBeVisible();
     await dlg.getByRole('button', { name: 'Log an expense' }).click();
     await expect(page.getByRole('dialog', { name: 'Add expense' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -198,14 +197,13 @@ test.describe('accounts', () => {
     await expect(lock).toBeVisible();
     for (const d of '2468') await lock.getByRole('button', { name: d, exact: true }).click();
     await expect(lock).toHaveCount(0);
-    await expect(page.getByText('Step 1 of 6')).toHaveCount(0); // finished: not shown again
+    await expect(page.getByText('Step 1 of 4')).toHaveCount(0); // finished: not shown again
   });
 
   test('tour: arrow keys save, focus comes back, a replay reads the lock again', async ({ page }) => {
     await signUp(page);
     const dlg = page.getByRole('dialog');
     const next = dlg.getByRole('button', { name: 'Next' });
-    await next.click();
     await next.click();
 
     // The arrow key leaves the income and lock steps like Next does: what was typed is saved
@@ -217,7 +215,7 @@ test.describe('accounts', () => {
     await dlg.getByLabel('Repeat the PIN').fill('1357');
     await next.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(dlg.getByText('Where things are')).toBeVisible();
+    await expect(dlg.getByText('Log what you spend')).toBeVisible();
 
     // Skip: focus goes back to the page, not to <body>
     await dlg.getByRole('button', { name: 'Skip' }).click();
@@ -236,18 +234,18 @@ test.describe('accounts', () => {
     await page.goto('/settings'); // 3.6.0: the tutorial lives under Help and about
     await settingsArea(page, 'Help and about');
     await page.getByRole('button', { name: 'Show the tutorial again' }).click();
-    for (let n = 0; n < 3; n++) await next.click();
+    for (let n = 0; n < 2; n++) await next.click();
     await expect(dlg.getByText('Lock the app with a PIN')).toBeVisible();
     await expect(dlg.getByText('App lock is on.')).toHaveCount(0);
     await expect(dlg.getByLabel('PIN (4–6 digits)')).toHaveValue('');
   });
 
-  test('the tour card fits a small phone: Skip and the buttons stay on screen', async ({ page }) => {
+  test('the setup fits a small phone: Skip and the buttons stay on screen', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 600 });
     await signUp(page);
     const dlg = page.getByRole('dialog');
-    await dlg.getByRole('button', { name: 'Next' }).click(); // the payday step is the tallest
-    for (const name of ['Skip', 'Next', 'Back']) {
+    // The payday step (the first) is the tallest
+    for (const name of ['Skip', 'Next']) {
       const box = (await dlg.getByRole('button', { name }).boundingBox())!;
       expect(box.y, name).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height, name).toBeLessThanOrEqual(600);

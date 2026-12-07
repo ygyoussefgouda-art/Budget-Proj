@@ -198,8 +198,10 @@ still install the app from `https://<your site>`. This keeps people on the app; 
 boundary (a user agent can be faked), so accounts stay protected exactly as before. To test in a
 phone or computer browser, run with `APP_ONLY=false`.
 
-**Where the APK lives:** `/opt/budget-me/downloads/android/` on the VPS (mounted read-only into the app):
-`latest.json` plus `masrofy-<version>.apk` (the last 3 are kept; releases before 2.0.0 were named `budget-me-<version>.apk`). People download it from the
+**Where the APK lives:** `downloads/android/` inside the checkout on the VPS (mounted read-only into the app).
+On the live server the checkout is `/opt/masrofy`, so the folder is `/opt/masrofy/downloads/android/`; the
+Android workflow uploads there too (`VPS_DIR` in `.github/workflows/android.yml`). It holds
+`latest.json` plus `masrofy-<version>.apk` (the last 3 are kept; delete older ones by hand; releases before 2.0.0 were named `budget-me-<version>.apk`). People download it from the
 "Get the app" page at `https://<your site>` (with `APP_ONLY=true`), or the short link
 `https://<your site>/download/android`. Installed apps check `/api/app/android/latest` and update themselves.
 
@@ -213,8 +215,10 @@ phone or computer browser, run with `APP_ONLY=false`.
    (`user@host`), `VPS_SSH_KEY` (a key that may only write to the downloads folder), `VPS_KNOWN_HOSTS`.
 3. Raise `versionCode` in `mobile/version.json`, commit, then push a tag: `git tag android-v0.7.0 && git push --tags`.
    The **Android** workflow builds, signs, checks the certificate, writes `latest.json` and uploads both.
-   Without `VPS` secrets, download the files from the workflow run and copy them to the folder yourself
-   (APK first, then `latest.json`).
+   Without `VPS` secrets (the case today), download the files from the workflow run and copy them to the folder yourself
+   (APK first, then `latest.json`), e.g. `gh run download <run id> -n masrofy-release`, then
+   `scp masrofy-X.Y.Z.apk <vps>:/opt/masrofy/downloads/android/` and the same for `latest.json`.
+   The workflow leaves `notes` in `latest.json` empty; fill them in (English + Arabic) before uploading.
 
 Every push also builds a test (debug) APK, kept 14 days under the workflow run's artifacts.
 

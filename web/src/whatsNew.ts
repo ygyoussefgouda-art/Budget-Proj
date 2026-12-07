@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.1',
+    date: '2026-12-07',
+    items: [
+      'A new first-run setup: four short screens (payday, income, an optional PIN, your first expense), with your daily amount worked out live as you type your income.',
+    ],
+  },
+  {
     version: '5.0.0',
     date: '2026-12-07',
     items: [

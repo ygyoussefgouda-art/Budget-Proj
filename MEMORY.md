@@ -474,3 +474,8 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Drafts merge when the amount, currency and direction match within 10 minutes from **different** sources (two equal payments from one source stay two). A found expense is saved with `clientId` = the draft key (one expense per payment) and `noMerge`.
 - Sources and the on/off switch are per phone in `bm-capture:<uid>`. The feature check is `canCapturePayments()` (versionCode >= 25); the Settings area "Payment alerts" only shows in the app.
 - Waiting for the owner: real (anonymised) alert texts from InstaPay, Vodafone Cash and their banks, and one statement file, to turn into test fixtures. Until then the general parser is used.
+## First-run setup rework (5.0.1, owner 2026-12-07)
+- The tutorial is a full-screen setup now, not a card over Home: payday, income, PIN (optional, kept from 2.1.3), first expense. Welcome and "Where things are" were dropped.
+- A live preview (the Home band in miniature) shows the daily amount as income is typed: today's money left moved by (typed income - saved income), then `dailyAllowance`.
+- The dialog is named "Welcome to Masrofy" (E2E `signUp` waits for it); the step title is its description.
+- Owner did not pick from the options (format, steps, look, ending); the recommended set was built and shown as before/after.
