@@ -723,9 +723,23 @@ function ImpactLine({ catId, amount, date, edit }: { catId: number; amount: numb
  * Add or edit an expense: the same form everywhere (2.4.0). `quick` (the centre + and Home) only means
  * it starts on today instead of the month on screen.
  */
+/** 5.0.0: a payment found in a bank or wallet alert, opened as a new expense that keeps its own date and time. */
+export interface ExpenseDraft {
+  amount: number;
+  description: string;
+  date: string;
+  time: string;
+  categoryId: number | null;
+  accountId: number | null;
+  /** The same payment is never saved twice (the server keeps one expense per clientId). */
+  clientId: string;
+}
+
 export function ExpenseForm({
   edit,
   copy,
+  draft,
+  onSaved,
   onDone,
   onLogAgain,
   quick = false,
@@ -733,6 +747,9 @@ export function ExpenseForm({
   edit?: Expense;
   /** "Log again": a new expense filled in from this one, dated today (no receipt). */
   copy?: Expense;
+  draft?: ExpenseDraft;
+  /** Called once the expense is saved (or kept on the phone to send later). */
+  onSaved?: () => void;
   onDone: () => void;
   /** Shown on an existing expense: opens a copy of it, dated today. */
   onLogAgain?: (e: Expense) => void;
@@ -745,7 +762,7 @@ export function ExpenseForm({
   const cats = data?.categories ?? [];
   const src = edit ?? copy;
   // "Amount" is the whole bill; with a split, my share is what gets recorded.
-  const [amount, setAmount] = useState(src ? plain(src.amount + (src.split?.share ?? 0)) : '');
+  const [amount, setAmount] = useState(src ? plain(src.amount + (src.split?.share ?? 0)) : draft ? plain(draft.amount) : '');
   const [tagText, setTagText] = useState((src?.tags ?? []).map((x) => `#${x}`).join(' '));
   const [splitOn, setSplitOn] = useState(!!src?.split);
   const [person, setPerson] = useState(src?.split?.person ?? '');
@@ -763,20 +780,21 @@ export function ExpenseForm({
   // 3.6.9 (critique): with no remembered category, start on the one used most often this month, not simply the first
   const mostUsed = mostUsedCategory(data?.expenses ?? [], cats.map((c) => c.id));
   const [catId, setCatId] = useState<number>(
-    (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0]?.id ?? 0,
+    (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ??
+      (draft?.categoryId && cats.some((c) => c.id === draft.categoryId) ? draft.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0]?.id ?? 0,
   );
   // Categories can arrive after the form opened (a brand-new account making its first one): never keep an id
   // that isn't in the list, or the picker would show one category while another (none) is saved.
   useEffect(() => {
     if (cats.length && !cats.some((c) => c.id === catId)) setCatId(lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0].id);
   }, [cats, catId, user, mostUsed]);
-  const [desc, setDesc] = useState(src?.description ?? '');
+  const [desc, setDesc] = useState(src?.description ?? draft?.description ?? '');
   // 4.0.0: the account it was paid from (the picker only shows once the user has an account)
   const accounts = useAccounts();
-  const [account, setAccount] = useState<number | null>(() => (src ? (src.accountId ?? null) : defaultAccountId(user, accounts)));
-  const [date, setDate] = useState(edit?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
+  const [account, setAccount] = useState<number | null>(() => (src ? (src.accountId ?? null) : (draft?.accountId ?? defaultAccountId(user, accounts))));
+  const [date, setDate] = useState(edit?.date ?? draft?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
   // 2.2.0: the time it was spent; a new expense starts at the phone's clock now (older ones may have none).
-  const [time, setTime] = useState(edit ? (edit.time ?? '') : nowTime());
+  const [time, setTime] = useState(edit ? (edit.time ?? '') : draft ? draft.time : nowTime());
   // Most-used descriptions as tap-to-fill chips (new expenses only).
   const suggestions = useQuery({
     queryKey: ['suggestions'],
@@ -791,7 +809,7 @@ export function ExpenseForm({
   // asked about on that day, optionally in the phone calendar. Picking a later day under Spent moves to Plan.
   const [mode, setMode] = useState<'spent' | 'plan'>('spent');
   const [planDate, setPlanDate] = useState(() => dayAfter(todayIso()));
-  const planning = !edit && mode === 'plan';
+  const planning = !edit && !draft && mode === 'plan';
   const pickDate = (v: string) => {
     if (!edit && v > todayIso()) {
       setPlanDate(v);
@@ -885,7 +903,9 @@ export function ExpenseForm({
       foreign: fxOn ? { amount: fxMinor, currency: fxCurrency, rate } : null,
       accountId: account,
       // A receipt belongs to this one expense: never add it into the last one ("Add quick repeats together").
-      ...(file ? { noMerge: true } : {}),
+      ...(file || draft ? { noMerge: true } : {}),
+      // 5.0.0: a found payment teaches the category for this shop, and is saved at most once.
+      ...(draft ? { clientId: draft.clientId, learn: true } : {}),
     };
     // No connection: a new expense waits on this phone and is sent later (edits need a connection).
     const saveOffline = async () => {
@@ -896,6 +916,7 @@ export function ExpenseForm({
       await offline!.queue(body);
       rememberCategory(user, catId);
       rememberAccount(user, account);
+      onSaved?.();
       haptic();
       toast(t('Saved on this phone. It will be sent when you are back online.'));
       onDone();
@@ -929,6 +950,7 @@ export function ExpenseForm({
       }
       if (!edit) rememberCategory(user, catId);
       if (!edit) rememberAccount(user, account);
+      onSaved?.();
       try {
         if (file) await uploadReceipt(saved.id, await prepareReceipt(file));
         else if (edit?.hasReceipt && removeExisting) await api(`/expenses/${edit.id}/receipt`, 'DELETE');
@@ -957,7 +979,7 @@ export function ExpenseForm({
 
   return (
     <form onSubmit={submit} className="form">
-      {!edit && (
+      {!edit && !draft && (
         <Segmented
           value={mode}
           onChange={(m) => (setMode(m), setErr(null))}

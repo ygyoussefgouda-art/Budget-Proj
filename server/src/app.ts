@@ -31,6 +31,7 @@ import { plannedRoutes } from './planned.js';
 import { wishRoutes } from './wishes.js';
 import { repeatRoutes } from './repeats.js';
 import { accountRoutes } from './accounts.js';
+import { importRoutes } from './imports.js';
 import { forecastRoutes } from './forecast.js';
 import { groupRoutes } from './groups.js';
 import { groupBillRoutes } from './groupBills.js';
@@ -199,9 +200,11 @@ export function createApp(db: Db, opts: AppOptions = {}) {
     next();
   });
 
-  // Small JSON bodies everywhere; the backup restore route has its own larger parser (after sign-in).
+  // Small JSON bodies everywhere; the backup restore route has its own larger parser (after sign-in), and so do
+  // statement imports (4.2.2: up to 500 rows a request).
   const smallJson = express.json({ limit: '100kb' });
-  app.use('/api', (req, res, next) => (req.path === '/backup/restore' ? next() : smallJson(req, res, next)));
+  const bigJsonPaths = new Set(['/backup/restore', '/imports', '/imports/preview']);
+  app.use('/api', (req, res, next) => (bigJsonPaths.has(req.path) ? next() : smallJson(req, res, next)));
 
   const api = express.Router();
   api.get('/health', async (_req, res) => {
@@ -336,6 +339,14 @@ export function createApp(db: Db, opts: AppOptions = {}) {
   api.use(repeatRoutes(db)); // 4.1.5 "Looks like it repeats"
   api.use(wishRoutes(db)); // 4.1.5 wishlist
   api.use(accountRoutes(db)); // 4.0.0 accounts (writes are under the per-account change limit above)
+  // 4.2.2 statement import: one request carries up to 500 rows, so it has its own body size and its own limit.
+  const importJson = express.json({ limit: '1mb' });
+  api.post(
+    ['/imports', '/imports/preview'],
+    limiter(60, 30, 'Too many imports. Try again in an hour.', { keyGenerator: (req: Request) => `imp:${req.user!.id}` }),
+    importJson,
+  );
+  api.use(importRoutes(db));
   api.use(forecastRoutes(db));
   // 3.0.0 groups: looking up invite codes and inviting by username are limited per account (codes can't be
   // guessed: 10 random characters, stored hashed; usernames can't be listed).

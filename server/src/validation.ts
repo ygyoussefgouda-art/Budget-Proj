@@ -29,6 +29,8 @@ export const ACCOUNT_KINDS = ['cash', 'bank', 'wallet', 'other'] as const;
 const accountRef = id.nullable().optional();
 
 const text = (max: number) => z.string().trim().max(max);
+/** 4.2.2: same shape as an offline clientId. */
+const importKey = z.string().regex(/^[A-Za-z0-9-]{8,64}$/, 'is not a valid id');
 const name = (max: number) => z.string().trim().min(1, 'is required').max(max);
 
 export const CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR', 'JOD'] as const;
@@ -203,6 +205,8 @@ export const schemas = {
     /** 2.2.0: time of day, "HH:MM" on the phone's clock (none on older expenses). */
     time: timeOfDay.nullable().optional(),
     accountId: accountRef,
+    /** 4.2.2: saved from an import or a found payment: remember this description's category. */
+    learn: z.boolean().optional(),
   }),
   /** 2.2.0: extra income on top of the month's fixed income. */
   income: z.object({ date: isoDate, amount: positiveMoney, description: text(200).default(''), accountId: accountRef }),
@@ -211,6 +215,29 @@ export const schemas = {
   wish: z.object({ name: name(60), price: positiveMoney, note: text(200).default(''), waitUntil: isoDate.nullable().default(null) }),
   /** 4.1.5: "Not recurring" on a suggested repeating payment. */
   repeatDismiss: z.object({ pattern: z.string().trim().min(1).max(200) }),
+  /** 4.2.2: guess a category for each description (statement rows, found payments). */
+  categorize: z.object({ items: z.array(text(200)).max(500) }),
+  /** 4.2.2 statement import. importKey: the app's hash of the row, so the same file imported twice adds nothing. */
+  importPreview: z.object({
+    rows: z.array(z.object({ date: isoDate, amount: positiveMoney, kind: z.enum(['expense', 'income']), description: text(200).default(''), importKey: importKey })).min(1).max(500),
+  }),
+  importRows: z.object({
+    accountId: accountRef,
+    source: text(60).default(''),
+    rows: z
+      .array(
+        z.object({
+          date: isoDate,
+          amount: positiveMoney,
+          kind: z.enum(['expense', 'income']),
+          description: text(200).default(''),
+          importKey: importKey,
+          categoryId: id.optional(),
+        }),
+      )
+      .min(1)
+      .max(500),
+  }),
   goalEntry: z.object({ date: isoDate, deposit: z.boolean(), amount: positiveMoney, note: text(200).default(''), accountId: accountRef }),
   loan: z.object({
     date: isoDate,

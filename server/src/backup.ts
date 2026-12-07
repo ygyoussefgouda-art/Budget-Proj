@@ -56,6 +56,8 @@ export async function exportBackup(db: Db, userId: number) {
       // 4.1.5
       wishes: await q('SELECT name, price, note, wait_until FROM wishes WHERE user_id = $1 ORDER BY id'),
       recurring_dismissals: await q('SELECT pattern FROM recurring_dismissals WHERE user_id = $1 ORDER BY pattern'),
+      // 4.2.2: which category a shop belongs to (learned from imports and found payments)
+      merchant_rules: await q('SELECT pattern, category_id, hits FROM merchant_rules WHERE user_id = $1 ORDER BY id'),
     },
     // 3.0.0: a read-only copy of the groups you're in (restoring a backup never changes a group).
     shared: {
@@ -219,6 +221,11 @@ const backupSchema = z.object({
       .max(200)
       .default([]),
     recurring_dismissals: z.array(z.object({ pattern: z.string().trim().min(1).max(200) })).max(500).default([]),
+    // 4.2.2; older backups have none.
+    merchant_rules: z
+      .array(z.object({ pattern: z.string().trim().min(1).max(120), category_id: int, hits: int.default(1) }))
+      .max(2_000)
+      .default([]),
   }),
 });
 
@@ -244,7 +251,7 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     // 3.3.0+: theme; older backups have none (the current one stays). 3.4.0: an old backup's accent becomes its theme.
     const theme = settings?.theme ?? (settings?.accent ? ACCENT_THEME[settings.accent] : undefined);
     if (theme) await q.query('UPDATE users SET theme = $1 WHERE id = $2', [theme, userId]);
-    for (const table of ['trash', 'wishes', 'recurring_dismissals', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
+    for (const table of ['trash', 'merchant_rules', 'import_batches', 'wishes', 'recurring_dismissals', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
       await q.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
     }
     const catMap = new Map<number, number>();
@@ -381,6 +388,12 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     }
     for (const d of t.recurring_dismissals) {
       await q.query('INSERT INTO recurring_dismissals(user_id, pattern) VALUES ($1, $2) ON CONFLICT DO NOTHING', [userId, d.pattern.toLowerCase()]);
+    }
+    // A rule for a category missing from the file is dropped (it would be learned again).
+    for (const m of t.merchant_rules) {
+      const c = catMap.get(m.category_id);
+      if (c === undefined) continue;
+      await q.query('INSERT INTO merchant_rules(user_id, pattern, category_id, hits) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [userId, m.pattern, c, m.hits]);
     }
   });
 }

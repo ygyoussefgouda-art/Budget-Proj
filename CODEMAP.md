@@ -49,6 +49,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `forecast.ts` | 3.0.0: `GET /forecast` (this month + history + bills) and `GET /patterns` (Reports → Patterns) |
 | `groups.ts` | 3.0.0: shared budgets: `member()` check on every route, groups, invites (code + username), shared expenses, balances, activity |
 | `groupBills.ts` | 3.2.0: repeating shared bills (monthly/weekly, ask first: due dates with Add/Skip, `claimBillDate` used by adding a shared expense, `billsDueFor` for the inbox) |
+| `imports.ts` | 5.0.0: statement import (`/imports/preview`, `/imports`, `GET`/`DELETE /imports`), `POST /categorize`, `merchantPattern`, `learnRule` (merchant_rules); migration `032_imports_and_rules.sql`; test `server/test/imports.test.ts` |
 | `split.ts` | 3.0.0: how a shared expense is divided (equal / shares / exact), same rules as `web/src/domain/groups.ts` |
 | `friends.ts` | 3.0.0: friends (request + accept), linked loans (`loansFor`, `linkFor`, `friendName`), loan requests + proof screenshots, `/inbox`, `beforeAccountDelete` |
 | `receipts.ts` | `/expenses/:id/receipt` upload/view/delete; file-type sniffing (JPEG/PNG/WebP/PDF); per-account quota |
@@ -127,6 +128,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 `Patterns` (3.0.0: Reports → Patterns card with Make recurring; which facts to say in `domain/patterns.ts`, data from `GET /api/patterns` in `server/src/forecast.ts`),
 `Moments` (2.7.0, mounted in `App` `Shell`: one-time "Goal reached" sheet, loan paid-back note, once-a-month "How {month} went" sheet; remembered per account on the device), `useCountTo` (2.7.0: a figure that counts to its new value; Home's "budget left"). The splash mark is inline SVG with the arrow-drawing cover (`Splash` `BootMark`, same in `index.html`). Haptics: `haptic`/`hapticPattern`/`hapticsOn` in `native.ts`.
 
+5.0.0: `pages/Import.tsx` (`/import`: statement import, readers `domain/statement.ts` + `domain/xlsxRead.ts`), `pages/Drafts.tsx` (`/drafts` "Payments found"; parser `domain/alerts.ts`, merging `domain/drafts.ts`, phone glue `capture.ts` (`bm-capture:<uid>`, `useDrafts`, `useCaptureSync` in the App shell), settings `components/PaymentAlerts.tsx` (Settings area `alerts`, app only), Home row `FoundPayments` in `Dashboard.tsx`; `ExpenseForm`/`IncomeForm` take a `draft`). E2E `e2e/tests/v500.spec.ts`.
 `domain/`: `calc.ts` (workbook formulas, pure) + `calc.test.ts`, `money.ts` (minor units, Arabic digits),
 `gestures.ts` (swipe thresholds) + `phone.test.ts`.
 
@@ -142,6 +144,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `android/app/src/main/java/com/budgetme/app/BudgetNativePlugin.java` | Self-update, fingerprint unlock, open app settings, widget text, `setAppIcon` (3.5.0) |
 | `android/app/src/main/java/com/budgetme/app/AppActivity.java`, `AppIcon.java` | 3.5.0: the real activity (extends MainActivity) and the per-theme launcher icon switch (activity-aliases in the manifest; Racing Green's is `.MainActivity`) |
 | `scripts/theme-icons.mjs` | 3.5.0: renders the per-theme launcher icons into the mipmaps (`node mobile/scripts/theme-icons.mjs` from the repo root) |
+| `android/app/src/main/java/com/budgetme/app/{PaymentListenerService,SmsReceiver,CaptureStore}.java` | 5.0.0 payment alerts: notification listener and SMS receiver keep only the user's sources; `CaptureStore` (SharedPreferences `budget_capture`) holds them and posts "New payment found" (`budgetme://drafts`); plugin methods `captureStatus`, `setCaptureSources`, `takeCaptures`, `ackCaptures`… in `BudgetNativePlugin.java` |
 | `android/app/src/main/java/com/budgetme/app/BudgetWidget.java` | Home-screen widget ("Left today" + Add expense, 3×1); also stores the widget text and redraws every widget; layout `res/layout/budget_widget.xml` |
 | `android/app/src/main/java/com/budgetme/app/{QuickAddWidget,LeftTodayWidget,MonthWidget}.java` | 3.1.0 widgets: 1×1 Quick add, 1×1 Left today, 2×2 This month (ring); layouts `res/layout/widget_*.xml`, info `res/xml/widget_*_info.xml`, rings `res/drawable/widget_ring_*.xml` |
 | `android/app/src/main/res/xml/` | `shortcuts.xml` (Add expense), `file_paths.xml` (FileProvider), `data_extraction_rules.xml` (no backups) |

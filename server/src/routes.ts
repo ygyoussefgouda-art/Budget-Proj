@@ -1,3 +1,4 @@
+import { learnRule } from './imports.js';
 import express, { Router } from 'express';
 import { z } from 'zod';
 import type { Db, Queryable } from './db.js';
@@ -469,6 +470,8 @@ export function apiRoutes(db: Db): Router {
       const row = (
         await db.query(`SELECT e.*, ${EXPENSE_EXTRAS} FROM expenses e ${SPLIT_JOIN} WHERE e.id = $1`, [savedId])
       ).rows[0];
+      // 4.2.2: saved from an import or a found payment: remember the category for this description.
+      if (e.learn && e.description) await learnRule(db, u, e.description, e.categoryId);
       if (merged) return void res.status(200).json({ ...mapExpense(row), merged: true });
       res.status(mode === 'create' && !alreadySaved ? 201 : 200).json(mapExpense(row));
     });
@@ -1017,7 +1020,7 @@ export function apiRoutes(db: Db): Router {
       // Erases everything: confirm with the password (like deleting the account).
       await checkPassword(db, u, schemas.withPassword.parse(req.body).password);
       await db.tx(async (q) => {
-        for (const t of ['trash', 'wishes', 'recurring_dismissals', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
+        for (const t of ['trash', 'merchant_rules', 'import_batches', 'wishes', 'recurring_dismissals', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
           await q.query(`DELETE FROM ${t} WHERE user_id = $1`, [u]);
         }
         // Start completely blank: no template categories, the user builds their own.

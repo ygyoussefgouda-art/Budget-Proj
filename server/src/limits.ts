@@ -16,6 +16,8 @@ export const LIMITS = {
   account_adjustments: 5_000,
   wishes: 200, // 4.1.5
   recurring_dismissals: 500,
+  merchant_rules: 2_000, // 4.2.2
+  import_batches: 500,
 } as const;
 
 /** 3.0.0 groups (docs/PLAN-3.0.md): checked in groups.ts, since group rows aren't owned by one account. */
@@ -27,7 +29,7 @@ export const GROUP_LIMITS = {
   billsPerGroup: 20, // 3.2.0 repeating shared bills
 } as const;
 
-export async function underLimit(q: Queryable, table: keyof typeof LIMITS, u: number) {
+export async function underLimit(q: Queryable, table: keyof typeof LIMITS, u: number, adding = 1) {
   const n = (await q.query(`SELECT COUNT(*)::int AS n FROM ${table} WHERE user_id = $1`, [u])).rows[0].n as number;
-  if (n >= LIMITS[table]) throw new HttpError(409, 'You have reached the limit for this kind of item.', 'limit');
+  if (n + adding > LIMITS[table]) throw new HttpError(409, 'You have reached the limit for this kind of item.', 'limit');
 }

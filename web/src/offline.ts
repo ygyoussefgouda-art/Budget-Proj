@@ -19,6 +19,12 @@ export interface QueuedBody {
   foreign?: { amount: number | null; currency: string; rate: number } | null;
   /** 4.0.0: the account it was paid from. */
   accountId?: number | null;
+  /** 2.2.0 time of day; 5.0.0 a found payment keeps its own. */
+  time?: string | null;
+  /** 5.0.0: a found payment brings its own id (one expense per payment) and teaches the shop's category. */
+  clientId?: string;
+  learn?: boolean;
+  noMerge?: boolean;
 }
 export interface Queued {
   clientId: string;
@@ -98,7 +104,7 @@ export async function syncQueued(userId: number): Promise<{ synced: number; offl
     if (item.error) continue;
     try {
       // force=1: skip the "identical expense?" question; the clientId already prevents duplicates.
-      await api('/expenses?force=1', 'POST', { ...item.body, clientId: item.clientId });
+      await api('/expenses?force=1', 'POST', { clientId: item.clientId, ...item.body });
       await removeQueued(item.clientId);
       synced += 1;
     } catch (e) {

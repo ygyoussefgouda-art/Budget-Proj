@@ -50,6 +50,8 @@ export function NativeLayer() {
         if (url.startsWith('budgetme://add-expense')) nav('/?add=expense');
         // 3.1.0: the "This month" widget opens the Budget tab.
         else if (url.startsWith('budgetme://budget')) nav('/budget');
+        // 5.0.0: the "New payment found" notification opens the payments waiting to be added.
+        else if (url.startsWith('budgetme://drafts')) nav('/drafts');
       }),
       App.addListener('resume', () => {
         void continueAfterPermission();

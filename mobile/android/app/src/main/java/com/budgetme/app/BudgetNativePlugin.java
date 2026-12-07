@@ -1,5 +1,6 @@
 package com.budgetme.app;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -11,15 +12,23 @@ import android.webkit.CookieManager;
 import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.FragmentActivity;
 
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -39,9 +48,11 @@ import java.util.concurrent.Executors;
  *  - open this app's system settings (permissions that were permanently denied);
  *  - the home-screen widget's text (BudgetWidget);
  *  - 3.0.0: receiving one shared picture (a transfer screenshot) for a loan request;
- *  - 3.11.0: handing a planned expense to the phone's calendar app (no calendar permission).
+ *  - 3.11.0: handing a planned expense to the phone's calendar app (no calendar permission);
+ *  - 5.0.0: payment alerts: notifications and SMS from the apps and senders the user picked, kept on the phone
+ *    for drafts (CaptureStore, PaymentListenerService, SmsReceiver). RECEIVE_SMS only, never the SMS inbox.
  */
-@CapacitorPlugin(name = "BudgetNative")
+@CapacitorPlugin(name = "BudgetNative", permissions = { @Permission(alias = "sms", strings = { Manifest.permission.RECEIVE_SMS }) })
 public class BudgetNativePlugin extends Plugin {
     private static final String APK_MIME = "application/vnd.android.package-archive";
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -278,6 +289,25 @@ public class BudgetNativePlugin extends Plugin {
     @Override
     public void load() {
         receiveShare(getActivity().getIntent());
+        // 5.0.0: tell the web app when a payment alert arrives (retained until it listens).
+        CaptureStore.listener = (pending) -> {
+            JSObject r = new JSObject();
+            r.put("pending", pending);
+            notifyListeners("captured", r, true);
+        };
+        CaptureStore.foreground = true;
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        CaptureStore.foreground = true;
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        CaptureStore.foreground = false;
     }
 
     @Override
@@ -429,4 +459,104 @@ public class BudgetNativePlugin extends Plugin {
         AppIcon.request(getContext(), theme);
         call.resolve();
     }
-}
+
+    // ---------- 5.0.0: payment alerts ----------
+
+    @PluginMethod
+    public void captureStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("notificationAccess", NotificationManagerCompat.getEnabledListenerPackages(getContext()).contains(getContext().getPackageName()));
+        PermissionState sms = getPermissionState("sms");
+        r.put("sms", sms == PermissionState.GRANTED ? "granted" : sms == PermissionState.DENIED ? "denied" : "prompt");
+        r.put("pending", CaptureStore.items(getContext()).length());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openNotificationAccess(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Could not open notification access settings.", "unavailable", e);
+        }
+    }
+
+    @PluginMethod
+    public void requestSms(PluginCall call) {
+        if (getPermissionState("sms") == PermissionState.GRANTED) {
+            smsResult(call);
+            return;
+        }
+        requestPermissionForAlias("sms", call, "smsResult");
+    }
+
+    @PermissionCallback
+    private void smsResult(PluginCall call) {
+        PermissionState s = getPermissionState("sms");
+        JSObject r = new JSObject();
+        r.put("sms", s == PermissionState.GRANTED ? "granted" : s == PermissionState.DENIED ? "denied" : "prompt");
+        call.resolve(r);
+    }
+
+    /** Which apps (package names) and SMS senders to keep alerts from, and the notification's words in the app's language. */
+    @PluginMethod
+    public void setCaptureSources(PluginCall call) {
+        JSArray packages = call.getArray("packages", new JSArray());
+        JSArray senders = call.getArray("senders", new JSArray());
+        JSObject texts = call.getObject("texts", new JSObject());
+        CaptureStore.setSources(getContext(), packages, senders, Boolean.TRUE.equals(call.getBoolean("hideAmounts", false)), texts);
+        call.resolve();
+    }
+
+    /** Apps that showed a notification in the last day (names only), so the user can pick their bank's app. */
+    @PluginMethod
+    public void recentApps(PluginCall call) {
+        JSONObject seen = CaptureStore.seenApps(getContext());
+        PackageManager pm = getContext().getPackageManager();
+        JSArray apps = new JSArray();
+        java.util.Iterator<String> keys = seen.keys();
+        while (keys.hasNext()) {
+            String pkg = keys.next();
+            JSObject a = new JSObject();
+            a.put("package", pkg);
+            String label = pkg;
+            try {
+                label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+            } catch (Exception ignored) {
+                // Not visible to this app: show the package name.
+            }
+            a.put("label", label);
+            a.put("time", seen.optLong(pkg));
+            apps.put(a);
+        }
+        JSObject r = new JSObject();
+        r.put("apps", apps);
+        call.resolve(r);
+    }
+
+    /** The alerts waiting on the phone (they stay until the web app acks them). */
+    @PluginMethod
+    public void takeCaptures(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            r.put("items", new JSArray(CaptureStore.items(getContext()).toString()));
+        } catch (Exception e) {
+            r.put("items", new JSArray());
+        }
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void ackCaptures(PluginCall call) {
+        JSArray ids = call.getArray("ids", new JSArray());
+        CaptureStore.remove(getContext(), ids);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void clearCaptures(PluginCall call) {
+        CaptureStore.clear(getContext());
+        call.resolve();
+    }}

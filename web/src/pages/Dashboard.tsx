@@ -1,4 +1,5 @@
 import {
+  BellRing,
   ChevronDown,
   ChevronRight,
   HandCoins,
@@ -13,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
+import { useDrafts } from '../capture';
 import { SettingsForm } from '../components/BudgetForms';
 import { IncomePanel } from '../components/IncomeSheet';
 import { useAddExpense } from '../components/AddExpense';
@@ -32,6 +34,26 @@ import { BudgetAlerts, MonthBar, TxnTile } from '../components/rows';
 import { Card, COLORS, Empty, HeroAmount, IconButton, SectionTitle } from '../components/ui';
 import { monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
+
+/** 5.0.0: payments found in bank and wallet alerts, waiting to be added (Android app; nothing in a browser). */
+function FoundPayments() {
+  const { user } = useApp();
+  const nav = useNavigate();
+  const n = useDrafts(user.id).data?.drafts.length ?? 0;
+  if (!n) return null;
+  return (
+    <Card>
+      <button type="button" className="home-drafts" onClick={() => nav('/drafts')}>
+        <BellRing size={20} aria-hidden="true" />
+        <span className="grow">
+          <strong className="block">{n === 1 ? t('1 payment found') : t('{n} payments found', { n })}</strong>
+          <span className="tiny mute block">{t('From your bank and wallet alerts. Check and add them.')}</span>
+        </span>
+        <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
+      </button>
+    </Card>
+  );
+}
 
 export default function Dashboard() {
   const { data, summary: s, fmt, month, startDay, user } = useApp();
@@ -148,6 +170,8 @@ export default function Dashboard() {
         <QuickAction icon={PiggyBank} label={t('Save')} tone="sky" onClick={() => nav('/savings')} />
         <QuickAction icon={HandCoins} label={t('Pay back')} tone="lavender" onClick={() => nav('/loans')} />
       </div>
+
+      <FoundPayments />
 
       <AccountsLine />
 

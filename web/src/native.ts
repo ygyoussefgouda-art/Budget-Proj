@@ -32,8 +32,32 @@ interface BudgetNativePlugin {
   setAppIcon(o: { theme: string }): Promise<void>;
   /** 3.11.0 (versionCode 20): open the phone's calendar app on a filled-in all-day event. Older APKs lack it. */
   addCalendarEvent(o: { title: string; date: string; notes: string }): Promise<{ opened: boolean }>;
+  // 5.0.0 (versionCode 25) payment alerts: notifications and SMS from the apps and senders the user picked.
+  captureStatus(): Promise<{ notificationAccess: boolean; sms: 'granted' | 'denied' | 'prompt'; pending: number }>;
+  openNotificationAccess(): Promise<void>;
+  requestSms(): Promise<{ sms: 'granted' | 'denied' | 'prompt' }>;
+  setCaptureSources(o: { packages: string[]; senders: string[]; hideAmounts: boolean; texts: { title: string; body: string; bodyHidden: string; channel: string } }): Promise<void>;
+  recentApps(): Promise<{ apps: { package: string; label: string; time: number }[] }>;
+  takeCaptures(): Promise<{ items: CapturedAlert[] }>;
+  ackCaptures(o: { ids: string[] }): Promise<void>;
+  clearCaptures(): Promise<void>;
+  addListener(event: 'captured', fn: (p: { pending: number }) => void): Promise<PluginListenerHandle>;
 }
+/** 5.0.0: one payment alert as the phone kept it (raw text; it never leaves the phone). */
+export interface CapturedAlert { id: string; kind: 'app' | 'sms'; source: string; text: string; time: number }
 export const BudgetNative = registerPlugin<BudgetNativePlugin>('BudgetNative');
+
+/** 5.0.0: first APK that can read payment alerts. */
+const CAPTURE_VERSION_CODE = 25;
+let captureCheck: Promise<boolean> | null = null;
+/** False in a browser and in older APKs (the Payment alerts settings then explain that an update is needed). */
+export function canCapturePayments(): Promise<boolean> {
+  if (!isAndroid() || !isNative()) return Promise.resolve(false);
+  captureCheck ??= BudgetNative.getInstalledVersion()
+    .then((v) => v.versionCode >= CAPTURE_VERSION_CODE)
+    .catch(() => false);
+  return captureCheck;
+}
 
 /** First APK with addCalendarEvent. */
 const CALENDAR_VERSION_CODE = 20;

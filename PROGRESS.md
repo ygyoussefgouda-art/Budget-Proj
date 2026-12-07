@@ -3,7 +3,17 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (4.1.5) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-11-26
+**Current version:** Masrofy MK1 (5.0.0) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+
+## 5.0.0: statement import and payment alerts (owner: "plan everything", 2026-12-07)
+- [x] Server: migration `032_imports_and_rules.sql`, `server/src/imports.ts` (`/categorize`, `/imports/preview`, `/imports`, undo), `learn` on expense save, limits, backup/restore/reset; `server/test/imports.test.ts`
+- [x] Web: statement readers (`domain/statement.ts`, `domain/xlsxRead.ts`) and the `/import` page (Settings → Your data)
+- [x] Android (versionCode 25): `PaymentListenerService`, `SmsReceiver` (RECEIVE_SMS only), `CaptureStore`, plugin methods, "Payments found" notification → `budgetme://drafts`; `assembleDebug` builds
+- [x] Web: alert parser (`domain/alerts.ts`), drafts (`domain/drafts.ts`, `capture.ts`), `/drafts` page, Home row, Settings → Payment alerts, prefilled expense/income forms
+- [x] What's new, Arabic, versions 5.0.0; E2E `e2e/tests/v500.spec.ts` (mocked Android plugin)
+- [ ] Owner: real anonymised alert texts (InstaPay, Vodafone Cash, banks) and a statement file for fixtures
+- [ ] Owner: test on a phone (notification access, SMS, the notification tap, amounts hidden with App lock)
+- [ ] Committed / released (waiting for the owner's go-ahead)
 
 ## Phase 0: Hand-off setup
 - [-] Clone repo, branch `phase-0-handoff`: worked on `main` in the existing checkout; the owner commits/pushes only when they say so (see `MEMORY.md`)

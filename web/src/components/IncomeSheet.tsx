@@ -77,14 +77,17 @@ export function IncomePanel({ onEditMonthly }: { onEditMonthly: () => void }) {
 }
 
 /** Add or edit one extra income entry: amount, what it was, and the day it came in. */
-export function IncomeForm({ edit, onDone }: { edit?: Income; onDone: () => void }) {
+/** 5.0.0: money in found in a bank or wallet alert. */
+export interface IncomeDraft { amount: number; description: string; date: string; accountId: number | null }
+
+export function IncomeForm({ edit, draft, onSaved, onDone }: { edit?: Income; draft?: IncomeDraft; onSaved?: () => void; onDone: () => void }) {
   const { month, startDay, refresh, user } = useApp();
   const { confirm } = useOverlay();
-  const [amount, setAmount] = useState(edit ? plain(edit.amount) : '');
-  const [desc, setDesc] = useState(edit?.description ?? '');
-  const [date, setDate] = useState(edit?.date ?? defaultDate(month, startDay));
+  const [amount, setAmount] = useState(edit ? plain(edit.amount) : draft ? plain(draft.amount) : '');
+  const [desc, setDesc] = useState(edit?.description ?? draft?.description ?? '');
+  const [date, setDate] = useState(edit?.date ?? draft?.date ?? defaultDate(month, startDay));
   const accounts = useAccounts();
-  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : defaultAccountId(user, accounts)));
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : (draft?.accountId ?? defaultAccountId(user, accounts))));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -101,6 +104,7 @@ export function IncomeForm({ edit, onDone }: { edit?: Income; onDone: () => void
       const saved = await saveWithConfirm(edit ? `/incomes/${edit.id}` : '/incomes', edit ? 'PUT' : 'POST', body, confirm);
       if (saved === false) return setBusy(false);
       if (!edit) rememberAccount(user, account);
+      onSaved?.();
       await refresh();
       onDone();
     } catch (x) {

@@ -2303,3 +2303,24 @@ form.numpad-open > .form-error { bottom: 360px; }
 }
 /* Reports: spending less shows as plain text with its sign instead of a purple figure on every row. */
 :root[data-look='aubergine'] { --change-good: var(--text2); }
+
+/* 5.0.0 Import a statement: a tick, the row and its amount on one line, the category under it. */
+.import-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }
+.import-row.off { opacity: 0.6; }
+.import-check { display: flex; align-items: center; gap: 12px; cursor: pointer; min-height: 44px; }
+.import-check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+.import-cat { margin-inline-start: 32px; width: calc(100% - 32px); }
+.import-bar { position: sticky; bottom: calc(var(--nav-h, 72px) + 8px); z-index: 2; display: grid; gap: 6px; padding: 14px 0 6px; background: linear-gradient(180deg, transparent 0, var(--bg) 14px); }
+/* 5.0.0 payment alerts: found payments, and the sources in Settings */
+.draft-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+.draft-top { display: flex; align-items: flex-start; gap: 12px; }
+.draft-dup { color: var(--amber); margin-top: 2px; }
+.draft-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.draft-actions .btn { min-height: 40px; min-width: 88px; }
+.home-drafts { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.home-drafts > svg:first-child { color: var(--accent); }
+.perm-line { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.capture-source { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; }
+.capture-account { margin-top: 8px; }
+.capture-add-row { display: flex; gap: 8px; }
+.capture-apps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

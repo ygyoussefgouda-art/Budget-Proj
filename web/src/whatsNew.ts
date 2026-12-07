@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.0',
+    date: '2026-12-07',
+    items: [
+      'Import a bank statement: pick a CSV or Excel file from your bank, check every row, and add them all at once. The same file never adds anything twice, and a whole import can be undone.',
+      'In the Android app, Masrofy can spot payments in the alerts from your bank, InstaPay or wallet, and asks you before adding each one. Turn it on in Settings, Payment alerts.',
+      'Masrofy remembers the category you pick for a shop and suggests it next time.',
+    ],
+  },
+  {
     version: '4.2.1',
     date: '2026-12-07',
     items: [
