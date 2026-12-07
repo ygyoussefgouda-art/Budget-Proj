@@ -18,7 +18,7 @@ export async function exportBackup(db: Db, userId: number) {
     version: 2,
     exportedAt: new Date().toISOString(),
     settings: (
-      await t.query('SELECT currency, month_start_day AS "monthStartDay", rollover, merge_repeats AS "mergeRepeats", accent, theme FROM users WHERE id = $1', [userId])
+      await t.query('SELECT currency, month_start_day AS "monthStartDay", spend_days AS "spendDays", rollover, merge_repeats AS "mergeRepeats", accent, theme FROM users WHERE id = $1', [userId])
     ).rows[0],
     tables: {
       categories: await q('SELECT id, name, is_uni, sort, icon, color FROM categories WHERE user_id = $1 ORDER BY sort, id'),
@@ -89,7 +89,7 @@ const backupSchema = z.object({
   app: z.literal('student_budget', { error: 'This is not a Masrofy backup.' }),
   version: z.number().int().min(1).max(2).optional(),
   settings: z
-    .object({ currency: z.enum(CURRENCIES).optional(), monthStartDay: z.number().int().min(1).max(28).optional(), rollover: z.boolean().optional(), mergeRepeats: z.boolean().optional(), accent: z.enum(ACCENTS).optional().catch(undefined), theme: z.preprocess((v) => RETIRED_THEMES[v as string] ?? v, z.enum(THEMES).optional()).catch(undefined) })
+    .object({ currency: z.enum(CURRENCIES).optional(), monthStartDay: z.number().int().min(1).max(28).optional(), spendDays: z.number().int().min(1).max(127).optional().catch(undefined), rollover: z.boolean().optional(), mergeRepeats: z.boolean().optional(), accent: z.enum(ACCENTS).optional().catch(undefined), theme: z.preprocess((v) => RETIRED_THEMES[v as string] ?? v, z.enum(THEMES).optional()).catch(undefined) })
     .optional(),
   tables: z.object({
     categories: z
@@ -244,6 +244,8 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     if (settings?.monthStartDay) {
       await q.query('UPDATE users SET month_start_day = $1 WHERE id = $2', [settings.monthStartDay, userId]);
     }
+    // 5.0.2+: going-out days; older backups have none (the current ones stay).
+    if (settings?.spendDays) await q.query('UPDATE users SET spend_days = $1 WHERE id = $2', [settings.spendDays, userId]);
     if (settings?.rollover !== undefined) await q.query('UPDATE users SET rollover = $1 WHERE id = $2', [settings.rollover, userId]);
     if (settings?.mergeRepeats !== undefined) await q.query('UPDATE users SET merge_repeats = $1 WHERE id = $2', [settings.mergeRepeats, userId]);
     // 2.6.0+: accent colour; older backups have none (the current one stays).

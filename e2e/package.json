@@ -1,6 +1,6 @@
 {
   "name": "budget-me-e2e",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "private": true,
   "type": "module",
   "scripts": {

@@ -246,6 +246,20 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .day:disabled { color: var(--mute); opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
 .day:focus-visible { outline: 2px solid var(--highlight); outline-offset: 1px; }
 
+/* 5.0.2: days you go out (Settings, Your month) */
+.spend-days { display: grid; gap: 8px; }
+.spend-days-head { display: flex; align-items: center; gap: 8px; }
+.spend-days-head .saved-tick { margin-inline-start: auto; }
+.spend-days-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.spend-day {
+  min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: none;
+  color: var(--mute); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.spend-day.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.spend-day.saving { outline: 2px dashed var(--accent-text); outline-offset: -2px; }
+.spend-day:disabled { cursor: progress; }
+.spend-day:focus-visible { outline: 2px solid var(--highlight); outline-offset: 1px; }
+
 /* "+ Add" and bin buttons: coloured so they stand out from the content */
 .add-btn {
   display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 10px; border-radius: 99px;

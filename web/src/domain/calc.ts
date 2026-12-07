@@ -309,16 +309,34 @@ const dayNumber = (isoDate: string) => {
   return Date.UTC(y, m - 1, d) / 86_400_000;
 };
 
+/** Every day of the week (bit 0 = Sunday … bit 6 = Saturday). */
+export const ALL_DAYS = 127;
+
+/** 0 = Sunday … 6 = Saturday, for a day number (day 0, 1 Jan 1970, was a Thursday). */
+const weekdayOf = (n: number) => (((n + 4) % 7) + 7) % 7;
+const inMask = (n: number, mask: number) => ((mask >> weekdayOf(n)) & 1) === 1;
+
+/** Is `isoDate` one of the going-out days in mask `spendDays`? */
+export const isSpendDay = (isoDate: string, spendDays = ALL_DAYS) => inMask(dayNumber(isoDate), spendDays);
+
 /**
  * How much can be spent per day for the rest of budget month `month`: what's left divided by the
- * days remaining, today included. Null when `today` is not inside that month.
- * Negative `left` gives a negative amount (already over budget).
+ * going-out days remaining (`spendDays` mask, every day by default), today included.
+ * `days` counts going-out days left (today included), `calendarDays` every day left.
+ * On a day off, `dayOff` is true and `perDay` is the amount for the going-out days still to come.
+ * If no going-out day is left in the month, every calendar day counts again.
+ * Null when `today` is not inside that month. Negative `left` gives a negative amount (already over budget).
  */
-export function dailyAllowance(left: number, today: string, month: string, startDay = 1) {
+export function dailyAllowance(left: number, today: string, month: string, startDay = 1, spendDays = ALL_DAYS) {
   if (!inMonth(today, month, startDay)) return null;
   const { last } = periodRange(month, startDay);
-  const days = dayNumber(last) - dayNumber(today) + 1;
-  return { perDay: Math.trunc(left / days), days, until: last };
+  const from = dayNumber(today);
+  const calendarDays = dayNumber(last) - from + 1;
+  const mask = spendDays & ALL_DAYS || ALL_DAYS;
+  let days = 0;
+  for (let d = from; d < from + calendarDays; d++) if (inMask(d, mask)) days++;
+  if (days === 0) return { perDay: Math.trunc(left / calendarDays), days: calendarDays, calendarDays, until: last, dayOff: false };
+  return { perDay: Math.trunc(left / days), days, calendarDays, until: last, dayOff: !inMask(from, mask) };
 }
 
 export const goalBalance = (g: Goal, entries: GoalEntry[]) =>

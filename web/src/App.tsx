@@ -189,14 +189,14 @@ function Shell() {
   const income = summary?.income ?? 0;
   useEffect(() => {
     if (!monthEnd) return;
-    const a = dailyAllowance(monthEnd.left, todayIso(), month, user.monthStartDay || 1);
+    const a = dailyAllowance(monthEnd.left, todayIso(), month, user.monthStartDay || 1, user.spendDays);
     sendWidget(
       widgetText(
         a ? { ...a, left: monthEnd.left, income, projectedLeft: monthEnd.outlook?.projectedLeft ?? null, fmt: monthEnd.fmt } : null,
         monthEnd.locked || !widgetAmounts,
       ),
     );
-  }, [monthEnd, month, income, widgetAmounts, user.id, user.monthStartDay]);
+  }, [monthEnd, month, income, widgetAmounts, user.id, user.monthStartDay, user.spendDays]);
   // 2.2.1: only alerts not read yet (tapped, marked as read, or seen on the Budget tab) count on the badge.
   const { isSeen } = useSeenAlerts(user.id, month);
   const unread = alerts.filter((a) => !isSeen(a));

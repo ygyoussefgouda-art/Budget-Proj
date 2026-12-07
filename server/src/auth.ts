@@ -26,6 +26,8 @@ export interface AuthUser {
   currency: string;
   /** Day of the month the budget month starts (1..28). */
   monthStartDay: number;
+  /** 5.0.2: going-out days, bit 0 = Sunday … bit 6 = Saturday (127 = every day). */
+  spendDays?: number;
   /** For "Forgot password?" codes; older accounts may have none. */
   email?: string | null;
   /** Two-step sign-in (authenticator app) is on. */
@@ -43,7 +45,7 @@ export interface AuthUser {
 }
 
 export const USER_COLUMNS =
-  'u.id, u.username, u.currency, u.month_start_day AS "monthStartDay", u.email, (u.totp_enabled_at IS NOT NULL) AS "twoFactor", ' +
+  'u.id, u.username, u.currency, u.month_start_day AS "monthStartDay", u.spend_days AS "spendDays", u.email, (u.totp_enabled_at IS NOT NULL) AS "twoFactor", ' +
   `u.rollover, u.merge_repeats AS "mergeRepeats", u.accent, u.theme, ${avatarUrlSql('u.id')} AS "avatarUrl"`;
 
 declare global {
@@ -239,6 +241,7 @@ export const publicUser = (u: AuthUser) => ({
   username: u.username,
   currency: u.currency,
   monthStartDay: u.monthStartDay,
+  spendDays: u.spendDays ?? 127,
   email: u.email ?? null,
   twoFactor: !!u.twoFactor,
   rollover: !!u.rollover,

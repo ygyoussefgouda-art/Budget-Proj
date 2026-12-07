@@ -167,6 +167,7 @@ export const schemas = {
     .object({
       currency: z.enum(CURRENCIES).optional(),
       monthStartDay: z.number().int().min(1).max(28).optional(),
+      spendDays: z.number().int().min(1, 'Pick at least one day.').max(127).optional(),
       rollover: z.boolean().optional(),
       mergeRepeats: z.boolean().optional(),
       accent: z.enum(ACCENTS).optional(),

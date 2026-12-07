@@ -123,6 +123,23 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.month-range')).toHaveText(/^10\s\w{3} – 9\s\w{3}$/);
   });
 
+  test('5.0.2: going-out days: turning today off makes Home show a day off', async ({ page }) => {
+    await setUpBudget(page);
+    await tab(page, 'Home').click();
+    await expect(page.locator('.band-perday')).toHaveText(/^You can spend .+ a day until/);
+    await tab(page, 'Settings').click();
+    await settingsArea(page, 'Your month');
+    const today = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
+    const day = page.getByRole('group', { name: 'Days you go out' }).getByRole('button', { name: today });
+    await expect(day).toHaveAttribute('aria-pressed', 'true');
+    await day.click();
+    await expect(day).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByText('Days saved')).toBeVisible();
+    await expect(page.getByText(/spread over these 6 days a week/)).toBeVisible();
+    await tab(page, 'Home').click();
+    await expect(page.locator('.band-perday')).toHaveText(/^Day off\. .+ a day on your going-out days until/);
+  });
+
   test('every tab opens at the top', async ({ page }) => {
     await setUpBudget(page);
     await tab(page, 'Home').click();
@@ -145,7 +162,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.1');
+    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.2');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.2',
+    date: '2026-12-07',
+    items: [
+      'Pick the days you go out, like work or uni days, and your daily amount is spread over those days only. Settings, Your month.',
+    ],
+  },
+  {
     version: '5.0.1',
     date: '2026-12-07',
     items: [

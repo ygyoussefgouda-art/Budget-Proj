@@ -84,18 +84,20 @@ export function apiRoutes(db: Db): Router {
         ...req.user!,
         ...(s.currency ? { currency: s.currency } : {}),
         ...(s.monthStartDay ? { monthStartDay: s.monthStartDay } : {}),
+        ...(s.spendDays ? { spendDays: s.spendDays } : {}),
         ...(s.rollover !== undefined ? { rollover: s.rollover } : {}),
         ...(s.mergeRepeats !== undefined ? { mergeRepeats: s.mergeRepeats } : {}),
         ...(s.accent ? { accent: s.accent } : {}),
         ...(s.theme ? { theme: s.theme } : {}),
       };
-      await db.query('UPDATE users SET currency = $1, month_start_day = $2, rollover = $3, merge_repeats = $4, accent = $5, theme = $6 WHERE id = $7', [
+      await db.query('UPDATE users SET currency = $1, month_start_day = $2, rollover = $3, merge_repeats = $4, accent = $5, theme = $6, spend_days = $7 WHERE id = $8', [
         user.currency,
         user.monthStartDay,
         !!user.rollover,
         !!user.mergeRepeats,
         user.accent ?? 'green',
         user.theme ?? 'racing-green',
+        user.spendDays ?? 127,
         uid(req),
       ]);
       res.json({ user: publicUser(user) });

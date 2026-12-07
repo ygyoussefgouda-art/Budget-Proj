@@ -79,8 +79,8 @@ export default function Dashboard() {
   // Biggest first: "Where it went" shows the top three.
   const slices = s.rows.filter((r) => r.catId !== null && r.actual > 0).sort((a, b) => b.actual - a.actual);
   const sliceTotal = slices.reduce((sum, r) => sum + r.actual, 0);
-  // Only for the budget month we're in: what's left ÷ days remaining (today included).
-  const allowance = dailyAllowance(left, todayIso(), month, startDay);
+  // Only for the budget month we're in: what's left ÷ going-out days remaining (today included; 5.0.2).
+  const allowance = dailyAllowance(left, todayIso(), month, startDay, user.spendDays);
   // 4.2.0: days in this budget month, for the "Day 6 of 31" label and the time marker on the bar
   const range = periodRange(month, startDay);
   const monthDays = Math.round((Date.parse(`${range.last}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / 86_400_000) + 1;
@@ -118,10 +118,12 @@ export default function Dashboard() {
           {/* 4.2.0 rework: what you can spend each day sits right under the number, as plain text */}
           {allowance && (s.income > 0 || s.actualTotal > 0) && (
             <div className={`band-perday ${allowance.perDay < 0 ? 'is-over' : ''}`}>
-              {t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
+              {allowance.dayOff
+                ? t('Day off. {amount} a day on your going-out days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
+                : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
             </div>
           )}
-          <Bar2 value={usageIncome} over={s.actualTotal > s.income} timeLeft={allowance ? allowance.days / monthDays : null} />
+          <Bar2 value={usageIncome} over={s.actualTotal > s.income} timeLeft={allowance ? allowance.calendarDays / monthDays : null} />
           {/* 3.6.9 (critique): the line names each part ("11,900 spent · 2,500 saved · 500 repaid"); 4.2.0: under the
               bar, with the day of the month across from it */}
           <div className="hero-sub pace-labels">
@@ -134,7 +136,7 @@ export default function Dashboard() {
                 .filter(Boolean)
                 .join(' · ')}
             </span>
-            {allowance && <span className="pace-day">{t('Day {d} of {n}', { d: monthDays - allowance.days + 1, n: monthDays })}</span>}
+            {allowance && <span className="pace-day">{t('Day {d} of {n}', { d: monthDays - allowance.calendarDays + 1, n: monthDays })}</span>}
           </div>
           {/* The sum behind "budget left": income minus everything spent or set aside this month. 3.6.9: folded
               away (it repeated the line above); one tap shows how the number adds up. */}

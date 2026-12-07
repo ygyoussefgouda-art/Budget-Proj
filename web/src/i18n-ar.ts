@@ -2143,4 +2143,17 @@ export const AR: Record<string, string> = {
   "Your daily amount": "مصروفك اليومي",
   "Add your income to see it.": "اكتب دخلك عشان تشوفه.",
   "{amount} left, until {date}": "فاضل {amount} لحد {date}",
+  // ---- 5.0.2 going-out days ----
+  "Days you go out": "الأيام اللي بتنزل فيها",
+  "Days saved": "اتحفظت الأيام",
+  "Pick at least one day.": "اختار يوم واحد على الأقل.",
+  "Your daily amount is spread over every day. Turn off the days you stay home to get more on the days you go out.": "مصروفك اليومي متقسّم على كل الأيام. اقفل الأيام اللي بتقعد فيها في البيت عشان ياخد أكتر في الأيام اللي بتنزل فيها.",
+  "Your daily amount is spread over these {n} days a week. On other days Home shows a day off.": "مصروفك اليومي متقسّم على {n} أيام في الأسبوع دول. في باقي الأيام الرئيسية هتقولك إنه يوم إجازة.",
+  "Payday on the {day}, days you go out, carry over, currency": "القبض يوم {day}، أيام النزول، ترحيل الباقي، العملة",
+  "Day off. {amount} a day on your going-out days until {date}": "يوم إجازة. {amount} في اليوم في أيام نزولك لحد {date}",
+  "Day off": "يوم إجازة",
+  "day off": "إجازة",
+  "a day on going-out days · {amount} left": "في اليوم في أيام النزول · فاضل {amount}",
+  "{amount} left · {n} going-out days": "فاضل {amount} · باقي {n} يوم نزول",
+  "Pick the days you go out, like work or uni days, and your daily amount is spread over those days only. Settings, Your month.": "اختار الأيام اللي بتنزل فيها، زي أيام الشغل أو الجامعة، ومصروفك اليومي هيتقسّم على الأيام دي بس. الإعدادات، شهرك.",
 };

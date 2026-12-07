@@ -10,6 +10,7 @@ import { api } from '../api';
 import { ExportCardBody } from '../components/ExportLinks';
 import { PaymentAlertsSettings } from '../components/PaymentAlerts';
 import MonthStartPicker from '../components/MonthStartPicker';
+import SpendDaysPicker from '../components/SpendDaysPicker';
 import { Avatar } from '../components/Avatar';
 import { ProfilePhoto } from '../components/ProfilePhoto';
 import { Sheet, useOverlay } from '../components/Overlays';
@@ -148,7 +149,7 @@ export default function Settings() {
   const langName = langPref === 'ar' ? 'عربي' : langPref === 'en' ? 'English' : t('System');
   const areas: { key: SettingsArea; icon: typeof Shield; label: string; sub: string; tone: string }[] = [
     { key: 'account', icon: Shield, label: t('Account and security'), sub: t('Password, two-step sign-in, App lock, sign out'), tone: 'sky' },
-    { key: 'month', icon: CalendarDays, label: t('Your month'), sub: t('Payday on the {day}, carry over, currency', { day: ordinal(startDay) }), tone: 'mint' },
+    { key: 'month', icon: CalendarDays, label: t('Your month'), sub: t('Payday on the {day}, days you go out, carry over, currency', { day: ordinal(startDay) }), tone: 'mint' },
     { key: 'reminders', icon: Bell, label: t('Reminders'), sub: t('A daily nudge to add expenses, and the forecast check'), tone: 'sand' },
     // 5.0.0: only in the Android app (a browser can't see the phone's alerts)
     ...(isNative()
@@ -269,6 +270,9 @@ export default function Settings() {
           </span>
           <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
         </button>
+        <div className="settings-block">
+          <SpendDaysPicker />
+        </div>
         <SettingSwitch
           value={!!user.rollover}
           save={(v) => saveSetting({ rollover: v })}

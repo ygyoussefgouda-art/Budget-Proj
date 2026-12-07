@@ -8,6 +8,7 @@ import {
   parseTags,
   splitShares,
   dailyAllowance,
+  isSpendDay,
   goalForecast,
   goalBalance,
   goalProgress,
@@ -152,14 +153,27 @@ describe('workbook formulas', () => {
 describe('daily allowance', () => {
   it('divides what is left by the days remaining, today included', () => {
     // November (1st–30th), today the 21st: 21..30 = 10 days
-    expect(dailyAllowance(100_000, '2026-11-21', '2026-11')).toEqual({ perDay: 10_000, days: 10, until: '2026-11-30' });
+    expect(dailyAllowance(100_000, '2026-11-21', '2026-11')).toEqual({ perDay: 10_000, days: 10, calendarDays: 10, until: '2026-11-30', dayOff: false });
     // last day of the month: 1 day
     expect(dailyAllowance(5_000, '2026-11-30', '2026-11')?.days).toBe(1);
   });
   it('follows the month start day', () => {
     // months start on the 25th: the "November" period runs 25 Nov – 24 Dec
     const r = dailyAllowance(33_000, '2026-12-14', '2026-11', 25); // 14..24 Dec = 11 days
-    expect(r).toEqual({ perDay: 3_000, days: 11, until: '2026-12-24' });
+    expect(r).toEqual({ perDay: 3_000, days: 11, calendarDays: 11, until: '2026-12-24', dayOff: false });
+  });
+  it('counts only the going-out days', () => {
+    const sunToThu = 0b0011111;
+    // 21 Nov 2026 is a Saturday; 21..30 Nov has 7 Sun–Thu days (22–26, 29, 30)
+    expect(dailyAllowance(70_000, '2026-11-21', '2026-11', 1, sunToThu)).toEqual({ perDay: 10_000, days: 7, calendarDays: 10, until: '2026-11-30', dayOff: true });
+    expect(dailyAllowance(70_000, '2026-11-22', '2026-11', 1, sunToThu)).toEqual({ perDay: 10_000, days: 7, calendarDays: 9, until: '2026-11-30', dayOff: false });
+    // only Fridays, from Sat 28 Nov: no Friday left, so every calendar day counts again
+    expect(dailyAllowance(3_000, '2026-11-28', '2026-11', 1, 0b0100000)).toEqual({ perDay: 1_000, days: 3, calendarDays: 3, until: '2026-11-30', dayOff: false });
+  });
+  it('knows the weekday', () => {
+    expect(isSpendDay('2026-11-22', 0b0000001)).toBe(true); // Sunday
+    expect(isSpendDay('2026-11-27', 0b0100000)).toBe(true); // Friday
+    expect(isSpendDay('2026-11-27', 0b0011111)).toBe(false);
   });
   it('is negative when over budget, and null outside the month', () => {
     expect(dailyAllowance(-1_000, '2026-11-28', '2026-11')?.perDay).toBe(-333);

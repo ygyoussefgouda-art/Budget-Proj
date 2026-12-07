@@ -28,6 +28,8 @@ export interface User {
   username: string;
   currency: string;
   monthStartDay: number;
+  /** 5.0.2: going-out days, bit 0 = Sunday … bit 6 = Saturday (127 = every day). */
+  spendDays?: number;
   isAdmin?: boolean;
   email?: string | null;
   twoFactor?: boolean;

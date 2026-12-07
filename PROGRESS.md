@@ -3,7 +3,12 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (5.0.1) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+**Current version:** Masrofy MK1 (5.0.2) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+
+## 5.0.2: going-out days (owner: "Pick going-out days", 2026-12-07)
+- [x] Server: migration `033_spend_days.sql` (`users.spend_days`, bit mask, 127 = every day), `PUT /settings { spendDays }`, backup/restore; test in `api.test.ts`
+- [x] Web: `dailyAllowance(…, spendDays)` divides by going-out days left; day off on Home and the widget text; `SpendDaysPicker` in Settings → Your month; Arabic; unit + E2E tests (`settings.spec.ts`)
+- [x] Released as 5.0.2 (web-only): versions bumped, What's new entry
 
 ## 5.0.1: first-run setup rework (owner: "rework the tutorial", 2026-12-07)
 - [x] Tutorial is a full-screen setup: payday, income, optional PIN, first expense; live daily-amount preview

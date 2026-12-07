@@ -350,6 +350,21 @@ describe('month start day', () => {
   });
 });
 
+describe('going-out days', () => {
+  it('defaults to every day, saves, keeps other settings, and needs at least one day', async () => {
+    expect((await agent.get('/api/auth/me')).body.user.spendDays).toBe(127);
+    const me = await agent.put('/api/settings').send({ spendDays: 0b0011110 }); // Mon..Thu
+    expect(me.body.user.spendDays).toBe(30);
+    expect(me.body.user.monthStartDay).toBe(1);
+    expect((await agent.get('/api/auth/me')).body.user.spendDays).toBe(30);
+    await agent.put('/api/settings').send({ monthStartDay: 5 }).expect(200);
+    expect((await agent.get('/api/auth/me')).body.user.spendDays).toBe(30);
+    expect((await agent.put('/api/settings').send({ spendDays: 0 })).status).toBe(400);
+    expect((await agent.put('/api/settings').send({ spendDays: 128 })).status).toBe(400);
+    await agent.put('/api/settings').send({ spendDays: 127, monthStartDay: 1 }).expect(200);
+  });
+});
+
 describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
   it('is racing green by default, saved on the account, kept by other settings, and only one of the five', async () => {
     expect((await agent.get('/api/auth/me')).body.user.accent).toBe('green');

@@ -479,3 +479,10 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - A live preview (the Home band in miniature) shows the daily amount as income is typed: today's money left moved by (typed income - saved income), then `dailyAllowance`.
 - The dialog is named "Welcome to Masrofy" (E2E `signUp` waits for it); the step title is its description.
 - Owner did not pick from the options (format, steps, look, ending); the recommended set was built and shown as before/after.
+## Going-out days (owner 2026-12-07, after "why does it count every single day")
+- `users.spend_days` is a weekday bit mask (bit 0 = Sunday … bit 6 = Saturday), default 127 = every day, so nobody's number changes until they pick days.
+- The daily amount = money left ÷ going-out days left (today included). On a day off Home says "Day off" with the amount for the going-out days to come; spending that day still comes off the total.
+- If no going-out day is left in the month, every calendar day counts again (never divide by 0).
+- "Day N of M" and the time marker on the bar still use calendar days (`calendarDays`).
+- Picker order is Saturday first, like Reports' weekday chart. Arabic uses short names (`أحد`, `اتنين`…) because full names don't fit seven buttons on a phone.
+- The widget gets the same numbers from the web layer, so this is web-only (no new APK).

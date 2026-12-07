@@ -33,7 +33,12 @@ export interface WidgetText {
 
 export interface WidgetInput {
   perDay: number;
+  /** Going-out days left, today included (every day unless the user picked going-out days). */
   days: number;
+  /** 5.0.2: every calendar day left; defaults to `days`. */
+  calendarDays?: number;
+  /** 5.0.2: today is not a going-out day; `perDay` is then the amount for the going-out days to come. */
+  dayOff?: boolean;
   left: number;
   /** The month's income (fixed + extra); 0 when no budget is set. */
   income: number;
@@ -66,7 +71,8 @@ export function widgetText(x: WidgetInput | null, locked: boolean): WidgetText {
     mStatus: sub,
   });
   if (!x) return hidden(t('Open Masrofy to sign in.'), '');
-  if (locked) return hidden(t('Open Masrofy to see your month.'), daysText(x.days));
+  const calendarDays = x.calendarDays ?? x.days;
+  if (locked) return hidden(t('Open Masrofy to see your month.'), daysText(calendarDays));
 
   const over = x.left < 0;
   const tone: WidgetTone = over ? 'over' : x.projectedLeft !== null && x.projectedLeft < 0 ? 'warn' : 'ok';
@@ -77,7 +83,7 @@ export function widgetText(x: WidgetInput | null, locked: boolean): WidgetText {
   const raw = x.income > 0 ? Math.max(0, Math.round((used / x.income) * 100)) : -1;
   const month = {
     mTitle: t('This month'),
-    mDays: daysText(x.days),
+    mDays: daysText(calendarDays),
     mPct: Math.min(100, raw),
     mPctText: raw >= 0 ? `${raw}%` : '',
     mUsed: x.income > 0 ? t('{used} of {total}', { used: x.fmt(used), total: x.fmt(x.income) }) : t('Set your income on the Budget tab.'),
@@ -86,10 +92,28 @@ export function widgetText(x: WidgetInput | null, locked: boolean): WidgetText {
   if (x.perDay < 0 || over) {
     return { title: t('Over budget'), value: x.fmt(-x.left), sub: t('over this month'), add, short: whole(-x.left), shortLabel: t('over'), tone: 'over', ...month };
   }
+  if (x.dayOff) {
+    return {
+      title: t('Day off'),
+      value: x.fmt(x.perDay),
+      sub: t('a day on going-out days · {amount} left', { amount: x.fmt(x.left) }),
+      add,
+      short: whole(x.perDay),
+      shortLabel: t('day off'),
+      tone,
+      ...month,
+    };
+  }
+  const goingOut = x.days !== calendarDays;
   return {
     title: t('Left today'),
     value: x.fmt(x.perDay),
-    sub: x.days === 1 ? t('{amount} left · last day', { amount: x.fmt(x.left) }) : t('{amount} left · {n} days to go', { amount: x.fmt(x.left), n: x.days }),
+    sub:
+      calendarDays === 1
+        ? t('{amount} left · last day', { amount: x.fmt(x.left) })
+        : goingOut
+          ? t('{amount} left · {n} going-out days', { amount: x.fmt(x.left), n: x.days })
+          : t('{amount} left · {n} days to go', { amount: x.fmt(x.left), n: x.days }),
     add,
     short: whole(x.perDay),
     shortLabel: t('left today'),
