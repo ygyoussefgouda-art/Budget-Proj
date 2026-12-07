@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Delete, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { haptic } from '../native';
 import { curLabel, evalMoney, fmtMoney, groupThousands, hasMaths, plain, ungroupThousands } from '../domain/money';
 import Illustration from './Illustration';
 import { t } from '../i18n';
@@ -224,6 +225,17 @@ export function MoneyInput({
 }) {
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  // 4.1.4: on touch phones the app's own number pad replaces the phone keyboard (inputMode none) for
+  // amounts with maths. Mouse and keyboard users keep the small + − × ÷ row.
+  const [coarse] = useState(() => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+  const pad = calc && coarse;
+  const padOpen = pad && focused;
+  useEffect(() => {
+    const form = input.current?.form;
+    if (!padOpen || !form) return;
+    form.classList.add('numpad-open'); // hides the form's own save button and leaves room to scroll (styles.css)
+    return () => form.classList.remove('numpad-open');
+  }, [padOpen]);
   // 2.3.0 (owner): thousands separators while typing ("1,000", "10,000", "100,000"). Only the display
   // has them; `value` stays plain. The caret keeps its place among the digits when commas come and go.
   const shown = groupThousands(value);
@@ -253,13 +265,40 @@ export function MoneyInput({
     onChange(v === '' || /[+−\-×÷]$/.test(v) ? v : `${v}${op}`);
     input.current?.focus();
   };
+  const press = (k: string) => {
+    haptic('LIGHT');
+    const v = value.trim();
+    if (k === 'back') return onChange(v.slice(0, -1));
+    if (v.length >= 24) return;
+    if (OPS.includes(k)) {
+      if (v === '') return;
+      return onChange(/[+−\-×÷]$/.test(v) ? v.slice(0, -1) + k : v + k);
+    }
+    if (k === '.') {
+      const last = v.split(/[+−\-×÷]/).pop() ?? '';
+      if (last.includes('.')) return;
+      return onChange(v + (last === '' ? '0.' : '.'));
+    }
+    onChange(v + k);
+  };
+  const submitBtn = padOpen ? [...(input.current?.form?.querySelectorAll<HTMLButtonElement>('button[type=submit]') ?? [])].pop() : undefined;
+  const goLabel = submitBtn?.textContent?.trim();
+  const total = value.trim() ? evalMoney(value) : null;
+  const go = () => {
+    const form = input.current?.form;
+    if (!form || !submitBtn || submitBtn.disabled) return;
+    haptic('MEDIUM');
+    form.requestSubmit(submitBtn);
+    input.current?.blur();
+  };
+  const keep = (e: { preventDefault: () => void }) => e.preventDefault(); // the field keeps focus (and the pad stays)
   return (
     <>
       <div className="input-wrap">
         <input
           ref={input}
           className="input"
-          inputMode="decimal"
+          inputMode={pad ? 'none' : 'decimal'}
           autoComplete="off"
           value={shown}
           autoFocus={autoFocus}
@@ -292,7 +331,38 @@ export function MoneyInput({
           {result === null ? t('Check the sum') : `= ${fmtMoney(result, suffix)}`}
         </div>
       )}
-      {calc && focused && (
+      {padOpen && (
+        <div className="numpad" role="group" aria-label={t('Number pad')}>
+          <div className="numpad-head">
+            <span className="numpad-sum">{maths ? value : ''}</span>
+            <span className="numpad-total">{maths && result !== null ? `= ${fmtMoney(result, suffix)}` : ''}</span>
+            <button type="button" className="numpad-hide" aria-label={t('Hide number pad')} onMouseDown={keep} onClick={() => input.current?.blur()}>
+              <ChevronDown size={20} />
+            </button>
+          </div>
+          <div className="numpad-keys" dir="ltr">
+            {PAD_KEYS.map(([k, name]) => (
+              <button
+                key={k}
+                type="button"
+                className={OPS.includes(k) ? 'op' : k === 'back' ? 'back' : undefined}
+                aria-label={name ? t(name) : undefined}
+                onMouseDown={keep}
+                onClick={() => press(k)}
+              >
+                {k === 'back' ? <Delete size={22} /> : k}
+              </button>
+            ))}
+          </div>
+          {goLabel && (
+            <button type="button" className="btn primary block numpad-go" aria-label={goLabel} disabled={submitBtn?.disabled} onMouseDown={keep} onClick={go}>
+              {goLabel}
+              {total !== null && total > 0 && <span className="numpad-go-amt">· {fmtMoney(total, suffix)}</span>}
+            </button>
+          )}
+        </div>
+      )}
+      {calc && !pad && focused && (
         <div className="calc-keys" role="group" aria-label={t('Maths')}>
           {[
             ['+', t('Plus')],
@@ -310,6 +380,15 @@ export function MoneyInput({
     </>
   );
 }
+
+const OPS = ['+', '−', '×', '÷'];
+/** The pad's keys, row by row; the second item names a key that isn't its own label. */
+const PAD_KEYS: [string, string?][] = [
+  ['7'], ['8'], ['9'], ['÷', 'Divided by'],
+  ['4'], ['5'], ['6'], ['×', 'Times'],
+  ['1'], ['2'], ['3'], ['−', 'Minus'],
+  ['.', 'Decimal point'], ['0'], ['back', 'Delete last digit'], ['+', 'Plus'],
+];
 
 export function Segmented<T extends string | boolean>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   // 4.1.2: one highlight slides under the chosen option (styles.css .segmented::before) instead of jumping

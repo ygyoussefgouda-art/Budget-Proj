@@ -3,6 +3,7 @@ import {
   BookOpen,
   Bus,
   Car,
+  Check,
   Clapperboard,
   Coffee,
   Dumbbell,
@@ -58,17 +59,23 @@ export const CATEGORY_ICONS: Record<string, { icon: LucideIcon; label: string }>
   other: { icon: Tag, label: 'Other' },
 };
 
-/** Readable on light and dark cards. */
-export const CATEGORY_COLORS: Record<string, { hex: string; label: string }> = {
-  green: { hex: '#3f9c63', label: 'Green' },
-  gold: { hex: '#c98d4f', label: 'Gold' },
-  red: { hex: '#d9655a', label: 'Red' },
-  blue: { hex: '#5b8def', label: 'Blue' },
-  purple: { hex: '#9b7be0', label: 'Purple' },
-  teal: { hex: '#2fa598', label: 'Teal' },
-  pink: { hex: '#d9739f', label: 'Pink' },
-  gray: { hex: '#8a8ca8', label: 'Grey' },
+/**
+ * The saved colour keys (validated on the server). 4.1.4 (owner picked "tidier category picker"): a chosen colour is
+ * no longer a fixed bright hue but one of the theme's own tones, so it always fits and changes with the theme. Each
+ * key is a place in THEME_TONES; "gray" (no longer offered) shares the last tone. The keys keep their old names.
+ */
+export const CATEGORY_COLORS: Record<string, { tone: number }> = {
+  green: { tone: 0 },
+  gold: { tone: 1 },
+  red: { tone: 2 },
+  blue: { tone: 3 },
+  purple: { tone: 4 },
+  teal: { tone: 5 },
+  pink: { tone: 6 },
+  gray: { tone: 6 },
 };
+/** The colours offered in the picker, in tone order. */
+const PICKABLE = ['green', 'gold', 'red', 'blue', 'purple', 'teal', 'pink'];
 
 export interface CategoryLook {
   id?: number;
@@ -99,8 +106,11 @@ const pastelFor = (name: string) => {
  * Its own colour when set; otherwise the pastel for its place in the list, so the first seven always differ.
  */
 export function categoryColor(cat: CategoryLook | undefined, cats: CategoryLook[] = []): { hex: string; pastel: boolean } {
-  const own = cat?.color ? CATEGORY_COLORS[cat.color]?.hex : undefined;
-  if (own) return { hex: own, pastel: false };
+  const key = cat?.color ? CATEGORY_COLORS[cat.color] : undefined;
+  if (key) {
+    const list = pastels();
+    return { hex: list[key.tone % list.length], pastel: true };
+  }
   const i = cats.findIndex((c) => (cat?.id !== undefined ? c.id === cat.id : c.name === cat?.name));
   const list = pastels();
   return { hex: i >= 0 ? list[i % list.length] : pastelFor(cat?.name ?? '?'), pastel: true };
@@ -134,21 +144,70 @@ export function CategoryIcon({ cat, fallbackColor, size = 18 }: { cat: CategoryL
   );
 }
 
-/** Icon and colour picker for the category form. `null` = none (first letter, default colour). */
+/**
+ * Icon and colour picker for the category form. `null` = none (first letter, default colour).
+ * 4.1.4: a live preview of the category as it shows in lists, colours as tiles from the theme's tones (Auto = the
+ * tone for its place in the list), and the chosen icon filled with the chosen colour.
+ */
 export function CategoryLookPicker({
   icon,
   color,
   onIcon,
   onColor,
+  name = '',
+  id,
 }: {
   icon: string | null;
   color: string | null;
   onIcon: (v: string | null) => void;
   onColor: (v: string | null) => void;
+  /** For the preview: the name typed so far, and the category's id (an existing one keeps its place in the list). */
+  name?: string;
+  id?: number;
 }) {
-  const shown = (color && CATEGORY_COLORS[color]?.hex) || 'var(--accent-text)';
+  const cats = useAppOptional()?.data?.categories ?? [];
+  const label = name.trim() || t('New category');
+  // A new category goes to the end of the list, so Auto gives it the tone for that place.
+  const look: CategoryLook = { id: id ?? -1, name: label, icon, color };
+  const tone = categoryColor(look, id ? cats : [...cats, look]).hex;
+  const Glyph = icon ? CATEGORY_ICONS[icon]?.icon : undefined;
   return (
     <div className="field">
+      <span className="field-label">{t('How it looks')}</span>
+      <div className="look-preview" aria-hidden="true">
+        <span className="avatar is-pastel" style={{ color: inkFor(tone), background: tone }}>
+          {Glyph ? <Glyph size={18} /> : label.slice(0, 1).toUpperCase()}
+        </span>
+        <span className="grow">
+          <span className="txn-title ellipsis block">{label}</span>
+          <span className="tiny mute">{t('Today')}</span>
+        </span>
+      </div>
+      <span className="field-label">{t('Colour')}</span>
+      <div className="look-tones" role="radiogroup" aria-label={t('Colour')}>
+        <button type="button" role="radio" aria-checked={color === null} className={`look-tone auto ${color === null ? 'on' : ''}`} onClick={() => onColor(null)}>
+          {t('Auto')}
+        </button>
+        {PICKABLE.map((key, i) => {
+          const list = pastels();
+          const hex = list[CATEGORY_COLORS[key].tone % list.length];
+          const on = color === key || (key === 'pink' && color === 'gray');
+          return (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={t('Colour {n}', { n: i + 1 })}
+              className={`look-tone ${on ? 'on' : ''}`}
+              style={{ background: hex, color: inkFor(hex) }}
+              onClick={() => onColor(key)}
+            >
+              {on && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+            </button>
+          );
+        })}
+      </div>
       <span className="field-label">{t('Icon')}</span>
       <div className="look-grid" role="radiogroup" aria-label={t('Icon')}>
         <button type="button" role="radio" aria-checked={icon === null} className={`look-btn ${icon === null ? 'on' : ''}`} onClick={() => onIcon(null)} title={t('No icon')}>
@@ -163,28 +222,11 @@ export function CategoryLookPicker({
             aria-label={t(label)}
             title={t(label)}
             className={`look-btn ${icon === key ? 'on' : ''}`}
-            style={icon === key ? { color: shown } : undefined}
+            style={icon === key ? { color: inkFor(tone), background: tone, borderColor: tone } : undefined}
             onClick={() => onIcon(key)}
           >
             <Icon size={18} />
           </button>
-        ))}
-      </div>
-      <span className="field-label">{t('Colour')}</span>
-      <div className="look-colors" role="radiogroup" aria-label={t('Colour')}>
-        <button type="button" role="radio" aria-checked={color === null} aria-label={t('Default colour')} title={t('Default colour')} className={`swatch none ${color === null ? 'on' : ''}`} onClick={() => onColor(null)} />
-        {Object.entries(CATEGORY_COLORS).map(([key, { hex, label }]) => (
-          <button
-            key={key}
-            type="button"
-            role="radio"
-            aria-checked={color === key}
-            aria-label={t(label)}
-            title={t(label)}
-            className={`swatch ${color === key ? 'on' : ''}`}
-            style={{ background: hex }}
-            onClick={() => onColor(key)}
-          />
         ))}
       </div>
     </div>

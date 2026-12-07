@@ -2035,3 +2035,79 @@ details[open]::details-content { block-size: auto; }
   .segmented::before, details::details-content { transition: none; }
   .menu, .form-error, .calc-result, .calc-keys { animation: fade .12s ease; }
 }
+
+/* ==========================================================================
+   4.2.0 select several expenses
+   ========================================================================== */
+.select-btn { display: inline-flex; align-items: center; gap: 6px; }
+.pick-box { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
+  border: 2px solid var(--mute); color: var(--on-accent); transition: background-color .15s, border-color .15s; }
+.list-item.is-picked .pick-box { background: var(--accent); border-color: var(--accent); }
+.list-item.is-picked { background: color-mix(in srgb, var(--accent) 9%, var(--card)); }
+.is-selecting .list-main { gap: 10px; }
+.select-bar {
+  position: fixed; z-index: 30; left: 12px; right: 12px; max-width: 520px; margin: 0 auto;
+  bottom: calc(var(--nav-h, 64px) + var(--safe-b, 0px) + 12px);
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  animation: select-bar-in .22s cubic-bezier(.2, .8, .2, 1);
+}
+.select-bar .btn { display: inline-flex; align-items: center; gap: 6px; padding-inline: 10px; white-space: nowrap; }
+.select-bar .btn:disabled { opacity: .45; }
+.select-count { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page:has(.select-bar) { padding-bottom: 150px; }
+body:has(.select-bar) .fab { visibility: hidden; }
+@keyframes select-bar-in { from { opacity: 0; transform: translateY(12px); } }
+.move-list { display: grid; gap: 4px; }
+.move-cat { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px;
+  background: none; color: var(--text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.move-cat:active { background: var(--card2); }
+@media (prefers-reduced-motion: reduce) { .select-bar { animation: none; } }.leftover { display: grid; gap: 10px; padding: 12px; border-radius: 14px; background: var(--card2); margin-block: 4px 10px; }
+.leftover p { margin: 0; }
+.leftover .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.leftover-done { display: flex; align-items: center; gap: 8px; color: var(--accent-text); font-weight: 700; margin-block: 4px 10px; }
+/* 4.1.4 category picker: a preview, theme tones as tiles, the chosen icon filled with the chosen colour */
+.look-preview { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--card2); margin-bottom: 14px; }
+.look-tones { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.look-tone { aspect-ratio: 1; min-height: 36px; border-radius: 12px; border: 2px solid transparent; display: grid; place-items: center; padding: 0; }
+.look-tone.on { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--card); }
+.look-tone.auto { background: var(--card2); border-color: var(--line); color: var(--mute); font-size: 11px; font-weight: 700; }
+.look-tone.auto.on { border-color: var(--text); color: var(--text); }
+/* 4.1.4 the empty-list receipt in each theme's world (components/Illustration.tsx): show only the theme in use */
+.illustration .scene { display: none; }
+:root:not([data-look]) .illustration .scene-racing-green,
+:root[data-look='aubergine'] .illustration .scene-aubergine,
+:root[data-look='graphite'] .illustration .scene-graphite,
+:root[data-look='espresso'] .illustration .scene-espresso,
+:root[data-look='denim'] .illustration .scene-denim,
+:root[data-look='sea-glass'] .illustration .scene-sea-glass { display: inline; }
+.card .empty, .sheet .empty { --empty-bg: var(--card); }
+/* 4.1.4: the app's own number pad for amounts on touch phones (MoneyInput with calc). It docks at the
+   bottom over the form, repeats the form's save button with the amount, and the form gets room to scroll. */
+.numpad {
+  position: fixed; left: 50%; bottom: 0; z-index: 60; width: min(100vw, 560px); translate: -50% 0;
+  padding: 6px 12px calc(12px + var(--safe-b)); border-radius: 22px 22px 0 0;
+  background: var(--card2); border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, .18);
+  animation: numpad-in var(--d-base, .2s) var(--ease-out, ease-out);
+}
+@keyframes numpad-in { from { transform: translateY(40%); opacity: 0; } }
+.numpad-head { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.numpad-sum { flex: 1; min-width: 0; color: var(--mute); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.numpad-total { font-weight: 700; font-size: 15px; }
+.numpad-hide { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--mute); }
+.numpad-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.numpad-keys button {
+  height: 54px; border: 0; border-radius: 14px; background: var(--card); color: var(--text);
+  font: inherit; font-size: 24px; font-weight: 500; line-height: 1; display: grid; place-items: center;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .1s, transform .1s;
+}
+.numpad-keys button:active { transform: scale(.96); background: color-mix(in srgb, var(--text) 10%, var(--card)); }
+.numpad-keys button.op { background: color-mix(in srgb, var(--accent-text) 14%, var(--card)); color: var(--accent-text); }
+.numpad-keys button.back { color: var(--mute); }
+.numpad-go { margin-top: 10px; height: 52px; }
+.numpad-go-amt { font-variant-numeric: tabular-nums; }
+form.numpad-open { padding-bottom: 340px; }
+form.numpad-open button[type='submit'] { visibility: hidden; }
+form.numpad-open > .form-error { bottom: 360px; }
+@media (prefers-reduced-motion: reduce) { .numpad { animation: fade .12s ease; } .numpad-keys button { transition: none; } }

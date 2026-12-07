@@ -25,6 +25,8 @@ export function SwipeRow({
   onEdit,
   className = '',
   motionKey,
+  disabled = false,
+  onLongPress,
 }: {
   children: ReactNode;
   onDelete: () => void;
@@ -32,6 +34,10 @@ export function SwipeRow({
   className?: string;
   /** 3.12.0: lets `useListMotion` slide this row in and fold it away. */
   motionKey?: string;
+  /** 4.2.0: while selecting several rows, a swipe does nothing. */
+  disabled?: boolean;
+  /** 4.2.0: holding a finger on the row (about half a second, without moving) starts selecting. */
+  onLongPress?: () => void;
 }) {
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -39,14 +45,31 @@ export function SwipeRow({
   const armed = useRef(false);
   const moved = useRef(false);
   const rtl = () => document.documentElement.dir === 'rtl';
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopHold = () => {
+    if (hold.current) clearTimeout(hold.current);
+    hold.current = null;
+  };
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY, lock: null };
     moved.current = false;
+    if (onLongPress && e.pointerType !== 'mouse') {
+      stopHold();
+      hold.current = setTimeout(() => {
+        hold.current = null;
+        start.current = null;
+        moved.current = true; // the finger lifting after a hold is not a tap
+        buzz(15);
+        onLongPress();
+      }, 480);
+    }
+    if (disabled) return;
+    start.current = { x: e.clientX, y: e.clientY, lock: null };
     armed.current = false;
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
+    if (hold.current && start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) stopHold();
     const s = start.current;
     if (!s) return;
     const ddx = e.clientX - s.x;
@@ -71,6 +94,7 @@ export function SwipeRow({
     }
   };
   const up = () => {
+    stopHold();
     const s = start.current;
     start.current = null;
     setDragging(false);

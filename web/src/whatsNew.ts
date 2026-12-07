@@ -7,6 +7,18 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.4',
+    date: '2026-12-06',
+    items: [
+      'Select several expenses at once: hold a finger on one (or tap Select), then move them to another category or delete them together.',
+      'When a month ends with money left, the wrap-up offers to put it into a savings goal with one tap.',
+      'Amounts have their own number pad on phones, with big keys and the maths keys in the same grid. The save button shows the amount.',
+      'The "Spending vs savings" chart is easier to read: guide lines with amounts, this month in bold, and your best saving marked.',
+      'Category colours now come from your theme, with a preview of how the category will look.',
+      "Empty expense lists show a small drawing in your theme's style.",
+    ],
+  },
+  {
     version: '4.1.3',
     date: '2026-12-06',
     items: ['Graphite has a new look, Concrete: warm stone greys, a speckled Home band, square corners and one safety-orange accent, in dark and light.'],

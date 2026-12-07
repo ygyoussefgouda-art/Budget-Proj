@@ -4,14 +4,17 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
-import { PairBars } from '../components/charts';
+import { compactMoney, PairBars } from '../components/charts';
 import { PatternsCard } from '../components/Patterns';
 import { YearReview } from '../components/YearReview';
 import { MonthCompare, TagSpending, WeekdaySpending, WhereItWent } from '../components/ReportCards';
 import { Card, COLORS, IconButton, KV, PageHeader, SectionTitle } from '../components/ui';
 import { isRtl, locale, t } from '../i18n';
 import { fmtMoney, wholeUnits } from '../domain/money';
-import { tidyDate, useApp } from '../state';
+import { thisMonth, tidyDate, useApp } from '../state';
+
+/** 4.1.4: spent bars stay neutral (only saved uses the accent), a step quieter than the text. */
+const SPENT_BAR = 'color-mix(in srgb, var(--text) 26%, transparent)';
 
 interface MonthTotals { month: string; hasBudget: boolean; income: number; spent: number; saved: number; repaid: number }
 
@@ -86,7 +89,7 @@ export default function Reports() {
         <SectionTitle
           trailing={
             <span className="tiny mute row gap">
-              <span className="dot" style={{ background: COLORS.mute }} /> {t('Spent')}
+              <span className="dot" style={{ background: SPENT_BAR }} /> {t('Spent')}
               <span className="dot" style={{ background: COLORS.accent, marginInlineStart: 8 }} /> {t('Saved')}
             </span>
           }
@@ -99,8 +102,10 @@ export default function Reports() {
               a={months.map((m) => m.spent)}
               b={months.map((m) => m.saved)}
               labels={chartLabels}
-              colorA={COLORS.mute}
+              colorA={SPENT_BAR}
               colorB={COLORS.accent}
+              current={months.findIndex((m) => m.month === thisMonth(startDay))}
+              peakText={(v) => t('{amount} saved', { amount: compactMoney(v) })}
             />
           </div>
         )}

@@ -1,8 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PiggyBank } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { api } from '../api';
-import { balances } from '../domain/calc';
+import { api, saveWithConfirm } from '../api';
+import { balances, periodRange, type GoalEntry } from '../domain/calc';
 import { t } from '../i18n';
 import { hapticPattern } from '../native';
 import { monthLabel, shiftMonth, thisMonth, todayIso, shortDate, useApp } from '../state';
@@ -224,12 +225,85 @@ function MonthWrapUp() {
             )}
           </dl>
           {top && <p className="small">{t('Most went to {name}: {amount}.', { name: top.name, amount: fmt(top.current) })}</p>}
+          {left > 0 && <LeftoverToSavings left={left} month={prev} />}
           <button type="button" className="btn primary block" data-autofocus onClick={() => setOpen(false)}>
             {t('On to {month}', { month: monthLabel(current) })}
           </button>
         </div>
       )}
     </Sheet>
+  );
+}
+
+/**
+ * 4.2.0: what was left of last month can go into a savings goal with one tap. It is saved on the last day of
+ * that month, so it counts as saved there (that month then ends at 0 left) and this month's numbers don't move.
+ * Nothing happens unless the button is tapped; Undo takes it out again.
+ */
+function LeftoverToSavings({ left, month }: { left: number; month: string }) {
+  const { data, startDay, fmt, refresh } = useApp();
+  const { confirm, toast, toastAction } = useOverlay();
+  const qc = useQueryClient();
+  const goals = data?.goals ?? [];
+  const open = goals.filter((g) => (g.balance ?? 0) < g.target);
+  // Only goals still short of their target: a reached goal doesn't need more.
+  const [goalId, setGoalId] = useState<number | null>(() => open[0]?.id ?? null);
+  const [busy, setBusy] = useState(false);
+  const [doneIn, setDoneIn] = useState<string | null>(null);
+  const goal = open.find((g) => g.id === goalId) ?? open[0];
+  if (!goal && !doneIn) return null;
+  if (doneIn) {
+    return (
+      <p className="leftover-done small" role="status">
+        <PiggyBank size={18} aria-hidden="true" /> {t('{amount} is now in {goal}.', { amount: fmt(left), goal: doneIn })}
+      </p>
+    );
+  }
+  const put = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const body = { date: periodRange(month, startDay).last, deposit: true, amount: left, note: t('Left over from {month}', { month: monthLabel(month) }) };
+      const saved = await saveWithConfirm<GoalEntry>(`/goals/${goal.id}/entries`, 'POST', body, confirm);
+      if (saved === false) return setBusy(false);
+      hapticPattern('success');
+      await refresh();
+      await qc.invalidateQueries({ queryKey: ['reports'] });
+      setDoneIn(goal.name);
+      toastAction(t('Saved in {goal}', { goal: goal.name }), {
+        label: t('Undo'),
+        run: async () => {
+          try {
+            await api(`/goal-entries/${saved.id}`, 'DELETE');
+            await refresh();
+            setDoneIn(null);
+            toast(t('Taken out again.'));
+          } catch (x) {
+            toast((x as Error).message);
+          }
+        },
+      });
+    } catch (x) {
+      toast((x as Error).message);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="leftover">
+      <p className="small">{t('Put the {amount} that was left into savings?', { amount: fmt(left) })}</p>
+      {open.length > 1 && (
+        <div className="chips wrap" role="group" aria-label={t('Savings goal')}>
+          {open.map((g) => (
+            <button key={g.id} type="button" className={`chip ${g.id === goal.id ? 'on' : ''}`} aria-pressed={g.id === goal.id} onClick={() => setGoalId(g.id)}>
+              {g.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" className="btn tonal block" disabled={busy} onClick={() => void put()}>
+        <PiggyBank size={18} aria-hidden="true" /> {t('Put {amount} into {goal}', { amount: fmt(left), goal: goal.name })}
+      </button>
+    </div>
   );
 }
 

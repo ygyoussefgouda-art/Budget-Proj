@@ -314,6 +314,9 @@ export const schemas = {
     .object({ from: isoDate, to: isoDate })
     .refine((r) => r.to >= r.from, 'The end date is before the start date.')
     .refine((r) => Date.parse(r.to) - Date.parse(r.from) <= 400 * 86_400_000, 'Pick a range of at most 13 months.'),
+  // 4.2.0: select several expenses in the list, then delete them or move them to one category
+  expenseBulkDelete: z.object({ ids: z.array(id).min(1).max(300) }),
+  expenseBulkMove: z.object({ ids: z.array(id).min(1).max(300), categoryId: id }),
   expenseQuery: z.object({
     from: isoDate.optional(),
     to: isoDate.optional(),

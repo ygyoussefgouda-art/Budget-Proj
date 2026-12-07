@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CalendarDays, Camera, ChevronDown, CopyPlus, Download, FileText, Image as ImageIcon, Paperclip, Repeat, Search, X } from 'lucide-react';
+import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Download, FileText, FolderInput, Image as ImageIcon, ListChecks, Paperclip, Repeat, Search, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, receiptUrl, saveWithConfirm, uploadReceipt } from '../api';
@@ -146,6 +146,10 @@ export default function Expenses() {
   const tags = useQuery({ queryKey: ['tags'], queryFn: () => api<{ tag: string; count: number }[]>('/tags'), staleTime: 60_000 });
   const [form, setForm] = useState<{ edit?: Expense; copy?: Expense } | null>(null);
   const [viewing, setViewing] = useState<Expense | null>(null);
+  // 4.2.0: select several (long-press a row, or "Select"), then move them to one category or delete them
+  const [picked, setPicked] = useState<Set<number> | null>(null);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const bulk = useBulkActions();
 
   useEffect(() => {
     rememberedFilters.set(user.id, { scope, from, to, search, catId, tag });
@@ -189,6 +193,26 @@ export default function Expenses() {
 
   const items = list.data?.items ?? [];
   const count = list.data?.count ?? 0;
+  const selecting = picked !== null;
+  const toggle = (id: number) =>
+    setPicked((p) => {
+      const n = new Set(p ?? []);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  // Only rows still on screen count (a filter may have changed since they were picked).
+  const pickedIds = items.filter((e) => picked?.has(e.id)).map((e) => e.id);
+  const allPicked = items.length > 0 && pickedIds.length === items.length;
+  // A new filter is a different list: start again.
+  const paramsKey = params.toString();
+  useEffect(() => setPicked(null), [paramsKey]);
+  useEffect(() => {
+    if (!selecting) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && !moveOpen && setPicked(null);
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [selecting, moveOpen]);
   // 3.12.0: a new expense slides in, a deleted one folds away. A new filter (or the old list still shown
   // while the new one loads) is a different list, so it just appears.
   const listRef = useRef<HTMLDivElement>(null);
@@ -284,7 +308,18 @@ export default function Expenses() {
       <PlannedDue />
       <QueuedList categories={data?.categories ?? []} currency={user.currency} />
 
-      <SectionTitle trailing={<AddButton label={t('Add')} onClick={() => setForm({})} title={t('Add an expense')} />}>
+      <SectionTitle
+        trailing={
+          <span className="row gap">
+            {items.length > 1 && !selecting && (
+              <button type="button" className="btn text small select-btn" onClick={() => setPicked(new Set())}>
+                <ListChecks size={16} aria-hidden="true" /> {t('Select')}
+              </button>
+            )}
+            <AddButton label={t('Add')} onClick={() => setForm({})} title={t('Add an expense')} />
+          </span>
+        }
+      >
         {scope === 'month' ? t('This month') : t('Results')}
       </SectionTitle>
       {list.isLoading && <div className="spinner small" role="status" aria-label={t('Loading')} />}
@@ -297,7 +332,7 @@ export default function Expenses() {
         <p className="tiny mute">{t('Tip: swipe a row left to delete it or right to edit it. Open one to log it again today.')}</p>
       )}
       {/* Grouped by day (newest first): the date is said once in the heading instead of on every row */}
-      <div ref={listRef} className="list-motion">
+      <div ref={listRef} className={`list-motion ${selecting ? 'is-selecting' : ''}`}>
       {groupByDay(items).map(([day, rows]) => (
       <section key={day} className="day-group" aria-label={dayLabel(day)}>
       <h3 className="day-head" data-motion-key={`d${day}`}>
@@ -306,8 +341,25 @@ export default function Expenses() {
       </h3>
       <div className="list">
         {rows.map((e) => (
-          <SwipeRow key={e.id} motionKey={`e${e.id}`} className="list-item" onDelete={() => del(e)} onEdit={() => setForm({ edit: e })}>
-            <button className="list-main" onClick={() => setForm({ edit: e })}>
+          <SwipeRow
+            key={e.id}
+            motionKey={`e${e.id}`}
+            className={`list-item ${picked?.has(e.id) ? 'is-picked' : ''}`}
+            onDelete={() => del(e)}
+            onEdit={() => setForm({ edit: e })}
+            disabled={selecting}
+            onLongPress={selecting ? undefined : () => setPicked(new Set([e.id]))}
+          >
+            <button
+              className="list-main"
+              aria-pressed={selecting ? picked!.has(e.id) : undefined}
+              onClick={() => (selecting ? toggle(e.id) : setForm({ edit: e }))}
+            >
+              {selecting && (
+                <span className="pick-box" aria-hidden="true">
+                  {picked!.has(e.id) && <Check size={15} strokeWidth={3} />}
+                </span>
+              )}
               <CategoryIcon cat={data?.categories.find((c) => c.id === e.categoryId) ?? { name: e.categoryName }} fallbackColor={COLORS.text} />
               <span className="grow">
                 <span className="txn-title">{e.description || e.categoryName}</span>
@@ -329,14 +381,14 @@ export default function Expenses() {
               <span className="txn-amount">−{fmt(e.amount)}</span>
             </button>
             {/* The slot is kept on every row of a day with a receipt, so the amounts line up (2.1.2) */}
-            {e.hasReceipt ? (
+            {selecting ? null : e.hasReceipt ? (
               <button type="button" className="receipt-btn" aria-label={t('View receipt')} title={t('View receipt')} onClick={() => setViewing(e)}>
                 <Paperclip size={16} />
               </button>
             ) : (
               rows.some((x) => x.hasReceipt) && <span className="receipt-btn receipt-slot" aria-hidden="true" />
             )}
-            <DeleteButton label={t('Delete expense')} onClick={() => del(e)} />
+            {!selecting && <DeleteButton label={t('Delete expense')} onClick={() => del(e)} />}
           </SwipeRow>
         ))}
       </div>
@@ -349,6 +401,52 @@ export default function Expenses() {
         </p>
       )}
 
+      {selecting && (
+        <div className="select-bar" role="toolbar" aria-label={t('Selected expenses')}>
+          <button type="button" className="icon-btn small" aria-label={t('Stop selecting')} onClick={() => setPicked(null)}>
+            <X size={18} />
+          </button>
+          <span className="grow select-count" aria-live="polite">
+            {pickedIds.length === 0 ? t('Tap expenses to select them') : pickedIds.length === 1 ? t('1 selected') : t('{n} selected', { n: pickedIds.length })}
+          </span>
+          <button type="button" className="btn text small" onClick={() => setPicked(allPicked ? new Set() : new Set(items.map((e) => e.id)))}>
+            {allPicked ? t('None') : t('All')}
+          </button>
+          <button type="button" className="btn tonal small" disabled={!pickedIds.length} onClick={() => setMoveOpen(true)}>
+            <FolderInput size={16} aria-hidden="true" /> {t('Move')}
+          </button>
+          <button
+            type="button"
+            className="btn tonal small danger-text"
+            disabled={!pickedIds.length}
+            onClick={async () => {
+              if (await bulk.remove(pickedIds)) setPicked(null);
+            }}
+          >
+            <Trash2 size={16} aria-hidden="true" /> {t('Delete')}
+          </button>
+        </div>
+      )}
+      <Sheet open={moveOpen} onClose={() => setMoveOpen(false)} title={pickedIds.length === 1 ? t('Move 1 expense to') : t('Move {n} expenses to', { n: pickedIds.length })}>
+        {moveOpen && (
+          <div className="move-list">
+            {(data?.categories ?? []).map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className="move-cat"
+                onClick={async () => {
+                  setMoveOpen(false);
+                  if (await bulk.move(pickedIds, c.id, c.name)) setPicked(null);
+                }}
+              >
+                <CategoryIcon cat={c} fallbackColor={COLORS.text} />
+                <span className="grow">{c.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Sheet>
       <Sheet open={!!form} onClose={() => setForm(null)} title={form?.edit ? t('Edit expense') : t('Add expense')}>
         {form && (
           <ExpenseForm
@@ -381,6 +479,71 @@ export default function Expenses() {
       </Sheet>
     </div>
   );
+}
+
+/**
+ * 4.2.0: delete several expenses, or move them to one category, in one go. Both answer with a toast that
+ * has Undo: deleted ones come back from the trash, moved ones go back to the category each one had.
+ */
+function useBulkActions() {
+  const { refresh } = useApp();
+  const { toast, toastAction } = useOverlay();
+  const qc = useQueryClient();
+  const reload = async () => {
+    await refresh();
+    await qc.invalidateQueries({ queryKey: ['expenses'] });
+  };
+  const remove = async (ids: number[]) => {
+    let undo: number[];
+    try {
+      undo = (await api<{ undo: number[] }>('/expenses/bulk-delete', 'POST', { ids })).undo;
+    } catch (x) {
+      toast((x as Error).message);
+      return false;
+    }
+    hapticPattern('warning');
+    await reload();
+    toastAction(undo.length === 1 ? t('1 expense deleted') : t('{n} expenses deleted', { n: undo.length }), {
+      label: t('Undo'),
+      run: async () => {
+        try {
+          for (const id of undo) await api(`/undo/${id}`, 'POST');
+          toast(t('Brought back.'));
+        } catch (x) {
+          toast((x as Error).message);
+        }
+        await reload();
+      },
+    });
+    return true;
+  };
+  const move = async (ids: number[], categoryId: number, name: string) => {
+    let moved: { id: number; from: number }[];
+    try {
+      moved = (await api<{ moved: { id: number; from: number }[] }>('/expenses/bulk-category', 'POST', { ids, categoryId })).moved;
+    } catch (x) {
+      toast((x as Error).message);
+      return false;
+    }
+    haptic();
+    await reload();
+    toastAction(moved.length === 1 ? t('1 expense moved to {name}', { name }) : t('{n} expenses moved to {name}', { n: moved.length, name }), {
+      label: t('Undo'),
+      run: async () => {
+        const byFrom = new Map<number, number[]>();
+        for (const m of moved) if (m.from !== categoryId) byFrom.set(m.from, [...(byFrom.get(m.from) ?? []), m.id]);
+        try {
+          for (const [from, list] of byFrom) await api('/expenses/bulk-category', 'POST', { ids: list, categoryId: from });
+          toast(t('Moved back.'));
+        } catch (x) {
+          toast((x as Error).message);
+        }
+        await reload();
+      },
+    });
+    return true;
+  };
+  return { remove, move };
 }
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {

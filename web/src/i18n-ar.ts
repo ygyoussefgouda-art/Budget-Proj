@@ -1941,4 +1941,47 @@ export const AR: Record<string, string> = {
   'You spent the most on {day}s: {amount} over the year.': 'أكتر يوم صرفت فيه هو {day}: {amount} على مدار السنة.',
   'That was {year}': 'كده خلصت {year}',
   'A new year, a fresh budget. Keep logging and next January has a story to tell.': 'سنة جديدة وميزانية جديدة. كمّل سجّل، ويناير الجاي هيبقى عنده حكاية يحكيها.',
+  // 4.2.0 select several expenses
+  'Select': 'اختار',
+  'Selected expenses': 'المصاريف اللي اخترتها',
+  'Stop selecting': 'بطّل اختيار',
+  'Tap expenses to select them': 'دوس على المصاريف عشان تختارها',
+  '1 selected': 'واحد متختار',
+  '{n} selected': '{n} متختارين',
+  'All': 'الكل',
+  'None': 'ولا حاجة',
+  'Move': 'انقل',
+  'Move 1 expense to': 'انقل مصروف واحد لـ',
+  'Move {n} expenses to': 'انقل {n} مصاريف لـ',
+  '1 expense deleted': 'اتمسح مصروف واحد',
+  '{n} expenses deleted': 'اتمسح {n} مصاريف',
+  '1 expense moved to {name}': 'اتنقل مصروف واحد لـ {name}',
+  '{n} expenses moved to {name}': 'اتنقلوا {n} مصاريف لـ {name}',
+  'Moved back.': 'رجعوا مكانهم.',
+  // 4.2.0 leftover to savings
+  'Put the {amount} that was left into savings?': 'تحط الـ {amount} اللي فضلوا في التحويش؟',
+  'Savings goal': 'هدف التحويش',
+  'Put {amount} into {goal}': 'حط {amount} في {goal}',
+  '{amount} is now in {goal}.': '{amount} بقوا في {goal}.',
+  'Left over from {month}': 'فضلوا من {month}',
+  'Saved in {goal}': 'اتحوّشوا في {goal}',
+  'Taken out again.': 'اتشالوا تاني.',
+  'Select several expenses at once: hold a finger on one (or tap Select), then move them to another category or delete them together.':
+    'اختار كذا مصروف مرة واحدة: دوس دوسة طويلة على واحد (أو دوس اختار)، وبعدين انقلهم لفئة تانية أو امسحهم مع بعض.',
+  'When a month ends with money left, the wrap-up offers to put it into a savings goal with one tap.':
+    'لما الشهر يخلص وفاضل معاك فلوس، ملخص الشهر هيعرض عليك تحطها في هدف تحويش بدوسة واحدة.',
+  'How it looks': 'هتبان إزاي',
+  Auto: 'تلقائي',
+  'Colour {n}': 'لون {n}',
+  'Number pad': 'لوحة الأرقام',
+  'Hide number pad': 'اخفي لوحة الأرقام',
+  'Decimal point': 'علامة عشرية',
+  'Amounts have their own number pad on phones, with big keys and the maths keys in the same grid. The save button shows the amount.':
+    'المبالغ ليها لوحة أرقام خاصة بيها على الموبايل، بأزرار كبيرة وأزرار الحساب في نفس اللوحة. وزرار الحفظ بيوريك المبلغ.',
+  'The "Spending vs savings" chart is easier to read: guide lines with amounts, this month in bold, and your best saving marked.':
+    'رسم "الصرف قصاد التحويش" بقى أسهل في القراءة: خطوط إرشادية بالمبالغ، الشهر ده بخط عريض، وأحسن تحويش ليك متعلّم عليه.',
+  'Category colours now come from your theme, with a preview of how the category will look.':
+    'ألوان الفئات بقت جاية من الثيم بتاعك، ومعاها معاينة لشكل الفئة.',
+  'Empty expense lists show a small drawing in your theme\'s style.':
+    'قوايم المصاريف الفاضية بتوريك رسمة صغيرة على طراز الثيم بتاعك.',
 };

@@ -160,7 +160,7 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
       <Field label={t('Name')}>
         <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} />
       </Field>
-      <CategoryLookPicker icon={icon} color={color} onIcon={setIcon} onColor={setColor} />
+      <CategoryLookPicker icon={icon} color={color} onIcon={setIcon} onColor={setColor} name={name} id={edit?.id} />
 
       <label className="check">
         <input type="checkbox" checked={perDay} onChange={(e) => setPerDay(e.target.checked)} />

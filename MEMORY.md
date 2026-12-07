@@ -433,3 +433,15 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Account balances are allowed to go below zero (`parseSignedMoney` in `money.ts`; an overdrawn card).
 - Year in review: "best/toughest month" compares only months that have ended (the month in progress is left out) and that had a budget and something in them; "left" is the same as the month wrap-up (income − spent − saved − repaid). The January open waits until December's wrap-up was decided, then shows on Home (at the latest on the next visit there) and is skipped when fewer than 2 months had data.
 - No new dependency.
+
+## Select several, leftover to savings (4.1.4, owner picked them, 2026-12-06)
+- Select mode in Expenses: long-press a row (480 ms, touch only, cancelled by moving) or the Select button. While selecting, swipes are off and a tap ticks the row. A new filter clears the selection.
+- Bulk endpoints take at most 300 ids (the list's own limit) and only touch the caller's rows; they count once against the per-account write limit. Deleted rows go to the trash one by one, so the existing `/undo/:id` brings each back. Move answers with each row's old category so Undo can put them back.
+- Leftover to savings is dated the **last day of the month that ended**, so it counts as saved there and this month's numbers don't move. No account is set on it (it moves no account balance). Only goals still short of their target are offered; none, no offer.
+- My first QOL list repeated existing features (copy last month, money per day, log again). Check the code before proposing ideas.
+
+## Four look ideas (4.1.4, owner: "All four", 2026-12-07)
+- **Number pad** (`MoneyInput` in `components/ui.tsx`): only for `calc` amount fields on touch devices (`pointer: coarse`, read once). The field gets `inputMode="none"` so the phone keyboard stays shut. The pad is `position: fixed` but rendered inside the form (no portal), so form-scoped tests still find its keys; op keys keep the names Plus/Minus/Times/Divided by. Its big button copies the form's own submit (its accessible name is exactly the submit's text, so `exact: true` lookups still match) and calls `form.requestSubmit`; while open, the form gets `.numpad-open` (the real submit is `visibility: hidden`, the form gets bottom room to scroll). Desktop/mouse keeps the small + − × ÷ row.
+- **Category colours** now mean theme tones: the saved keys (green, gold, red, blue, purple, teal, pink, gray) are unchanged (the server still validates them), each maps to a place in `THEME_TONES`; gray shares the last tone and is no longer offered. Old categories keep their key and simply follow the theme.
+- **Empty expense list** draws all six theme scenes in one SVG; CSS shows the one matching `data-look`, so a theme switch needs no re-render.
+- **Spending vs savings chart**: spent bars are neutral (`--text` at 26%), only saved uses the accent; two dashed guide lines (max, half) with compact amounts; the current month bold with a dot; the biggest saving labelled.

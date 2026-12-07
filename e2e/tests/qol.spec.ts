@@ -61,7 +61,7 @@ test.describe('1.2.0 quality of life', () => {
     await page.locator('.cat-row', { hasText: 'Food' }).locator('.budget-row').click();
     const c = sheet(page, 'Edit category');
     await c.getByRole('radio', { name: 'Food' }).click();
-    await c.getByRole('radio', { name: 'Gold' }).click();
+    await c.getByRole('radio', { name: 'Colour 2' }).click(); // 4.1.4: colours are the theme's tones
     await expect(c.getByRole('radio', { name: 'Food' })).toHaveAttribute('aria-checked', 'true');
     await c.getByRole('button', { name: 'Save' }).click();
     await expect(c).toHaveCount(0);
@@ -71,7 +71,7 @@ test.describe('1.2.0 quality of life', () => {
     await addExpense(page, '30', 'Falafel');
     const avatar = page.locator('.list-item', { hasText: 'Falafel' }).locator('.avatar');
     await expect(avatar.locator('svg')).toBeVisible();
-    await expect(avatar).toHaveCSS('color', 'rgb(201, 141, 79)'); // gold #c98d4f
+    await expect(avatar).toHaveCSS('background-color', 'rgb(201, 167, 192)'); // Racing Green's second tone #c9a7c0
   });
 
   test('Expenses filters are still there after visiting another tab, and can be cleared', async ({ page }) => {

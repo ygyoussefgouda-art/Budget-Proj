@@ -506,6 +506,41 @@ export function apiRoutes(db: Db): Router {
   );
 
   r.post('/expenses', saveExpense('create'));
+  // 4.2.0: several at once. Each deleted expense goes to the trash on its own, so Undo brings them all back.
+  r.post(
+    '/expenses/bulk-delete',
+    ah(async (req, res) => {
+      const { ids } = schemas.expenseBulkDelete.parse(req.body);
+      const u = uid(req);
+      const undo = await db.tx(async (q) => {
+        const rows = (await q.query('SELECT * FROM expenses WHERE user_id = $1 AND id = ANY($2::bigint[]) ORDER BY id FOR UPDATE', [u, ids])).rows;
+        if (!rows.length) throw new HttpError(404, 'Expense not found.');
+        const out: number[] = [];
+        for (const row of rows) out.push(await moveToTrash(q, u, 'expense', row));
+        return out;
+      });
+      res.json({ undo });
+    }),
+  );
+  // Returns where each one was, so the app can move them back (Undo).
+  r.post(
+    '/expenses/bulk-category',
+    ah(async (req, res) => {
+      const { ids, categoryId } = schemas.expenseBulkMove.parse(req.body);
+      const u = uid(req);
+      const moved = await db.tx(async (q) => {
+        const cat = await q.query('SELECT 1 FROM categories WHERE id = $1 AND user_id = $2', [categoryId, u]);
+        if (!cat.rows.length) throw new HttpError(400, 'Pick a valid category.');
+        const before = (
+          await q.query('SELECT id, category_id FROM expenses WHERE user_id = $1 AND id = ANY($2::bigint[]) ORDER BY id FOR UPDATE', [u, ids])
+        ).rows;
+        if (!before.length) throw new HttpError(404, 'Expense not found.');
+        await q.query('UPDATE expenses SET category_id = $3 WHERE user_id = $1 AND id = ANY($2::bigint[])', [u, ids, categoryId]);
+        return before.map((r) => ({ id: Number(r.id), from: Number(r.category_id) }));
+      });
+      res.json({ moved });
+    }),
+  );
   r.put('/expenses/:id', saveExpense('update'));
   r.delete(
     '/expenses/:id',

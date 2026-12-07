@@ -63,30 +63,91 @@ export function Donut({ values, colors, size = 150, thickness = 22, children }: 
   );
 }
 
-/** Pairs of bars per month (spent vs saved). */
-export function PairBars({ a, b, labels, colorA, colorB, height = 180 }: { a: number[]; b: number[]; labels: string[]; colorA: string; colorB: string; height?: number }) {
+/** "25k", "12.5k", "1.2M": amounts in minor units, short, for a chart's scale. Western digits (charts are drawn LTR). */
+export const compactMoney = (minor: number) =>
+  new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(minor / 100).toLowerCase();
+
+/**
+ * Pairs of bars per month (spent vs saved). 4.1.4 (owner picked "clearer chart"): two faint guide lines with amounts,
+ * the current month in bold with a dot, and the biggest saving labelled. Spent stays neutral; only saved uses the accent.
+ */
+export function PairBars({
+  a,
+  b,
+  labels,
+  colorA,
+  colorB,
+  height = 180,
+  current = -1,
+  peakText,
+}: {
+  a: number[];
+  b: number[];
+  labels: string[];
+  colorA: string;
+  colorB: string;
+  height?: number;
+  /** Index of the month we're in (when it's in this chart). */
+  current?: number;
+  /** Words for the biggest saving, like "25,000 saved"; nothing when nothing was saved. */
+  peakText?: (amount: number) => string;
+}) {
   const max = Math.max(1, ...a, ...b);
   const n = labels.length;
   const w = 320;
   const slot = w / n;
   const bw = Math.min(8, slot / 3);
   const chartH = height - 18;
+  const top = 4;
+  const y = (v: number) => chartH - (Math.max(0, v) / max) * (chartH - top);
+  const peak = b.reduce((best, v, i) => (v > (b[best] ?? 0) ? i : best), 0);
+  const showPeak = !!peakText && (b[peak] ?? 0) > 0;
+  const hasData = a.some((v) => v > 0) || b.some((v) => v > 0);
   return (
     <svg viewBox={`0 0 ${w} ${height}`} width="100%" height={height} role="img" aria-label={t('Monthly spending vs savings')}>
+      {hasData && (
+        <g className="chart-grid" aria-hidden="true">
+          {[max, max / 2].map((v) => (
+            <g key={v}>
+              <line x1={0} x2={w} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeDasharray="2 4" />
+              <text x={w - 2} y={y(v) + 11} textAnchor="end" fontSize="9" style={{ fill: 'var(--mute)' }}>
+                {compactMoney(v)}
+              </text>
+            </g>
+          ))}
+          <line x1={0} x2={w} y1={chartH} y2={chartH} stroke="var(--line)" />
+        </g>
+      )}
       {labels.map((l, i) => {
         const x = i * slot + slot / 2;
-        const ha = (Math.max(0, a[i]) / max) * (chartH - 4);
-        const hb = (Math.max(0, b[i]) / max) * (chartH - 4);
+        const ya = y(a[i]);
+        const yb = y(b[i]);
+        const now = i === current;
         return (
           <g key={i}>
-            <rect className="chart-bar" x={x - bw - 1} y={chartH - ha} width={bw} height={ha} rx={bw / 2} style={{ fill: colorA }} />
-            <rect className="chart-bar" x={x + 1} y={chartH - hb} width={bw} height={hb} rx={bw / 2} style={{ fill: colorB }} />
-            <text x={x} y={height - 3} textAnchor="middle" fontSize="10" style={{ fill: 'var(--mute)' }}>
+            <rect className="chart-bar" x={x - bw - 1} y={ya} width={bw} height={chartH - ya} rx={bw / 2} style={{ fill: colorA }} />
+            <rect className="chart-bar" x={x + 1} y={yb} width={bw} height={chartH - yb} rx={bw / 2} style={{ fill: colorB }} />
+            {now && <circle cx={x} cy={height - 14} r={2} style={{ fill: 'var(--accent-text)' }} />}
+            <text x={x} y={height - 2} textAnchor="middle" fontSize="10" fontWeight={now ? 800 : undefined} style={{ fill: now ? 'var(--text)' : 'var(--mute)' }}>
               {l}
             </text>
           </g>
         );
       })}
+      {showPeak && (
+        // Beside the bar: to its right in the first part of the year, to its left later on (so it never runs off).
+        <text
+          x={peak * slot + slot / 2 + (peak < n * 0.6 ? bw + 5 : -bw - 5)}
+          y={y(b[peak]) + 10}
+          textAnchor={peak < n * 0.6 ? 'start' : 'end'}
+          fontSize="9"
+          fontWeight={700}
+          className="chart-peak"
+          style={{ fill: 'var(--accent-text)' }}
+        >
+          {peakText!(b[peak])}
+        </text>
+      )}
     </svg>
   );
 }
