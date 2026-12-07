@@ -7,6 +7,17 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '4.2.0',
+    date: '2026-12-07',
+    items: [
+      "Home is calmer: how much you can spend each day sits in the band, a small mark shows how far into the month you are, and your accounts are listed under the quick actions.",
+      "Expenses shows one clear total, and a short hint when something looks like it repeats every month.",
+      "Budget shows where your income goes in one bar: category budgets, savings and loans, and what is not planned yet.",
+      "Savings shows how much you saved each month this year. More has tiles for your accounts and savings.",
+      "Sea Glass is now clear glass everywhere: cards, lists and buttons are see-through panes over soft sea light.",
+    ],
+  },
+  {
     version: '4.1.5',
     date: '2026-12-07',
     items: [

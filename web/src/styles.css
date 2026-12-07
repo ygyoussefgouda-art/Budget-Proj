@@ -1737,8 +1737,8 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --mark-track: #23403f;
   --seg-active: #1c3536;
   color-scheme: dark;
-  /* Owner picked "B · Glass bar": cards stay solid, easy to read; the glass is the bottom bar floating over the list
-     (see "Sea Glass glass" below). Replaces the 3.10.2 frost on the cards. */
+  /* 4.2.0: the owner picked "A · Clear glass" for everything (see "4.2.0 Sea Glass: clear glass everywhere" at the end).
+     These solid values stay as the fallback where backdrop-filter is not supported. */
   --glass: linear-gradient(180deg, #14292b 0%, #0f1f20 70%);
   --surface-edge: #1f3a3a;
   --surface-shadow: inset 0 1px 0 rgba(159, 214, 203, 0.12), 0 8px 24px rgba(0, 0, 0, 0.38);
@@ -1780,7 +1780,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --glass-shine: rgba(255, 255, 255, 0.9);
 }
 :root[data-look='sea-glass'][data-theme='light'] body { background: radial-gradient(120% 55% at 50% 0%, #e2f2ef 0%, var(--bg) 70%) no-repeat, var(--bg); }
-/* Sea Glass glass (owner picked "B · Glass bar"): the bottom bar is frosted glass, the list blurs through it as it
+/* Sea Glass glass bar (3.10.x, owner picked "B · Glass bar"; since 4.2.0 every surface is glass, see the end): the bottom bar is frosted glass, the list blurs through it as it
    scrolls. A strong blur spreads bright tiles into soft colour, so the bar can be half see-through (52% dark, 58%
    light) and its labels still measured >= 4.5:1 over Home and Expenses at every scroll position. Sheets and dialogs
    stay solid (behind them is only the dimmed page). Without backdrop-filter the bar keeps its solid colour. */
@@ -2126,3 +2126,151 @@ form.numpad-open > .form-error { bottom: 360px; }
 .wish-line svg { flex: none; margin-top: 2px; }
 /* 4.1.5: a quiet dot on the Recurring chip when a repeat was spotted */
 .head-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-text); flex: none; }
+/* ==========================================================================
+   4.2.0 rework (owner approved the before/after mockups in all six themes). Same features and words, a calmer
+   layout: the month is Home's header, the band says what you can spend each day and shows a time tick on its bar,
+   quick actions are tiles, lists are one surface with hairlines between rows (they were a stack of separate cards),
+   Expenses' total sits on the page, Budget shows where the income goes, Savings shows each month of the year, and
+   More opens with you and your two money tiles. Each theme keeps its colours, corners and band.
+   ========================================================================== */
+/* The month switcher is a quiet line, not a box (Home puts it in the header) */
+:root .month-bar, :root[data-look] .month-bar { background: none !important; border: 0 !important; box-shadow: none !important; outline: none !important;
+  justify-content: flex-start; gap: 0; padding: 0; margin: -6px 0 8px; margin-inline-start: -10px; }
+.month-bar .icon-btn { width: 36px; height: 44px; color: var(--mute); background: none; }
+.month-bar .month-pick { padding: 8px 4px; font-size: 16px; }
+.month-bar .month-pick > svg { display: none; }
+.month-bar .month-pick-text { justify-items: start; }
+.home-head { grid-template-columns: minmax(0, 1fr) auto; height: 64px; }
+.home-head .month-bar { margin: 0; margin-inline-start: -10px; }
+
+/* Home band: the number, then the per-day line, then the bar with a tick for the share of the month still to come */
+.home-band .band-perday { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--on-band); }
+.home-band .band-perday.is-over { color: #ff9c8f; }
+.pace-track { position: relative; margin: 16px 0 8px; }
+.pace-track .bar { margin: 0; }
+.pace-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--on-band); }
+.pace-labels { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 0; font-size: 12.5px; }
+.pace-day { flex: none; }
+
+/* Quick actions: four tiles on the theme's surface, the icon in the accent */
+.quick-actions { margin: 0 0 14px; }
+.quick-action { gap: 6px; min-height: 80px; padding: 12px 2px 10px; background: var(--card); border: 1px solid var(--surface-edge, var(--line));
+  border-radius: calc(var(--radius) * 0.8); box-shadow: var(--surface-shadow, none); }
+.quick-action:active { background: var(--press); }
+:root .quick-action .qa-icon, :root[data-look] .quick-action .qa-icon { width: 28px; height: 28px; background: none; color: var(--accent-text); border-radius: 0; }
+.quick-action:active .qa-icon { transform: none; }
+
+/* Home accounts: the total line heads the accounts themselves */
+.accounts-card { padding: 2px 16px; }
+:root .accounts-card .accounts-line, :root[data-look] .accounts-card .accounts-line { background: none; border: 0 !important; border-radius: 0; padding: 10px 0; min-height: 52px; box-shadow: none; }
+.accounts-title { font-weight: 700; }
+.account-row { color: var(--text); text-decoration: none; border-top: 1px solid var(--divider); padding: 10px 0; }
+.account-icon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--accent-text) 13%, var(--card)); color: var(--accent-text); }
+.account-row .txn-amount.is-over { color: var(--red); }
+
+/* Lists are one surface again, with hairlines between rows */
+:is(:root[data-look], :root) .list { display: block; background: var(--card); background-image: var(--glass, none);
+  border: 1px solid var(--surface-edge, var(--line)); border-radius: var(--radius); box-shadow: var(--surface-shadow, none); overflow: hidden; --swipe-bg: var(--card); }
+:is(:root[data-look], :root) .list > :is(.swipe, .list-item) { background: none; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none; }
+:is(:root[data-look], :root) .list > :is(.swipe, .list-item) + :is(.swipe, .list-item) { border-top: 1px solid var(--divider) !important; }
+.list-motion > .swipe.is-leaving { border-radius: 0; }
+
+/* Expenses: the total on the page, and a nudge when a payment looks monthly */
+.exp-sum { display: flex; align-items: flex-end; gap: 12px; margin: 2px 2px 14px; }
+.exp-sum-value { font-family: var(--font-head); font-size: 36px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.exp-sum-value .hero-cur { font-size: 15px; letter-spacing: 0; color: var(--mute); margin-inline-start: 4px; }
+.exp-sum .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.nudge { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; margin-bottom: 14px; text-align: start; color: var(--text);
+  background: var(--card); border: 1px solid var(--surface-edge, var(--line)); border-radius: var(--radius); box-shadow: var(--surface-shadow, none); }
+.nudge:active { background: var(--press); }
+.nudge:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.nudge-icon { flex: none; color: var(--accent-text); }
+.nudge-go { flex: none; padding: 8px 12px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; }
+
+/* Budget: where the income goes */
+.budget-split { margin: 2px 2px 16px; }
+.split-bar { display: flex; gap: 2px; height: 12px; margin: 10px 0 12px; border-radius: 6px; overflow: hidden; background: var(--card2); }
+.split-bar span { display: block; height: 100%; }
+.split-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13.5px; color: var(--mute); }
+.split-legend li { display: flex; align-items: center; gap: 10px; }
+.split-legend strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.split-legend li.is-over, .split-legend li.is-over strong { color: var(--red); }
+.split-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.split-dot.split-free { box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Savings: each month of the year */
+.saved-months { margin: 0 2px 6px; }
+.saved-bars { display: flex; align-items: flex-end; gap: 6px; height: 100px; margin-top: 10px; }
+.saved-month { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; font-size: 10.5px; color: var(--mute); }
+.saved-bar { width: 100%; border-radius: 5px 5px 2px 2px; background: var(--card2); transform-origin: 50% 100%; animation: bar-rise .6s cubic-bezier(.16, 1, .3, 1); }
+.saved-month.has .saved-bar { background: var(--accent-text); }
+.saved-month.now { color: var(--text); font-weight: 800; }
+
+/* More: you, then the two money tiles, then the lists */
+.more-me { display: flex; align-items: center; gap: 12px; margin: 0 2px 16px; }
+.avatar.more-avatar { width: 48px; height: 48px; border-radius: 50%; font-size: 18px; background: var(--accent); color: var(--on-accent); }
+.more-me-name { display: block; font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.more-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px; color: var(--text); text-decoration: none;
+  background: var(--card); border: 1px solid var(--surface-edge, var(--line)); border-radius: var(--radius); box-shadow: var(--surface-shadow, none); }
+.more-tile:active { background: var(--press); }
+.more-tile:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.more-tile-icon { order: -2; color: var(--accent-text); margin-bottom: 10px; }
+.more-tile-value { order: -1; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.more-tile-label { font-weight: 700; font-size: 14px; }
+
+/* Denim: the stitching moves off every list row onto the few things you tap (tiles, the nudge) */
+:root[data-look='denim'] :is(.card:not(.hero), .list > .swipe, .list > .list-item):not(:focus-visible) { outline: none; }
+:root[data-look='denim'] :is(.quick-action, .more-tile, .nudge):not(:focus-visible) { outline: 1px dashed var(--stitch); outline-offset: -5px; }
+
+/* ==========================================================================
+   4.2.0 Sea Glass: clear glass everywhere (owner asked for "frosted glass everything" and picked "A · Clear glass"
+   over a milky, grainy frosted option). Cards, lists, quick actions, More tiles, the repeat hint, search, chips and the
+   bottom bar are thin see-through panes with a strong blur and a bright rim along the top. Behind them: soft pools of
+   sea light fixed to the screen, so the panes have something to blur. The panes stay dark (light: white), so text
+   keeps the same contrast as the solid cards. Sheets and dialogs get the glass look without backdrop-filter (it would
+   make them the containing block for the fixed number pad inside them). Without backdrop-filter support nothing here
+   applies and Sea Glass keeps its solid cards.
+   ========================================================================== */
+:root[data-look='sea-glass'] {
+  --g-fill: rgba(10, 30, 32, 0.22); --g-solid: rgba(14, 36, 38, 0.94); --g-rim: rgba(200, 245, 235, 0.3); --g-shine: rgba(240, 255, 252, 0.4);
+  --g-blur: blur(22px) saturate(170%);
+  --g-shadow: inset 0 1px 0 var(--g-shine), 0 10px 28px -14px rgba(0, 0, 0, 0.55);
+  --g-band: linear-gradient(165deg, rgba(18, 88, 98, 0.62) 0%, rgba(26, 104, 100, 0.5) 55%, rgba(52, 132, 112, 0.45) 100%);
+}
+:root[data-look='sea-glass'][data-theme='light'] {
+  --g-fill: rgba(255, 255, 255, 0.32); --g-solid: rgba(248, 253, 252, 0.95); --g-rim: rgba(120, 185, 175, 0.42); --g-shine: rgba(255, 255, 255, 0.95);
+  --g-shadow: inset 0 1px 0 var(--g-shine), 0 8px 24px -14px rgba(12, 60, 60, 0.35);
+  --g-band: linear-gradient(165deg, rgba(16, 84, 94, 0.9) 0%, rgba(22, 98, 96, 0.86) 55%, rgba(40, 120, 104, 0.84) 100%);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-look='sea-glass'] body { background: var(--bg); }
+  :root[data-look='sea-glass'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(55% 32% at 10% 16%, rgba(70, 180, 160, 0.55), rgba(70, 180, 160, 0) 70%),
+      radial-gradient(48% 30% at 94% 46%, rgba(50, 130, 175, 0.5), rgba(50, 130, 175, 0) 70%),
+      radial-gradient(70% 40% at 28% 94%, rgba(130, 210, 180, 0.38), rgba(130, 210, 180, 0) 70%); }
+  :root[data-look='sea-glass'][data-theme='light'] body::before {
+    background: radial-gradient(55% 32% at 10% 16%, rgba(90, 200, 180, 0.30), rgba(90, 200, 180, 0) 70%),
+      radial-gradient(48% 30% at 94% 46%, rgba(90, 160, 210, 0.26), rgba(90, 160, 210, 0) 70%),
+      radial-gradient(70% 40% at 28% 94%, rgba(150, 220, 190, 0.28), rgba(150, 220, 190, 0) 70%); }
+
+  /* the panes */
+  :root[data-look='sea-glass'] :is(.card:not(.hero), .list, .more-rows, .quick-action, .more-tile, .nudge, .search, .chip:not(.on), .segmented,
+    .page-header .ph-side.right .icon-btn, .head-chip, .select-bar, .bottom-nav) {
+    background: var(--g-fill) !important; background-image: none !important;
+    -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+    border-color: var(--g-rim) !important; box-shadow: var(--g-shadow) !important;
+  }
+  :root[data-look='sea-glass'] .bottom-nav { border-top-color: var(--g-rim) !important; }
+  :root[data-look='sea-glass'] .list { --swipe-bg: transparent; }
+  :root[data-look='sea-glass'] :is(.sheet, .dialog) { background: var(--g-solid) !important; background-image: none !important;
+    border-color: var(--g-rim) !important; box-shadow: inset 0 1px 0 var(--g-shine), var(--shadow) !important; }
+  /* the band is a thicker, tinted pane */
+  :root[data-look='sea-glass'] .home-band {
+    background-color: transparent !important; background-image: var(--g-band) !important;
+    -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+    box-shadow: inset 0 1px 0 var(--g-shine), inset 0 0 0 1px var(--g-rim), 0 16px 36px -18px rgba(0, 0, 0, 0.6) !important;
+  }
+  :root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { background: rgba(255, 255, 255, 0.08); }
+}

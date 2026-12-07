@@ -15,15 +15,14 @@ import { MonthBar } from '../components/rows';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccountName, useAccounts } from '../components/AccountPicker';
 import {
   AddButton,
-  Card,
   COLORS,
   DeleteButton,
   Empty,
   Field,
   FormError,
+  HeroAmount,
   MoneyInput,
   PageHeader,
-  Pill,
   SaveButton,
   SectionTitle,
   Segmented,
@@ -121,7 +120,8 @@ export default function Expenses() {
   const urlCat = Number(urlParams.get('cat')) || null;
   const [recurringOpen, setRecurringOpen] = useState(() => urlParams.get('recurring') === '1');
   // 4.1.5: a dot on Recurring when a payment looks like it repeats
-  const repeats = useRepeatSuggestions().data?.suggestions.length ?? 0;
+  const repeatList = useRepeatSuggestions().data?.suggestions ?? [];
+  const repeats = repeatList.length;
   const [scope, setScope] = useState<Scope>(urlCat ? 'month' : (saved?.scope ?? 'month'));
   const [from, setFrom] = useState(urlCat ? '' : (saved?.from ?? ''));
   const [to, setTo] = useState(urlCat ? '' : (saved?.to ?? ''));
@@ -295,22 +295,35 @@ export default function Expenses() {
         </div>
       )}
 
-      <Card>
-        <div className="row between">
-          <div>
-            <div className="tiny mute">
-              {scope === 'month' ? t('Spent in {month}', { month: monthLabel(month) }) : t('Total for this filter')}
-            </div>
-            <div className="big-value">{fmt(list.data?.total ?? 0)}</div>
+      {/* 4.2.0 rework: the total sits on the page like Home's number, not in a box */}
+      <section className="exp-sum" aria-label={scope === 'month' ? t('Spent in {month}', { month: monthLabel(month) }) : t('Total for this filter')}>
+        <div className="grow">
+          <div className="tiny mute">
+            {scope === 'month' ? t('Spent in {month}', { month: monthLabel(month) }) : t('Total for this filter')}
           </div>
-          <div className="stack-end">
-            <Pill color="var(--text2)">{count === 1 ? t('1 expense') : t('{n} expenses', { n: count })}</Pill>
-            <button type="button" className="btn text small" onClick={() => setExportOpen(true)} disabled={count === 0}>
-              <Download size={15} /> {t('Export')}
-            </button>
+          <div className="exp-sum-value">
+            <HeroAmount text={fmt(list.data?.total ?? 0)} />
           </div>
+          <div className="small mute">{count === 1 ? t('1 expense') : t('{n} expenses', { n: count })}</div>
         </div>
-      </Card>
+        <button type="button" className="btn text small" onClick={() => setExportOpen(true)} disabled={count === 0}>
+          <Download size={15} /> {t('Export')}
+        </button>
+      </section>
+
+      {/* 4.2.0: a payment that looks monthly is offered here too (it used to wait behind the dot on Recurring) */}
+      {repeatList.length > 0 && !selecting && (
+        <button type="button" className="nudge" onClick={() => setRecurringOpen(true)}>
+          <Repeat size={18} aria-hidden="true" className="nudge-icon" />
+          <span className="grow">
+            <span className="txn-title">{t('Looks like it repeats')}</span>
+            <span className="tiny mute block">
+              {repeatList[0].description} · {t('In {n} of the last 4 months', { n: repeatList[0].months })}
+            </span>
+          </span>
+          <span className="nudge-go">{t('Review')}</span>
+        </button>
+      )}
 
       <DueList />
       <PlannedDue />

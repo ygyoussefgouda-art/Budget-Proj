@@ -5,6 +5,7 @@ import { useApp } from '../state';
 import { useInbox } from '../social';
 import { APP_VERSION } from '../version';
 import { PageHeader } from '../components/ui';
+import { Avatar } from '../components/Avatar';
 import { usePlanned } from '../components/Planned';
 import { useWishes } from '../components/Wishes';
 
@@ -40,9 +41,15 @@ export default function More() {
   const wishCount = useWishes().data?.wishes.length ?? 0;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
 
+  // 4.2.0 rework: Accounts and Savings, the two places that hold money, are tiles with their totals above the lists
+  const goalCount = data?.goals.length ?? 0;
+  const tiles = [
+    { to: '/accounts', icon: Landmark, label: t('Accounts'), value: accounts.length ? fmt(accountTotal) : null,
+      sub: accounts.length ? (accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length })) : t('Add an account') },
+    { to: '/savings', icon: PiggyBank, label: t('Savings'), value: fmt(totals.totalSavings),
+      sub: goalCount === 1 ? t('1 goal') : t('{n} goals', { n: goalCount }) },
+  ];
   const money: Item[] = [
-    { to: '/accounts', icon: Landmark, label: t('Accounts'), value: accounts.length ? fmt(accountTotal) : undefined },
-    { to: '/savings', icon: PiggyBank, label: t('Savings'), value: totals.totalSavings > 0 ? fmt(totals.totalSavings) : undefined },
     {
       to: '/loans',
       icon: HandCoins,
@@ -76,7 +83,24 @@ export default function More() {
   return (
     <div className="page">
       <PageHeader title={t('More')} />
+      <div className="more-me">
+        <Avatar name={user.username} url={user.avatarUrl} className="avatar more-avatar" />
+        <span className="grow">
+          <span className="more-me-name">{user.username}</span>
+          <span className="small mute block">Masrofy {APP_VERSION}</span>
+        </span>
+      </div>
       <div className="more-list more-groups">
+        <div className="more-tiles">
+          {tiles.map(({ to, icon: Icon, label, value, sub }) => (
+            <Link key={to} to={to} className="more-tile">
+              <span className="more-tile-label">{label}</span>
+              <Icon size={19} className="more-tile-icon" aria-hidden="true" />
+              {value && <strong className="more-tile-value">{value}</strong>}
+              <span className="small mute">{sub}</span>
+            </Link>
+          ))}
+        </div>
         {groups.map((g) => (
           <section key={g.id} className="more-group" aria-labelledby={`more-${g.id}`}>
             <h2 id={`more-${g.id}`} className="more-group-title">{g.title}</h2>

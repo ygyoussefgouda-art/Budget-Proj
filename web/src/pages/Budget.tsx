@@ -138,6 +138,8 @@ export default function Budget() {
         </Card>
       )}
 
+      <BudgetSplit />
+
       <Card onClick={() => setSettingsOpen(true)}>
         <div className="section-title">
           <h2>{t('Income & plans')}</h2>
@@ -208,6 +210,47 @@ export default function Budget() {
         {catForm && <CategoryForm edit={catForm.edit} onDone={() => setCatForm(null)} />}
       </Sheet>
     </div>
+  );
+}
+
+/**
+ * 4.2.0 rework: the month's income as one bar, split into category budgets, savings & loan plans and what is not
+ * planned yet (or how far the plan goes over the income). Hidden until there is an income.
+ */
+function BudgetSplit() {
+  const { summary: s, fmt } = useApp();
+  if (!s || s.income <= 0) return null;
+  const goals = s.rows.filter((r) => r.catId === null).reduce((sum, r) => sum + r.planned, 0);
+  const cats = Math.max(0, s.plannedTotal - goals);
+  const free = s.unallocated;
+  const whole = Math.max(s.income, cats + goals);
+  const pct = (v: number) => `${(Math.max(0, v) / whole) * 100}%`;
+  const parts = [
+    { key: 'cats', label: t('Category budgets'), value: cats, color: 'var(--accent-text)' },
+    { key: 'goals', label: t('Savings & loans'), value: goals, color: 'var(--highlight)' },
+    free >= 0
+      ? { key: 'free', label: t('Not planned yet'), value: free, color: 'var(--card2)' }
+      : { key: 'over', label: t('Over your income'), value: -free, color: 'var(--red)' },
+  ];
+  const title = t('Where your {amount} goes', { amount: fmt(s.income) });
+  return (
+    <section className="budget-split" aria-label={title}>
+      <div className="small mute">{title}</div>
+      <div className="split-bar" aria-hidden="true">
+        {parts.filter((p) => p.key !== 'over' && p.value > 0).map((p) => (
+          <span key={p.key} className={`split-${p.key}`} style={{ width: pct(p.value), background: p.color }} />
+        ))}
+      </div>
+      <ul className="split-legend">
+        {parts.map((p) => (
+          <li key={p.key} className={p.key === 'over' ? 'is-over' : undefined}>
+            <span className={`split-dot split-${p.key}`} style={{ background: p.color }} aria-hidden="true" />
+            <span className="grow">{p.label}</span>
+            <strong>{fmt(p.value)}</strong>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -1,5 +1,4 @@
 import {
-  CalendarDays,
   ChevronDown,
   ChevronRight,
   HandCoins,
@@ -21,16 +20,16 @@ import { useCountTo } from '../components/useCountTo';
 import { ForecastLine } from '../components/Forecast';
 import { CategoryIcon, useCategoryColor } from '../components/CategoryIcon';
 import Illustration from '../components/Illustration';
-import Brand, { BrandMark } from '../components/Brand';
+import { ACCOUNT_ICONS } from '../components/AccountPicker';
 import { Sheet } from '../components/Overlays';
 import { QueuedList } from '../components/OfflineQueue';
 import { DueList } from '../components/Recurring';
 import { PlannedDue } from '../components/Planned';
-import { dailyAllowance, goalProgress, type Expense, type RecurringRule } from '../domain/calc';
+import { dailyAllowance, goalProgress, periodRange, type Expense, type RecurringRule } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
 import { BudgetAlerts, MonthBar, TxnTile } from '../components/rows';
-import { Card, COLORS, Empty, HeroAmount, IconButton, PageHeader, SectionTitle } from '../components/ui';
+import { Card, COLORS, Empty, HeroAmount, IconButton, SectionTitle } from '../components/ui';
 import { monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
 
@@ -60,23 +59,21 @@ export default function Dashboard() {
   const sliceTotal = slices.reduce((sum, r) => sum + r.actual, 0);
   // Only for the budget month we're in: what's left ÷ days remaining (today included).
   const allowance = dailyAllowance(left, todayIso(), month, startDay);
+  // 4.2.0: days in this budget month, for the "Day 6 of 31" label and the time marker on the bar
+  const range = periodRange(month, startDay);
+  const monthDays = Math.round((Date.parse(`${range.last}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / 86_400_000) + 1;
   // A month with no income and nothing logged: show the first step instead of a wall of zeros.
   const fresh = s.income === 0 && s.actualTotal === 0 && s.plannedTotal === 0;
 
   return (
     <div className="page">
-      <PageHeader
-        title={
-          <span className="brand brand-row">
-            <BrandMark />
-            <Brand />
-          </span>
-        }
-        // 2.2.0 (owner): Settings lives under More only, not on Home.
-        right={<IconButton icon={LineChart} label={t('Reports')} onClick={() => nav('/reports')} />}
-      />
-      <MonthBar />
-      <p className="greeting">{t(greeting(), { name: user.username })}</p>
+      {/* 4.2.0 rework (owner approved the mockups): the month is the header; the logo and greeting gave way to the
+          money. 2.2.0 (owner): Settings lives under More only, not on Home. */}
+      <header className="page-header home-head">
+        <h1 className="sr-only">{t('Home')}</h1>
+        <MonthBar />
+        <IconButton icon={LineChart} label={t('Reports')} onClick={() => nav('/reports')} />
+      </header>
 
       {fresh ? (
         <Card className="first-step">
@@ -96,19 +93,27 @@ export default function Dashboard() {
           <div className={`hero-value ${left < 0 ? 'is-over' : ''}`}>
             <HeroAmount text={fmt(shownLeft ?? left)} />
           </div>
-          {/* 3.6.9 (critique): "14,900 used" next to "Spent 11,900" said two different things; the line now names
-              each part ("11,900 spent · 2,500 saved · 500 repaid") */}
-          <div className="hero-sub">
-            {[
-              t('{amount} spent', { amount: fmt(s.spending) }),
-              s.netSaved !== 0 ? t('{amount} saved', { amount: fmt(s.netSaved) }) : null,
-              s.repaid !== 0 ? t('{amount} repaid', { amount: fmt(s.repaid) }) : null,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-            {allowance && ` · ${allowance.days} ${allowance.days === 1 ? t('day left') : t('days left')}`}
+          {/* 4.2.0 rework: what you can spend each day sits right under the number, as plain text */}
+          {allowance && (s.income > 0 || s.actualTotal > 0) && (
+            <div className={`band-perday ${allowance.perDay < 0 ? 'is-over' : ''}`}>
+              {t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
+            </div>
+          )}
+          <Bar2 value={usageIncome} over={s.actualTotal > s.income} timeLeft={allowance ? allowance.days / monthDays : null} />
+          {/* 3.6.9 (critique): the line names each part ("11,900 spent · 2,500 saved · 500 repaid"); 4.2.0: under the
+              bar, with the day of the month across from it */}
+          <div className="hero-sub pace-labels">
+            <span>
+              {[
+                t('{amount} spent', { amount: fmt(s.spending) }),
+                s.netSaved !== 0 ? t('{amount} saved', { amount: fmt(s.netSaved) }) : null,
+                s.repaid !== 0 ? t('{amount} repaid', { amount: fmt(s.repaid) }) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+            {allowance && <span className="pace-day">{t('Day {d} of {n}', { d: monthDays - allowance.days + 1, n: monthDays })}</span>}
           </div>
-          <Bar2 value={usageIncome} over={s.actualTotal > s.income} />
           {/* The sum behind "budget left": income minus everything spent or set aside this month. 3.6.9: folded
               away (it repeated the line above); one tap shows how the number adds up. */}
           <details className="hero-details">
@@ -124,14 +129,6 @@ export default function Dashboard() {
               {s.repaid !== 0 && <SumRow label={t('Repaid')} value={fmt(s.repaid)} onClick={() => nav('/loans')} />}
             </div>
           </details>
-          {allowance && (s.income > 0 || s.actualTotal > 0) && (
-            <div className={`allowance small ${allowance.perDay < 0 ? 'is-over' : ''}`}>
-              <CalendarDays size={15} aria-hidden="true" />
-              <span>
-                {t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
-              </span>
-            </div>
-          )}
           {/* 3.0.0: where the month is heading at this pace (hidden until there's enough to go on) */}
           <ForecastLine />
           {s.unallocated !== 0 && s.income > 0 && (
@@ -144,15 +141,15 @@ export default function Dashboard() {
         </section>
       )}
 
-      <AccountsLine />
-
-      {/* Quick actions (Fintech-style): the four everyday entries, one tap each */}
+      {/* Quick actions (Fintech-style): the four everyday entries, one tap each. 4.2.0: tiles right under the band */}
       <div className="quick-actions" role="group" aria-label={t('Quick actions')}>
         <QuickAction icon={ReceiptText} label={t('Expense')} tone="mint" onClick={addExpense} />
         <QuickAction icon={Wallet} label={t('Income')} tone="sand" onClick={() => setIncomeOpen(true)} />
         <QuickAction icon={PiggyBank} label={t('Save')} tone="sky" onClick={() => nav('/savings')} />
         <QuickAction icon={HandCoins} label={t('Pay back')} tone="lavender" onClick={() => nav('/loans')} />
       </div>
+
+      <AccountsLine />
 
       {!fresh && month === thisMonth(startDay) && <WeekChart expenses={data.expenses} />}
       <BudgetAlerts rows={s.rows} />
@@ -246,13 +243,18 @@ function WeekChart({ expenses }: { expenses: Expense[] }) {
 }
 
 /** 2.1.0: the bar under "Your budget left" fills with what is left (it used to fill with what was used). */
-function Bar2({ value, over }: { value: number; over: boolean }) {
+function Bar2({ value, over, timeLeft }: { value: number; over: boolean; timeLeft: number | null }) {
   const v = over ? 1 : 1 - Math.max(0, Math.min(1, value));
+  const tl = timeLeft === null ? null : Math.max(0, Math.min(1, timeLeft));
   return (
     // 3.6.9 (critique): the bar says what it shows: the part of the income that is left
-    <div className="bar" style={{ margin: '16px 0 10px' }} role="img" aria-label={t('{pct}% of your income left', { pct: Math.round(v * 100) })} title={t('{pct}% of your income left', { pct: Math.round(v * 100) })}>
-      {/* Over budget: the whole bar turns red ("nothing left"), never a full dark bar that reads as "all left". */}
-      <div className={`bar-fill ${over ? 'is-over' : ''}`} style={{ width: `${v * 100}%`, background: over ? COLORS.red : COLORS.accent }} />
+    <div className="pace-track">
+      <div className="bar" role="img" aria-label={t('{pct}% of your income left', { pct: Math.round(v * 100) })} title={t('{pct}% of your income left', { pct: Math.round(v * 100) })}>
+        {/* Over budget: the whole bar turns red ("nothing left"), never a full dark bar that reads as "all left". */}
+        <div className={`bar-fill ${over ? 'is-over' : ''}`} style={{ width: `${v * 100}%`, background: over ? COLORS.red : COLORS.accent }} />
+      </div>
+      {/* 4.2.0: a tick for the share of the month still to come. Money reaching past it = ahead of pace. */}
+      {tl !== null && !over && <span className="pace-now" style={{ insetInlineStart: `${tl * 100}%` }} aria-hidden="true" />}
     </div>
   );
 }
@@ -267,12 +269,6 @@ function SumRow({ label, value, hint, onClick }: { label: string; value: string;
       <ChevronRight size={15} className="flip-rtl mute" aria-hidden="true" />
     </button>
   );
-}
-
-/** "Good morning, {name}" by the phone's clock. */
-function greeting() {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning, {name}' : h < 17 ? 'Good afternoon, {name}' : 'Good evening, {name}';
 }
 
 /** One round quick-action button with a pastel icon and its label underneath. */
@@ -347,21 +343,38 @@ function Upcoming() {
   );
 }
 
-/** 4.0.0: one quiet line under the band with all the money in the user's accounts (only once they have one). */
+/**
+ * 4.0.0: all the money in the user's accounts (only once they have one). 4.2.0 rework: the total line heads a short
+ * list of the accounts themselves (up to four), each opening its own page.
+ */
 function AccountsLine() {
   const { data, fmt } = useApp();
   const accounts = (data?.accounts ?? []).filter((a) => !a.archived);
   if (!accounts.length) return null;
   const total = accounts.reduce((sum, a) => sum + a.balance, 0);
   return (
-    <Link to="/accounts" className="accounts-line">
-      <Landmark size={17} aria-hidden="true" />
-      <span className="grow">
-        {t('Total money')}
-        <span className="tiny mute"> · {accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length })}</span>
-      </span>
-      <strong className={total < 0 ? 'is-over' : undefined}>{fmt(total)}</strong>
-      <ChevronRight size={16} className="flip-rtl mute" aria-hidden="true" />
-    </Link>
+    <section className="card accounts-card" aria-label={t('Accounts')}>
+      <Link to="/accounts" className="accounts-line">
+        <span className="grow">
+          <strong className="accounts-title">{t('Total money')}</strong>
+          <span className="tiny mute"> · {accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length })}</span>
+        </span>
+        <strong className={total < 0 ? 'is-over' : undefined}>{fmt(total)}</strong>
+        <ChevronRight size={16} className="flip-rtl mute" aria-hidden="true" />
+      </Link>
+      {accounts.length > 1 &&
+        accounts.slice(0, 4).map((a) => {
+          const Icon = ACCOUNT_ICONS[a.kind] ?? Landmark;
+          return (
+            <Link key={a.id} to={`/accounts/${a.id}`} className="txn account-row">
+              <span className="account-icon" aria-hidden="true">
+                <Icon size={17} />
+              </span>
+              <span className="txn-main txn-title">{a.name}</span>
+              <span className={`txn-amount ${a.balance < 0 ? 'is-over' : ''}`}>{fmt(a.balance)}</span>
+            </Link>
+          );
+        })}
+    </section>
   );
 }

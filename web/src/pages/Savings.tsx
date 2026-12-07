@@ -30,7 +30,7 @@ import {
 } from '../components/ui';
 import { goalByDate, goalForecast, goalMonthly, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
 import { parseMoney, plain, plainOrEmpty, wholeUnits } from '../domain/money';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 import { defaultDate, monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
 function monthsText(m: number, monthly: string) {
@@ -121,8 +121,6 @@ function plannedFor(g: Goal, goals: Goal[], savePlan: number, balance: number, s
   return by && !by.late ? by.perMonth : goalMonthly(g, goals, savePlan);
 }
 
-/** 2.0.0: each goal is a pastel card (Financy-style); same order of tones as the cards on Home. */
-const GOAL_TONES = ['sky', 'lavender', 'mint', 'sand', 'coral', 'pink'];
 
 export default function Savings() {
   const { data, summary, fmt, totals, month, startDay } = useApp();
@@ -147,20 +145,23 @@ export default function Savings() {
         </div>
       </Card>
 
+      <SavedByMonth />
+
       <SectionTitle trailing={<AddButton onClick={() => setForm(true)} title={t('Add a savings goal')} />}>{t('Goals')}</SectionTitle>
       {data.goals.length === 0 && <Empty text={t('No savings goals yet. Tap "+ Add" to create one.')} art="goal" />}
       <MotionList className="list">
-        {data.goals.map((g, i) => {
+        {data.goals.map((g) => {
           const bal = g.balance ?? 0;
           const rem = remaining(g, bal);
           const prog = goalProgress(g, bal);
           const monthly = plannedFor(g, data.goals, data.budget.savePlan, bal, startDay);
           const months = monthsToGoal(rem, monthly);
           return (
-            <div key={g.id} data-motion-key={g.id} className={`list-item goal-card-row tone-${GOAL_TONES[i % GOAL_TONES.length]}`}>
+            // 4.2.0 rework: goals sit on the theme's own surface with an accent ring (the pastel cards stay on Home)
+            <div key={g.id} data-motion-key={g.id} className="list-item goal-row">
               <button type="button" className="list-row grow" onClick={() => nav(`/savings/${g.id}`)}>
                 <div className="row gap">
-                  <RingIcon icon={PiggyBank} color={COLORS.highlight} progress={prog} size={52} />
+                  <RingIcon icon={PiggyBank} color={COLORS.accent} progress={prog} size={52} />
                   <div className="grow">
                     <div className="row between">
                       <strong className="big-name">{g.name}</strong>
@@ -188,6 +189,38 @@ export default function Savings() {
         {form && <GoalForm onDone={() => setForm(false)} />}
       </Sheet>
     </div>
+  );
+}
+
+/**
+ * 4.2.0 rework: what went into savings each month of this year (deposits minus withdrawals, all goals), as twelve
+ * small bars. Hidden while nothing was saved this year.
+ */
+function SavedByMonth() {
+  const { data, fmt } = useApp();
+  const year = todayIso().slice(0, 4);
+  const sums = Array.from({ length: 12 }, () => 0);
+  for (const e of data?.goalEntries ?? []) {
+    if (!e.date.startsWith(year)) continue;
+    sums[Number(e.date.slice(5, 7)) - 1] += e.deposit ? e.amount : -e.amount;
+  }
+  const max = Math.max(0, ...sums);
+  if (max <= 0) return null;
+  const nowMonth = Number(todayIso().slice(5, 7)) - 1;
+  const name = (m: number, style: 'narrow' | 'long') => new Intl.DateTimeFormat(locale(), { month: style, timeZone: 'UTC' }).format(new Date(Date.UTC(Number(year), m, 1)));
+  const total = sums.reduce((a, v) => a + Math.max(0, v), 0);
+  return (
+    <section className="saved-months" aria-label={t('Saved each month in {year}', { year })}>
+      <div className="small mute">{t('Saved each month in {year}', { year })}</div>
+      <div className="saved-bars" role="img" aria-label={t('{amount} saved in {year}', { amount: fmt(total), year })}>
+        {sums.map((v, m) => (
+          <div key={m} className={`saved-month ${v > 0 ? 'has' : ''} ${m === nowMonth ? 'now' : ''}`} title={`${name(m, 'long')}: ${fmt(v)}`}>
+            <span className="saved-bar" style={{ height: `${v > 0 ? Math.max(6, (v / max) * 72) : 3}px` }} />
+            <span aria-hidden="true">{name(m, 'narrow')}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
