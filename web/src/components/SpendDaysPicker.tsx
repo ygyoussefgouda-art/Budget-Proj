@@ -17,8 +17,8 @@ const dayName = (dow: number, style: 'short' | 'long') =>
     : new Date(Date.UTC(2026, 10, 22 + dow)).toLocaleDateString(locale(), { weekday: style, timeZone: 'UTC' });
 
 /**
- * 5.0.2: the days of the week you go out (work, uni). The daily amount on Home divides what's left
- * by these days only. Every day is on by default. Saved to your account.
+ * 5.0.2: your days off (no work or uni). The daily amount on Home divides what's left by the other days only.
+ * Stored as `spendDays`, the days that are NOT off (127 = no days off). Saved to your account.
  */
 export default function SpendDaysPicker() {
   const { user } = useApp();
@@ -27,14 +27,14 @@ export default function SpendDaysPicker() {
   const [pending, setPending] = useState<number | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const count = ORDER.filter((d) => (mask >> d) & 1).length;
+  const other = ORDER.filter((d) => (mask >> d) & 1).length;
 
   const toggle = async (dow: number) => {
     const next = mask ^ (1 << dow);
     setErr(null);
     setSaved(false);
     if (next === 0) {
-      setErr(t('Pick at least one day.'));
+      setErr(t("Keep at least one day that isn't a day off."));
       return;
     }
     setPending(dow);
@@ -52,23 +52,23 @@ export default function SpendDaysPicker() {
   return (
     <div className="spend-days">
       <div className="spend-days-head">
-        <span className="settings-row-label">{t('Days you go out')}</span>
+        <span className="settings-row-label">{t('Your days off')}</span>
         {saved && (
           <span className="saved-tick" role="status">
             <Check size={14} aria-hidden="true" /> {t('Days saved')}
           </span>
         )}
       </div>
-      <div className="spend-days-row" role="group" aria-label={t('Days you go out')}>
+      <div className="spend-days-row" role="group" aria-label={t('Your days off')}>
         {ORDER.map((d) => {
-          const on = ((mask >> d) & 1) === 1;
+          const off = ((mask >> d) & 1) === 0;
           return (
             <button
               key={d}
               type="button"
-              aria-pressed={on}
+              aria-pressed={off}
               aria-label={dayName(d, 'long')}
-              className={`spend-day${on ? ' on' : ''}${pending === d ? ' saving' : ''}`}
+              className={`spend-day${off ? ' on' : ''}${pending === d ? ' saving' : ''}`}
               disabled={pending !== null}
               onClick={() => toggle(d)}
             >
@@ -78,9 +78,9 @@ export default function SpendDaysPicker() {
         })}
       </div>
       <p className="tiny mute">
-        {count === 7
-          ? t('Your daily amount is spread over every day. Turn off the days you stay home to get more on the days you go out.')
-          : t('Your daily amount is spread over these {n} days a week. On other days Home shows a day off.', { n: count })}
+        {other === 7
+          ? t("Mark the days you don't go to work or uni. Your daily amount is then spread over the other days.")
+          : t('Your daily amount is spread over the other {n} days a week.', { n: other })}
       </p>
       {err && <p className="form-error">{err}</p>}
     </div>

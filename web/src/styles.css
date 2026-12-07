@@ -253,7 +253,7 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .spend-days-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .spend-day {
   min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: none;
-  color: var(--mute); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--mute); font: inherit; font-size: clamp(11px, 3.3vw, 12.5px); font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden;
 }
 .spend-day.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .spend-day.saving { outline: 2px dashed var(--accent-text); outline-offset: -2px; }

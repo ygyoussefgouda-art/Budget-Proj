@@ -3,7 +3,10 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (5.0.2) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+**Current version:** Masrofy MK1 (5.0.3) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+
+## 5.0.3: "Your days off" wording (owner: "go out means going out with friends", 2026-12-07)
+- [x] The setting is "Your days off": tap the days you're off; Home, widget, Settings menu and What's new reworded (English and Arabic); picker text fits on a phone in Arabic
 
 ## 5.0.2: going-out days (owner: "Pick going-out days", 2026-12-07)
 - [x] Server: migration `033_spend_days.sql` (`users.spend_days`, bit mask, 127 = every day), `PUT /settings { spendDays }`, backup/restore; test in `api.test.ts`

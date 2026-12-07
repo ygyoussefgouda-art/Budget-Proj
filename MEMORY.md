@@ -486,3 +486,4 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - "Day N of M" and the time marker on the bar still use calendar days (`calendarDays`).
 - Picker order is Saturday first, like Reports' weekday chart. Arabic uses short names (`أحد`, `اتنين`…) because full names don't fit seven buttons on a phone.
 - The widget gets the same numbers from the web layer, so this is web-only (no new APK).
+- Wording (owner 2026-12-07): "Days you go out" read like going out with friends, so the setting is **"Your days off"**: you tap the days you're off (highlighted), Home says "Day off … a day on your other days". Storage is unchanged (`spend_days` = days that are NOT off).

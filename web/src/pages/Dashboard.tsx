@@ -119,7 +119,7 @@ export default function Dashboard() {
           {allowance && (s.income > 0 || s.actualTotal > 0) && (
             <div className={`band-perday ${allowance.perDay < 0 ? 'is-over' : ''}`}>
               {allowance.dayOff
-                ? t('Day off. {amount} a day on your going-out days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
+                ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
                 : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
             </div>
           )}

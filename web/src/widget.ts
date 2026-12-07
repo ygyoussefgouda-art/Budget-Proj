@@ -96,7 +96,7 @@ export function widgetText(x: WidgetInput | null, locked: boolean): WidgetText {
     return {
       title: t('Day off'),
       value: x.fmt(x.perDay),
-      sub: t('a day on going-out days · {amount} left', { amount: x.fmt(x.left) }),
+      sub: t('a day on other days · {amount} left', { amount: x.fmt(x.left) }),
       add,
       short: whole(x.perDay),
       shortLabel: t('day off'),
@@ -112,7 +112,7 @@ export function widgetText(x: WidgetInput | null, locked: boolean): WidgetText {
       calendarDays === 1
         ? t('{amount} left · last day', { amount: x.fmt(x.left) })
         : goingOut
-          ? t('{amount} left · {n} going-out days', { amount: x.fmt(x.left), n: x.days })
+          ? t('{amount} left · {n} days, not counting days off', { amount: x.fmt(x.left), n: x.days })
           : t('{amount} left · {n} days to go', { amount: x.fmt(x.left), n: x.days }),
     add,
     short: whole(x.perDay),

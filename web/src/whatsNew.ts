@@ -7,10 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.3',
+    date: '2026-12-07',
+    items: ["\"Days you go out\" is now \"Your days off\": tap the days you don't go to work or uni. Days you already picked stay as they were."],
+  },
+  {
     version: '5.0.2',
     date: '2026-12-07',
     items: [
-      'Pick the days you go out, like work or uni days, and your daily amount is spread over those days only. Settings, Your month.',
+      "Mark your days off, like the days you don't go to work or uni, and your daily amount is spread over the other days only. Settings, Your month.",
     ],
   },
   {
