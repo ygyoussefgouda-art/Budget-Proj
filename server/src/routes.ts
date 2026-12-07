@@ -624,9 +624,9 @@ export function apiRoutes(db: Db): Router {
       await underLimit(db, 'goals', u);
       const row = (
         await db.query(
-          `INSERT INTO goals(user_id, name, target, start_balance, monthly, sort)
-           VALUES ($1, $2, $3, $4, $5, (SELECT COALESCE(MAX(sort), -1) + 1 FROM goals WHERE user_id = $1)) RETURNING id`,
-          [u, g.name, g.target, g.start, g.monthly],
+          `INSERT INTO goals(user_id, name, target, start_balance, monthly, target_date, sort)
+           VALUES ($1, $2, $3, $4, $5, $6, (SELECT COALESCE(MAX(sort), -1) + 1 FROM goals WHERE user_id = $1)) RETURNING id`,
+          [u, g.name, g.target, g.start, g.monthly, g.targetDate],
         )
       ).rows[0];
       res.status(201).json({ id: row.id });
@@ -646,13 +646,14 @@ export function apiRoutes(db: Db): Router {
         if (bal - (cur.start_balance as number) + g.start < 0) {
           throw new HttpError(400, 'This change would make the balance negative. Remove later withdrawals first.');
         }
-        await q.query('UPDATE goals SET name = $3, target = $4, start_balance = $5, monthly = $6 WHERE id = $1 AND user_id = $2', [
+        await q.query('UPDATE goals SET name = $3, target = $4, start_balance = $5, monthly = $6, target_date = $7 WHERE id = $1 AND user_id = $2', [
           goalId,
           u,
           g.name,
           g.target,
           g.start,
           g.monthly,
+          g.targetDate,
         ]);
       });
       res.json({ ok: true });
@@ -1016,7 +1017,7 @@ export function apiRoutes(db: Db): Router {
       // Erases everything: confirm with the password (like deleting the account).
       await checkPassword(db, u, schemas.withPassword.parse(req.body).password);
       await db.tx(async (q) => {
-        for (const t of ['trash', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
+        for (const t of ['trash', 'wishes', 'recurring_dismissals', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
           await q.query(`DELETE FROM ${t} WHERE user_id = $1`, [u]);
         }
         // Start completely blank: no template categories, the user builds their own.

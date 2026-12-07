@@ -30,6 +30,7 @@ export const mapGoal = (r: Row) => ({
   start: r.start_balance,
   monthly: r.monthly,
   sort: r.sort,
+  targetDate: (r.target_date as string | null | undefined) ?? null, // 4.1.5
   ...(r.balance !== undefined ? { balance: r.balance } : {}),
 });
 export const mapGoalEntry = (r: Row) => ({

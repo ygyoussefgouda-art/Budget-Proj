@@ -10,6 +10,70 @@ import { AccountPicker, defaultAccountId, useAccounts } from './AccountPicker';
 import { useOverlay } from './Overlays';
 import { AddButton, Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, Pill, SaveButton, SectionTitle, tint } from './ui';
 
+/** 4.1.5: an expense paid about once a month lately that isn't recurring yet (server/src/repeats.ts). */
+export interface RepeatSuggestion {
+  pattern: string;
+  description: string;
+  categoryId: number;
+  accountId: number | null;
+  amount: number;
+  day: number;
+  months: number;
+}
+type RulePreset = Pick<RepeatSuggestion, 'categoryId' | 'accountId' | 'amount' | 'day' | 'description'>;
+
+/** Suggestions for the Recurring sheet; also used for the dot on the Expenses "Recurring" button. */
+export const useRepeatSuggestions = () =>
+  useQuery({ queryKey: ['recurring-suggestions'], queryFn: () => api<{ suggestions: RepeatSuggestion[] }>('/recurring/suggestions'), staleTime: 60_000 });
+
+/** "Looks like it repeats": make it recurring (the form opens filled in) or "Not recurring" (never asked again). */
+function RepeatSuggestions({ onMake }: { onMake: (p: RulePreset) => void }) {
+  const { fmt, catName, refresh } = useApp();
+  const { toast } = useOverlay();
+  const list = useRepeatSuggestions().data?.suggestions ?? [];
+  if (!list.length) return null;
+  const dismiss = async (s: RepeatSuggestion) => {
+    try {
+      await api('/recurring/suggestions/dismiss', 'POST', { pattern: s.pattern });
+      await refresh();
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
+  return (
+    <div className="repeat-suggest">
+      <SectionTitle>{t('Looks like it repeats')}</SectionTitle>
+      <p className="tiny mute">{t('Paid about once a month lately. Make it recurring and Masrofy reminds you when it is due.')}</p>
+      <div className="list">
+        {list.map((s) => (
+          <div key={s.pattern} className="list-item repeat-item">
+            <div className="list-main">
+              <span className="avatar" style={{ color: COLORS.mute, background: tint(COLORS.mute, 14) }} aria-hidden="true">
+                <Repeat size={17} />
+              </span>
+              <span className="grow">
+                <span className="txn-title">{s.description}</span>
+                <span className="tiny mute block">
+                  {t('In {n} of the last 4 months', { n: s.months })} · {catName(s.categoryId)}
+                </span>
+              </span>
+              <span className="txn-amount">{fmt(s.amount)}</span>
+            </div>
+            <div className="repeat-actions">
+              <button type="button" className="btn tonal small" onClick={() => onMake(s)}>
+                {t('Make it recurring')}
+              </button>
+              <button type="button" className="btn text small" onClick={() => dismiss(s)}>
+                {t('Not recurring')}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** "Due" recurring expenses with one-tap Add / Skip. Shown on Home and on Expenses; hidden when nothing is due. */
 export function DueList() {
   const { data, fmt, catName, refresh } = useApp();
@@ -83,9 +147,9 @@ export function RecurringManager() {
   const { fmt, catName, refresh } = useApp();
   const { confirm, toast } = useOverlay();
   const list = useQuery({ queryKey: ['recurring'], queryFn: () => api<{ rules: RecurringRule[] }>('/recurring') });
-  const [form, setForm] = useState<{ edit?: RecurringRule } | null>(null);
+  const [form, setForm] = useState<{ edit?: RecurringRule; preset?: RulePreset } | null>(null);
 
-  if (form) return <RuleForm edit={form.edit} onDone={() => setForm(null)} />;
+  if (form) return <RuleForm edit={form.edit} preset={form.preset} onDone={() => setForm(null)} />;
 
   const rules = list.data?.rules ?? [];
   const del = async (r: RecurringRule) => {
@@ -108,6 +172,7 @@ export function RecurringManager() {
 
   return (
     <div className="form">
+      <RepeatSuggestions onMake={(preset) => setForm({ preset })} />
       <SectionTitle trailing={<AddButton onClick={() => setForm({})} title={t('Add a recurring expense')} />}>
         {t('Every month')}
       </SectionTitle>
@@ -143,19 +208,20 @@ export function RecurringManager() {
   );
 }
 
-function RuleForm({ edit, onDone }: { edit?: RecurringRule; onDone: () => void }) {
+function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: RulePreset; onDone: () => void }) {
   const { data, user, refresh } = useApp();
   const { toast } = useOverlay();
   const cats = data?.categories ?? [];
-  const [amount, setAmount] = useState(edit ? plain(edit.amount) : '');
-  const [catId, setCatId] = useState<number>(edit?.categoryId ?? cats[0]?.id ?? 0);
-  const [desc, setDesc] = useState(edit?.description ?? '');
-  const [day, setDay] = useState<number>(edit?.day ?? Number(todayIso().slice(8, 10)));
+  const from = edit ?? preset;
+  const [amount, setAmount] = useState(from ? plain(from.amount) : '');
+  const [catId, setCatId] = useState<number>(from?.categoryId ?? cats[0]?.id ?? 0);
+  const [desc, setDesc] = useState(from?.description ?? '');
+  const [day, setDay] = useState<number>(from?.day ?? Number(todayIso().slice(8, 10)));
   const [end, setEnd] = useState(edit?.endDate ?? '');
   const [autoAdd, setAutoAdd] = useState(edit?.autoAdd ?? false);
   const [paused, setPaused] = useState(edit?.paused ?? false);
   const accounts = useAccounts();
-  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : defaultAccountId(user, accounts)));
+  const [account, setAccount] = useState<number | null>(() => (from ? (from.accountId ?? null) : defaultAccountId(user, accounts)));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

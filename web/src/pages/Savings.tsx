@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Minus, Pencil, PiggyBank, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarClock, Minus, Pencil, PiggyBank, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
@@ -28,10 +28,10 @@ import {
   Segmented,
   tint,
 } from '../components/ui';
-import { goalForecast, goalMonthly, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
+import { goalByDate, goalForecast, goalMonthly, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
 import { parseMoney, plain, plainOrEmpty, wholeUnits } from '../domain/money';
 import { t } from '../i18n';
-import { defaultDate, monthLabel, shortDate, thisMonth, useApp } from '../state';
+import { defaultDate, monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
 function monthsText(m: number, monthly: string) {
   if (m === 0) return t('Goal reached');
@@ -82,6 +82,45 @@ function ForecastLines({ g, balance, planned, compact = false }: { g: Goal; bala
   );
 }
 
+/**
+ * 4.1.5: a goal with a "reach it by" date says what to put in each month, and "On track" once the pace covers it.
+ * Falling behind is said by the forecast's "Behind plan" line (its plan is this amount when no monthly is set).
+ */
+function ByDateLine({ g, balance, compact = false }: { g: Goal; balance: number; compact?: boolean }) {
+  const { data, fmt, startDay } = useApp();
+  const now = thisMonth(startDay);
+  const by = goalByDate(g, balance, now, startDay);
+  if (!data || !by || remaining(g, balance) <= 0) return null;
+  const date = shortDate(g.targetDate!);
+  if (by.late) {
+    return (
+      <div className={`by-date ${compact ? 'tiny' : 'small'}`} style={{ color: COLORS.highlight }}>
+        <CalendarClock size={compact ? 13 : 15} aria-hidden="true" />
+        <span>{t('{date} has passed, {amount} still to go', { date, amount: fmt(by.perMonth) })}</span>
+      </div>
+    );
+  }
+  const fc = goalForecast(g, balance, data.goalEntries, now, by.perMonth, startDay);
+  return (
+    <div className={`by-date ${compact ? 'tiny' : 'small'}`}>
+      <CalendarClock size={compact ? 13 : 15} aria-hidden="true" style={{ color: COLORS.accent }} />
+      <span>
+        {by.months === 1
+          ? t('By {date}: put {amount} in this month', { date, amount: fmt(by.perMonth) })
+          : t('By {date}: put {amount} a month', { date, amount: fmt(by.perMonth) })}
+        {fc && fc.pace >= by.perMonth && fc.pace > 0 && <strong style={{ color: COLORS.accent }}> · {t('On track')}</strong>}
+      </span>
+    </div>
+  );
+}
+
+/** The monthly amount a goal is measured against: its own, else what its date needs, else a share of the plan. */
+function plannedFor(g: Goal, goals: Goal[], savePlan: number, balance: number, startDay: number) {
+  if (g.monthly > 0) return g.monthly;
+  const by = goalByDate(g, balance, thisMonth(startDay), startDay);
+  return by && !by.late ? by.perMonth : goalMonthly(g, goals, savePlan);
+}
+
 /** 2.0.0: each goal is a pastel card (Financy-style); same order of tones as the cards on Home. */
 const GOAL_TONES = ['sky', 'lavender', 'mint', 'sand', 'coral', 'pink'];
 
@@ -115,7 +154,7 @@ export default function Savings() {
           const bal = g.balance ?? 0;
           const rem = remaining(g, bal);
           const prog = goalProgress(g, bal);
-          const monthly = goalMonthly(g, data.goals, data.budget.savePlan);
+          const monthly = plannedFor(g, data.goals, data.budget.savePlan, bal, startDay);
           const months = monthsToGoal(rem, monthly);
           return (
             <div key={g.id} data-motion-key={g.id} className={`list-item goal-card-row tone-${GOAL_TONES[i % GOAL_TONES.length]}`}>
@@ -132,8 +171,9 @@ export default function Savings() {
                     </div>
                     <div className="tiny mute">
                       {t('{amount} to go', { amount: fmt(rem) })}
-                      {!hasPace(g, bal, data.goalEntries, startDay, monthly) && <> · {monthsText(months, fmt(monthly))}</>}
+                      {!g.targetDate && !hasPace(g, bal, data.goalEntries, startDay, monthly) && <> · {monthsText(months, fmt(monthly))}</>}
                     </div>
+                    <ByDateLine g={g} balance={bal} compact />
                     <ForecastLines g={g} balance={bal} planned={monthly} compact />
                   </div>
                 </div>
@@ -175,7 +215,7 @@ export function GoalDetail() {
   const bal = g.balance ?? 0;
   const rem = remaining(g, bal);
   const prog = goalProgress(g, bal);
-  const monthly = goalMonthly(g, data.goals, data.budget.savePlan);
+  const monthly = plannedFor(g, data.goals, data.budget.savePlan, bal, startDay);
   const months = monthsToGoal(rem, monthly);
   const entries = data.goalEntries.filter((e) => e.goalId === goalId); // oldest first
   const points = [g.start];
@@ -208,7 +248,8 @@ export function GoalDetail() {
           <Bar value={prog} />
         </div>
         <div className="tiny mute">{t('Target {a} · {b} remaining', { a: fmt(g.target), b: fmt(rem) })}</div>
-        {!hasPace(g, bal, data.goalEntries, startDay, monthly) && <div className="tiny mute">{monthsText(months, fmt(monthly))}</div>}
+        {!g.targetDate && !hasPace(g, bal, data.goalEntries, startDay, monthly) && <div className="tiny mute">{monthsText(months, fmt(monthly))}</div>}
+        <ByDateLine g={g} balance={bal} />
         <div className="tiny mute">
           {t('{amount} net saved in {month}', { amount: fmt(netSaved(data.goalEntries, month, goalId, startDay)), month: monthLabel(month) })}
         </div>
@@ -285,6 +326,7 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
   const [target, setTarget] = useState(edit ? plain(edit.target) : '');
   const [start, setStart] = useState(edit ? plainOrEmpty(edit.start) : '');
   const [monthly, setMonthly] = useState(edit && edit.monthly > 0 ? plain(edit.monthly) : '');
+  const [by, setBy] = useState(edit?.targetDate ?? '');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -300,7 +342,7 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
     if (s === null || m === null) return setErr(t('Check the amounts you entered.'));
     setBusy(true);
     try {
-      const body = { name: n, target: tg, start: s, monthly: m };
+      const body = { name: n, target: tg, start: s, monthly: m, targetDate: by || null };
       await api(edit ? `/goals/${edit.id}` : '/goals', edit ? 'PUT' : 'POST', body);
       await refresh();
       onDone();
@@ -320,6 +362,16 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
       </Field>
       <Field label={t('Already saved at the start')}>
         <MoneyInput value={start} onChange={setStart} suffix={user.currency} />
+      </Field>
+      <Field label={t('Reach it by (optional)')} hint={t('Masrofy works out how much to put in each month.')}>
+        <div className="row gap">
+          <input type="date" className="input grow" value={by} min={edit?.targetDate && edit.targetDate < todayIso() ? undefined : todayIso()} onChange={(e) => setBy(e.target.value)} aria-label={t('Reach it by (optional)')} />
+          {by && (
+            <button type="button" className="btn text small" onClick={() => setBy('')}>
+              {t('Clear')}
+            </button>
+          )}
+        </div>
       </Field>
       <Field label={t('Planned per month (optional)')} hint={t('If empty, the goal gets an even share of your monthly saving plan.')}>
         <MoneyInput value={monthly} onChange={setMonthly} suffix={user.currency} />

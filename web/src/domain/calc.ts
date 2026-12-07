@@ -45,7 +45,17 @@ export interface MonthBudget {
   incomeAccountId?: number | null;
   plans: Record<string, number>;
 }
-export interface Goal { id: number; name: string; target: number; start: number; monthly: number; sort: number; balance?: number }
+export interface Goal {
+  id: number;
+  name: string;
+  target: number;
+  start: number;
+  monthly: number;
+  sort: number;
+  balance?: number;
+  /** 4.1.5: reach it by this day (optional). */
+  targetDate?: string | null;
+}
 export interface GoalEntry { id: number; goalId: number; date: string; deposit: boolean; amount: number; note: string; accountId?: number | null }
 export interface LoanEntry {
   id: number;
@@ -394,5 +404,23 @@ export const outstanding = (all: LoanEntry[], borrowed: boolean) =>
   balances(all, borrowed).reduce((s, p) => s + Math.max(0, p.owed), 0);
 
 /** Planned monthly contribution for a goal (own value, else an even share of the Savings plan). */
+/**
+ * 4.1.5: a goal with a "reach it by" date. Counts the budget months from this one up to the one holding the day
+ * before the date (money put in on the date itself is too late), and what each needs, rounded up to whole units.
+ * Past the date with money still to go: `late`.
+ */
+export function goalByDate(g: Goal, balance: number, currentMonth: string, startDay = 1): { months: number; perMonth: number; late: boolean } | null {
+  if (!g.targetDate) return null;
+  const rem = remaining(g, balance);
+  const [y, m, d] = g.targetDate.split('-').map(Number);
+  const before = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+  const end = monthOf(before, startDay);
+  const [ey, em] = end.split('-').map(Number);
+  const [cy, cm] = currentMonth.split('-').map(Number);
+  const months = (ey - cy) * 12 + (em - cm) + 1;
+  if (months < 1) return { months: 0, perMonth: rem, late: rem > 0 };
+  return { months, perMonth: rem <= 0 ? 0 : Math.ceil(rem / months / 100) * 100, late: false };
+}
+
 export const goalMonthly = (g: Goal, goals: Goal[], savePlan: number) =>
   g.monthly > 0 ? g.monthly : goals.length === 0 ? 0 : Math.floor(savePlan / goals.length);

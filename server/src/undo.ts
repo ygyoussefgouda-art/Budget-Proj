@@ -23,7 +23,7 @@ const COLUMNS: Record<RowKind, string[]> = {
   income: ['id', 'user_id', 'date', 'description', 'amount', 'created_at', 'account_id'],
   goal_entry: ['id', 'user_id', 'goal_id', 'date', 'type', 'amount', 'note', 'created_at', 'account_id'],
   loan_entry: ['id', 'user_id', 'date', 'person', 'direction', 'kind', 'amount', 'note', 'created_at', 'expense_id', 'link_id', 'account_id'],
-  goal: ['id', 'user_id', 'name', 'target', 'start_balance', 'monthly', 'sort'],
+  goal: ['id', 'user_id', 'name', 'target', 'start_balance', 'monthly', 'sort', 'target_date'],
 };
 
 const pick = (kind: RowKind, row: Row) => Object.fromEntries(COLUMNS[kind].filter((c) => c in row).map((c) => [c, row[c]]));

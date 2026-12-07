@@ -7,7 +7,7 @@ import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
 import { ExportLinks } from '../components/ExportLinks';
 import { QueuedList, useOffline } from '../components/OfflineQueue';
-import { DueList, RecurringManager } from '../components/Recurring';
+import { DueList, RecurringManager, useRepeatSuggestions } from '../components/Recurring';
 import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/Planned';
 import { useUndoDelete } from '../components/useUndoDelete';
 import { useListMotion } from '../motion';
@@ -120,6 +120,8 @@ export default function Expenses() {
   const [urlParams, setUrlParams] = useSearchParams();
   const urlCat = Number(urlParams.get('cat')) || null;
   const [recurringOpen, setRecurringOpen] = useState(() => urlParams.get('recurring') === '1');
+  // 4.1.5: a dot on Recurring when a payment looks like it repeats
+  const repeats = useRepeatSuggestions().data?.suggestions.length ?? 0;
   const [scope, setScope] = useState<Scope>(urlCat ? 'month' : (saved?.scope ?? 'month'));
   const [from, setFrom] = useState(urlCat ? '' : (saved?.from ?? ''));
   const [to, setTo] = useState(urlCat ? '' : (saved?.to ?? ''));
@@ -224,9 +226,15 @@ export default function Expenses() {
         title={t('Expenses')}
         // 3.6.9 (critique: an unlabelled ⇄ icon): the button says what it opens
         right={
-          <button type="button" className="head-chip" aria-label={t('Recurring expenses')} onClick={() => setRecurringOpen(true)}>
+          <button
+            type="button"
+            className="head-chip"
+            aria-label={t('Recurring expenses')}
+            onClick={() => setRecurringOpen(true)}
+          >
             <Repeat size={17} aria-hidden="true" />
             <span>{t('Recurring')}</span>
+            {repeats > 0 && <span className="head-dot" aria-hidden="true" />}
           </button>
         }
       />

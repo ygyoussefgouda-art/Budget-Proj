@@ -2111,3 +2111,18 @@ form.numpad-open { padding-bottom: 340px; }
 form.numpad-open button[type='submit'] { visibility: hidden; }
 form.numpad-open > .form-error { bottom: 360px; }
 @media (prefers-reduced-motion: reduce) { .numpad { animation: fade .12s ease; } .numpad-keys button { transition: none; } }
+/* 4.1.5: goal "reach it by" line */
+.by-date { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; color: var(--mute); line-height: 1.45; }
+.by-date svg { flex: none; margin-top: 2px; }
+/* 4.1.5: "Looks like it repeats" suggestions, and the wishlist cards: a row with actions under it */
+.repeat-suggest { display: grid; gap: 6px; margin-bottom: 16px; }
+.repeat-item, .wish-item { display: grid; padding-bottom: 10px; }
+.repeat-actions, .wish-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-inline-start: 60px; }
+.wish-actions .btn.text { display: inline-flex; align-items: center; gap: 6px; }
+.wish-actions .icon-btn, .wish-actions > :last-child { margin-inline-start: auto; }
+.wish-list { margin-top: 10px; }
+.wish-body { display: grid; gap: 8px; }
+.wish-line { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding-inline-start: 60px; font-size: 13px; line-height: 1.45; }
+.wish-line svg { flex: none; margin-top: 2px; }
+/* 4.1.5: a quiet dot on the Recurring chip when a repeat was spotted */
+.head-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-text); flex: none; }

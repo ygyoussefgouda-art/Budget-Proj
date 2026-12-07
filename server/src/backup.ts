@@ -29,7 +29,7 @@ export async function exportBackup(db: Db, userId: number) {
          FROM month_budgets WHERE user_id = $1 ORDER BY month`,
       ),
       category_plans: await q('SELECT month, category_id, planned FROM category_plans WHERE user_id = $1 ORDER BY month'),
-      goals: await q('SELECT id, name, target, start_balance, monthly, sort FROM goals WHERE user_id = $1 ORDER BY sort, id'),
+      goals: await q('SELECT id, name, target, start_balance, monthly, sort, target_date FROM goals WHERE user_id = $1 ORDER BY sort, id'),
       goal_entries: await q(
         'SELECT id, goal_id, date, type, amount, note, account_id FROM goal_entries WHERE user_id = $1 ORDER BY date, id',
       ),
@@ -53,6 +53,9 @@ export async function exportBackup(db: Db, userId: number) {
       ),
       account_transfers: await q('SELECT from_account_id, to_account_id, amount, date, note FROM account_transfers WHERE user_id = $1 ORDER BY date, id'),
       account_adjustments: await q('SELECT account_id, amount, date, note FROM account_adjustments WHERE user_id = $1 ORDER BY date, id'),
+      // 4.1.5
+      wishes: await q('SELECT name, price, note, wait_until FROM wishes WHERE user_id = $1 ORDER BY id'),
+      recurring_dismissals: await q('SELECT pattern FROM recurring_dismissals WHERE user_id = $1 ORDER BY pattern'),
     },
     // 3.0.0: a read-only copy of the groups you're in (restoring a backup never changes a group).
     shared: {
@@ -131,7 +134,7 @@ const backupSchema = z.object({
       .max(1300),
     category_plans: z.array(z.object({ month: monthStr, category_id: int, planned: amount })).max(50_000),
     goals: z
-      .array(z.object({ id: int, name: name(60), target: amount, start_balance: amount, monthly: amount, sort: int.default(0) }))
+      .array(z.object({ id: int, name: name(60), target: amount, start_balance: amount, monthly: amount, sort: int.default(0), target_date: isoDate.nullish().catch(null) }))
       .max(200),
     goal_entries: z
       .array(z.object({ id: int.optional(), goal_id: int, date: isoDate, type: z.enum(['deposit', 'withdrawal']), amount, note: str(200), account_id: accRef }))
@@ -210,6 +213,12 @@ const backupSchema = z.object({
       .array(z.object({ account_id: int, amount: int.refine((v) => v !== 0), date: isoDate, note: str(100) }))
       .max(5_000)
       .default([]),
+    // 4.1.5; older backups have none.
+    wishes: z
+      .array(z.object({ name: name(60), price: amount.refine((v) => v > 0), note: str(200), wait_until: isoDate.nullish().catch(null) }))
+      .max(200)
+      .default([]),
+    recurring_dismissals: z.array(z.object({ pattern: z.string().trim().min(1).max(200) })).max(500).default([]),
   }),
 });
 
@@ -235,7 +244,7 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     // 3.3.0+: theme; older backups have none (the current one stays). 3.4.0: an old backup's accent becomes its theme.
     const theme = settings?.theme ?? (settings?.accent ? ACCENT_THEME[settings.accent] : undefined);
     if (theme) await q.query('UPDATE users SET theme = $1 WHERE id = $2', [theme, userId]);
-    for (const table of ['trash', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
+    for (const table of ['trash', 'wishes', 'recurring_dismissals', 'account_transfers', 'account_adjustments', 'recurring_rules', 'planned_expenses', 'expenses', 'incomes', 'goal_entries', 'goals', 'loan_entries', 'category_plans', 'month_budgets', 'accounts', 'categories']) {
       await q.query(`DELETE FROM ${table} WHERE user_id = $1`, [userId]);
     }
     const catMap = new Map<number, number>();
@@ -283,8 +292,8 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     const goalMap = new Map<number, number>();
     for (const g of t.goals) {
       const r = await q.query(
-        'INSERT INTO goals(user_id, name, target, start_balance, monthly, sort) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
-        [userId, g.name, g.target, g.start_balance, g.monthly, g.sort],
+        'INSERT INTO goals(user_id, name, target, start_balance, monthly, sort, target_date) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+        [userId, g.name, g.target, g.start_balance, g.monthly, g.sort, g.target_date ?? null],
       );
       goalMap.set(g.id, r.rows[0].id);
     }
@@ -366,6 +375,12 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
       const a = acc(x.account_id);
       if (a === null) continue;
       await q.query('INSERT INTO account_adjustments(user_id, account_id, amount, date, note) VALUES ($1, $2, $3, $4, $5)', [userId, a, x.amount, x.date, x.note]);
+    }
+    for (const w of t.wishes) {
+      await q.query('INSERT INTO wishes(user_id, name, price, note, wait_until) VALUES ($1, $2, $3, $4, $5)', [userId, w.name, w.price, w.note, w.wait_until ?? null]);
+    }
+    for (const d of t.recurring_dismissals) {
+      await q.query('INSERT INTO recurring_dismissals(user_id, pattern) VALUES ($1, $2) ON CONFLICT DO NOTHING', [userId, d.pattern.toLowerCase()]);
     }
   });
 }

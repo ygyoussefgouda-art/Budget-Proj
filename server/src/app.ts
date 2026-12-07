@@ -28,6 +28,8 @@ import { receiptRoutes } from './receipts.js';
 import { avatarRoutes } from './avatars.js';
 import { recurringRoutes } from './recurring.js';
 import { plannedRoutes } from './planned.js';
+import { wishRoutes } from './wishes.js';
+import { repeatRoutes } from './repeats.js';
 import { accountRoutes } from './accounts.js';
 import { forecastRoutes } from './forecast.js';
 import { groupRoutes } from './groups.js';
@@ -331,6 +333,8 @@ export function createApp(db: Db, opts: AppOptions = {}) {
   api.use(apiRoutes(db));
   api.use(recurringRoutes(db));
   api.use(plannedRoutes(db)); // 3.11.0 planned expenses
+  api.use(repeatRoutes(db)); // 4.1.5 "Looks like it repeats"
+  api.use(wishRoutes(db)); // 4.1.5 wishlist
   api.use(accountRoutes(db)); // 4.0.0 accounts (writes are under the per-account change limit above)
   api.use(forecastRoutes(db));
   // 3.0.0 groups: looking up invite codes and inviting by username are limited per account (codes can't be

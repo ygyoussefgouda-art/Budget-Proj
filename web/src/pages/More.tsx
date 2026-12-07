@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronRight, HandCoins, Landmark, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, Gift, HandCoins, Landmark, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
@@ -6,6 +6,7 @@ import { useInbox } from '../social';
 import { APP_VERSION } from '../version';
 import { PageHeader } from '../components/ui';
 import { usePlanned } from '../components/Planned';
+import { useWishes } from '../components/Wishes';
 
 type Item = {
   to: string;
@@ -35,6 +36,8 @@ export default function More() {
   const waitingGroups = inbox.filter((i) => groupKinds.includes(i.kind)).length;
   // 3.11.0: plans not answered yet (upcoming and due)
   const plannedCount = usePlanned().data?.planned.length ?? 0;
+  // 4.1.5: the wishlist ("Can I afford it?")
+  const wishCount = useWishes().data?.wishes.length ?? 0;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
 
   const money: Item[] = [
@@ -50,6 +53,8 @@ export default function More() {
     },
     { to: '/planned', icon: CalendarClock, label: t('Planned'), value: plannedCount ? String(plannedCount) : undefined,
       valueLabel: plannedCount === 1 ? t('1 expense planned') : t('{n} expenses planned', { n: plannedCount }) },
+    { to: '/wishlist', icon: Gift, label: t('Wishlist'), value: wishCount ? String(wishCount) : undefined,
+      valueLabel: wishCount === 1 ? t('1 thing on your wishlist') : t('{n} things on your wishlist', { n: wishCount }) },
     { to: '/reports', icon: LineChart, label: t('Reports') },
   ];
   const people: Item[] = [

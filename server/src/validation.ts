@@ -206,7 +206,11 @@ export const schemas = {
   }),
   /** 2.2.0: extra income on top of the month's fixed income. */
   income: z.object({ date: isoDate, amount: positiveMoney, description: text(200).default(''), accountId: accountRef }),
-  goal: z.object({ name: name(60), target: positiveMoney, start: money.default(0), monthly: money.default(0) }),
+  goal: z.object({ name: name(60), target: positiveMoney, start: money.default(0), monthly: money.default(0), targetDate: isoDate.nullable().default(null) }),
+  /** 4.1.5 wishlist: something wanted, its price, and an optional think-it-over date. */
+  wish: z.object({ name: name(60), price: positiveMoney, note: text(200).default(''), waitUntil: isoDate.nullable().default(null) }),
+  /** 4.1.5: "Not recurring" on a suggested repeating payment. */
+  repeatDismiss: z.object({ pattern: z.string().trim().min(1).max(200) }),
   goalEntry: z.object({ date: isoDate, deposit: z.boolean(), amount: positiveMoney, note: text(200).default(''), accountId: accountRef }),
   loan: z.object({
     date: isoDate,

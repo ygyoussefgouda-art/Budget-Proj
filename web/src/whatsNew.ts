@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '4.1.5',
+    date: '2026-12-07',
+    items: [
+      "A savings goal can have a \"Reach it by\" date. Masrofy works out how much to put in each month and tells you when you are on track.",
+      "Masrofy spots expenses you pay about once a month and offers to make them recurring.",
+      "New in More: Wishlist. Add something you want and see if this month’s budget can take it, or how long saving for it would take.",
+    ],
+  },
+  {
     version: '4.1.4',
     date: '2026-12-06',
     items: [

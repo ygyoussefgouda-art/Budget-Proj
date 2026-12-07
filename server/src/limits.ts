@@ -14,6 +14,8 @@ export const LIMITS = {
   accounts: 20, // 4.0.0
   account_transfers: 20_000,
   account_adjustments: 5_000,
+  wishes: 200, // 4.1.5
+  recurring_dismissals: 500,
 } as const;
 
 /** 3.0.0 groups (docs/PLAN-3.0.md): checked in groups.ts, since group rows aren't owned by one account. */
