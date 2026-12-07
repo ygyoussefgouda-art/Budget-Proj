@@ -458,3 +458,9 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Light-mode Sea Glass band stays a dark teal (about 85-90% opaque) so its white text keeps >= 4.5:1; a paler glass band failed.
 - The rework's CSS overrides use `:is(:root[data-look], :root)` and `!important` because theme rules (`:root[data-look] .list`, Graphite's `body :not(.switch)`) are strong. Lists are one surface again in every theme; Denim's stitching is on tiles, not cards.
 - 4.2.0 ships an APK (owner asked): `mobile/version.json` versionCode 24 / versionName 4.2.0, no native code change.
+
+## Sea frost and Aubergine "Night reading" (4.2.1, owner 2026-12-07)
+- Sea Glass: the owner changed their mind after 4.2.0 ("yk what make it frosty glass", then "use sea frost"). Every glass surface is now **"Sea frost"**: a milky fill (17% mint in dark, 68% white in light), `blur(32px) saturate(110%)`, an SVG feTurbulence grain, a 1.5px rim. Clear glass (4.2.0) is retired; the other two frosted trials were dropped. Still no `backdrop-filter` on `.sheet`/`.dialog`.
+- Aubergine Ink: after an Impeccable critique (near-black halation 17:1, cards that disappear on the page, glare from pure white), the owner picked **"3 · Night reading"** out of three options. No true black and no pure white: page `#121016`, cards `#1a1720`, dimmed text and +, tones as tinted ink. Light mode is a lilac-grey `#e7e3ec` page. Values live in the "Aubergine Ink, 4.2.1" block at the end of `styles.css` (it overrides the earlier Aubergine tokens); the status-bar colours in `THEME_INFO` match.
+- Owner also said yes to: the dark band fades into the page at the top too; Reports changes use plain `--text2` with their sign instead of the accent. That goes through a theme variable `--change-good` (fallback: the accent), so other themes are unchanged.
+- 4.2.1 is web-only (no APK): `mobile/version.json` stays versionCode 24 / 4.2.0.

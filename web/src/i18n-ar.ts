@@ -2042,4 +2042,6 @@ export const AR: Record<string, string> = {
   "Budget shows where your income goes in one bar: category budgets, savings and loans, and what is not planned yet.": "الميزانية بتوريك دخلك بيروح فين في شريط واحد: ميزانيات الفئات، والتحويش والسلف، واللي لسه مش متخطط له.",
   "Savings shows how much you saved each month this year. More has tiles for your accounts and savings.": "التحويش بيوريك حوشت قد إيه كل شهر السنة دي. وفي \"المزيد\" مربعات لحساباتك وتحويشك.",
   "Sea Glass is now clear glass everywhere: cards, lists and buttons are see-through panes over soft sea light.": "زجاج البحر بقى إزاز شفاف في كل حتة: الكروت والقوايم والزراير ألواح شفافة فوق نور بحر هادي.",
+  "Sea Glass is now frosted glass: cards, lists and buttons look like sea glass worn soft, easier to read over the sea light.": "زجاج البحر بقى إزاز متلج: الكروت والقوايم والزراير شكلها زي إزاز البحر الناعم، وأسهل في القراية فوق نور البحر.",
+  "Aubergine Ink is easier on the eyes: a dim aubergine instead of black, softer text and colours, and calmer changes in Reports.": "الحبر الباذنجاني بقى أريح للعين: باذنجاني هادي بدل الأسود، كلام وألوان أنعم، وتغييرات أهدى في التقارير.",
 };

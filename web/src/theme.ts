@@ -41,7 +41,7 @@ export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' &
  */
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
-  aubergine: { label: 'Aubergine Ink', band: '#1f0f33', soft: '#b79fd6', dark: '#050308', light: '#f3f0f7' },
+  aubergine: { label: 'Aubergine Ink', band: '#1f0f33', soft: '#b79fd6', dark: '#121016', light: '#e7e3ec' }, // 4.2.1 Night reading page colours
   graphite: { label: 'Graphite', band: '#4a4742', soft: '#ff8a3d', dark: '#1b1a19', light: '#f1eeea' },
   espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
   denim: { label: 'Denim', band: '#2b3f66', soft: '#e6d3ad', dark: '#0b0f17', light: '#eff2f7' },

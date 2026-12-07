@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '4.2.1',
+    date: '2026-12-07',
+    items: [
+      "Sea Glass is now frosted glass: cards, lists and buttons look like sea glass worn soft, easier to read over the sea light.",
+      "Aubergine Ink is easier on the eyes: a dim aubergine instead of black, softer text and colours, and calmer changes in Reports.",
+    ],
+  },
+  {
     version: '4.2.0',
     date: '2026-12-07',
     items: [

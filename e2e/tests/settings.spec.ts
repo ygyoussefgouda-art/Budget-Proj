@@ -58,8 +58,8 @@ test.describe('settings, language and navigation', () => {
     await picker.getByRole('button', { name: 'Aubergine Ink' }).click();
     await expect(html).toHaveAttribute('data-look', 'aubergine');
     await expect(picker.getByRole('button', { name: 'Aubergine Ink' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(179, 155, 210)'); // Aubergine Ink's dark accent
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#050308');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(157, 141, 184)'); // Aubergine Ink's dark accent (4.2.1 Night reading)
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#121016');
 
     // It lives on the account, not only on this device: forget the device copy and it comes back
     await page.evaluate(() => localStorage.removeItem('sb-look'));
@@ -69,10 +69,10 @@ test.describe('settings, language and navigation', () => {
     // Aubergine Ink has a light version: same band colour, its own light page
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(html).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f3f0f7');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#e7e3ec');
     await tab(page, 'Home').click();
     await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(31, 15, 51)');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(243, 240, 247)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(231, 227, 236)');
 
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Look and language');
@@ -145,7 +145,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 4.2.0');
+    await expect(footer).toContainText('Masrofy MK1 · Version 4.2.1');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

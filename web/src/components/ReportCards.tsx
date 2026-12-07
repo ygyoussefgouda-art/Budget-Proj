@@ -59,9 +59,10 @@ export function changeText(current: number, previous: number): string {
 /**
  * 2.5.0 polish: red means "over budget" everywhere else, so a change only gets colour when it is good news.
  * Spending less: lime. Spending more: plain secondary text. Nothing before ("new"): muted.
+ * 4.2.1: a theme can calm the good-news colour with --change-good (Aubergine Ink uses plain text, the sign still shows it).
  */
 const changeColor = (current: number, previous: number) =>
-  previous === 0 && current > 0 ? 'var(--mute)' : current > previous ? 'var(--text2)' : current < previous ? COLORS.accent : 'var(--mute)';
+  previous === 0 && current > 0 ? 'var(--mute)' : current > previous ? 'var(--text2)' : current < previous ? `var(--change-good, ${COLORS.accent})` : 'var(--mute)';
 
 function Change({ current, previous }: { current: number; previous: number }) {
   return (

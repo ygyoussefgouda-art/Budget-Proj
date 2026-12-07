@@ -105,7 +105,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `i18n.tsx` / `i18n-ar.ts` | `t()` with English keys; Arabic dictionary; direction |
 | `theme.ts` | Light/dark/system mode (per device) and the theme (saved on the account): `THEMES`, `THEME_INFO` (labels, swatches, status-bar colours), `THEME_TONES` (category/tile tones per theme), `applyLook`. CSS: the four Material themes and the theme icon tiles at the end of `styles.css` |
 | `version.ts` | Version label text |
-| `styles.css` | All styles, CSS variables for themes |
+| `styles.css` | All styles, CSS variables for themes. The last blocks are the newest overrides: Sea Glass "Sea frost" glass and Aubergine Ink "Night reading" (4.2.1) |
 | `native.ts` | `isNative()`, `BudgetNative` + Capacitor plugins by name (camera, notifications, haptics, app, filesystem, share), `haptic`, `saveFile`, `nativeReceiptPhoto` |
 | `motion.ts` | 3.12.0 motion helpers: `usePageEnter` (page fade/rise), `useLeaveLayer`/`leaveLayer` (sheets and dialogs slide/fade out), `useListMotion` (rows arrive/leave, FLIP), `reducedMotion`; 4.1.2: `crossfade` (theme/language view transition), `useSlideOnChange` (month slide). `ui.tsx` has `HeroMoney` (gliding hero number) and `MotionList` |
 | `notify.ts` | Local notifications: budget 80/100%, recurring due, daily reminder, 2-weekly money check, month-end summary (pure parts unit-tested) |
