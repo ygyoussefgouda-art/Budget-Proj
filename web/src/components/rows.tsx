@@ -5,11 +5,11 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  HandCoins,
+  Banknote,
   Coins,
+  Scale,
   TrendingUp,
   Undo2,
-  Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -247,12 +247,12 @@ function alertText(a: BudgetAlert, fmt: (n: number) => string, name = a.name) {
 
 const TXN: Record<string, { icon: LucideIcon; color: string }> = {
   expense: { icon: ArrowUpRight, color: COLORS.red }, // not drawn: expenses use their category icon
-  income: { icon: Wallet, color: COLORS.accent }, // 2.2.0: extra income
+  income: { icon: Banknote, color: COLORS.accent }, // 2.2.0: extra income
   deposit: { icon: Coins, color: COLORS.blue },
   withdrawal: { icon: Undo2, color: COLORS.amber },
   borrow: { icon: ArrowDownLeft, color: COLORS.purple },
   received: { icon: ArrowDownLeft, color: COLORS.purple },
-  repay: { icon: HandCoins, color: COLORS.accent }, // a debt getting smaller is good
+  repay: { icon: Scale, color: COLORS.accent }, // a debt getting smaller is good
   lend: { icon: ArrowUpRight, color: COLORS.purple },
 };
 

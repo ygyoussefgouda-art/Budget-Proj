@@ -1,4 +1,4 @@
-import { Plus, Wallet } from 'lucide-react';
+import { Banknote, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { saveWithConfirm } from '../api';
 import type { Income } from '../domain/calc';
@@ -36,7 +36,7 @@ export function IncomePanel({ onEditMonthly }: { onEditMonthly: () => void }) {
 
       <button type="button" className="income-line" onClick={onEditMonthly}>
         <span className="income-icon" aria-hidden="true">
-          <Wallet size={18} />
+          <Banknote size={18} />
         </span>
         <span className="grow">
           <span className="block">{t('Monthly income')}</span>

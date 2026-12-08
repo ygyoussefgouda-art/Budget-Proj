@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronRight, Gift, HandCoins, Landmark, LineChart, Coins, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, Gift, Landmark, LineChart, Coins, Scale, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
@@ -52,7 +52,7 @@ export default function More() {
   const money: Item[] = [
     {
       to: '/loans',
-      icon: HandCoins,
+      icon: Scale,
       label: t('Loans'),
       sub: totals.owedByMe > 0 || totals.owedToMe > 0
         ? t('You owe {a} · owed to you {b}', { a: fmt(totals.owedByMe), b: fmt(totals.owedToMe) })

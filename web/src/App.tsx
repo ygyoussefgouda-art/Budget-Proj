@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Home, LayoutGrid, PieChart, Plus, ReceiptText } from 'lucide-react';
+import { Home, LayoutGrid, PieChart, Plus, Receipt } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import PullToRefresh from './components/PullToRefresh';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -254,7 +254,7 @@ function Shell() {
         <span className="tab-glider" aria-hidden="true" />
 
         <Tab to="/" icon={Home} label={t('Home')} end />
-        <Tab to="/expenses" icon={ReceiptText} label={t('Expenses')} />
+        <Tab to="/expenses" icon={Receipt} label={t('Expenses')} />
         <CenterAdd />
         <Tab to="/budget" icon={PieChart} label={t('Budget')} badge={alertBadge} />
         <Tab

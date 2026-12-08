@@ -93,6 +93,16 @@ test.describe('settings, language and navigation', () => {
     await ctx.close();
   });
 
+  test('5.0.5: dark / light follows the phone until you pick one', async ({ browser }) => {
+    const ctx = await browser.newContext({ baseURL: 'http://localhost:3100', colorScheme: 'light' });
+    const p = await ctx.newPage();
+    await p.goto('/');
+    await expect(p.locator('html')).toHaveAttribute('data-theme', 'light'); // System = light phone
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark'); // and it follows a change live
+    await ctx.close();
+  });
+
   test('light / dark theme', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
@@ -162,7 +172,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.4');
+    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.5');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

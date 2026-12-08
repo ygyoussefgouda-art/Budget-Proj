@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.5',
+    date: '2026-12-09',
+    items: [
+      'Dark or light now follows your phone unless you pick one in Settings.',
+      'New icons for Expense, Income and Pay back.',
+    ],
+  },
+  {
     version: '5.0.4',
     date: '2026-12-08',
     items: ['Savings have a new coins icon, on the Save button, your goals and everywhere else they show up.'],

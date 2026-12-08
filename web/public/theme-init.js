@@ -1,9 +1,9 @@
 // Runs before the app renders so the page never flashes the wrong theme or text direction.
 (function () {
-  var pref = 'dark';
+  var pref = 'system';
   var lang = null;
   try {
-    pref = localStorage.getItem('sb-theme') || 'dark';
+    pref = localStorage.getItem('sb-theme') || 'system'; // default: follow the phone
     lang = localStorage.getItem('bm-lang'); // 'en' | 'ar' | null (= follow the device)
   } catch (e) {}
   if (lang !== 'ar' && lang !== 'en') {

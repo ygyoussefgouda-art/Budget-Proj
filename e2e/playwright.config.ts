@@ -25,6 +25,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'en-US',
+    // 5.0.5: dark/light follows the phone by default, so the tests run on a phone set to dark.
+    colorScheme: 'dark',
     timezoneId: 'Africa/Cairo',
     // The phone profile is Android, so the "download the app?" question would come before every sign-in.
     // Answer it up front; tests/android.spec.ts clears this to test the question itself.

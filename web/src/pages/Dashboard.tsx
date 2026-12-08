@@ -1,13 +1,13 @@
 import {
+  Banknote,
   BellRing,
   ChevronDown,
   ChevronRight,
-  HandCoins,
   Landmark,
   LineChart,
   Coins,
-  ReceiptText,
-  Wallet,
+  Receipt,
+  Scale,
   type LucideIcon,
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -167,10 +167,10 @@ export default function Dashboard() {
 
       {/* Quick actions (Fintech-style): the four everyday entries, one tap each. 4.2.0: tiles right under the band */}
       <div className="quick-actions" role="group" aria-label={t('Quick actions')}>
-        <QuickAction icon={ReceiptText} label={t('Expense')} tone="mint" onClick={addExpense} />
-        <QuickAction icon={Wallet} label={t('Income')} tone="sand" onClick={() => setIncomeOpen(true)} />
+        <QuickAction icon={Receipt} label={t('Expense')} tone="mint" onClick={addExpense} />
+        <QuickAction icon={Banknote} label={t('Income')} tone="sand" onClick={() => setIncomeOpen(true)} />
         <QuickAction icon={Coins} label={t('Save')} tone="sky" onClick={() => nav('/savings')} />
-        <QuickAction icon={HandCoins} label={t('Pay back')} tone="lavender" onClick={() => nav('/loans')} />
+        <QuickAction icon={Scale} label={t('Pay back')} tone="lavender" onClick={() => nav('/loans')} />
       </div>
 
       <FoundPayments />

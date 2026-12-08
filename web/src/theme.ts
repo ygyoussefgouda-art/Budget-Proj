@@ -1,4 +1,4 @@
-/** Light / dark mode, remembered per device. Default: dark. */
+/** Light / dark mode, remembered per device. Default: follow the phone (5.0.5). */
 export type ThemePref = 'dark' | 'light' | 'system';
 
 const KEY = 'sb-theme';
@@ -11,7 +11,7 @@ export function getThemePref(): ThemePref {
   } catch {
     /* storage blocked: fall back to default */
   }
-  return 'dark';
+  return 'system';
 }
 
 /**

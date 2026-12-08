@@ -3,7 +3,11 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (5.0.4) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+**Current version:** Masrofy MK1 (5.0.5) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
+
+## 5.0.5: System by default, new quick-action icons (owner picked from options, 2026-12-09)
+- [x] Dark/light defaults to System (follows the phone, live); a saved Dark/Light choice is kept. Language was already System. E2E runs with a dark phone; new test for a light phone
+- [x] Icons: Expense → Receipt (Home + Expenses tab), Income → Banknote (Home, income sheet, income rows), Pay back → Scale (Home, repayment rows, Loans in More)
 
 ## 5.0.4: coins icon for savings (owner picked Coins from 12 options, 2026-12-08)
 - [x] Coins replaces the piggy bank for savings everywhere (Save button, Savings goals, More, Wishlist, leftover prompts, deposit rows)
