@@ -5,7 +5,7 @@ import {
   HandCoins,
   Landmark,
   LineChart,
-  PiggyBank,
+  Coins,
   ReceiptText,
   Wallet,
   type LucideIcon,
@@ -169,7 +169,7 @@ export default function Dashboard() {
       <div className="quick-actions" role="group" aria-label={t('Quick actions')}>
         <QuickAction icon={ReceiptText} label={t('Expense')} tone="mint" onClick={addExpense} />
         <QuickAction icon={Wallet} label={t('Income')} tone="sand" onClick={() => setIncomeOpen(true)} />
-        <QuickAction icon={PiggyBank} label={t('Save')} tone="sky" onClick={() => nav('/savings')} />
+        <QuickAction icon={Coins} label={t('Save')} tone="sky" onClick={() => nav('/savings')} />
         <QuickAction icon={HandCoins} label={t('Pay back')} tone="lavender" onClick={() => nav('/loans')} />
       </div>
 

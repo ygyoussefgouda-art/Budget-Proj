@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   HandCoins,
-  PiggyBank,
+  Coins,
   TrendingUp,
   Undo2,
   Wallet,
@@ -248,7 +248,7 @@ function alertText(a: BudgetAlert, fmt: (n: number) => string, name = a.name) {
 const TXN: Record<string, { icon: LucideIcon; color: string }> = {
   expense: { icon: ArrowUpRight, color: COLORS.red }, // not drawn: expenses use their category icon
   income: { icon: Wallet, color: COLORS.accent }, // 2.2.0: extra income
-  deposit: { icon: PiggyBank, color: COLORS.blue },
+  deposit: { icon: Coins, color: COLORS.blue },
   withdrawal: { icon: Undo2, color: COLORS.amber },
   borrow: { icon: ArrowDownLeft, color: COLORS.purple },
   received: { icon: ArrowDownLeft, color: COLORS.purple },

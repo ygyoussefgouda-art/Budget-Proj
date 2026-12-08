@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarClock, Minus, Pencil, PiggyBank, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarClock, Minus, Coins, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
@@ -161,7 +161,7 @@ export default function Savings() {
             <div key={g.id} data-motion-key={g.id} className="list-item goal-row">
               <button type="button" className="list-row grow" onClick={() => nav(`/savings/${g.id}`)}>
                 <div className="row gap">
-                  <RingIcon icon={PiggyBank} color={COLORS.accent} progress={prog} size={52} />
+                  <RingIcon icon={Coins} color={COLORS.accent} progress={prog} size={52} />
                   <div className="grow">
                     <div className="row between">
                       <strong className="big-name">{g.name}</strong>

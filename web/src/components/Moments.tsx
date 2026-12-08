@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { PiggyBank } from 'lucide-react';
+import { Coins } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
@@ -255,7 +255,7 @@ function LeftoverToSavings({ left, month }: { left: number; month: string }) {
   if (doneIn) {
     return (
       <p className="leftover-done small" role="status">
-        <PiggyBank size={18} aria-hidden="true" /> {t('{amount} is now in {goal}.', { amount: fmt(left), goal: doneIn })}
+        <Coins size={18} aria-hidden="true" /> {t('{amount} is now in {goal}.', { amount: fmt(left), goal: doneIn })}
       </p>
     );
   }
@@ -301,7 +301,7 @@ function LeftoverToSavings({ left, month }: { left: number; month: string }) {
         </div>
       )}
       <button type="button" className="btn tonal block" disabled={busy} onClick={() => void put()}>
-        <PiggyBank size={18} aria-hidden="true" /> {t('Put {amount} into {goal}', { amount: fmt(left), goal: goal.name })}
+        <Coins size={18} aria-hidden="true" /> {t('Put {amount} into {goal}', { amount: fmt(left), goal: goal.name })}
       </button>
     </div>
   );

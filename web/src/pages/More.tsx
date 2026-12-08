@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronRight, Gift, HandCoins, Landmark, LineChart, PiggyBank, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ChevronRight, Gift, HandCoins, Landmark, LineChart, Coins, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
@@ -46,7 +46,7 @@ export default function More() {
   const tiles = [
     { to: '/accounts', icon: Landmark, label: t('Accounts'), value: accounts.length ? fmt(accountTotal) : null,
       sub: accounts.length ? (accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length })) : t('Add an account') },
-    { to: '/savings', icon: PiggyBank, label: t('Savings'), value: fmt(totals.totalSavings),
+    { to: '/savings', icon: Coins, label: t('Savings'), value: fmt(totals.totalSavings),
       sub: goalCount === 1 ? t('1 goal') : t('{n} goals', { n: goalCount }) },
   ];
   const money: Item[] = [

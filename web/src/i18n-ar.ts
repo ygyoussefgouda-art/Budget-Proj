@@ -2156,6 +2156,7 @@ export const AR: Record<string, string> = {
   "day off": "إجازة",
   "a day on other days · {amount} left": "في اليوم في باقي الأيام · فاضل {amount}",
   "{amount} left · {n} days, not counting days off": "فاضل {amount} · {n} يوم من غير الإجازات",
+  "Savings have a new coins icon, on the Save button, your goals and everywhere else they show up.": "التحويش ليه أيقونة جديدة على شكل عملات، على زرار «حفظ» وأهدافك وكل مكان بيظهر فيه.",
   "\"Days you go out\" is now \"Your days off\": tap the days you don't go to work or uni. Days you already picked stay as they were.": "«الأيام اللي بتنزل فيها» بقت «أيام إجازتك»: دوس على الأيام اللي مش بتروح فيها الشغل أو الجامعة. الأيام اللي اخترتها قبل كده زي ما هي.",
   "Mark your days off, like the days you don't go to work or uni, and your daily amount is spread over the other days only. Settings, Your month.": "علّم أيام إجازتك، زي الأيام اللي مش بتروح فيها الشغل أو الجامعة، ومصروفك اليومي هيتقسّم على باقي الأيام بس. الإعدادات، شهرك.",
 };

@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.4',
+    date: '2026-12-08',
+    items: ['Savings have a new coins icon, on the Save button, your goals and everywhere else they show up.'],
+  },
+  {
     version: '5.0.3',
     date: '2026-12-07',
     items: ["\"Days you go out\" is now \"Your days off\": tap the days you don't go to work or uni. Days you already picked stay as they were."],

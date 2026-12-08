@@ -3,7 +3,11 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (5.0.3) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+**Current version:** Masrofy MK1 (5.0.4) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-07
+
+## 5.0.4: coins icon for savings (owner picked Coins from 12 options, 2026-12-08)
+- [x] Coins replaces the piggy bank for savings everywhere (Save button, Savings goals, More, Wishlist, leftover prompts, deposit rows)
+- [x] README photos (main four and the five themes) retaken; the screenshot script now also shoots Home in every theme
 
 ## 5.0.3: "Your days off" wording (owner: "go out means going out with friends", 2026-12-07)
 - [x] The setting is "Your days off": tap the days you're off; Home, widget, Settings menu and What's new reworded (English and Arabic); picker text fits on a phone in Arabic

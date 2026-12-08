@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Gift, Hourglass, PiggyBank } from 'lucide-react';
+import { ArrowLeft, Gift, Hourglass, Coins } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
@@ -108,7 +108,7 @@ export default function Wishlist() {
                     </button>
                   )}
                   <button type="button" className="btn text small" onClick={() => saveFor(w)}>
-                    <PiggyBank size={15} aria-hidden="true" /> {t('Save for it')}
+                    <Coins size={15} aria-hidden="true" /> {t('Save for it')}
                   </button>
                   <DeleteButton label={t('Remove {name}', { name: w.name })} onClick={() => drop(w)} />
                 </div>
