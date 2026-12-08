@@ -220,6 +220,21 @@ for (const theme of ['dark', 'light']) {
   await shot(page, 'dark-00-sign-up');
   await ctx.close();
 }
+// ---------- Home in every other theme (the theme is saved on the account), for the README ----------
+for (const look of ['aubergine', 'graphite', 'espresso', 'denim', 'sea-glass']) {
+  const { ctx, page } = await phone({ theme: 'dark' });
+  await page.goto('/');
+  await page.getByText('Your budget left').first().waitFor();
+  await page.evaluate(async (t) => {
+    const r = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'budget-me' }, body: JSON.stringify({ theme: t }) });
+    if (!r.ok) throw new Error(`theme ${t}: ${r.status}`);
+  }, look);
+  await page.goto('/');
+  await page.getByText('Your budget left').first().waitFor();
+  await shot(page, `theme-${look}`);
+  await ctx.close();
+}
+
 // ---------- one widescreen overview slide ----------
 const b64 = (n) => readFileSync(path.join(OUT, `${n}.png`)).toString('base64');
 const shots = [
