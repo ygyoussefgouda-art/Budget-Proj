@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.1.0',
+    date: '2026-12-09',
+    items: ['New app update: the Denim and Cobalt app icons match their new colours.'],
+  },
+  {
     version: '5.0.8',
     date: '2026-12-09',
     items: ['Sea Glass is now Cobalt: a pure cobalt band with cadmium-yellow buttons and highlights.'],

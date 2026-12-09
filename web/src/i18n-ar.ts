@@ -2161,6 +2161,7 @@ export const AR: Record<string, string> = {
   "Dark or light now follows your phone unless you pick one in Settings.": "الوضع الداكن أو الفاتح بقى ماشي مع موبايلك، إلا لو اخترت واحد من الإعدادات.",
   "New icons for Expense, Income and Pay back.": "أيقونات جديدة للمصروف والدخل والسداد.",
   "Sea Glass is now cobalt blue: clear blue panes, a bright cobalt band and an aqua highlight.": "زجاج البحر بقى أزرق كوبالت: ألواح زرقا شفافة، وشريط كوبالت منوّر، ولمسة لبني.",
+  'New app update: the Denim and Cobalt app icons match their new colours.': 'تحديث جديد للتطبيق: أيقونات جينز وكوبالت بقت بألوانهم الجديدة.',
   'Sea Glass is now Cobalt: a pure cobalt band with cadmium-yellow buttons and highlights.': 'زجاج البحر بقى اسمه كوبالت: شريط كوبالت صافي بزراير ولمسات أصفر كادميوم.',
   'Denim is now black denim with a khaki band, so it no longer looks like Sea Glass.': 'ثيم جينز بقى جينز أسود بشريط كاكي، علشان ميبقاش شبه زجاج البحر.',
   'The Espresso theme is gone. If you used it, you are now on Denim.': 'ثيم إسبريسو اتشال. لو كنت مستخدمه، بقيت على جينز.',

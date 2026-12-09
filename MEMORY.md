@@ -510,3 +510,8 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Shown name is now Cobalt; the id stays `sea-glass` (no migration, saved settings and backups unchanged).
 - Pure cobalt band #0047ab with a warm corner light; cadmium yellow #ffc83d buttons, bars and first tone. The only yellow theme. Light mode keeps yellow buttons with cobalt text accents.
 - The APK launcher icon and loading tile (`--mark-band`) change with the next APK.
+
+## 5.1.0 APK: new theme icons (2026-12-09)
+- Owner: "build the next APK with the new icons". versionCode 26 / 5.1.0 (new APK, middle number).
+- Launcher icons: Denim = khaki wallet (#c4ad7f) on black denim (#11141a); Cobalt (`sea_glass`) = cadmium wallet (#ffc83d) on cobalt (#0047ab). The web loading tile (`--mark-band`/`--mark-soft`) uses the same colours.
+- Espresso's alias `.IconEspresso` is retired like Velvet: kept in the manifest with the Racing Green icon, always switched off (`AppIcon.RETIRED`); its mipmaps are deleted.

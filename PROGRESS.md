@@ -5,11 +5,15 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.1.0: APK with the new theme icons
+- [x] Denim and Cobalt launcher icons and loading tiles in their new colours; Espresso's alias retired
+- [x] versionCode 26 / 5.1.0, What's new (English + Arabic)
+
 ## 5.0.8: Sea Glass becomes Cobalt (cobalt and cadmium)
 - [x] Four new Cobalt ideas shown in an artifact; owner picked Cobalt and cadmium
 - [x] Renamed Sea Glass to Cobalt in the picker (id `sea-glass` kept), new tokens, tones and band
 - [x] What's new entry (English + Arabic), version 5.0.8 (web-only)
-- [ ] Android: Cobalt launcher icon and loading tile with the next APK
+- [x] Android: Cobalt launcher icon and loading tile (5.1.0 APK)
 
 ## 5.0.7: visual fixes from the all-screens check (owner: "fix all eight", 2026-12-09)
 - [x] Arabic: the + / − on amounts sits next to the number, not past "ج.م" (`fmtMoney(minor, cur, sign)`; every signed row uses it)
@@ -18,12 +22,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 - [x] "Spending vs savings": the peak label sits above the bars (was on October's bar); Arabic label kept whole
 - [x] Denim becomes black denim with a khaki band (owner picked N1; it looked like Sea Glass)
 - [x] Espresso removed everywhere: migration 034 moves its accounts to Denim; retired on web, server, first paint and backups
-- [ ] Android: drop the Espresso launcher icon alias and redo the Denim icon with the next APK
+- [x] Android: Espresso launcher alias retired, Denim icon redone (5.1.0 APK)
 - [x] What's new entry (English + Arabic), version 5.0.7 (web-only)
 ## 5.0.6: Sea Glass becomes Cobalt (owner picked D of five reworks, 2026-12-09)
 - [x] Sea Glass turned cobalt blue: ink-blue page, cobalt band, aqua accent, clear panes; the frosted glass CSS removed
 - [x] Checked on the real app (Home, Expenses, Budget, More, add-expense sheet; dark and light); band text >= 4.56:1
-- [ ] Launcher icon and loading tile go cobalt with the next APK
+- [x] Launcher icon and loading tile go cobalt with the next APK (done in 5.1.0)
 - [x] What's new entry (English + Arabic), version 5.0.6 (web-only)
 
 ## 5.0.5: System by default, new quick-action icons (owner picked from options, 2026-12-09)

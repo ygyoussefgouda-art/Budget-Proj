@@ -20,12 +20,12 @@ const VB = { x: 285.83, y: 0, w: 360.85, h: 341.41 };
 /** Each theme: background (SVG paint + extra layers), wallet fill, optional glow. */
 const THEMES = {
   // After 3.6.9 (owner): Denim replaced Midnight Ink (whose alias is retired, see AppIcon.RETIRED)
-  sea_glass: { bg: (s) => `<rect width="${s}" height="${s}" fill="#123f42"/>`, fill: '#9fd6cb' }, // 3.9.10
-  denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2b3f66"/>`, fill: '#e6d3ad' },
+  sea_glass: { bg: (s) => `<rect width="${s}" height="${s}" fill="#0047ab"/>`, fill: '#ffc83d' }, // 5.1.0 Cobalt and cadmium (was Sea Glass)
+  denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#11141a"/>`, fill: '#c4ad7f' }, // 5.1.0 khaki on black denim
   // after 3.9.10 (owner): Aubergine Ink replaced Velvet (whose alias is retired)
   aubergine: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1f0f33"/>`, fill: '#b79fd6' },
   graphite: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2e3a40"/>`, fill: '#b5c3ca' },
-  espresso: { bg: (s) => `<rect width="${s}" height="${s}" fill="#3f2f22"/>`, fill: '#dcc8a4' },
+  // 5.1.0: Espresso is gone (its alias is retired, see AppIcon.RETIRED)
 };
 
 /** The wallet, `w` wide, centred in a square of side `s`. */

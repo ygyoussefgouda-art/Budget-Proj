@@ -21,17 +21,16 @@ final class AppIcon {
         {"racing-green", ".MainActivity"},
         {"aubergine", ".IconAubergine"}, // after 3.9.10 (owner), replacing Velvet
         {"graphite", ".IconGraphite"},
-        {"espresso", ".IconEspresso"},
         {"denim", ".IconDenim"}, // 3.9.10 (owner), replacing Midnight Ink
         {"sea-glass", ".IconSeaGlass"}, // 3.9.10 (owner)
     };
 
     /**
-     * 3.6.9 (owner): the Aero themes are gone; after 3.6.9 Midnight Ink too (replaced by Denim). Their launcher entries
+     * 3.6.9 (owner): the Aero themes are gone; after 3.6.9 Midnight Ink too (replaced by Denim); 5.1.0 Espresso (moved to Denim). Their launcher entries
      * stay in the manifest (with the Racing Green icon) so a phone that showed one is never left without an icon after
      * the update; they are only ever switched off.
      */
-    static final String[] RETIRED = {".IconDarkAero", ".IconFrutigerAero", ".IconMidnightInk", ".IconVelvet"};
+    static final String[] RETIRED = {".IconDarkAero", ".IconFrutigerAero", ".IconMidnightInk", ".IconVelvet", ".IconEspresso"}; // 5.1.0 Espresso
 
     static boolean isKnown(String theme) {
         for (String[] a : ALIASES) if (a[0].equals(theme)) return true;

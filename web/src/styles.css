@@ -622,8 +622,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 :root { --mark-band: #004225; --mark-soft: #8fb59c; }
 :root[data-look='aubergine'] { --mark-band: #1f0f33; --mark-soft: #b79fd6; }
 :root[data-look='graphite'] { --mark-band: #4a4742; --mark-soft: #ff9a55; }
-:root[data-look='denim'] { --mark-band: #2b3f66; --mark-soft: #e6d3ad; }
-:root[data-look='sea-glass'] { --mark-band: #123f42; --mark-soft: #9fd6cb; }
+:root[data-look='denim'] { --mark-band: #11141a; --mark-soft: #c4ad7f; } /* 5.1.0, matches the launcher icon */
+:root[data-look='sea-glass'] { --mark-band: #0047ab; --mark-soft: #ffc83d; } /* 5.1.0 */
 .boot-tile { fill: var(--mark-band); }
 .boot-art { fill: var(--mark-soft); }
 .boot-bar { width: 96px; height: 3px; margin-top: 28px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--accent-text) 18%, transparent); }
