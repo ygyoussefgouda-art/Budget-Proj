@@ -1,6 +1,6 @@
 {
   "name": "budget-me-mobile",
-  "version": "5.0.7",
+  "version": "5.0.8",
   "private": true,
   "description": "Budget me Android app: a Capacitor shell around the live site on the VPS (remote URL mode).",
   "scripts": {

@@ -505,3 +505,8 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Denim = blue-black screens, khaki canvas band (#c4ad7f) with black ink: the only light band of all the themes. Dark mode buttons are ecru (#ece3cf), not tan, because tan read as Espresso; light mode buttons are black.
 - Owner: "remove espresso from everywhere". Migration 034 moves its accounts to Denim and drops it from the CHECK; `espresso` is a retired theme (web `RETIRED_THEMES`, server `RETIRED_THEMES`, `theme-init.js`) so old devices and backups land on Denim. The old `coffee` accent maps to Denim too.
 - Android still has the Espresso launcher icon alias and the indigo Denim icon (`mobile/`): remove/redo them with the next APK (native change).
+## Sea Glass becomes Cobalt, cobalt and cadmium (5.0.8, 2026-12-09)
+- Owner: "we change sea glass into cobalt, i also want new ideas for it"; picked "Cobalt and cadmium" of four (Porcelain, Cobalt and cadmium, Cobalt glass, Cobalt and steel).
+- Shown name is now Cobalt; the id stays `sea-glass` (no migration, saved settings and backups unchanged).
+- Pure cobalt band #0047ab with a warm corner light; cadmium yellow #ffc83d buttons, bars and first tone. The only yellow theme. Light mode keeps yellow buttons with cobalt text accents.
+- The APK launcher icon and loading tile (`--mark-band`) change with the next APK.

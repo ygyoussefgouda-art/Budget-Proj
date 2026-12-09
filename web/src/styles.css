@@ -1677,56 +1677,58 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 /* Sea Glass, 5.0.6 "Cobalt" (owner picked D of five reworks): the rare blue piece of sea glass. Cool ink-blue water,
    a bright cobalt band with light in its top corner, aqua as the one accent. Clear panes set apart by fill and one
    bright top edge; no frost, grain or blur (the 4.2.x frosted glass is retired). */
+/* 5.0.8 Cobalt and cadmium (owner picked it from four ideas; renamed from Sea Glass): pure cobalt band,
+   cadmium-yellow buttons, bars and highlights. The only yellow in the app. */
 :root[data-look='sea-glass'] {
-  --bg: #060c16;
-  --card: #0c1524;
-  --card2: #131f33;
-  --line: #1f2e47;
-  --divider: #121d2e;
-  --press: #080f1b;
-  --hover: #101b2d;
-  --handle: #2c3d5c;
-  --nav-bg: rgba(6, 12, 22, 0.97);
-  --toast-bg: #131f33;
-  --accent: #8fd0e6;
-  --accent-text: #9ad6ea;
-  --on-accent: #06202b;
-  --lime: #9ad6ea;
-  --band: #1b4590;
-  --on-band: #eef4fd;
-  --on-band-2: #c5d6f2;
-  --text: #eaf1fb;
-  --text2: #c0cce0;
-  --mute: #8a9ab4;
-  --mark-track: #1f2e47;
-  --seg-active: #172540;
+  --bg: #05091a;
+  --card: #0c1430;
+  --card2: #131e42;
+  --line: #1f2d5c;
+  --divider: #111a3a;
+  --press: #070d22;
+  --hover: #101a3b;
+  --handle: #2c3c72;
+  --nav-bg: rgba(5, 9, 26, 0.97);
+  --toast-bg: #131e42;
+  --accent: #ffc83d;
+  --accent-text: #ffd15e;
+  --on-accent: #1c1400;
+  --lime: #ffd15e;
+  --band: #0047ab;
+  --on-band: #ffffff;
+  --on-band-2: #d4e0ff;
+  --text: #eef1fb;
+  --text2: #c4cbe2;
+  --mute: #8e98b8;
+  --mark-track: #1f2d5c;
+  --seg-active: #18254f;
   color-scheme: dark;
-  --glass: linear-gradient(180deg, rgba(160, 200, 255, 0.05), rgba(160, 200, 255, 0) 45%), #0c1524;
-  --surface-edge: #1a283f;
-  --surface-shadow: inset 0 1px 0 rgba(190, 215, 255, 0.10);
+  --glass: #0c1430;
+  --surface-edge: #1a2752;
+  --surface-shadow: inset 0 1px 0 rgba(200, 215, 255, 0.08);
 }
 :root[data-look='sea-glass'][data-theme='light'] {
-  --bg: #f0f4fa;
+  --bg: #f3f5fb;
   --card: #ffffff;
-  --card2: #e3eaf5;
-  --line: #cfd9ea;
-  --divider: #e2e8f2;
-  --press: #e6ecf6;
-  --hover: #e9eef7;
+  --card2: #e4e9f6;
+  --line: #cfd8ec;
+  --divider: #e2e7f3;
+  --press: #e6ebf7;
+  --hover: #e9edf8;
   --handle: #b4c2da;
   --nav-bg: rgba(255, 255, 255, 0.97);
-  --toast-bg: #0d1628;
-  --accent: #1b4590;
-  --accent-text: #1b4590;
-  --on-accent: #eef3fc;
-  --lime: #9ad6ea;
-  --band: #1b4590;
-  --on-band: #eef4fd;
-  --on-band-2: #c5d6f2;
-  --text: #0d1628;
-  --text2: #2c3a52;
-  --mute: #4f5d75;
-  --mark-track: #cfd9ea;
+  --toast-bg: #0c1430;
+  --accent: #ffc83d;
+  --accent-text: #0047ab;
+  --on-accent: #1c1400;
+  --lime: #ffc83d;
+  --band: #0047ab;
+  --on-band: #ffffff;
+  --on-band-2: #d4e0ff;
+  --text: #0c1430;
+  --text2: #2b3756;
+  --mute: #4d5878;
+  --mark-track: #cfd8ec;
   --seg-active: #ffffff;
   color-scheme: light;
   --glass: #ffffff;
@@ -1745,9 +1747,9 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='denim'] .tone-pink { --on-pastel: #0e2028; }
 :root[data-look='denim'] .tone-sky { --on-pastel: #1c1430; }
 :root[data-look='denim'] .tone-coral { --on-pastel: #16220e; }
-:root[data-look='sea-glass'] { --mint: #9ad6ea; --lavender: #d9c79f; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
-:root[data-look='sea-glass'] .tone-mint { --on-pastel: #06202b; }
-:root[data-look='sea-glass'] .tone-lavender { --on-pastel: #2a1f08; }
+:root[data-look='sea-glass'] { --mint: #ffd15e; --lavender: #9db8ef; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
+:root[data-look='sea-glass'] .tone-mint { --on-pastel: #2a1f00; }
+:root[data-look='sea-glass'] .tone-lavender { --on-pastel: #0a1a3d; }
 :root[data-look='sea-glass'] .tone-sand { --on-pastel: #0c1a30; }
 :root[data-look='sea-glass'] .tone-pink { --on-pastel: #2c140e; }
 :root[data-look='sea-glass'] .tone-sky { --on-pastel: #16220e; }
@@ -1835,16 +1837,16 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='denim'] .tab-add:not(:focus-visible) { outline: 1.5px dashed color-mix(in srgb, var(--on-accent) 45%, transparent); outline-offset: -6px; }
 :root[data-look='denim'] .chip.on:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--on-accent) 40%, transparent); outline-offset: -4px; }
 
-/* Sea Glass: worn smooth by water. Pebble shapes (no two corners alike), big soft corners, and a band of deeper,
+/* Cobalt (was Sea Glass): worn smooth by water. Pebble shapes (no two corners alike), big soft corners, and a band of deeper,
    bluer water with light catching its top corner, so it never reads as Racing Green. */
 :root[data-look='sea-glass'] {
   --radius: 26px; --row-radius: 22px; --band-radius: 40px; --add-radius: 58% 42% 52% 48% / 44% 56% 44% 56%;
   --tile-radius: 36% 64% 56% 44% / 46% 38% 62% 54%;
 }
 :root[data-look='sea-glass'] .home-band {
-  /* 5.0.6 Cobalt: deep cobalt glass turning bluer-teal, with light caught in its top corner */
-  background-image: radial-gradient(70% 60% at 90% 0%, rgba(170, 215, 255, 0.36), rgba(170, 215, 255, 0) 62%),
-    linear-gradient(165deg, #173576 0%, #1b4590 55%, #1f6390 100%);
+  /* 5.0.8 Cobalt and cadmium: pure cobalt with a warm cadmium light in its top corner */
+  background-image: radial-gradient(70% 60% at 90% 0%, rgba(255, 200, 61, 0.22), rgba(255, 200, 61, 0) 60%),
+    linear-gradient(165deg, #00358a 0%, #0047ab 55%, #1d5fd0 100%);
   box-shadow: inset 0 1px 0 rgba(210, 230, 255, 0.30), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
 :root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { border-radius: 20px; }

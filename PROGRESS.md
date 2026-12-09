@@ -5,6 +5,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.0.8: Sea Glass becomes Cobalt (cobalt and cadmium)
+- [x] Four new Cobalt ideas shown in an artifact; owner picked Cobalt and cadmium
+- [x] Renamed Sea Glass to Cobalt in the picker (id `sea-glass` kept), new tokens, tones and band
+- [x] What's new entry (English + Arabic), version 5.0.8 (web-only)
+- [ ] Android: Cobalt launcher icon and loading tile with the next APK
+
 ## 5.0.7: visual fixes from the all-screens check (owner: "fix all eight", 2026-12-09)
 - [x] Arabic: the + / − on amounts sits next to the number, not past "ج.م" (`fmtMoney(minor, cur, sign)`; every signed row uses it)
 - [x] Small phones (≤380px): expense titles get room and no longer cut mid-word; Settings puts Change email under the name; theme names wrap
