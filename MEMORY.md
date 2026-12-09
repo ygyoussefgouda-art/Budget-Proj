@@ -487,3 +487,10 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Picker order is Saturday first, like Reports' weekday chart. Arabic uses short names (`أحد`, `اتنين`…) because full names don't fit seven buttons on a phone.
 - The widget gets the same numbers from the web layer, so this is web-only (no new APK).
 - Wording (owner 2026-12-07): "Days you go out" read like going out with friends, so the setting is **"Your days off"**: you tap the days you're off (highlighted), Home says "Day off … a day on your other days". Storage is unchanged (`spend_days` = days that are NOT off).
+## Sea Glass becomes Cobalt (owner 2026-12-09, after "5 reworks for seaglass")
+- Owner saw five reworks on the real app (artifact "Sea Glass reworks": Clear water, Smooth frost, Sand and shards, Cobalt, Shoreline) and picked **"D · Cobalt"**: the rare blue piece of sea glass. Ink-blue page `#060c16`, cards `#0c1524`, a cobalt band `#173576 → #1b4590 → #1f6390` with light in its top-right corner, aqua `#9ad6ea` as the one accent (light mode: `#1b4590`). The theme keeps its name, id `sea-glass` and its pebble shapes.
+- The 4.2.x frosted glass ("Sea frost": blur, grain, sea-light pools, glass bar) is **retired** and its CSS deleted: Cobalt uses clear panes (fill + one bright top edge) through the normal theme tokens. Don't bring frost back without asking.
+- Band text measured from pixels: >= 4.56:1 wherever text sits; the light-catching top-right corner (4.19:1 for `--on-band-2`) has no text.
+- The first tone is aqua `#9ad6ea` (was mint) in both `THEME_TONES` and the CSS tokens.
+- The loading tile (`--mark-band`/`--mark-soft`) and the Android launcher icon stay teal: the icon is native, so both change together with the next APK (`mobile/scripts/theme-icons.mjs`).
+- Cobalt is the closest of the six themes to Denim (both blue). Denim is faded indigo with stitching; Cobalt is cooler and brighter.

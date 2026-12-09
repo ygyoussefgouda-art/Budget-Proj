@@ -45,7 +45,7 @@ export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: s
   graphite: { label: 'Graphite', band: '#4a4742', soft: '#ff8a3d', dark: '#1b1a19', light: '#f1eeea' },
   espresso: { label: 'Espresso', band: '#3f2f22', soft: '#dcc8a4', dark: '#120d09', light: '#f6f1ea' },
   denim: { label: 'Denim', band: '#2b3f66', soft: '#e6d3ad', dark: '#0b0f17', light: '#eff2f7' },
-  'sea-glass': { label: 'Sea Glass', band: '#123f42', soft: '#9fd6cb', dark: '#081314', light: '#eef6f5' },
+  'sea-glass': { label: 'Sea Glass', band: '#1b4590', soft: '#9ad6ea', dark: '#060c16', light: '#f0f4fa' }, // 5.0.6 Cobalt
 };
 export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
 
@@ -78,7 +78,7 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     { hex: '#c7b8d9', ink: '#1c1430' }, { hex: '#b7c9a8', ink: '#16220e' }, { hex: '#d9b3a8', ink: '#2c140e' },
   ],
   'sea-glass': [
-    { hex: '#9fd6cb', ink: '#062422' }, { hex: '#d9c79f', ink: '#2a1f08' }, { hex: '#a9bfe0', ink: '#0c1a30' }, { hex: '#e0b4a8', ink: '#2c140e' },
+    { hex: '#9ad6ea', ink: '#06202b' }, { hex: '#d9c79f', ink: '#2a1f08' }, { hex: '#a9bfe0', ink: '#0c1a30' }, { hex: '#e0b4a8', ink: '#2c140e' },
     // the seventh is a warm grey, so it never reads as the first tone's teal in the Reports ring
     { hex: '#c3d4a6', ink: '#16220e' }, { hex: '#c9b6d9', ink: '#1c1430' }, { hex: '#cfc6b8', ink: '#221e16' },
   ],

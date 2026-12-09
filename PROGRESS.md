@@ -3,7 +3,13 @@
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[-]` dropped (say why).
 Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
-**Current version:** Masrofy MK1 (5.0.5) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
+**Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
+
+## 5.0.6: Sea Glass becomes Cobalt (owner picked D of five reworks, 2026-12-09)
+- [x] Sea Glass turned cobalt blue: ink-blue page, cobalt band, aqua accent, clear panes; the frosted glass CSS removed
+- [x] Checked on the real app (Home, Expenses, Budget, More, add-expense sheet; dark and light); band text >= 4.56:1
+- [ ] Launcher icon and loading tile go cobalt with the next APK
+- [x] What's new entry (English + Arabic), version 5.0.6 (web-only)
 
 ## 5.0.5: System by default, new quick-action icons (owner picked from options, 2026-12-09)
 - [x] Dark/light defaults to System (follows the phone, live); a saved Dark/Light choice is kept. Language was already System. E2E runs with a dark phone; new test for a light phone

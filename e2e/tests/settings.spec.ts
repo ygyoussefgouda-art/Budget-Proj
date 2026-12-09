@@ -42,7 +42,7 @@ test.describe('settings, language and navigation', () => {
     await expect(picker.getByRole('button', { name: /Aero|Midnight|Velvet/ })).toHaveCount(0);
     await picker.getByRole('button', { name: 'Sea Glass' }).click();
     await expect(html).toHaveAttribute('data-look', 'sea-glass');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#081314');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#060c16'); // 5.0.6 Cobalt
     await picker.getByRole('button', { name: 'Denim' }).click();
     await expect(html).toHaveAttribute('data-look', 'denim');
     await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(220, 199, 160)'); // Denim's thread accent
@@ -172,7 +172,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.5');
+    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.6');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

@@ -1732,87 +1732,64 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --surface-shadow: 0 1px 2px rgba(15, 23, 38, 0.06), 0 6px 18px rgba(15, 23, 38, 0.06);
   --stitch: rgba(43, 63, 102, 0.26);
 }
-/* Sea Glass (3.9.10, owner picked it): deep teal water and frosted mint, like glass worn smooth by the sea. Cards
-   have a soft frosted top edge and a gentle downward fade. */
+/* Sea Glass, 5.0.6 "Cobalt" (owner picked D of five reworks): the rare blue piece of sea glass. Cool ink-blue water,
+   a bright cobalt band with light in its top corner, aqua as the one accent. Clear panes set apart by fill and one
+   bright top edge; no frost, grain or blur (the 4.2.x frosted glass is retired). */
 :root[data-look='sea-glass'] {
-  --bg: #081314;
-  --card: #0f1f20;
-  --card2: #152a2b;
-  --line: #23403f;
-  --divider: #172c2d;
-  --press: #0a1718;
-  --hover: #132627;
-  --handle: #2f5150;
-  --nav-bg: rgba(8, 19, 20, 0.96);
-  --toast-bg: #152a2b;
-  --accent: #93cfc3;
-  --accent-text: #9fd6cb;
-  --on-accent: #062422;
-  --lime: #9fd6cb;
-  --band: #123f42;
-  --on-band: #ecf6f4;
-  --on-band-2: #bcd8d3;
-  --text: #ecf5f3;
-  --text2: #c4d6d3;
-  --mute: #8fa9a5;
-  --mark-track: #23403f;
-  --seg-active: #1c3536;
+  --bg: #060c16;
+  --card: #0c1524;
+  --card2: #131f33;
+  --line: #1f2e47;
+  --divider: #121d2e;
+  --press: #080f1b;
+  --hover: #101b2d;
+  --handle: #2c3d5c;
+  --nav-bg: rgba(6, 12, 22, 0.97);
+  --toast-bg: #131f33;
+  --accent: #8fd0e6;
+  --accent-text: #9ad6ea;
+  --on-accent: #06202b;
+  --lime: #9ad6ea;
+  --band: #1b4590;
+  --on-band: #eef4fd;
+  --on-band-2: #c5d6f2;
+  --text: #eaf1fb;
+  --text2: #c0cce0;
+  --mute: #8a9ab4;
+  --mark-track: #1f2e47;
+  --seg-active: #172540;
   color-scheme: dark;
-  /* 4.2.1: every surface is frosted "Sea frost" glass (see "Sea Glass: frosted glass everywhere" at the end).
-     These solid values stay as the fallback where backdrop-filter is not supported. */
-  --glass: linear-gradient(180deg, #14292b 0%, #0f1f20 70%);
-  --surface-edge: #1f3a3a;
-  --surface-shadow: inset 0 1px 0 rgba(159, 214, 203, 0.12), 0 8px 24px rgba(0, 0, 0, 0.38);
-  --glass-bar: rgba(10, 30, 31, 0.52);
-  --glass-rim: rgba(159, 214, 203, 0.25);
-  --glass-shine: rgba(225, 250, 245, 0.16);
+  --glass: linear-gradient(180deg, rgba(160, 200, 255, 0.05), rgba(160, 200, 255, 0) 45%), #0c1524;
+  --surface-edge: #1a283f;
+  --surface-shadow: inset 0 1px 0 rgba(190, 215, 255, 0.10);
 }
-/* A faint glow at the top of the page, so the frosted cards have something to sit over */
-:root[data-look='sea-glass'] body { background: radial-gradient(120% 55% at 50% 0%, #0f2627 0%, var(--bg) 70%) no-repeat, var(--bg); }
 :root[data-look='sea-glass'][data-theme='light'] {
-  --bg: #eef6f5;
+  --bg: #f0f4fa;
   --card: #ffffff;
-  --card2: #ddeeeb;
-  --line: #c9e0dc;
-  --divider: #e0eeec;
-  --press: #e5f1ef;
-  --hover: #ddeeeb;
-  --handle: #b3cfca;
-  --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #0d2223;
-  --accent: #123f42;
-  --accent-text: #145056;
-  --on-accent: #ecf6f4;
-  --lime: #9fd6cb;
-  --band: #123f42;
-  --on-band: #ecf6f4;
-  --on-band-2: #bcd8d3;
-  --text: #0c1c1d;
-  --text2: #2a4241;
-  --mute: #4a6361;
-  --mark-track: #c6ddd9;
+  --card2: #e3eaf5;
+  --line: #cfd9ea;
+  --divider: #e2e8f2;
+  --press: #e6ecf6;
+  --hover: #e9eef7;
+  --handle: #b4c2da;
+  --nav-bg: rgba(255, 255, 255, 0.97);
+  --toast-bg: #0d1628;
+  --accent: #1b4590;
+  --accent-text: #1b4590;
+  --on-accent: #eef3fc;
+  --lime: #9ad6ea;
+  --band: #1b4590;
+  --on-band: #eef4fd;
+  --on-band-2: #c5d6f2;
+  --text: #0d1628;
+  --text2: #2c3a52;
+  --mute: #4f5d75;
+  --mark-track: #cfd9ea;
   --seg-active: #ffffff;
   color-scheme: light;
-  --glass: linear-gradient(180deg, #ffffff 0%, #f6fbfa 100%);
-  --surface-edge: #c9e0dc;
-  --surface-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(12, 28, 29, 0.06), 0 6px 18px rgba(12, 28, 29, 0.06);
-  --glass-bar: rgba(250, 254, 253, 0.58);
-  --glass-rim: rgba(143, 196, 186, 0.55);
-  --glass-shine: rgba(255, 255, 255, 0.9);
-}
-:root[data-look='sea-glass'][data-theme='light'] body { background: radial-gradient(120% 55% at 50% 0%, #e2f2ef 0%, var(--bg) 70%) no-repeat, var(--bg); }
-/* Sea Glass glass bar (3.10.x, owner picked "B · Glass bar"; since 4.2.0 every surface is glass, see the end): the bottom bar is frosted glass, the list blurs through it as it
-   scrolls. A strong blur spreads bright tiles into soft colour, so the bar can be half see-through (52% dark, 58%
-   light) and its labels still measured >= 4.5:1 over Home and Expenses at every scroll position. Sheets and dialogs
-   stay solid (behind them is only the dimmed page). Without backdrop-filter the bar keeps its solid colour. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-look='sea-glass'] .bottom-nav {
-    background: var(--glass-bar);
-    -webkit-backdrop-filter: blur(34px) saturate(150%);
-    backdrop-filter: blur(34px) saturate(150%);
-    border-top-color: var(--glass-rim);
-    box-shadow: inset 0 1px 0 var(--glass-shine);
-  }
+  --glass: #ffffff;
+  --surface-edge: #dbe3ef;
+  --surface-shadow: 0 1px 2px rgba(15, 30, 70, 0.05), 0 6px 16px -10px rgba(15, 30, 70, 0.2);
 }
 :root[data-look='denim'] :is(.card:not(.hero), .list > .swipe, .list > .list-item):not(:focus-visible) { outline: 1px dashed var(--stitch); outline-offset: -5px; }
 
@@ -1826,8 +1803,8 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='denim'] .tone-pink { --on-pastel: #0e2028; }
 :root[data-look='denim'] .tone-sky { --on-pastel: #1c1430; }
 :root[data-look='denim'] .tone-coral { --on-pastel: #16220e; }
-:root[data-look='sea-glass'] { --mint: #9fd6cb; --lavender: #d9c79f; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
-:root[data-look='sea-glass'] .tone-mint { --on-pastel: #062422; }
+:root[data-look='sea-glass'] { --mint: #9ad6ea; --lavender: #d9c79f; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
+:root[data-look='sea-glass'] .tone-mint { --on-pastel: #06202b; }
 :root[data-look='sea-glass'] .tone-lavender { --on-pastel: #2a1f08; }
 :root[data-look='sea-glass'] .tone-sand { --on-pastel: #0c1a30; }
 :root[data-look='sea-glass'] .tone-pink { --on-pastel: #2c140e; }
@@ -1941,9 +1918,10 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --tile-radius: 36% 64% 56% 44% / 46% 38% 62% 54%;
 }
 :root[data-look='sea-glass'] .home-band {
-  /* 4.1.1 gradient: deep water turning into shallow sea green */
-  background-image: radial-gradient(90% 70% at 88% 0%, rgba(159, 214, 203, 0.3) 0%, rgba(159, 214, 203, 0) 65%),
-    linear-gradient(165deg, #0f3a44 0%, #14504f 55%, #2a6b5e 100%);
+  /* 5.0.6 Cobalt: deep cobalt glass turning bluer-teal, with light caught in its top corner */
+  background-image: radial-gradient(70% 60% at 90% 0%, rgba(170, 215, 255, 0.36), rgba(170, 215, 255, 0) 62%),
+    linear-gradient(165deg, #173576 0%, #1b4590 55%, #1f6390 100%);
+  box-shadow: inset 0 1px 0 rgba(210, 230, 255, 0.30), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
 :root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { border-radius: 20px; }
 
@@ -2246,60 +2224,7 @@ form.numpad-open > .form-error { bottom: 360px; }
 :root[data-look='denim'] :is(.card:not(.hero), .list > .swipe, .list > .list-item):not(:focus-visible) { outline: none; }
 :root[data-look='denim'] :is(.quick-action, .more-tile, .nudge):not(:focus-visible) { outline: 1px dashed var(--stitch); outline-offset: -5px; }
 
-/* ==========================================================================
-   Sea Glass: frosted glass everywhere. 4.2.0 shipped clear glass ("A · Clear glass"); in 4.2.1 the owner asked to
-   "make it frosty glass", saw three frosted looks (Sea frost, Ice, Pebble) and picked "Sea frost": milky sea-green
-   panes with a fine grain and a soft glow inside the edge. Cards, lists, quick actions, More tiles, the repeat hint,
-   search, chips and the bottom bar are panes over soft pools of sea light fixed to the screen. Sheets and dialogs get
-   the frosted look without backdrop-filter (it would make them the containing block for the fixed number pad).
-   Without backdrop-filter support nothing here applies and Sea Glass keeps its solid cards.
-   ========================================================================== */
-:root[data-look='sea-glass'] {
-  --g-fill: rgba(175, 228, 218, 0.17); --g-solid: rgba(22, 46, 47, 0.96); --g-rim: rgba(170, 230, 220, 0.16); --g-shine: rgba(220, 250, 245, 0.14);
-  --g-blur: blur(32px) saturate(110%);
-  --g-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --g-texture: var(--g-grain), linear-gradient(180deg, rgba(235, 255, 250, 0.10), rgba(235, 255, 250, 0) 70%);
-  --g-shadow: inset 0 0 0 1.5px var(--g-rim), inset 0 1px 16px rgba(200, 245, 238, 0.08), 0 8px 24px -14px rgba(0, 0, 0, 0.5);
-  --g-band: linear-gradient(165deg, rgba(40, 110, 115, 0.72) 0%, rgba(50, 125, 118, 0.62) 55%, rgba(80, 150, 130, 0.58) 100%);
-}
-:root[data-look='sea-glass'][data-theme='light'] {
-  --g-fill: rgba(240, 250, 248, 0.68); --g-solid: rgba(250, 254, 253, 0.97); --g-rim: rgba(140, 195, 185, 0.38); --g-shine: rgba(255, 255, 255, 0.9);
-  --g-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --g-texture: var(--g-grain), linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%);
-  --g-shadow: inset 0 0 0 1.5px var(--g-rim), inset 0 1px 12px rgba(255, 255, 255, 0.7), 0 8px 22px -14px rgba(12, 60, 60, 0.3);
-  --g-band: linear-gradient(165deg, rgba(30, 96, 102, 0.92) 0%, rgba(36, 108, 102, 0.88) 55%, rgba(56, 128, 110, 0.86) 100%);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-look='sea-glass'] body { background: var(--bg); }
-  :root[data-look='sea-glass'] body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(55% 32% at 10% 16%, rgba(70, 180, 160, 0.55), rgba(70, 180, 160, 0) 70%),
-      radial-gradient(48% 30% at 94% 46%, rgba(50, 130, 175, 0.5), rgba(50, 130, 175, 0) 70%),
-      radial-gradient(70% 40% at 28% 94%, rgba(130, 210, 180, 0.38), rgba(130, 210, 180, 0) 70%); }
-  :root[data-look='sea-glass'][data-theme='light'] body::before {
-    background: radial-gradient(55% 32% at 10% 16%, rgba(90, 200, 180, 0.30), rgba(90, 200, 180, 0) 70%),
-      radial-gradient(48% 30% at 94% 46%, rgba(90, 160, 210, 0.26), rgba(90, 160, 210, 0) 70%),
-      radial-gradient(70% 40% at 28% 94%, rgba(150, 220, 190, 0.28), rgba(150, 220, 190, 0) 70%); }
-
-  /* the panes */
-  :root[data-look='sea-glass'] :is(.card:not(.hero), .list, .more-rows, .quick-action, .more-tile, .nudge, .search, .chip:not(.on), .segmented,
-    .page-header .ph-side.right .icon-btn, .head-chip, .select-bar, .bottom-nav) {
-    background: var(--g-fill) !important; background-image: var(--g-texture) !important;
-    -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
-    border-color: var(--g-rim) !important; box-shadow: var(--g-shadow) !important;
-  }
-  :root[data-look='sea-glass'] .bottom-nav { border-top-color: var(--g-rim) !important; --mute: #b4ccc8; }
-  :root[data-look='sea-glass'][data-theme='light'] .bottom-nav { --mute: #3d5553; }
-  :root[data-look='sea-glass'] .list { --swipe-bg: transparent; }
-  :root[data-look='sea-glass'] :is(.sheet, .dialog) { background: var(--g-solid) !important; background-image: var(--g-texture) !important;
-    border-color: var(--g-rim) !important; box-shadow: inset 0 1px 0 var(--g-shine), var(--shadow) !important; }
-  /* the band is a thicker, tinted pane with the grain only */
-  :root[data-look='sea-glass'] .home-band {
-    background-color: transparent !important; background-image: var(--g-grain), var(--g-band) !important;
-    -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
-    box-shadow: inset 0 1px 0 var(--g-shine), inset 0 0 0 1px var(--g-rim), 0 16px 36px -18px rgba(0, 0, 0, 0.6) !important;
-  }
-  :root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { background: rgba(255, 255, 255, 0.08); }
-}
+/* Sea Glass's frosted glass (4.2.0 clear glass, 4.2.1 "Sea frost") was retired in 5.0.6 for Cobalt's clear panes. */
 
 /* Aubergine Ink, 4.2.1 "Night reading" (owner's pick after "critique the aubergine ink and make it more eye friendly").
    No true black and no pure white: a dim aubergine page with cards set apart by fill, text and the + dimmed, and the

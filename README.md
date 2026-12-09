@@ -1,4 +1,4 @@
-# Masrofy (مصروفي) · MK1 (version 5.0.5)
+# Masrofy (مصروفي) · MK1 (version 5.0.6)
 
 *See where every pound goes.*
 

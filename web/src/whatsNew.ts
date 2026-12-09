@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.6',
+    date: '2026-12-09',
+    items: ['Sea Glass is now cobalt blue: clear blue panes, a bright cobalt band and an aqua highlight.'],
+  },
+  {
     version: '5.0.5',
     date: '2026-12-09',
     items: [
