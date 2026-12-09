@@ -352,7 +352,6 @@ export const AR: Record<string, string> = {
   'New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.':
     'ثيم جديد: حبر باذنجاني، أسود تقريبًا ببنفسجي غامق. بيحل محل "قطيفة"، ولو كنت مستخدمها هتلاقي نفسك عليه.',
   'Graphite': 'جرافيت',
-  'Espresso': 'إسبريسو',
   // 3.4.1 What's new
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
@@ -2161,6 +2160,11 @@ export const AR: Record<string, string> = {
   "Dark or light now follows your phone unless you pick one in Settings.": "الوضع الداكن أو الفاتح بقى ماشي مع موبايلك، إلا لو اخترت واحد من الإعدادات.",
   "New icons for Expense, Income and Pay back.": "أيقونات جديدة للمصروف والدخل والسداد.",
   "Sea Glass is now cobalt blue: clear blue panes, a bright cobalt band and an aqua highlight.": "زجاج البحر بقى أزرق كوبالت: ألواح زرقا شفافة، وشريط كوبالت منوّر، ولمسة لبني.",
+  'Denim is now black denim with a khaki band, so it no longer looks like Sea Glass.': 'ثيم جينز بقى جينز أسود بشريط كاكي، علشان ميبقاش شبه زجاج البحر.',
+  'The Espresso theme is gone. If you used it, you are now on Denim.': 'ثيم إسبريسو اتشال. لو كنت مستخدمه، بقيت على جينز.',
+  'In Arabic, the minus and plus signs now sit right next to the amount.': 'في العربي، علامة السالب والموجب بقت جنب المبلغ على طول.',
+  'Small phones: expense names, your name in Settings and theme names are no longer cut off.': 'الموبايلات الصغيرة: أسامي المصاريف واسمك في الإعدادات وأسامي الثيمات مبقتش بتتقطع.',
+  'Smaller fixes: a clearer savings chart label, a solid bottom bar and a bigger "Mark as read" button.': 'تصليحات صغيرة: كلام أوضح على رسمة التحويش، وشريط تحت مقفول، وزرار "اتقرا" أكبر.',
   "\"Days you go out\" is now \"Your days off\": tap the days you don't go to work or uni. Days you already picked stay as they were.": "«الأيام اللي بتنزل فيها» بقت «أيام إجازتك»: دوس على الأيام اللي مش بتروح فيها الشغل أو الجامعة. الأيام اللي اخترتها قبل كده زي ما هي.",
   "Mark your days off, like the days you don't go to work or uni, and your daily amount is spread over the other days only. Settings, Your month.": "علّم أيام إجازتك، زي الأيام اللي مش بتروح فيها الشغل أو الجامعة، ومصروفك اليومي هيتقسّم على باقي الأيام بس. الإعدادات، شهرك.",
 };

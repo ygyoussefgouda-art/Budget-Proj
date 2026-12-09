@@ -152,7 +152,8 @@ interface AppCtx {
   summary: MonthSummary | undefined;
   loading: boolean;
   error: Error | null;
-  fmt: (minor: number) => string;
+  /** `sign` puts "+" or "−" in front of the amount's size, kept next to the number in Arabic (5.0.7). */
+  fmt: (minor: number, sign?: '+' | '−') => string;
   /** Day of the month the budget month starts. */
   startDay: number;
   totals: { totalSavings: number; owedByMe: number; owedToMe: number };
@@ -204,7 +205,7 @@ export function AppStateProvider({ user, children }: { user: User; children: Rea
     }),
     [data],
   );
-  const fmt = useCallback((minor: number) => fmtMoney(minor, user.currency), [user.currency]);
+  const fmt = useCallback((minor: number, sign?: '+' | '−') => fmtMoney(minor, user.currency, sign), [user.currency]);
   const catName = useCallback(
     (id: number) => data?.categories.find((c) => c.id === id)?.name ?? t('Unknown'),
     [data],

@@ -61,7 +61,7 @@ export function IncomePanel({ onEditMonthly }: { onEditMonthly: () => void }) {
                   <span className="tiny mute block">{shortDate(i.date)}</span>
                 </span>
                 <span className="txn-amount" style={{ color: COLORS.accent }}>
-                  +{fmt(i.amount)}
+                  {fmt(i.amount, '+')}
                 </span>
               </button>
               <DeleteButton label={t('Delete extra income')} onClick={() => void undoDelete(`/incomes/${i.id}`)} />

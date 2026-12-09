@@ -164,13 +164,19 @@ const AR_CURRENCY: Record<string, string> = { EGP: 'ج.م', SAR: 'ر.س', AED: '
 /** The currency as shown on screen: the Arabic abbreviation on Arabic (right-to-left) screens, else the code. */
 export const curLabel = (code: string) => (rtlPage() && AR_CURRENCY[code]) || code;
 
-export function fmtMoney(minor: number, cur: string): string {
+/**
+ * `sign` (5.0.7) shows the amount's size with that sign in front ("+250", "\u2212250"), for rows that say which way
+ * money moved. It goes inside the isolate below, so on Arabic screens it stays next to the number instead of
+ * drifting to the far side of "\u062c.\u0645".
+ */
+export function fmtMoney(minor: number, cur: string, sign?: '+' | '\u2212'): string {
   const neg = minor < 0;
   const a = Math.abs(minor);
   const s = a % 100 === 0 ? whole.format(a / 100) : cents.format(a / 100);
   const label = cur ? curLabel(cur) : '';
+  const lead = sign ?? (neg ? '\u2212' : '');
   // A no-break space: the currency never wraps onto a line of its own (2.1.2).
-  const out = `${neg ? '\u2212' : ''}${s}${label ? `\u00a0${label}` : ''}`;
+  const out = `${lead}${s}${label ? `\u00a0${label}` : ''}`;
   if (!rtlPage()) return out;
   // Right-to-left pages. A Latin code ("6,000 USD") goes in a left-to-right isolate (2.1.0: otherwise the
   // browser sometimes drew "USD 6,000"). An Arabic one reads right to left like the sentence around it,

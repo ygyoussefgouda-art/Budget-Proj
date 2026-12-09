@@ -399,7 +399,7 @@ export default function Expenses() {
                   </span>
                 )}
               </span>
-              <span className="txn-amount">−{fmt(e.amount)}</span>
+              <span className="txn-amount">{fmt(e.amount, '−')}</span>
             </button>
             {/* The slot is kept on every row of a day with a receipt, so the amounts line up (2.1.2) */}
             {selecting ? null : e.hasReceipt ? (

@@ -307,8 +307,7 @@ export function AccountDetail() {
                 </span>
               </span>
               <span className="txn-amount" style={{ color }}>
-                {incoming ? '+' : '−'}
-                {fmt(Math.abs(m.amount))}
+                {fmt(Math.abs(m.amount), incoming ? '+' : '−')}
               </span>
             </>
           );

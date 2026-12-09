@@ -51,7 +51,7 @@ export default function Drafts() {
     toast(t('Dismissed.'));
   };
 
-  const money = (d: Draft) => fmtMoney(d.amount, d.currency || user.currency);
+  const money = (d: Draft, sign?: '+' | '−') => fmtMoney(d.amount, d.currency || user.currency, sign);
   const logged = (data?.expenses ?? []).map((e) => ({ date: e.date, amount: e.amount }));
 
   return (
@@ -88,9 +88,8 @@ export default function Drafts() {
                     </span>
                     {dup && <span className="tiny draft-dup block">{t('Maybe already added')}</span>}
                   </span>
-                  <span className="txn-amount" dir="ltr" style={{ color: d.direction === 'in' ? COLORS.accent : COLORS.text }}>
-                    {d.direction === 'in' ? '+' : '−'}
-                    {money(d)}
+                  <span className="txn-amount" style={{ color: d.direction === 'in' ? COLORS.accent : COLORS.text }}>
+                    {money(d, d.direction === 'in' ? '+' : '−')}
                   </span>
                 </div>
                 <div className="draft-actions">

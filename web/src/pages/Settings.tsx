@@ -308,7 +308,7 @@ export default function Settings() {
         <p className="tiny mute">
           {t("System uses your phone's language. Arabic shows the app right-to-left. Saved on this device.")}
         </p>
-        {/* 3.4.0: six themes, each its own palette and surfaces (the accents became themes) */}
+        {/* 3.4.0: the themes, each its own palette and surfaces (the accents became themes); five since 5.0.7 */}
         <div className="settings-block">
           <SectionTitle>{t('Theme')}</SectionTitle>
           <div className="accent-picker theme-picker" role="group" aria-label={t('Theme')}>

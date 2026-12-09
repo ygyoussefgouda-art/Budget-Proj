@@ -38,18 +38,20 @@ test.describe('settings, language and navigation', () => {
     await settingsArea(page, 'Look and language');
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
-    await expect(picker.getByRole('button')).toHaveCount(6); // 3.9.11: Denim replaced Midnight Ink, Aubergine Ink replaced Velvet, Sea Glass added (Aero gone in 3.6.9)
-    await expect(picker.getByRole('button', { name: /Aero|Midnight|Velvet/ })).toHaveCount(0);
+    await expect(picker.getByRole('button')).toHaveCount(5); // 3.9.11: Denim replaced Midnight Ink, Aubergine Ink replaced Velvet, Sea Glass added (Aero gone in 3.6.9); 5.0.7 Espresso removed
+    await expect(picker.getByRole('button', { name: /Aero|Midnight|Velvet|Espresso/ })).toHaveCount(0);
     await picker.getByRole('button', { name: 'Sea Glass' }).click();
     await expect(html).toHaveAttribute('data-look', 'sea-glass');
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#060c16'); // 5.0.6 Cobalt
     await picker.getByRole('button', { name: 'Denim' }).click();
     await expect(html).toHaveAttribute('data-look', 'denim');
-    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(220, 199, 160)'); // Denim's thread accent
-    // A device that still remembers Midnight Ink (removed) opens in Denim, loading screen included
-    await page.evaluate(() => localStorage.setItem('sb-look', 'midnight-ink'));
-    await page.reload();
-    await expect(html).toHaveAttribute('data-look', 'denim');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(236, 227, 207)'); // 5.0.7 Denim's ecru buttons
+    // A device that still remembers Midnight Ink or Espresso (both removed) opens in Denim, loading screen included
+    for (const gone of ['midnight-ink', 'espresso']) {
+      await page.evaluate((v) => localStorage.setItem('sb-look', v), gone);
+      await page.reload();
+      await expect(html).toHaveAttribute('data-look', 'denim');
+    }
     await picker.getByRole('button', { name: 'Racing Green' }).click();
     await expect(picker.getByRole('button', { name: 'Racing Green' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0); // accents are gone
@@ -172,7 +174,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.6');
+    await expect(footer).toContainText('Masrofy MK1 · Version 5.0.7');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

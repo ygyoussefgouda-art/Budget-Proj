@@ -98,11 +98,28 @@ export function PairBars({
   const slot = w / n;
   const bw = Math.min(8, slot / 3);
   const chartH = height - 18;
-  const top = 4;
-  const y = (v: number) => chartH - (Math.max(0, v) / max) * (chartH - top);
   const peak = b.reduce((best, v, i) => (v > (b[best] ?? 0) ? i : best), 0);
   const showPeak = !!peakText && (b[peak] ?? 0) > 0;
+  // 5.0.7: room above the bars for the peak label
+  const top = showPeak ? 16 : 4;
+  const y = (v: number) => chartH - (Math.max(0, v) / max) * (chartH - top);
   const hasData = a.some((v) => v > 0) || b.some((v) => v > 0);
+  // 5.0.7: the peak label sits above every bar it spans (it used to sit beside the bar and could land on the
+  // neighbouring month's spending bar). Width is estimated from the text (9px bold ≈ 5.2px a character).
+  let peakX = 0;
+  let peakY = 0;
+  if (showPeak) {
+    const label = peakText!(b[peak]);
+    const half = (label.length * 5.2) / 2 + 2;
+    // keep clear of the guide-line amounts on the right edge
+    peakX = Math.min(w - 34 - half, Math.max(half, peak * slot + slot / 2));
+    let topY = chartH;
+    for (let i = 0; i < n; i++) {
+      const cx = i * slot + slot / 2;
+      if (cx + bw + 1 >= peakX - half && cx - bw - 1 <= peakX + half) topY = Math.min(topY, y(a[i]), y(b[i]));
+    }
+    peakY = Math.max(10, topY - 4);
+  }
   return (
     <svg viewBox={`0 0 ${w} ${height}`} width="100%" height={height} role="img" aria-label={t('Monthly spending vs savings')}>
       {hasData && (
@@ -135,17 +152,18 @@ export function PairBars({
         );
       })}
       {showPeak && (
-        // Beside the bar: to its right in the first part of the year, to its left later on (so it never runs off).
+        // Above the bars it spans, centred on the peak month and kept inside the chart.
         <text
-          x={peak * slot + slot / 2 + (peak < n * 0.6 ? bw + 5 : -bw - 5)}
-          y={y(b[peak]) + 10}
-          textAnchor={peak < n * 0.6 ? 'start' : 'end'}
+          x={peakX}
+          y={peakY}
+          textAnchor="middle"
           fontSize="9"
           fontWeight={700}
           className="chart-peak"
           style={{ fill: 'var(--accent-text)' }}
         >
-          {peakText!(b[peak])}
+          {/* The chart is left-to-right; an Arabic label goes in a right-to-left isolate so "2k" stays whole */}
+          {document.documentElement.dir === 'rtl' ? `⁧${peakText!(b[peak])}⁩` : peakText!(b[peak])}
         </text>
       )}
     </svg>

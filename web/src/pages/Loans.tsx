@@ -190,8 +190,7 @@ export default function Loans() {
                   </span>
                 </span>
                 <span className="txn-amount" style={{ color }}>
-                  {inflow ? '+' : '−'}
-                  {fmt(l.amount)}
+                  {fmt(l.amount, inflow ? '+' : '−')}
                 </span>
               </button>
               {!locked && <DeleteButton label={t('Delete entry')} onClick={() => del(l, label)} />}

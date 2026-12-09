@@ -331,8 +331,7 @@ export function GoalDetail() {
                   </span>
                 </span>
                 <span className="txn-amount" style={{ color }}>
-                  {e.deposit ? '+' : '−'}
-                  {fmt(e.amount)}
+                  {fmt(e.amount, e.deposit ? '+' : '−')}
                 </span>
               </button>
               <DeleteButton label={t('Delete entry')} onClick={() => delEntry(e)} />

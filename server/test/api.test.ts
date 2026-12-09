@@ -419,7 +419,7 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
   });
 
   it('3.4.0: the accents are themes now (Graphite, Espresso; Midnight Ink is now Denim, Velvet Aubergine Ink); old accents map to them', async () => {
-    for (const theme of ['graphite', 'espresso']) {
+    for (const theme of ['graphite', 'denim']) {
       expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
     }
     expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);
@@ -429,6 +429,13 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
       expect(sql).toMatch(new RegExp(`WHEN '${from}' THEN '${to}'`));
     }
     expect(sql).toMatch(/WHERE theme = 'racing-green'/); // only accounts still on the default theme were moved
+  });
+
+  it('5.0.7: Espresso is gone; its accounts move to Denim and the server refuses it', async () => {
+    expect((await agent.put('/api/settings').send({ theme: 'espresso' })).status).toBe(400);
+    const sql = readFileSync(new URL('../migrations/034_remove_espresso.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/SET theme = 'denim' WHERE theme = 'espresso'/);
+    expect(sql).not.toMatch(/'espresso'\)/); // not in the new CHECK list
   });
 
   it('migration 015 moved 2.6.0 accents to their nearest tonal pair', async () => {

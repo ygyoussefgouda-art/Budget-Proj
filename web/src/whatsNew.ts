@@ -7,6 +7,17 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.0.7',
+    date: '2026-12-09',
+    items: [
+      'Denim is now black denim with a khaki band, so it no longer looks like Sea Glass.',
+      'The Espresso theme is gone. If you used it, you are now on Denim.',
+      'In Arabic, the minus and plus signs now sit right next to the amount.',
+      'Small phones: expense names, your name in Settings and theme names are no longer cut off.',
+      'Smaller fixes: a clearer savings chart label, a solid bottom bar and a bigger "Mark as read" button.',
+    ],
+  },
+  {
     version: '5.0.6',
     date: '2026-12-09',
     items: ['Sea Glass is now cobalt blue: clear blue panes, a bright cobalt band and an aqua highlight.'],

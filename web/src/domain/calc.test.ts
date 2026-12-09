@@ -148,6 +148,20 @@ describe('workbook formulas', () => {
     expect(fmtMoney(120000, 'EGP')).toBe('1,200 EGP'); // no-break space: EGP never wraps alone
     expect(fmtMoney(-5050, 'EGP')).toBe('−50.50 EGP');
   });
+  it('5.0.7: a forced sign for "which way did the money move" rows', () => {
+    expect(fmtMoney(16500, 'EGP', '−')).toBe('−165 EGP');
+    expect(fmtMoney(16500, 'EGP', '+')).toBe('+165 EGP');
+  });
+  it('5.0.7: on an Arabic page the sign stays inside the isolate, next to the number', () => {
+    const g = globalThis as { document?: unknown };
+    g.document = { documentElement: { dir: 'rtl' } };
+    try {
+      expect(fmtMoney(16500, 'EGP', '−')).toBe('⁧−165 ج.م⁩');
+      expect(fmtMoney(16500, 'USD', '+')).toBe('⁦+165 USD⁩');
+    } finally {
+      delete g.document;
+    }
+  });
 });
 
 describe('daily allowance', () => {

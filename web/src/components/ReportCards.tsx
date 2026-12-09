@@ -134,10 +134,7 @@ export function MonthCompare() {
                         {c.name}
                       </span>
                       <Change current={c.current} previous={c.previous} />
-                      <span className="tiny" dir="ltr">
-                        ({diff > 0 ? '+' : '−'}
-                        {fmt(Math.abs(diff))})
-                      </span>
+                      <span className="tiny">({fmt(Math.abs(diff), diff > 0 ? '+' : '−')})</span>
                     </li>
                   );
                 })}

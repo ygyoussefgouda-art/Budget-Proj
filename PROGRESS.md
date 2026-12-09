@@ -5,6 +5,15 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.0.7: visual fixes from the all-screens check (owner: "fix all eight", 2026-12-09)
+- [x] Arabic: the + / − on amounts sits next to the number, not past "ج.م" (`fmtMoney(minor, cur, sign)`; every signed row uses it)
+- [x] Small phones (≤380px): expense titles get room and no longer cut mid-word; Settings puts Change email under the name; theme names wrap
+- [x] Search hint ends in "…"; "Mark as read" is a 44px target; bottom bar fully solid
+- [x] "Spending vs savings": the peak label sits above the bars (was on October's bar); Arabic label kept whole
+- [x] Denim becomes black denim with a khaki band (owner picked N1; it looked like Sea Glass)
+- [x] Espresso removed everywhere: migration 034 moves its accounts to Denim; retired on web, server, first paint and backups
+- [ ] Android: drop the Espresso launcher icon alias and redo the Denim icon with the next APK
+- [x] What's new entry (English + Arabic), version 5.0.7 (web-only)
 ## 5.0.6: Sea Glass becomes Cobalt (owner picked D of five reworks, 2026-12-09)
 - [x] Sea Glass turned cobalt blue: ink-blue page, cobalt band, aqua accent, clear panes; the frosted glass CSS removed
 - [x] Checked on the real app (Home, Expenses, Budget, More, add-expense sheet; dark and light); band text >= 4.56:1

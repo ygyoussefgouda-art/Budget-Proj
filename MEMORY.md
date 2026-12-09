@@ -195,7 +195,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Aubergine Ink replaces Velvet (3.9.11, owner 2026-12-02)
 - Owner: "remove velvet and make it a dark purple", then wanted options: of A Midnight Purple / B Amethyst / C Aubergine / D Violet and Gold they asked for "aubergine but darker and richer", and picked **Aubergine Ink** from four aubergine variants (Deep, Ink, Ripe, and Silver). Nearly black (`#050308`), ink-purple band `#1f0f33`, highlight `#b79fd6`.
 - Id `aubergine`; migration 027 moves Velvet accounts; `RETIRED_THEMES` maps `velvet` → `aubergine` (server, web, theme-init); old `mauve` accent → `aubergine`. `.IconVelvet` stays retired in the manifest (Racing Green icon); new alias `.IconAubergine`.
-- Themes now: Racing Green, Aubergine Ink, Graphite, Espresso, Denim, Sea Glass.
+- Themes now: Racing Green, Aubergine Ink, Graphite, Denim, Sea Glass (Espresso removed in 5.0.7).
 
 ## Splash "B · Theme tile" (3.9.10, owner 2026-12-02)
 - The loading screen (index.html first paint and `Splash.tsx`) draws the tile in the theme's icon colours (`--mark-band` / `--mark-soft`, the same as its Android launcher icon) with a thin running line instead of the three hopping dots. `theme-init.js` now sets `data-look` before first paint so the tile is right from the first frame.
@@ -494,3 +494,14 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - The first tone is aqua `#9ad6ea` (was mint) in both `THEME_TONES` and the CSS tokens.
 - The loading tile (`--mark-band`/`--mark-soft`) and the Android launcher icon stay teal: the icon is native, so both change together with the next APK (`mobile/scripts/theme-icons.mjs`).
 - Cobalt is the closest of the six themes to Denim (both blue). Denim is faded indigo with stitching; Cobalt is cooler and brighter.
+
+## Visual fixes 5.0.7 (2026-12-09)
+- Signed amounts ("+250", "−250") go through `fmtMoney(minor, cur, sign)` / `fmt(minor, sign)`. Never write the sign outside the formatted string: on Arabic pages the amount is a bidi isolate, and a sign outside it lands on the far side of "ج.م".
+- Chart labels in the LTR SVG charts that contain Arabic text go in an RLI isolate, or "2k" splits around the word.
+- The bottom bar is solid (`--nav-bg` painted over `--bg`); the 96% alpha was showing the page faintly.
+- Small-phone rules (≤380px) at the end of styles.css: smaller row badge/amount/bin, Change email under the name.
+## Denim becomes black denim + khaki; Espresso removed (5.0.7, 2026-12-09)
+- Owner: "now denim looks like sea glass" (after Cobalt). Picked N1 of a black denim + khaki round built after checking every theme.
+- Denim = blue-black screens, khaki canvas band (#c4ad7f) with black ink: the only light band of all the themes. Dark mode buttons are ecru (#ece3cf), not tan, because tan read as Espresso; light mode buttons are black.
+- Owner: "remove espresso from everywhere". Migration 034 moves its accounts to Denim and drops it from the CHECK; `espresso` is a retired theme (web `RETIRED_THEMES`, server `RETIRED_THEMES`, `theme-init.js`) so old devices and backups land on Denim. The old `coffee` accent maps to Denim too.
+- Android still has the Espresso launcher icon alias and the indigo Denim icon (`mobile/`): remove/redo them with the next APK (native change).

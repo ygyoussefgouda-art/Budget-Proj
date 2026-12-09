@@ -2,9 +2,9 @@
  * 2.0.0: small line illustrations (Coinpay-style, drawn as inline SVG: no image files, no glow).
  * Strokes use the text colour, accents the brand colour, so they follow light/dark mode. Decorative only.
  * 4.1.4 (owner picked "empty lists in each theme's world"): the receipt (empty expense lists) is drawn in each theme's
- * own world. All six scenes are in the SVG; styles.css shows the one for the theme in use, so a theme switch needs no
+ * own world. All five scenes are in the SVG; styles.css shows the one for the theme in use, so a theme switch needs no
  * re-render. Racing Green: a finish flag · Aubergine Ink: an ink bottle · Graphite: taped to concrete ·
- * Espresso: a cup · Denim: a back pocket · Sea Glass: a bottle on waves.
+ * Denim: a back pocket · Sea Glass: a bottle on waves. (Espresso's cup went with the theme in 5.0.7.)
  */
 type Scene = 'wallet' | 'receipt' | 'goal';
 
@@ -58,13 +58,6 @@ function ThemedReceipts() {
           <path d="M38 14l26-6 3 12-26 6z" />
           <path d="M96 8l26 6-3 12-26-6z" />
         </g>
-      </g>
-      <g className="scene scene-espresso">
-        <g {...STROKE}>
-          <Receipt dx={-24} />
-          <path d="M104 72h34v14a16 16 0 0 1-16 16h-2a16 16 0 0 1-16-16zM138 76h4a7 7 0 0 1 0 14h-4M96 104h52M14 104h70" />
-        </g>
-        <path {...INK} d="M114 62c-5-7 5-11 0-18M127 62c-5-7 5-11 0-18" />
       </g>
       <g className="scene scene-denim">
         <g {...STROKE}>

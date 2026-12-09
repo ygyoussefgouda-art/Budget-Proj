@@ -254,9 +254,8 @@ export default function Import() {
                       {r.status !== 'new' && ` · ${statusLabel(r.status)}`}
                     </span>
                   </span>
-                  <span className="txn-amount" dir="ltr" style={{ color: r.kind === 'income' ? COLORS.accent : COLORS.text }}>
-                    {r.kind === 'income' ? '+' : '−'}
-                    {fmt(r.amount)}
+                  <span className="txn-amount" style={{ color: r.kind === 'income' ? COLORS.accent : COLORS.text }}>
+                    {fmt(r.amount, r.kind === 'income' ? '+' : '−')}
                   </span>
                 </label>
                 {r.kind === 'expense' && r.include && (

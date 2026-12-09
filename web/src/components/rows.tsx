@@ -307,8 +307,7 @@ export function TxnTile({ t: x }: { t: Txn }) {
       </div>
       {/* Spending is ordinary, so it's ink, not alarm red; money coming in is green */}
       <span className="txn-amount" style={{ color: pos ? COLORS.accent : COLORS.text }}>
-        {pos ? '+' : '−'}
-        {fmt(Math.abs(x.amount))}
+        {fmt(Math.abs(x.amount), pos ? '+' : '−')}
       </span>
     </div>
   );

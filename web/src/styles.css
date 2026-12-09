@@ -622,7 +622,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 :root { --mark-band: #004225; --mark-soft: #8fb59c; }
 :root[data-look='aubergine'] { --mark-band: #1f0f33; --mark-soft: #b79fd6; }
 :root[data-look='graphite'] { --mark-band: #4a4742; --mark-soft: #ff9a55; }
-:root[data-look='espresso'] { --mark-band: #3f2f22; --mark-soft: #dcc8a4; }
 :root[data-look='denim'] { --mark-band: #2b3f66; --mark-soft: #e6d3ad; }
 :root[data-look='sea-glass'] { --mark-band: #123f42; --mark-soft: #9fd6cb; }
 .boot-tile { fill: var(--mark-band); }
@@ -1277,7 +1276,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 
 /* The theme picker (was the accent picker): round swatches with their names, 44px+ targets, a check on the chosen one */
 .accent-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.theme-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; } /* six themes: two rows of three, room for the names */
+.theme-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; } /* five themes: three and two, room for the names */
 .accent-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; padding: 8px 4px; border: 0;
   border-radius: 16px; background: none; color: var(--text2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
   transition: transform var(--d-fast) var(--ease-out), background-color var(--d-base) var(--ease-out); }
@@ -1614,123 +1613,66 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --surface-shadow: none;
 }
 
-/* Espresso (was coffee): crema and copper. A warm crema glow at the top of each card, copper hairline borders. */
-:root[data-look='espresso'] {
-  --bg: #120d09;
-  --card: #1c1510;
-  --card2: #271e17;
-  --line: #3b2e23;
-  --divider: #281f18;
-  --press: #150f0b;
-  --hover: #221a14;
-  --handle: #4b3b2e;
-  --nav-bg: rgba(18, 13, 9, 0.96);
-  --toast-bg: #271e17;
-  --accent: #d8c29c;
-  --accent-text: #e0cba7;
-  --on-accent: #2a1e12;
-  --lime: #e0cba7;
-  --band: #3f2f22;
-  --on-band: #f6efe5;
-  --on-band-2: #dccbb2;
-  --text: #f7f1e9;
-  --text2: #d9cdbe;
-  --mute: #a99a8b;
-  --mark-track: #3b2e23;
-  --seg-active: #33271e;
-  color-scheme: dark;
-  --glass: radial-gradient(130% 70% at 50% 0%, rgba(216, 170, 110, 0.1), rgba(216, 170, 110, 0) 65%), #1c1510;
-  --surface-edge: rgba(201, 138, 90, 0.4);
-  --surface-shadow: inset 0 1px 0 rgba(255, 225, 185, 0.07), 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-:root[data-look='espresso'][data-theme='light'] {
-  --bg: #f6f1ea;
-  --card: #fffdf9;
-  --card2: #eee5d8;
-  --line: #ddd0bf;
-  --divider: #ebe2d6;
-  --press: #f0e8dd;
-  --hover: #eee5d8;
-  --handle: #cdbda9;
-  --nav-bg: rgba(255, 253, 249, 0.96);
-  --toast-bg: #1f160e;
-  --accent: #3f2f22;
-  --accent-text: #4e3826;
-  --on-accent: #f6efe5;
-  --lime: #e0cba7;
-  --band: #3f2f22;
-  --on-band: #f6efe5;
-  --on-band-2: #dccbb2;
-  --text: #1e150d;
-  --text2: #41332a;
-  --mute: #5f5045;
-  --mark-track: #ddd0bf;
-  --seg-active: #fffdf9;
-  color-scheme: light;
-  --glass: radial-gradient(130% 70% at 50% 0%, rgba(210, 165, 105, 0.12), rgba(210, 165, 105, 0) 65%), #fffdf9;
-  --surface-edge: rgba(160, 100, 55, 0.35);
-  --surface-shadow: 0 1px 2px rgba(63, 47, 34, 0.08), 0 6px 18px rgba(63, 47, 34, 0.07);
-}
-
-/* Denim (added after 3.6.9, owner): faded indigo with thread-coloured stitching. Cards and rows carry a dashed seam
-   just inside their edge (--stitch); the highlight is the colour of jeans thread. */
+/* Denim, 5.0.7 "Black denim and khaki" (owner picked N1; Espresso removed at the same time): blue-black denim screens
+   with thread-coloured stitching, and a khaki canvas band, the only light band of all the themes. Ecru buttons in
+   dark mode (not tan, which read as Espresso), black ones in light mode. */
 :root[data-look='denim'] {
-  --bg: #0b0f17;
-  --card: #121a28;
-  --card2: #18233a;
-  --line: #2a3a58;
-  --divider: #1b2538;
-  --press: #0d121c;
-  --hover: #162034;
-  --handle: #364a6e;
-  --nav-bg: rgba(11, 15, 23, 0.96);
-  --toast-bg: #18233a;
-  --accent: #dcc7a0;
-  --accent-text: #e6d3ad;
-  --on-accent: #1f1808;
-  --lime: #e6d3ad;
-  --band: #2b3f66;
-  --on-band: #f3efe6;
-  --on-band-2: #ccd3e2;
-  --text: #eef0f4;
-  --text2: #c8cfdc;
-  --mute: #97a2b6;
-  --mark-track: #2a3a58;
-  --seg-active: #22304c;
+  --bg: #090b0f;
+  --card: #11141a;
+  --card2: #181c24;
+  --line: #262c37;
+  --divider: #1a1e26;
+  --press: #0c0e12;
+  --hover: #161a21;
+  --handle: #353c49;
+  --nav-bg: rgba(9, 11, 15, 0.96);
+  --toast-bg: #181c24;
+  --accent: #ece3cf;
+  --accent-text: #e6d8b8;
+  --on-accent: #11141a;
+  --lime: #e6d8b8;
+  --band: #c4ad7f;
+  --on-band: #11141a;
+  --on-band-2: #3b3a33;
+  --text: #eeeff1;
+  --text2: #c7cad1;
+  --mute: #969ba6;
+  --mark-track: #262c37;
+  --seg-active: #1e232c;
   color-scheme: dark;
-  --glass: linear-gradient(180deg, #152034 0%, #121a28 70%);
-  --surface-edge: #24324d;
+  --glass: #11141a;
+  --surface-edge: #222833;
   --surface-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-  --stitch: rgba(230, 211, 173, 0.24);
+  --stitch: rgba(230, 216, 184, 0.28);
 }
 :root[data-look='denim'][data-theme='light'] {
-  --bg: #eff2f7;
+  --bg: #f1f0ec;
   --card: #ffffff;
-  --card2: #e1e7f1;
-  --line: #cdd6e5;
-  --divider: #e1e7f0;
-  --press: #e7ecf4;
-  --hover: #e1e7f1;
-  --handle: #b9c4d7;
+  --card2: #e7e5df;
+  --line: #d7d4cc;
+  --divider: #e4e1da;
+  --press: #e5e2db;
+  --hover: #e9e7e1;
+  --handle: #c3bfb5;
   --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #121a2b;
-  --accent: #2b3f66;
-  --accent-text: #2b3f66;
-  --on-accent: #f3efe6;
-  --lime: #e6d3ad;
-  --band: #2b3f66;
-  --on-band: #f3efe6;
-  --on-band-2: #ccd3e2;
-  --text: #0f1726;
-  --text2: #2c3a52;
-  --mute: #4c5a71;
-  --mark-track: #ccd5e4;
+  --toast-bg: #11141a;
+  --accent: #11141a;
+  --accent-text: #11141a;
+  --on-accent: #ece3cf;
+  --lime: #e6d8b8;
+  --band: #c4ad7f;
+  --on-band: #11141a;
+  --on-band-2: #3b3a33;
+  --text: #11141a;
+  --text2: #31363f;
+  --mute: #5a5f69;
+  --mark-track: #d7d4cc;
   --seg-active: #ffffff;
   color-scheme: light;
   --glass: #ffffff;
-  --surface-edge: #cdd6e5;
-  --surface-shadow: 0 1px 2px rgba(15, 23, 38, 0.06), 0 6px 18px rgba(15, 23, 38, 0.06);
-  --stitch: rgba(43, 63, 102, 0.26);
+  --surface-edge: #d9d6ce;
+  --surface-shadow: 0 1px 2px rgba(17, 20, 26, 0.06), 0 6px 18px rgba(17, 20, 26, 0.06);
+  --stitch: rgba(17, 20, 26, 0.28);
 }
 /* Sea Glass, 5.0.6 "Cobalt" (owner picked D of five reworks): the rare blue piece of sea glass. Cool ink-blue water,
    a bright cobalt band with light in its top corner, aqua as the one accent. Clear panes set apart by fill and one
@@ -1824,13 +1766,6 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='graphite'] .tone-pink { --on-pastel: #26170e; }
 :root[data-look='graphite'] .tone-sky { --on-pastel: #151a16; }
 :root[data-look='graphite'] .tone-coral { --on-pastel: #2a1406; }
-:root[data-look='espresso'] { --mint: #dcc8a4; --lavender: #c9a084; --sand: #e0b98a; --pink: #b8a690; --sky: #d6a878; --coral: #c4b48c; }
-:root[data-look='espresso'] .tone-mint { --on-pastel: #2a1e12; }
-:root[data-look='espresso'] .tone-lavender { --on-pastel: #2a160a; }
-:root[data-look='espresso'] .tone-sand { --on-pastel: #2e1a06; }
-:root[data-look='espresso'] .tone-pink { --on-pastel: #221a10; }
-:root[data-look='espresso'] .tone-sky { --on-pastel: #2c1806; }
-:root[data-look='espresso'] .tone-coral { --on-pastel: #262010; }
 
 /* 3.5.1: grouped lists (.list) are invisible wrappers around separate row cards, and hero totals (Savings, Loans)
    sit on the page: the theme surfaces must not give either their own background. The rows carry the surface. */
@@ -1888,25 +1823,14 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='graphite'] ::selection { background: rgba(255, 138, 61, 0.35); }
 :root[data-look='graphite'] :is(.home-band, .card, .list) { font-variant-numeric: tabular-nums; }
 
-/* Espresso: a cup from above. Soft, round shapes (circle tiles and a round +), a crema glow pooling at the top of the
-   band and a copper rim along its edge. */
-:root[data-look='espresso'] { --radius: 24px; --row-radius: 20px; --tile-radius: 50%; --add-radius: 50%; --band-radius: 36px; }
-:root[data-look='espresso'] .home-band {
-  /* 4.1.1 gradient: a dark roast lightening into caramel crema */
-  background-image: radial-gradient(110% 75% at 18% 0%, rgba(226, 178, 116, 0.3) 0%, rgba(226, 178, 116, 0) 70%),
-    linear-gradient(170deg, #3f2f22 0%, #5a3e28 60%, #7a5432 100%);
-  box-shadow: inset 0 -1.5px 0 rgba(201, 138, 90, 0.55);
-}
-:root[data-look='espresso'] .home-band :is(.allowance, .hero-sum) { border-radius: 18px; }
-
 /* Denim: a pocket. The band and the + carry the same thread-coloured seam as the cards, and corners are cut like
    patches. */
 :root[data-look='denim'] { --radius: 16px; --row-radius: 14px; --tile-radius: 14px; --add-radius: 16px; --band-radius: 22px; }
 :root[data-look='denim'] .home-band {
-  outline: 1.5px dashed rgba(230, 211, 173, 0.42); outline-offset: -8px;
-  /* 4.1.1 gradient: indigo fading lighter where the fabric wears */
-  background-image: radial-gradient(70% 55% at 85% 10%, rgba(143, 168, 214, 0.28) 0%, rgba(143, 168, 214, 0) 70%),
-    linear-gradient(160deg, #1d2c52 0%, #2b3f66 50%, #4a6290 100%);
+  outline: 1.5px dashed rgba(17, 20, 26, 0.4); outline-offset: -8px;
+  /* 5.0.7 khaki canvas, lighter where the light catches it */
+  background-image: radial-gradient(70% 55% at 85% 10%, rgba(255, 250, 235, 0.38) 0%, rgba(255, 250, 235, 0) 70%),
+    linear-gradient(160deg, #b39b6c 0%, #c4ad7f 55%, #d3c098 100%);
 }
 :root[data-look='denim'] .tab-add:not(:focus-visible) { outline: 1.5px dashed color-mix(in srgb, var(--on-accent) 45%, transparent); outline-offset: -6px; }
 :root[data-look='denim'] .chip.on:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--on-accent) 40%, transparent); outline-offset: -4px; }
@@ -2078,7 +2002,6 @@ body:has(.select-bar) .fab { visibility: hidden; }
 :root:not([data-look]) .illustration .scene-racing-green,
 :root[data-look='aubergine'] .illustration .scene-aubergine,
 :root[data-look='graphite'] .illustration .scene-graphite,
-:root[data-look='espresso'] .illustration .scene-espresso,
 :root[data-look='denim'] .illustration .scene-denim,
 :root[data-look='sea-glass'] .illustration .scene-sea-glass { display: inline; }
 .card .empty, .sheet .empty { --empty-bg: var(--card); }
@@ -2270,3 +2193,25 @@ form.numpad-open > .form-error { bottom: 360px; }
 .capture-account { margin-top: 8px; }
 .capture-add-row { display: flex; gap: 8px; }
 .capture-apps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* 5.0.7 visual fixes (audit of every screen in six setups, owner: "fix all eight") */
+/* The bottom bar is fully solid in every theme: the page no longer shows faintly through it */
+.bottom-nav { background-image: linear-gradient(var(--nav-bg), var(--nav-bg)); background-color: var(--bg); }
+/* Theme names wrap onto two lines instead of being cut ("Racing Gre…") */
+.accent-name { white-space: normal; text-align: center; line-height: 1.2; text-wrap: balance; }
+/* Long expense titles break a word that cannot fit, never "Novemb…" with the rest below */
+.list-item .txn-title { overflow-wrap: break-word; }
+/* A long search hint ends in "…" rather than a cut-off letter */
+.search input { text-overflow: ellipsis; }
+/* "Mark as read" ("اتقرا" in Arabic is short) keeps a full-size tap target */
+.alert-read { min-width: 44px; min-height: 44px; }
+@media (max-width: 380px) {
+  /* Small phones: the title gets the room. Smaller badge, amount and bin, tighter padding */
+  .list-main { gap: 10px; padding-inline: 10px; }
+  .list-item .avatar { width: 34px; height: 34px; }
+  .list-item .txn-amount { font-size: 13.5px; }
+  .list-item .del-btn { width: 36px; }
+  /* Settings: Change email goes under the name, so the name and email are not cut to "you…" */
+  .identity { flex-wrap: wrap; }
+  .identity-btn { flex-basis: 100%; justify-content: center; }
+}
