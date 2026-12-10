@@ -382,15 +382,22 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
 
   it('theme: Racing Green by default, another theme saved on the account, kept by other settings, in backups', async () => {
     expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
-    expect((await agent.put('/api/settings').send({ theme: 'graphite' })).body.user.theme).toBe('graphite');
+    expect((await agent.put('/api/settings').send({ theme: 'crimson' })).body.user.theme).toBe('crimson');
     await agent.put('/api/settings').send({ accent: 'blue' }).expect(200);
     const me = (await agent.get('/api/auth/me')).body.user;
-    expect(me).toMatchObject({ theme: 'graphite', accent: 'blue' }); // the accent is kept for when Racing Green comes back
+    expect(me).toMatchObject({ theme: 'crimson', accent: 'blue' }); // the accent is kept for when Racing Green comes back
     expect((await agent.put('/api/settings').send({ theme: 'aero' })).status).toBe(400);
     expect((await agent.put('/api/settings').send({ theme: '<b>' })).status).toBe(400);
-    expect((await agent.get('/api/backup')).body.settings.theme).toBe('graphite');
+    expect((await agent.get('/api/backup')).body.settings.theme).toBe('crimson');
     await agent.put('/api/settings').send({ theme: 'racing-green', accent: 'green' }).expect(200);
     expect((await agent.get('/api/auth/me')).body.user.theme).toBe('racing-green');
+  });
+
+  it('5.2.2: Crimson is a theme, and migration 035 moves accounts on any unlisted theme to it', async () => {
+    expect((await agent.put('/api/settings').send({ theme: 'crimson' })).body.user.theme).toBe('crimson');
+    await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
+    const sql = readFileSync(new URL('../migrations/035_crimson.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/SET theme = 'crimson' WHERE theme NOT IN \('racing-green', 'aubergine', 'denim', 'sea-glass'\)/);
   });
 
   it('3.6.9: the Aero themes are gone; migration 023 moves their users to Racing Green', async () => {
@@ -418,14 +425,14 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     expect(sql).toMatch(/SET theme = 'aubergine' WHERE theme = 'velvet'/);
   });
 
-  it('3.4.0: the accents are themes now (Graphite, Espresso; Midnight Ink is now Denim, Velvet Aubergine Ink); old accents map to them', async () => {
-    for (const theme of ['graphite', 'denim']) {
+  it('3.4.0: the accents are themes now (Midnight Ink is now Denim, Velvet Aubergine Ink); old accents map to them', async () => {
+    for (const theme of ['crimson', 'denim']) {
       expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
     }
     expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);
     await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
     const sql = readFileSync(new URL('../migrations/021_accent_themes.sql', import.meta.url), 'utf8');
-    for (const [from, to] of [['blue', 'midnight-ink'], ['mauve', 'velvet'], ['slate', 'graphite'], ['coffee', 'espresso']]) {
+    for (const [from, to] of [['blue', 'midnight-ink'], ['mauve', 'velvet'], ['coffee', 'espresso']]) {
       expect(sql).toMatch(new RegExp(`WHEN '${from}' THEN '${to}'`));
     }
     expect(sql).toMatch(/WHERE theme = 'racing-green'/); // only accounts still on the default theme were moved

@@ -3,8 +3,8 @@
  * Strokes use the text colour, accents the brand colour, so they follow light/dark mode. Decorative only.
  * 4.1.4 (owner picked "empty lists in each theme's world"): the receipt (empty expense lists) is drawn in each theme's
  * own world. All five scenes are in the SVG; styles.css shows the one for the theme in use, so a theme switch needs no
- * re-render. Racing Green: a finish flag · Aubergine Ink: an ink bottle · Graphite: taped to concrete ·
- * Denim: a back pocket · Sea Glass: a bottle on waves. (Espresso's cup went with the theme in 5.0.7.)
+ * re-render. Racing Green: a finish flag · Aubergine Ink: an ink bottle · Crimson: a rose ·
+ * Denim: a back pocket · Cobalt: a bottle on waves. (Espresso's cup went with the theme in 5.0.7.)
  */
 type Scene = 'wallet' | 'receipt' | 'goal';
 
@@ -46,18 +46,15 @@ function ThemedReceipts() {
           <circle cx="64" cy="84" r="4" />
         </g>
       </g>
-      <g className="scene scene-graphite">
-        <g fill="var(--mute)" opacity=".5">
-          {[[20, 30], [140, 22], [132, 70], [28, 78], [148, 92], [12, 56]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" />)}
-        </g>
+      <g className="scene scene-crimson">
         <g {...STROKE}>
-          <Receipt />
-          <path d="M14 104h132" />
+          <Receipt dx={-22} />
+          {/* a rose's stem and leaf next to the receipt */}
+          <path d="M126 104V54M126 84c-10-2-16-8-16-16 9 0 15 6 16 16zM14 104h132" />
         </g>
-        <g fill="var(--accent-text)">
-          <path d="M38 14l26-6 3 12-26 6z" />
-          <path d="M96 8l26 6-3 12-26-6z" />
-        </g>
+        {/* the bloom: a rose-coloured cup with a spiral of petals */}
+        <circle cx="126" cy="40" r="15" fill="var(--accent-text)" />
+        <path d="M126 40c0-4 5-5 6-1s-4 9-9 7-6-10 1-13 14 2 13 10" fill="none" stroke="var(--empty-bg, var(--bg))" strokeWidth="2.5" strokeLinecap="round" />
       </g>
       <g className="scene scene-denim">
         <g {...STROKE}>

@@ -24,7 +24,7 @@
     if (look === 'midnight-ink') look = 'denim';
     if (look === 'velvet') look = 'aubergine';
 if (look === 'espresso') look = 'denim'; // 5.0.7
-    if (look === 'aubergine' || look === 'graphite' || look === 'denim' || look === 'sea-glass') root.setAttribute('data-look', look);
+    if (look === 'aubergine' || look === 'crimson' || look === 'denim' || look === 'sea-glass') root.setAttribute('data-look', look);
   } catch (e) {}
   root.setAttribute('lang', lang);
   root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');

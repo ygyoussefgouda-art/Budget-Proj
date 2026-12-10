@@ -20,7 +20,7 @@ final class AppIcon {
     static final String[][] ALIASES = {
         {"racing-green", ".MainActivity"},
         {"aubergine", ".IconAubergine"}, // after 3.9.10 (owner), replacing Velvet
-        {"graphite", ".IconGraphite"},
+        {"crimson", ".IconCrimson"}, // 5.2.2 (owner): deep-red roses
         {"denim", ".IconDenim"}, // 3.9.10 (owner), replacing Midnight Ink
         {"sea-glass", ".IconSeaGlass"}, // 3.9.10 (owner)
     };
@@ -66,6 +66,22 @@ final class AppIcon {
             }
         } catch (RuntimeException e) {
             // A launcher change is cosmetic: never let it crash the app.
+        }
+    }
+
+    /**
+     * 5.2.2: an update can remove a launcher entry (the owner asked for the old stone theme's to go completely). If
+     * none of the known entries is switched on, the app would have no home-screen icon, so the default one comes back;
+     * the theme's own icon is then requested again by the web app as usual.
+     */
+    static void ensureLauncher(Context ctx) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            String pkg = ctx.getPackageName();
+            for (String[] a : ALIASES) if (isEnabled(pm, new ComponentName(pkg, pkg + a[1]), a[1].equals(".MainActivity"))) return;
+            pm.setComponentEnabledSetting(new ComponentName(pkg, pkg + ".MainActivity"), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+        } catch (RuntimeException e) {
+            // cosmetic: never crash over the launcher entry
         }
     }
 

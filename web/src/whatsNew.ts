@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.3.0',
+    date: '2026-12-11',
+    items: [
+      "Every theme's Home band now has fine tide lines in its own colour, like Cobalt.",
+      'New theme, Crimson: deep red roses with rose-pink highlights. If you used the grey theme, you are on Crimson now.',
+      'New app update: the Crimson app icon is a rose-pink wallet on crimson.',
+    ],
+  },
+  {
     version: '5.2.0',
     date: '2026-12-10',
     items: [
@@ -124,7 +133,7 @@ export const RELEASES: Release[] = [
   {
     version: '4.1.3',
     date: '2026-12-06',
-    items: ['Graphite has a new look, Concrete: warm stone greys, a speckled Home band, square corners and one safety-orange accent, in dark and light.'],
+    items: ['The theme now called Crimson got a stone look: warm greys, a speckled Home band, square corners and one orange accent, in dark and light.'],
   },
   {
     version: '4.1.2',
@@ -229,7 +238,7 @@ export const RELEASES: Release[] = [
       'A category without a budget no longer counts as over budget: it shows what you spent and offers to set one.',
       'Home is shorter: what you spent, saved and repaid sits under the big number, and the details fold away.',
       'Reports has clearer colours in the ring, and Budget explains its words the first time you open it.',
-      'The Graphite theme is smooth now, without the brushed lines.',
+      'The theme now called Crimson is smooth now, without the brushed lines.',
       'Dark Aero and Frutiger Aero are gone. If you used one, the app is back on Racing Green.',
     ],
   },
@@ -249,7 +258,7 @@ export const RELEASES: Release[] = [
     version: '3.4.0',
     date: '2026-11-30',
     items: [
-      'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Graphite and Espresso.',
+      'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Espresso and the theme now called Crimson.',
       'Each one has a light and a dark version. Pick yours in Settings → Theme.',
       'If you used an accent colour, its theme is already on.',
     ],

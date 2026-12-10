@@ -18,7 +18,7 @@ export function getThemePref(): ThemePref {
  * Themes, saved on the account. Racing Green is the default (its colours, light mode, icon and splash never change).
  * 3.4.0 (owner: "remove accent colours and make them all stand-alone themes, with unique names"): the four accents
  * became themes with their own palette and surface style, each with light and dark versions: Midnight Ink (was blue),
- * Velvet (mauve), Graphite (slate), Espresso (coffee). Server migration 021 moved saved accents to their theme.
+ * Velvet (mauve), Crimson (slate), Espresso (coffee). Server migration 021 moved saved accents to their theme.
  * 3.5.0: icons follow the theme (the theme's own tones) and, in the Android app, so does the launcher icon.
  * 3.6.9 (owner: "entirely remove the Aero themes"): Dark Aero and Frutiger Aero are gone; migration 023 moved them to Racing Green.
  * After 3.6.9 (owner): Denim added (migration 024), then "remove midnight purple entirely and replace it with denim":
@@ -28,7 +28,7 @@ export function getThemePref(): ThemePref {
 // 3.9.10 (owner picked it from five ideas): Sea Glass (migration 026)
 // After 3.9.10 (owner: "remove velvet and make it a dark purple"): Velvet is gone, Aubergine Ink takes its place (migration 027)
 // 5.0.7 (owner: "remove espresso from everywhere"): Espresso is gone; its accounts moved to Denim, now khaki (migration 034)
-export const THEMES = ['racing-green', 'aubergine', 'graphite', 'denim', 'sea-glass'] as const;
+export const THEMES = ['racing-green', 'aubergine', 'crimson', 'denim', 'sea-glass'] as const;
 /** Removed themes and their replacement, for this device's saved copy before /auth/me answers. */
 const RETIRED_THEMES: Record<string, AppTheme> = {
   'midnight-ink': 'denim', velvet: 'aubergine', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green', espresso: 'denim',
@@ -43,7 +43,7 @@ export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' &
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
   aubergine: { label: 'Aubergine Ink', band: '#1f0f33', soft: '#b79fd6', dark: '#121016', light: '#e7e3ec' }, // 4.2.1 Night reading page colours
-  graphite: { label: 'Graphite', band: '#4a4742', soft: '#ff8a3d', dark: '#1b1a19', light: '#f1eeea' },
+  crimson: { label: 'Crimson', band: '#7a0f24', soft: '#f4a6b8', dark: '#12070a', light: '#f9f2f3' }, // 5.2.2 deep-red roses
   denim: { label: 'Denim', band: '#11141a', soft: '#c4ad7f', dark: '#090b0f', light: '#f1f0ec' }, // 5.0.7 khaki band on black denim
   'sea-glass': { label: 'Cobalt', band: '#062a7a', soft: '#e3a07a', dark: '#05091a', light: '#f3f5fb' }, // 5.1.1 ink with a copper sheen (was Sea Glass; the id stays)
 };
@@ -64,10 +64,10 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     { hex: '#b79fd6', ink: '#170a27' }, { hex: '#aeb8c4', ink: '#121a22' }, { hex: '#d6a9c9', ink: '#2a1024' }, { hex: '#9fb6dc', ink: '#0c1830' },
     { hex: '#d9c3a0', ink: '#2a1d08' }, { hex: '#a9cbbf', ink: '#0a221c' }, { hex: '#cfc3d9', ink: '#1e1628' },
   ],
-  graphite: [
-    // 4.1.3 Concrete: warm stones with one safety orange
-    { hex: '#c9c2b5', ink: '#211d16' }, { hex: '#e3b394', ink: '#2a1406' }, { hex: '#b8bcbd', ink: '#161a1b' }, { hex: '#d8c6a8', ink: '#261c0c' },
-    { hex: '#c9b2a4', ink: '#26170e' }, { hex: '#b3b9b4', ink: '#151a16' }, { hex: '#d2c9ba', ink: '#221d14' },
+  crimson: [
+    // 5.2.2 roses: rose pink first, a leaf green, then soft garden tones
+    { hex: '#f4a6b8', ink: '#2a0610' }, { hex: '#b9cdb0', ink: '#16220e' }, { hex: '#c9b2d9', ink: '#1c1430' }, { hex: '#e3c6a8', ink: '#2a1a0a' },
+    { hex: '#b3c4d6', ink: '#101a26' }, { hex: '#e8a890', ink: '#2a1006' }, { hex: '#e6c3c9', ink: '#2a1018' },
   ],
   denim: [
     { hex: '#e6d3ad', ink: '#2a1f08' }, { hex: '#8fa8d6', ink: '#0a1630' }, { hex: '#c9a98f', ink: '#2a160a' }, { hex: '#a9c4cf', ink: '#0e2028' },
@@ -81,7 +81,7 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
 };
 const LOOK_KEY = 'sb-look';
 /** Before 3.4.0 this device kept the accent; its theme is the best first paint until /auth/me answers. */
-const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'denim', mauve: 'aubergine', slate: 'graphite', coffee: 'denim' };
+const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'denim', mauve: 'aubergine', slate: 'crimson', coffee: 'denim' };
 function savedLook(): AppTheme {
   try {
     const v = localStorage.getItem(LOOK_KEY);

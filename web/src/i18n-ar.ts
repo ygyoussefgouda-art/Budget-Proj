@@ -222,8 +222,8 @@ export const AR: Record<string, string> = {
   'People': 'الناس',
   'Your money': 'فلوسك',
   'App': 'التطبيق',
-  'Graphite has a new look, Concrete: warm stone greys, a speckled Home band, square corners and one safety-orange accent, in dark and light.':
-    'ثيم الجرافيت بقى ليه شكل جديد، الخرسانة: رمادي دافي زي الحجر، شريط الرئيسية منقّط، زوايا مربعة، ولون برتقالي واحد زي علامات الأمان، في الغامق والفاتح.',
+  'The theme now called Crimson got a stone look: warm greys, a speckled Home band, square corners and one orange accent, in dark and light.':
+    'الثيم اللي اسمه دلوقتي قرمزي بقى شكله زي الحجر: رمادي دافي، شريط الرئيسية منقّط، زوايا مربعة، ولون برتقالي واحد، في الغامق والفاتح.',
   'Smoother everywhere: switches slide, months slide in, big numbers glide to their new value, and sections fold open gently. Theme and language changes fade instead of snapping.':
     'كل حاجة بقت أنعم: الاختيارات بتتزحلق، الشهور بتدخل بالراحة، الأرقام الكبيرة بتوصل لقيمتها الجديدة بهدوء، والأجزاء بتتفتح براحة. وتغيير الثيم أو اللغة بقى بيختفي ويظهر بدل ما يقلب فجأة.',
   "Every theme's Home band now has its own gradient: two colours from the theme's story, with a soft light at the top.": 'الشريط اللي فوق في الرئيسية بقى ليه تدرّج لون في كل ثيم: لونين من حكاية الثيم، ونور خفيف من فوق.',
@@ -352,7 +352,7 @@ export const AR: Record<string, string> = {
     'التطبيق بقى بيفتح أسرع شوية: الصفحات اللي بتفتحها قليل بتتحمّل أول ما تفتحها.',
   'New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.':
     'ثيم جديد: حبر باذنجاني، أسود تقريبًا ببنفسجي غامق. بيحل محل "قطيفة"، ولو كنت مستخدمها هتلاقي نفسك عليه.',
-  'Graphite': 'جرافيت',
+  'Crimson': 'قرمزي',
   // 3.4.1 What's new
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
@@ -1732,8 +1732,8 @@ export const AR: Record<string, string> = {
   Close: 'اقفل',
   // 3.3.0 What's new
   // 3.4.0 What's new
-  'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Graphite and Espresso.':
-    'الألوان الأساسية بقت ثيمات كاملة، كل واحد بألوانه وأسطحه: حبر الليل، قطيفة، جرافيت وإسبريسو.',
+  'Accent colours are now full themes, each with its own colours and surfaces: Midnight Ink, Velvet, Espresso and the theme now called Crimson.':
+    'الألوان الأساسية بقت ثيمات كاملة، كل واحد بألوانه وأسطحه: حبر الليل، قطيفة، إسبريسو والثيم اللي اسمه دلوقتي قرمزي.',
   'Each one has a light and a dark version. Pick yours in Settings → Theme.': 'كل واحد ليه نسخة فاتحة ونسخة غامقة. اختار اللي يعجبك من الإعدادات ← الثيم.',
   'If you used an accent colour, its theme is already on.': 'لو كنت مختار لون أساسي، الثيم بتاعه شغال خلاص.',
   'Racing Green stays the default, with its accent colours and light mode.': 'أخضر السباق فاضل الأساسي، بألوانه الأساسية والوضع الفاتح.',
@@ -1764,7 +1764,7 @@ export const AR: Record<string, string> = {
   'A category without a budget no longer counts as over budget: it shows what you spent and offers to set one.': 'الفئة اللي مالهاش ميزانية مبقتش بتتحسب إنها عدّت الميزانية: بتوريك صرفت قد إيه وتقترح تحطلها ميزانية.',
   'Home is shorter: what you spent, saved and repaid sits under the big number, and the details fold away.': 'الرئيسية بقت أقصر: اللي صرفته وحوّشته وسدّدته تحت الرقم الكبير، والتفاصيل بتتطوي.',
   'Reports has clearer colours in the ring, and Budget explains its words the first time you open it.': 'التقارير ألوانها أوضح في الدايرة، والميزانية بتشرح كلماتها أول مرة تفتحها.',
-  'The Graphite theme is smooth now, without the brushed lines.': 'ثيم جرافيت بقى ناعم من غير الخطوط.',
+  'The theme now called Crimson is smooth now, without the brushed lines.': 'الثيم اللي اسمه دلوقتي قرمزي بقى ناعم من غير الخطوط.',
   'Dark Aero and Frutiger Aero are gone. If you used one, the app is back on Racing Green.': 'ثيمات إيرو الغامق وفروتيجر إيرو اتشالت. لو كنت مستخدم واحد منهم، التطبيق رجع على ريسينج جرين.',
   // 3.11 profile pictures
   'Profile picture': 'صورة البروفايل',
@@ -2162,6 +2162,9 @@ export const AR: Record<string, string> = {
   "New icons for Expense, Income and Pay back.": "أيقونات جديدة للمصروف والدخل والسداد.",
   "Sea Glass is now cobalt blue: clear blue panes, a bright cobalt band and an aqua highlight.": "زجاج البحر بقى أزرق كوبالت: ألواح زرقا شفافة، وشريط كوبالت منوّر، ولمسة لبني.",
   'New app update: the Cobalt app icon is a copper wallet on cobalt ink to match.': 'تحديث جديد للتطبيق: أيقونة كوبالت بقت محفظة نحاسي على حبر كوبالت عشان تبقى شبهه.',
+  "Every theme's Home band now has fine tide lines in its own colour, like Cobalt.": 'شريط الرئيسية في كل ثيم بقى فيه خطوط رفيعة بلونه هو، زي كوبالت.',
+  'New theme, Crimson: deep red roses with rose-pink highlights. If you used the grey theme, you are on Crimson now.': 'ثيم جديد اسمه قرمزي: ورد أحمر غامق مع لمسات وردي. لو كنت على الثيم الرمادي، إنت دلوقتي على قرمزي.',
+  'New app update: the Crimson app icon is a rose-pink wallet on crimson.': 'تحديث جديد للتطبيق: أيقونة قرمزي بقت محفظة وردي على أحمر قرمزي.',
   'Cobalt is now deep cobalt ink with a copper sheen, and fine copper tide lines across its band.': 'كوبالت بقى حبر كوبالت غامق بلمعة نحاسي، وخطوط نحاسي رفيعة على الشريط بتاعه.',
   'New app update: the Denim and Cobalt app icons match their new colours.': 'تحديث جديد للتطبيق: أيقونات جينز وكوبالت بقت بألوانهم الجديدة.',
   'Sea Glass is now Cobalt: a pure cobalt band with cadmium-yellow buttons and highlights.': 'زجاج البحر بقى اسمه كوبالت: شريط كوبالت صافي بزراير ولمسات أصفر كادميوم.',

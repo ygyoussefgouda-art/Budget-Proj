@@ -158,7 +158,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
   persisted React Query cache counts as fresh). Delete IndexedDB `budget-me-cache` before reloading.
 
 ## Themes replace accents (3.4.0, owner 2026-11-30)
-- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Five themes (3.6.9): Racing Green (default), Midnight Ink, Velvet, Graphite, Espresso (3.9.10: Denim replaced Midnight Ink; see below). Each new theme has its own palette **and** surface style (ink rule / satin / smooth metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
+- **No accent colours any more.** Owner: make them stand-alone themes with unique names; picked the Material set with light and dark versions. Five themes (3.6.9): Racing Green (default), Midnight Ink, Velvet, Stone, Espresso (3.9.10: Denim replaced Midnight Ink; see below). Each new theme has its own palette **and** surface style (ink rule / satin / smooth metal / crema + copper), not just a colour swap. Don't bring an accent picker back.
 - All saved on the account (`users.theme`, CHECK in migration 021). `users.accent` stays in the table (append-only migrations) but means nothing; old app versions may still send it.
 - New theme palettes live in one generated block at the end of `styles.css`; keep every text token ≥ 4.5:1 on bg, card, card2 and the lightest card surface in both modes when changing them.
 
@@ -167,7 +167,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - **Android:** the `.IconDarkAero` / `.IconFrutigerAero` launcher aliases stay in the manifest on purpose (Racing Green icon, never switched on, `AppIcon.RETIRED`): a phone that showed one must keep a launcher entry after the update. Never delete them. Racing Green's alias must stay named `.MainActivity`.
 
 ## Denim replaces Midnight Ink (3.9.10, owner 2026-12-02)
-- Owner first asked to turn Midnight Ink into "midnight purple" and add Denim, then: "remove midnight purple entirely and replace it with denim". Themes then: Racing Green, Velvet, Graphite, Espresso, Denim, Sea Glass (3.9.11: Velvet became Aubergine Ink).
+- Owner first asked to turn Midnight Ink into "midnight purple" and add Denim, then: "remove midnight purple entirely and replace it with denim". Themes then: Racing Green, Velvet, Stone, Espresso, Denim, Sea Glass (3.9.11: Velvet became Aubergine Ink).
 - **Midnight Ink is gone** (web, server THEMES, Android icons). Migration 025 moves its accounts to Denim; `RETIRED_THEMES` (server `validation.ts`, web `theme.ts`, `theme-init.js`) maps `midnight-ink` → `denim` for old backups and device copies, and the old `blue` accent now means Denim. Don't bring it back unless the owner asks.
 - **Android:** `.IconMidnightInk` stays in the manifest, retired like the Aero aliases (Racing Green icon, in `AppIcon.RETIRED`). Never delete it.
 - **Denim** (`denim`, migrations 024/025, alias `.IconDenim`): faded indigo, thread-coloured highlight, a dashed "stitch" outline just inside cards and rows (`--stitch`). An older APK ignores the Denim icon request (`AppIcon.isKnown`), so its launcher stays as it was until the new APK.
@@ -195,7 +195,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Aubergine Ink replaces Velvet (3.9.11, owner 2026-12-02)
 - Owner: "remove velvet and make it a dark purple", then wanted options: of A Midnight Purple / B Amethyst / C Aubergine / D Violet and Gold they asked for "aubergine but darker and richer", and picked **Aubergine Ink** from four aubergine variants (Deep, Ink, Ripe, and Silver). Nearly black (`#050308`), ink-purple band `#1f0f33`, highlight `#b79fd6`.
 - Id `aubergine`; migration 027 moves Velvet accounts; `RETIRED_THEMES` maps `velvet` → `aubergine` (server, web, theme-init); old `mauve` accent → `aubergine`. `.IconVelvet` stays retired in the manifest (Racing Green icon); new alias `.IconAubergine`.
-- Themes now: Racing Green, Aubergine Ink, Graphite, Denim, Sea Glass (Espresso removed in 5.0.7).
+- Themes now: Racing Green, Aubergine Ink, Stone, Denim, Sea Glass (Espresso removed in 5.0.7).
 
 ## Splash "B · Theme tile" (3.9.10, owner 2026-12-02)
 - The loading screen (index.html first paint and `Splash.tsx`) draws the tile in the theme's icon colours (`--mark-band` / `--mark-soft`, the same as its Android launcher icon) with a thin running line instead of the three hopping dots. `theme-init.js` now sets `data-look` before first paint so the tile is right from the first frame.
@@ -351,15 +351,15 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 ## Settings is a menu (3.6.0, owner 2026-12-01)
 - Owner: declutter Settings; picked "Menu" of three rendered layouts. `/settings` = identity card + six area rows; each area is `/settings/<area>` (account, month, reminders, look, data, help). New settings go into the right area, not onto the menu page. The Danger zone is the last thing in Account and security.
 
-## Graphite is Concrete (4.1.3, owner picked it from five ideas, 2026-12-06)
-- Owner scrapped square and hexagonal Graphite, then picked **Concrete** from Pencil / Slate & chalk / Night gauges / Concrete / Blueprint. The theme keeps the name "Graphite" and the id `graphite` (saved on accounts).
+## Stone is Concrete (4.1.3, owner picked it from five ideas, 2026-12-06)
+- Owner scrapped square and hexagonal Stone, then picked **Concrete** from Pencil / Slate & chalk / Night gauges / Concrete / Blueprint. The theme keeps the name "Stone" and the id `stone` (saved on accounts).
 - Warm stone greys (dark bg #1b1a19, light bg #f1eeea), band #4a4742 with a 6px speckle, `--surface-shadow: none` with 1.5px outlines, one accent: #ff8a3d in dark, #b84508 in light (white text needs it darker for 4.5:1). The band's bar is always orange.
-- Corners: `:root[data-look='graphite'] body :not(.switch) { border-radius: 2px }`. On/off switches stay round on purpose. Don't add rounded components to this theme.
+- Corners: `:root[data-look='stone'] body :not(.switch) { border-radius: 2px }`. On/off switches stay round on purpose. Don't add rounded components to this theme.
 - The brushed texture stays gone (owner, 3.6.9).
 
 ## Smoother everywhere (4.1.2, owner picked every option + "and more", 2026-12-06)
 - Same "quiet and quick" rules as 3.12.0 (one ease-out curve, 0.2-0.3 s, numbers ~0.4 s, nothing hidden if an animation never runs, reduced motion = off or a short fade). No new dependency.
-- **Switches:** `Segmented` sets `--seg-i/--seg-n/--seg-o`; one `.segmented::before` highlight slides (mirrored in RTL, `--seg-active` per theme, Graphite 8px corners). The active button's own background is transparent; don't give it one back.
+- **Switches:** `Segmented` sets `--seg-i/--seg-n/--seg-o`; one `.segmented::before` highlight slides (mirrored in RTL, `--seg-active` per theme, Stone 8px corners). The active button's own background is transparent; don't give it one back.
 - **Month slide:** `useSlideOnChange` in MonthBar keys off `dataMonth` from `useApp()` (undefined while a new month loads), so the slide starts when the numbers are there. Things holding the `.fab` only fade (a transform would carry the fixed button).
 - **Numbers:** `HeroMoney` (ui.tsx) wraps `useCountTo`; Home's hero now also glides on a month change (resetKey is constant).
 - **Fold-outs:** pure CSS `details::details-content` + `interpolate-size: allow-keywords` on `details`; browsers without it just open at once.
@@ -367,7 +367,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - **Lists:** `MotionList` (ui.tsx) gives Budget categories, Accounts, Savings goals and Loans people the Expenses row motion; rows need `data-motion-key`.
 
 ## Theme gradients on the Home band (4.1.1, owner picked "all six", 2026-12-06)
-- Each theme's `.home-band` is a two-hue gradient from its story plus a soft corner light (Racing Green → petrol teal, Denim indigo → washed blue, Sea Glass deep teal → sea green, Aubergine plum → wine, Graphite slate → tempered blue, Espresso roast → caramel). The band stays the one rich element: no gradients on cards, buttons or the page. White text keeps ≥4.5:1 at the lightest corner. Light mode uses the same band (Aubergine has its own light rule without the fade into the page).
+- Each theme's `.home-band` is a two-hue gradient from its story plus a soft corner light (Racing Green → petrol teal, Denim indigo → washed blue, Sea Glass deep teal → sea green, Aubergine plum → wine, Stone slate → tempered blue, Espresso roast → caramel). The band stays the one rich element: no gradients on cards, buttons or the page. White text keeps ≥4.5:1 at the lightest corner. Light mode uses the same band (Aubergine has its own light rule without the fade into the page).
 
 ## More tab and the screens inside it: grouped rows (owner, 2026-12-06)
 - Owner: "the more tab feels too cluttered", picked **Grouped list** (Impeccable distill), then "do the same" for the screens inside it.
@@ -380,7 +380,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - A spending category with planned = 0 never alerts and is never red: 
 owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count in alerts, the Budget badge and notifications.
 - Category tones must stay distinguishable side by side (the Reports ring): no two neighbouring hues in one theme's THEME_TONES list.
-- Graphite has no texture (owner removed the brushed grain).
+- Stone has no texture (owner removed the brushed grain).
 
 ## Profile pictures (owner, 2026-12-03)
 - Owner's choices: seen by **you, accepted friends and people you share a group with** (not strangers; pending friend requests and group invitations don't see it yet); framed with **drag and zoom** in a round frame; set from the **Settings account card** only (tap the circle; no Home header picture).
@@ -394,7 +394,7 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Each theme now has its own **shape and band**, in both modes (CSS only, end of `styles.css`, "3.11 theme signatures"; tokens `--radius`, `--row-radius`, `--tile-radius`, `--add-radius`, `--band-radius`):
   - **Racing Green**: same colours, now with **Lacquer** (owner asked for "a bit more luxurious without going overboard" and picked A over B · Coachline (brass pinstripe, ivory band text) and C · Ivory and brass (solid brass +)): the band is polished paint (lighter top, deeper bottom, bright top edge, soft shadow under it), the + has the same polish, dark cards a faint top sheen. No new hue; the base `--band` stays #004225. Theme gradients use `background-image` only, so the band's `background-color` stays the plain colour (the settings E2E checks it).
   - **Aubergine Ink**: tight corners (14/12), flat cards with a violet hairline and no shadow; in dark mode the band is ink that fades into the black page (no bottom edge).
-  - **Graphite**: machined, small corners (10/8), square-ish chips, tabs and segments, a bevelled metal band, even-width figures.
+  - **Stone**: machined, small corners (10/8), square-ish chips, tabs and segments, a bevelled metal band, even-width figures.
   - **Espresso**: round (24/20, circle tiles and a round +), a crema glow at the top-left of the band, a copper rim along its edge.
   - **Denim**: patch corners (16/14), the thread seam also on the band, the + and the selected chip.
   - **Sea Glass**: pebble tiles and + (no two corners alike), big soft corners (26/22), a bluer band with light catching its top-right corner.
@@ -412,7 +412,7 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 ## Bottom bar: sliding highlight (owner, 2026-12-04)
 - Owner: "polish the tabs and make it look smoother"; picked **the bottom bar** (not the in-screen switches) and **Sliding highlight** over a springy slide or a fade.
 - One `.tab-glider` in the bar glides to the active tab's icon (0.28 s, `cubic-bezier(.22,.8,.24,1)`); the icon does a small settle (0.32 s). `useTabGlider` in `App.tsx` measures the real icon (ResizeObserver), so RTL, rotation and the language switch need nothing extra; it is placed from inside the bar's 1px top border (`clientTop`). First placement jumps, later ones glide. Reduced motion: no glide, no settle.
-- The per-tab background stays only as the fallback before the glider is placed (`.has-glider` turns it off). Theme corner overrides must cover `.tab-glider` too (Graphite: 8px).
+- The per-tab background stays only as the fallback before the glider is placed (`.has-glider` turns it off). Theme corner overrides must cover `.tab-glider` too (Stone: 8px).
 - `/planned` is in `MORE_PATHS`, so More stays lit on the Planned page.
 ## App motion: pages, charts, sheets, rows (owner, 2026-12-04)
 - Owner: "animate some stuff to make the app look pro"; picked all four: **page switches, charts drawing in, sheets closing smoothly, list rows arriving/leaving**, and **"Quiet and quick"** (0.15–0.3 s, charts 0.6 s) over "a bit more noticeable".
@@ -456,7 +456,7 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Sea Glass glass: thin dark panes (22% fill, white 32% in light), `blur(22px) saturate(170%)`, a bright top rim, over a fixed `body::before` of three soft sea-light pools. All of it sits inside `@supports (backdrop-filter)`; without it Sea Glass keeps its solid cards (the older 3.10 "Glass bar" values stay as that fallback).
 - Never put `backdrop-filter` on `.sheet` or `.dialog`: it makes them the containing block for `position: fixed` children (the number pad). They get the glass colours and rim without blur.
 - Light-mode Sea Glass band stays a dark teal (about 85-90% opaque) so its white text keeps >= 4.5:1; a paler glass band failed.
-- The rework's CSS overrides use `:is(:root[data-look], :root)` and `!important` because theme rules (`:root[data-look] .list`, Graphite's `body :not(.switch)`) are strong. Lists are one surface again in every theme; Denim's stitching is on tiles, not cards.
+- The rework's CSS overrides use `:is(:root[data-look], :root)` and `!important` because theme rules (`:root[data-look] .list`, Stone's `body :not(.switch)`) are strong. Lists are one surface again in every theme; Denim's stitching is on tiles, not cards.
 - 4.2.0 ships an APK (owner asked): `mobile/version.json` versionCode 24 / versionName 4.2.0, no native code change.
 
 ## Sea frost and Aubergine "Night reading" (4.2.1, owner 2026-12-07)
@@ -521,3 +521,22 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Cobalt = deep cobalt ink band (radial #0a3a9e → #041d5a) with thin copper tide lines (inline SVG through two corners), copper accent #e3a07a (light: #b4603a buttons, cobalt text accents), copper-sheen +, faint copper edge on tiles. Sea Glass's pebble shapes removed (14/12px corners, round +).
 - Rule learned: for this owner a theme must come from the thing its name is (the material), not an object that happens to be that colour.
 - Launcher icon (5.2.0 APK): copper wallet #e3a07a on an ink radial (#0a3a9e → #041d5a) with three copper tide lines; on the 108dp adaptive layer the lines are drawn inside the visible middle (`bg(s, adaptive)` in `theme-icons.mjs`). Web loading tile `--mark-band`/`--mark-soft` = #062a7a / #e3a07a.
+
+## Every theme gets a band signature (next web update, 2026-12-10, not committed yet)
+- Owner, about Cobalt's copper tide lines: "i want all themes to have something like that yet unique to the own theme". Each Home band now carries one small mark in its theme's second colour, drawn as an inline SVG background layer (no new files, no dependency):
+  - Racing Green: a sage (#a9cdb4) coachline pair sweeping up through the bottom-right corner (pinstripe on a racing car's flank).
+  - Aubergine Ink: a lavender (#b79fd6) nib stroke in the top corner that reads as a crescent moon, with two ink flicks (fixed 92px, --band-mark).
+  - Stone: a safety-orange ruler (ticks every 10px, long every 50) along the top-right corner, like a marked-up site plan.
+  - Denim: the back-pocket arc, a dashed double gull-wing stitch in indigo (#22346e) at the bottom-right inside the seam.
+  - Cobalt: unchanged (copper tide lines).
+- Marks stay in corners away from the text, at low opacity; in Arabic they move to the left (mirrored where they have a direction), rules at the end of styles.css.
+- Owner then asked for all four marks to be **more visible** (closer to how Cobalt's tide lines read): stronger opacity (about .7 to .95), thicker strokes and larger sizes; still clear of the text in English and Arabic.
+- Then the owner changed the colours (same shapes): Racing Green coach gold #d9b45a, Aubergine rose wine #d678aa, Stone chalk white #e8e2d8 (orange stays on the bar), Denim copper thread #b5652a. The colour lines above are superseded.
+- Final round (owner: new shapes, moved, bigger and bolder; colours kept): Racing Green = gold double roundel off the top-right corner; Aubergine = rose-wine pen flourish (heavy stroke to hairline loop, two drops) bottom-right; Stone = chalk-white set square with scale ticks bottom-right (a crosshair was tried and dropped: it read as a gun sight); Denim = copper watch pocket with two rivets top-right. Shapes above this line are superseded. Arabic: all move to the left (flourish mirrored).
+- Next round (owner: different shapes for Racing Green, Aubergine, Stone; Denim's pocket kept): Racing Green = gold chequered-flag corner top-right fading out; Aubergine = rose-wine fountain-pen nib bottom-right; Stone = chalk-white spirit level bottom-right. These replace the roundel, flourish and set square.
+## Every band gets Cobalt's tide lines; the stone theme becomes Crimson (2026-12-11, not committed yet)
+- Owner, after several rounds of corner marks: "make them all like cobalt but with their own secondary colors". Every Home band now carries Cobalt's tide-line SVG (same five lines through the top-right and bottom-left corners, stretched to the band) in its own colour, plus a faint inset edge in that colour: Racing Green sage #b4d6bf, Aubergine lavender #c7b2e3, Denim black denim #1b2130 on the khaki, Crimson rose pink #f4a6b8, Cobalt copper (unchanged). The corner marks (roundel, nib, ruler, pocket, etc.) are all gone, and so are their Arabic left-side rules: like Cobalt, the lines are the same in both directions.
+- Owner: "change [the stone theme] and everything about it to deep-red roses and name it crimson", then "get rid of the id too, I want nothing to be remembered as [it]". **Crimson** (id crimson): screens #12070a / #1c0d11 / #261218 dark, #f9f2f3 / #fff / #f1e3e6 light; band #7a0f24 (radial #a3183a → #4f0816) with rose-pink tide lines; accent rose pink #ec8fa5 / text #f4a6b8 on #2a0610 in dark, crimson #9b1230 buttons with white text and #8c0f2a text accents in light; petal-round corners (18/14/16, round +). All text >= 4.5:1 (checked). Tones: rose, leaf green, lavender, sand, sky, coral, blush. Empty-list picture: a rose next to the receipt. Launcher icon: rose-pink wallet on the crimson radial with rose tide lines (	heme-icons.mjs key crimson, ONLY=crimson renders one theme). Loading tile #7a0f24 / #f4a6b8.
+- The old id is removed everywhere the owner can see or the code keeps (web, server, Android alias .IconCrimson, mipmaps, README). Owner chose **no** hidden mapping: migration 035 moves every account on a theme not in the list to Crimson without naming the old id; old backups or saved device settings with the old id fall back to the default. Applied migrations 021–034 still contain the old id (append-only rule, they can't change). The old Android launcher alias is removed instead of retired, so AppIcon.ensureLauncher (called in AppActivity.onCreate) switches the default entry back on if an update left no launcher entry enabled.
+- Old What's new notes that named the old theme now say "the theme now called Crimson" (owner's pick). Dev docs call it "the stone theme".
+- Needs a new APK (launcher alias and icon changed): next version is a middle-number bump.

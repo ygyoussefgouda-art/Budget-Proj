@@ -221,7 +221,7 @@ for (const theme of ['dark', 'light']) {
   await ctx.close();
 }
 // ---------- Home in every other theme (the theme is saved on the account), for the README ----------
-for (const look of ['aubergine', 'graphite', 'denim', 'sea-glass']) {
+for (const look of ['aubergine', 'crimson', 'denim', 'sea-glass']) {
   const { ctx, page } = await phone({ theme: 'dark' });
   await page.goto('/');
   await page.getByText('Your budget left').first().waitFor();

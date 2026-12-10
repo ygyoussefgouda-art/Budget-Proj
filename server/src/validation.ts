@@ -38,7 +38,7 @@ export const CURRENCIES = ['EGP', 'USD', 'EUR', 'GBP', 'SAR', 'AED', 'KWD', 'QAR
 export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
 /**
  * Themes (same list as the CHECK in migration 022 and `web/src/theme.ts`). Racing Green is the default. 3.4.0: the
- * accents became themes (blue -> Midnight Ink, mauve -> Velvet, slate -> Graphite, coffee -> Espresso); `accent` is
+ * accents became themes (blue -> Midnight Ink, mauve -> Velvet, slate -> Crimson, coffee -> Espresso); `accent` is
  * still accepted from older app versions but no longer changes anything.
  */
 // 3.6.9 (owner): the Aero themes are removed (migration 023 moved their users to Racing Green)
@@ -46,11 +46,11 @@ export const ACCENTS = ['green', 'blue', 'mauve', 'slate', 'coffee'] as const;
 // 3.9.10 (owner picked it): Sea Glass (migration 026)
 // After 3.9.10 (owner: "remove velvet and make it a dark purple"): Velvet is replaced by Aubergine Ink (migration 027)
 // 5.0.7 (owner: "remove espresso from everywhere"): Espresso is gone, its accounts moved to Denim (migration 034)
-export const THEMES = ['racing-green', 'aubergine', 'graphite', 'denim', 'sea-glass'] as const;
+export const THEMES = ['racing-green', 'aubergine', 'crimson', 'denim', 'sea-glass'] as const;
 /** Removed themes and what replaced them, for old backups (the database was moved by migrations 023 and 025). */
 export const RETIRED_THEMES: Record<string, (typeof THEMES)[number]> = { 'midnight-ink': 'denim', velvet: 'aubergine', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green', espresso: 'denim' };
 /** An old accent's theme (3.4.0; blue went to Midnight Ink, now Denim), for old backups. */
-export const ACCENT_THEME: Record<string, (typeof THEMES)[number]> = { blue: 'denim', mauve: 'aubergine', slate: 'graphite', coffee: 'denim' };
+export const ACCENT_THEME: Record<string, (typeof THEMES)[number]> = { blue: 'denim', mauve: 'aubergine', slate: 'crimson', coffee: 'denim' };
 
 /** Category icons and colours the app can draw (same lists as web/src/components/CategoryIcon.tsx). */
 export const CATEGORY_ICONS = [

@@ -40,7 +40,22 @@ const THEMES = {
   denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#11141a"/>`, fill: '#c4ad7f' }, // 5.1.0 khaki on black denim
   // after 3.9.10 (owner): Aubergine Ink replaced Velvet (whose alias is retired)
   aubergine: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1f0f33"/>`, fill: '#b79fd6' },
-  graphite: { bg: (s) => `<rect width="${s}" height="${s}" fill="#2e3a40"/>`, fill: '#b5c3ca' },
+  // 5.2.2 Crimson (deep-red roses): a rose-pink wallet on a crimson radial with rose-pink tide lines, like Cobalt's.
+  crimson: {
+    bg: (s, adaptive) => {
+      const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
+      const p = (u) => (s * (o + u * k)).toFixed(1);
+      const w = (u) => (s * u * k).toFixed(2);
+      return `<defs><radialGradient id="rose" cx="42%" cy="40%" r="75%"><stop offset="0" stop-color="#a3183a"/><stop offset=".68" stop-color="#7a0f24"/><stop offset="1" stop-color="#4f0816"/></radialGradient></defs>` +
+        `<rect width="${s}" height="${s}" fill="url(#rose)"/>` +
+        `<g fill="none" stroke="#f4a6b8" stroke-linecap="round">` +
+        `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.014)}" opacity=".65"/>` +
+        `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.01)}" opacity=".42"/>` +
+        `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.012)}" opacity=".55"/>` +
+        `</g>`;
+    },
+    fill: '#f4a6b8',
+  },
   // 5.1.0: Espresso is gone (its alias is retired, see AppIcon.RETIRED)
 };
 
@@ -62,7 +77,8 @@ async function png(svg, s, file) {
   await page.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: s, height: s } });
 }
 const dens = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-for (const [key, t] of Object.entries(THEMES)) {
+// ONLY=<key> renders just one theme (5.2.2), so the other icons are not rewritten.
+for (const [key, t] of Object.entries(THEMES).filter(([k]) => !process.env.ONLY || k === process.env.ONLY)) {
   for (const [d, k] of Object.entries(dens)) {
     const dir = path.join(res, `mipmap-${d}`);
     const a = 108 * k, l = 48 * k;
