@@ -20,7 +20,23 @@ const VB = { x: 285.83, y: 0, w: 360.85, h: 341.41 };
 /** Each theme: background (SVG paint + extra layers), wallet fill, optional glow. */
 const THEMES = {
   // After 3.6.9 (owner): Denim replaced Midnight Ink (whose alias is retired, see AppIcon.RETIRED)
-  sea_glass: { bg: (s) => `<rect width="${s}" height="${s}" fill="#0047ab"/>`, fill: '#ffc83d' }, // 5.1.0 Cobalt and cadmium (was Sea Glass)
+  // 5.2.0 Cobalt ink: a copper wallet on a pool of cobalt ink, with two thin copper tide lines (the Home band's).
+  sea_glass: {
+    // `adaptive`: the 108dp layer, where only the middle ~66dp shows, so the lines are drawn inside that zone.
+    bg: (s, adaptive) => {
+      const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
+      const p = (u) => (s * (o + u * k)).toFixed(1);
+      const w = (u) => (s * u * k).toFixed(2);
+      return `<defs><radialGradient id="ink" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#0a3a9e"/><stop offset=".7" stop-color="#062a7a"/><stop offset="1" stop-color="#041d5a"/></radialGradient></defs>` +
+        `<rect width="${s}" height="${s}" fill="url(#ink)"/>` +
+        `<g fill="none" stroke="#eea47e" stroke-linecap="round">` +
+        `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.014)}" opacity=".65"/>` +
+        `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.01)}" opacity=".42"/>` +
+        `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.012)}" opacity=".55"/>` +
+        `</g>`;
+    },
+    fill: '#e3a07a',
+  },
   denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#11141a"/>`, fill: '#c4ad7f' }, // 5.1.0 khaki on black denim
   // after 3.9.10 (owner): Aubergine Ink replaced Velvet (whose alias is retired)
   aubergine: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1f0f33"/>`, fill: '#b79fd6' },
@@ -50,7 +66,7 @@ for (const [key, t] of Object.entries(THEMES)) {
   for (const [d, k] of Object.entries(dens)) {
     const dir = path.join(res, `mipmap-${d}`);
     const a = 108 * k, l = 48 * k;
-    await png(doc(t, a, t.bg(a)), a, path.join(dir, `ic_launcher_${key}_background.png`));
+    await png(doc(t, a, t.bg(a, true)), a, path.join(dir, `ic_launcher_${key}_background.png`));
     await png(doc(t, a, wallet(t, a, a * 0.42)), a, path.join(dir, `ic_launcher_${key}_foreground.png`));
     const sq = `<clipPath id="sq"><rect width="${l}" height="${l}" rx="${l * 0.22}"/></clipPath>`;
     await png(doc(t, l, `<g clip-path="url(#sq)">${t.bg(l)}</g>${wallet(t, l, l * 0.62)}`, sq), l, path.join(dir, `ic_launcher_${key}.png`));

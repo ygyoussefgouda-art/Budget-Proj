@@ -5,9 +5,15 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.2.0: Cobalt becomes ink with tide lines (APK)
+- [x] Three rounds of Cobalt ideas (artifacts), then five refinements of Ink with sheen; owner picked Tide lines
+- [x] Copper accent, ink band with copper tide lines, copper-sheen +, pebble shapes removed
+- [x] What's new (English + Arabic), version 5.2.0 (versionCode 27)
+- [x] Cobalt launcher icon: copper wallet on cobalt ink with tide lines; web loading tile in ink + copper
+
 ## 5.1.0: APK with the new theme icons
 - [x] Denim and Cobalt launcher icons and loading tiles in their new colours; Espresso's alias retired
-- [x] versionCode 26 / 5.1.0, What's new (English + Arabic)
+- [x] versionCode 26 / 5.1.0, What's new (English + Arabic); APK built by CI (tag android-v5.1.0), copied to the VPS by hand with notes (no VPS secrets in CI)
 
 ## 5.0.8: Sea Glass becomes Cobalt (cobalt and cadmium)
 - [x] Four new Cobalt ideas shown in an artifact; owner picked Cobalt and cadmium

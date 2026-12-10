@@ -623,7 +623,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 :root[data-look='aubergine'] { --mark-band: #1f0f33; --mark-soft: #b79fd6; }
 :root[data-look='graphite'] { --mark-band: #4a4742; --mark-soft: #ff9a55; }
 :root[data-look='denim'] { --mark-band: #11141a; --mark-soft: #c4ad7f; } /* 5.1.0, matches the launcher icon */
-:root[data-look='sea-glass'] { --mark-band: #0047ab; --mark-soft: #ffc83d; } /* 5.1.0 */
+:root[data-look='sea-glass'] { --mark-band: #062a7a; --mark-soft: #e3a07a; } /* 5.2.0 ink + copper */
 .boot-tile { fill: var(--mark-band); }
 .boot-art { fill: var(--mark-soft); }
 .boot-bar { width: 96px; height: 3px; margin-top: 28px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--accent-text) 18%, transparent); }
@@ -1690,10 +1690,10 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --handle: #2c3c72;
   --nav-bg: rgba(5, 9, 26, 0.97);
   --toast-bg: #131e42;
-  --accent: #ffc83d;
-  --accent-text: #ffd15e;
-  --on-accent: #1c1400;
-  --lime: #ffd15e;
+  --accent: #e3a07a;
+  --accent-text: #eeb08c;
+  --on-accent: #2a1206;
+  --lime: #eeb08c;
   --band: #0047ab;
   --on-band: #ffffff;
   --on-band-2: #d4e0ff;
@@ -1718,10 +1718,10 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --handle: #b4c2da;
   --nav-bg: rgba(255, 255, 255, 0.97);
   --toast-bg: #0c1430;
-  --accent: #ffc83d;
+  --accent: #ad5a35;
   --accent-text: #0047ab;
-  --on-accent: #1c1400;
-  --lime: #ffc83d;
+  --on-accent: #ffffff;
+  --lime: #e3a07a;
   --band: #0047ab;
   --on-band: #ffffff;
   --on-band-2: #d4e0ff;
@@ -1747,8 +1747,8 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='denim'] .tone-pink { --on-pastel: #0e2028; }
 :root[data-look='denim'] .tone-sky { --on-pastel: #1c1430; }
 :root[data-look='denim'] .tone-coral { --on-pastel: #16220e; }
-:root[data-look='sea-glass'] { --mint: #ffd15e; --lavender: #9db8ef; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
-:root[data-look='sea-glass'] .tone-mint { --on-pastel: #2a1f00; }
+:root[data-look='sea-glass'] { --mint: #eeb08c; --lavender: #9db8ef; --sand: #a9bfe0; --pink: #e0b4a8; --sky: #c3d4a6; --coral: #c9b6d9; }
+:root[data-look='sea-glass'] .tone-mint { --on-pastel: #2a1206; }
 :root[data-look='sea-glass'] .tone-lavender { --on-pastel: #0a1a3d; }
 :root[data-look='sea-glass'] .tone-sand { --on-pastel: #0c1a30; }
 :root[data-look='sea-glass'] .tone-pink { --on-pastel: #2c140e; }
@@ -1837,19 +1837,20 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='denim'] .tab-add:not(:focus-visible) { outline: 1.5px dashed color-mix(in srgb, var(--on-accent) 45%, transparent); outline-offset: -6px; }
 :root[data-look='denim'] .chip.on:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--on-accent) 40%, transparent); outline-offset: -4px; }
 
-/* Cobalt (was Sea Glass): worn smooth by water. Pebble shapes (no two corners alike), big soft corners, and a band of deeper,
-   bluer water with light catching its top corner, so it never reads as Racing Green. */
+/* Cobalt, 5.1.1 Tide lines: cobalt ink dries with a red-gold sheen, and where it dries in layers it leaves fine tide
+   lines. The band is a pool of ink with a few thin copper tide lines through two corners (an SVG, scaled to the band);
+   the + carries the sheen, tiles a faint copper edge. Calm, even corners (Sea Glass's pebble shapes are gone). */
 :root[data-look='sea-glass'] {
-  --radius: 26px; --row-radius: 22px; --band-radius: 40px; --add-radius: 58% 42% 52% 48% / 44% 56% 44% 56%;
-  --tile-radius: 36% 64% 56% 44% / 46% 38% 62% 54%;
+  --radius: 14px; --row-radius: 12px; --tile-radius: 12px; --add-radius: 50%; --band-radius: 26px;
 }
 :root[data-look='sea-glass'] .home-band {
-  /* 5.0.8 Cobalt and cadmium: pure cobalt with a warm cadmium light in its top corner */
-  background-image: radial-gradient(70% 60% at 90% 0%, rgba(255, 200, 61, 0.22), rgba(255, 200, 61, 0) 60%),
-    linear-gradient(165deg, #00358a 0%, #0047ab 55%, #1d5fd0 100%);
-  box-shadow: inset 0 1px 0 rgba(210, 230, 255, 0.30), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20300%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23eea47e%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M250%20-10%20C300%2040%20330%2070%20410%2060%27%20stroke-width%3D%271.6%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M215%20-10%20C270%2060%20320%20100%20410%2092%27%20stroke-width%3D%271.2%27%20opacity%3D%27.4%27%2F%3E%3Cpath%20d%3D%27M180%20-10%20C245%2080%20310%20130%20410%20126%27%20stroke-width%3D%271%27%20opacity%3D%27.28%27%2F%3E%3Cpath%20d%3D%27M-10%20250%20C60%20230%20110%20260%20150%20310%27%20stroke-width%3D%271.4%27%20opacity%3D%27.45%27%2F%3E%3Cpath%20d%3D%27M-10%20222%20C80%20200%20140%20240%20190%20310%27%20stroke-width%3D%271%27%20opacity%3D%27.3%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat,
+    radial-gradient(90% 80% at 45% 45%, #0a3a9e, #062a7a 70%, #041d5a);
+  box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.4), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
-:root[data-look='sea-glass'] .home-band :is(.allowance, .hero-sum) { border-radius: 20px; }
+:root[data-look='sea-glass'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.28); }
+:root[data-look='sea-glass'] .tab-add { background: linear-gradient(135deg, #f2bb98, #d98a62); }
+:root[data-look='sea-glass'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #c87650, #a4532f); }
 
 /* Racing Green · Lacquer (owner: "a bit more luxurious without going overboard", picked A of three): polished paint.
    The band is lighter where the light hits its top and deeper below, with a bright top edge and a soft shadow under

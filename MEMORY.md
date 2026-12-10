@@ -515,3 +515,9 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Owner: "build the next APK with the new icons". versionCode 26 / 5.1.0 (new APK, middle number).
 - Launcher icons: Denim = khaki wallet (#c4ad7f) on black denim (#11141a); Cobalt (`sea_glass`) = cadmium wallet (#ffc83d) on cobalt (#0047ab). The web loading tile (`--mark-band`/`--mark-soft`) uses the same colours.
 - Espresso's alias `.IconEspresso` is retired like Velvet: kept in the manifest with the Racing Green icon, always switched off (`AppIcon.RETIRED`); its mipmaps are deleted.
+
+## Cobalt becomes ink with tide lines (5.2.0, 2026-12-10)
+- Owner: "/impeccable check cobalt and make it unique, i want 5 ideas"; rejected round one (blue objects: ledger, ticket, enamel, pool, notebook) as "non of them feel like they are Cobalt"; round two from the material (pigment, glaze, stained glass, cobalt bloom, brushstroke) and round three (bottle glass, underglaze, raw metal, watercolour, ink with sheen); asked to refine Ink with sheen and picked **Tide lines**.
+- Cobalt = deep cobalt ink band (radial #0a3a9e → #041d5a) with thin copper tide lines (inline SVG through two corners), copper accent #e3a07a (light: #b4603a buttons, cobalt text accents), copper-sheen +, faint copper edge on tiles. Sea Glass's pebble shapes removed (14/12px corners, round +).
+- Rule learned: for this owner a theme must come from the thing its name is (the material), not an object that happens to be that colour.
+- Launcher icon (5.2.0 APK): copper wallet #e3a07a on an ink radial (#0a3a9e → #041d5a) with three copper tide lines; on the 108dp adaptive layer the lines are drawn inside the visible middle (`bg(s, adaptive)` in `theme-icons.mjs`). Web loading tile `--mark-band`/`--mark-soft` = #062a7a / #e3a07a.

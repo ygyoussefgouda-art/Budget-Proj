@@ -45,7 +45,7 @@ export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: s
   aubergine: { label: 'Aubergine Ink', band: '#1f0f33', soft: '#b79fd6', dark: '#121016', light: '#e7e3ec' }, // 4.2.1 Night reading page colours
   graphite: { label: 'Graphite', band: '#4a4742', soft: '#ff8a3d', dark: '#1b1a19', light: '#f1eeea' },
   denim: { label: 'Denim', band: '#11141a', soft: '#c4ad7f', dark: '#090b0f', light: '#f1f0ec' }, // 5.0.7 khaki band on black denim
-  'sea-glass': { label: 'Cobalt', band: '#0047ab', soft: '#ffc83d', dark: '#05091a', light: '#f3f5fb' }, // 5.0.8 Cobalt and cadmium (was Sea Glass; the id stays)
+  'sea-glass': { label: 'Cobalt', band: '#062a7a', soft: '#e3a07a', dark: '#05091a', light: '#f3f5fb' }, // 5.1.1 ink with a copper sheen (was Sea Glass; the id stays)
 };
 export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
 
@@ -74,8 +74,8 @@ export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
     { hex: '#c7b8d9', ink: '#1c1430' }, { hex: '#b7c9a8', ink: '#16220e' }, { hex: '#d9b3a8', ink: '#2c140e' },
   ],
   'sea-glass': [
-    { hex: '#ffd15e', ink: '#2a1f00' }, { hex: '#9db8ef', ink: '#0a1a3d' }, { hex: '#a9bfe0', ink: '#0c1a30' }, { hex: '#e0b4a8', ink: '#2c140e' },
-    // the seventh is a warm grey (5.0.8: first tone cadmium, second cobalt)
+    { hex: '#eeb08c', ink: '#2a1206' }, { hex: '#9db8ef', ink: '#0a1a3d' }, { hex: '#a9bfe0', ink: '#0c1a30' }, { hex: '#e0b4a8', ink: '#2c140e' },
+    // the seventh is a warm grey (5.1.1: first tone copper, second cobalt)
     { hex: '#c3d4a6', ink: '#16220e' }, { hex: '#c9b6d9', ink: '#1c1430' }, { hex: '#cfc6b8', ink: '#221e16' },
   ],
 };
