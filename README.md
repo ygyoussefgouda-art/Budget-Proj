@@ -1,4 +1,4 @@
-# Masrofy (مصروفي) · MK1 (version 5.3.1)
+# Masrofy (مصروفي) · MK1 (version 5.4.0)
 
 *See where every pound goes.*
 
@@ -12,12 +12,12 @@
 **Six themes**, each with a dark and a light version (Settings → Look and language). Above is Racing Green, the default; here are the others:
 
 <p>
-  <img src="docs/store/theme-aubergine.png" width="150" alt="Home in the Aubergine Ink theme">
+  <img src="docs/store/theme-saffron.png" width="150" alt="Home in the Saffron theme">
   <img src="docs/store/theme-crimson.png" width="150" alt="Home in the Crimson theme">
     <img src="docs/store/theme-denim.png" width="150" alt="Home in the Denim theme">
   <img src="docs/store/theme-sea-glass.png" width="150" alt="Home in the Cobalt theme">
 </p>
-<p><sub>Aubergine Ink · Crimson · Denim · Cobalt</sub></p>
+<p><sub>Saffron · Crimson · Denim · Cobalt</sub></p>
 
 Masrofy is a personal budget app for students and young earners, in **English and Egyptian Arabic**. Set your monthly income, log what you spend in seconds (even offline), see what is left and how much you can spend each day, save towards goals, keep track of money you lent or borrowed, and read monthly and yearly reports. (Screenshots: a demo account with made-up data.)
 

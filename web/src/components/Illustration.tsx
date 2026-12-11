@@ -3,7 +3,7 @@
  * Strokes use the text colour, accents the brand colour, so they follow light/dark mode. Decorative only.
  * 4.1.4 (owner picked "empty lists in each theme's world"): the receipt (empty expense lists) is drawn in each theme's
  * own world. All five scenes are in the SVG; styles.css shows the one for the theme in use, so a theme switch needs no
- * re-render. Racing Green: a finish flag · Aubergine Ink: an ink bottle · Crimson: a rose ·
+ * re-render. Racing Green: a finish flag · Saffron: a saffron crocus · Crimson: a rose ·
  * Denim: a back pocket · Cobalt: a bottle on waves. (Espresso's cup went with the theme in 5.0.7.)
  */
 type Scene = 'wallet' | 'receipt' | 'goal';
@@ -35,16 +35,16 @@ function ThemedReceipts() {
           )}
         </g>
       </g>
-      <g className="scene scene-aubergine">
+      <g className="scene scene-saffron">
         <g {...STROKE}>
-          <Receipt dx={-24} />
-          <path d="M112 104V82a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v22zM122 74v-8h16v8M14 104h132" />
+          <Receipt dx={-22} />
+          {/* a saffron crocus: its stem and two grass-thin leaves next to the receipt */}
+          <path d="M126 104V64M126 104c-3-14-9-22-17-27M126 104c3-12 8-19 15-23M14 104h132" />
         </g>
-        <g fill="var(--accent-text)">
-          <path d="M115 92h30v9h-30z" opacity=".85" />
-          <path d="M130 22c6 8 9 13 9 17a9 9 0 0 1-18 0c0-4 3-9 9-17z" />
-          <circle cx="64" cy="84" r="4" />
-        </g>
+        {/* the three threads the spice comes from, rising out of the bloom (drawn first, so the cup covers their base) */}
+        <path d="M126 52l-9-30M126 52V17M126 52l9-30" {...STROKE} strokeWidth="2.5" />
+        {/* the bloom: a saffron-coloured cup */}
+        <path d="M126 68c-10 0-15-10-15-22 0-6 2-11 5-14 3 5 6 8 10 9 4-1 7-4 10-9 3 3 5 8 5 14 0 12-5 22-15 22z" fill="var(--accent-text)" />
       </g>
       <g className="scene scene-crimson">
         <g {...STROKE}>

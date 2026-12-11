@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.4.0',
+    date: '2026-12-11',
+    items: [
+      'New theme, Saffron: a deep saffron band with golden lines and golden buttons. If you used Aubergine Ink, you are on Saffron now.',
+      'The Expense, Income, Save and Pay back buttons on Home no longer have a square around their icons.',
+      'The app icon for Saffron is a golden wallet on saffron (needs the app update).',
+    ],
+  },
+  {
     version: '5.3.1',
     date: '2026-12-11',
     items: ["The quick-action and More icons have a thin edge in your theme's colour, on every theme."],

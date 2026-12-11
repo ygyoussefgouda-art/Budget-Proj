@@ -226,6 +226,9 @@ export const AR: Record<string, string> = {
     'الثيم اللي اسمه دلوقتي قرمزي بقى شكله زي الحجر: رمادي دافي، شريط الرئيسية منقّط، زوايا مربعة، ولون برتقالي واحد، في الغامق والفاتح.',
   'Smoother everywhere: switches slide, months slide in, big numbers glide to their new value, and sections fold open gently. Theme and language changes fade instead of snapping.':
     'كل حاجة بقت أنعم: الاختيارات بتتزحلق، الشهور بتدخل بالراحة، الأرقام الكبيرة بتوصل لقيمتها الجديدة بهدوء، والأجزاء بتتفتح براحة. وتغيير الثيم أو اللغة بقى بيختفي ويظهر بدل ما يقلب فجأة.',
+  'New theme, Saffron: a deep saffron band with golden lines and golden buttons. If you used Aubergine Ink, you are on Saffron now.': 'ثيم جديد اسمه زعفران: شريط زعفراني غامق بخطوط وزراير دهبي. لو كنت على الحبر الباذنجاني، إنت دلوقتي على زعفران.',
+  'The Expense, Income, Save and Pay back buttons on Home no longer have a square around their icons.': 'زراير المصروف والدخل والتحويش والسداد في الرئيسية مبقاش حوالين أيقوناتها مربع.',
+  'The app icon for Saffron is a golden wallet on saffron (needs the app update).': 'أيقونة التطبيق لثيم زعفران بقت محفظة دهبي على زعفراني (محتاجة تحديث التطبيق).',
   "The quick-action and More icons have a thin edge in your theme's colour, on every theme.": 'أيقونات الاختصارات و"المزيد" بقى ليها حافة رفيعة بلون الثيم بتاعك، في كل الثيمات.',
   "Every theme's Home band now has its own gradient: two colours from the theme's story, with a soft light at the top.": 'الشريط اللي فوق في الرئيسية بقى ليه تدرّج لون في كل ثيم: لونين من حكاية الثيم، ونور خفيف من فوق.',
   'A calmer More tab: everything in three short groups, with your balances and counts at a glance.': 'تبويب المزيد بقى أهدى: كل حاجة في تلات مجموعات قصيرة، وأرصدتك والأعداد قدامك على طول.',
@@ -342,7 +345,7 @@ export const AR: Record<string, string> = {
   'New theme: Denim, faded indigo with stitched cards. It replaces Midnight Ink; if you used Midnight Ink, you are on Denim now.':
     'ثيم جديد: جينز، أزرق نيلي باهت وكروت بخياطة. بيحل محل "حبر الليل"، ولو كنت مستخدمه هتلاقي نفسك على جينز.',
   'The loading screen takes your theme’s colours.': 'شاشة التحميل بقت بألوان الثيم بتاعك.',
-  'Aubergine Ink': 'حبر باذنجاني',
+  'Saffron': 'زعفران',
   'Sea Glass looks a little frosted now.': 'ثيم زجاج البحر بقى شكله متلج شوية.',
   'Sea Glass: the bottom bar is now frosted glass, with your list softly blurred behind it.':
     'زجاج البحر: الشريط اللي تحت بقى زجاج مطفي، وقايمتك باينة وراه مغبّشة.',

@@ -38,8 +38,22 @@ const THEMES = {
     fill: '#e3a07a',
   },
   denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#11141a"/>`, fill: '#c4ad7f' }, // 5.1.0 khaki on black denim
-  // after 3.9.10 (owner): Aubergine Ink replaced Velvet (whose alias is retired)
-  aubergine: { bg: (s) => `<rect width="${s}" height="${s}" fill="#1f0f33"/>`, fill: '#b79fd6' },
+  // 5.4.0 Saffron (replaces Aubergine Ink): a golden wallet on a deep saffron radial with golden tide lines.
+  saffron: {
+    bg: (s, adaptive) => {
+      const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
+      const p = (u) => (s * (o + u * k)).toFixed(1);
+      const w = (u) => (s * u * k).toFixed(2);
+      return `<defs><radialGradient id="spice" cx="42%" cy="40%" r="75%"><stop offset="0" stop-color="#9a5308"/><stop offset=".68" stop-color="#7f4405"/><stop offset="1" stop-color="#552d03"/></radialGradient></defs>` +
+        `<rect width="${s}" height="${s}" fill="url(#spice)"/>` +
+        `<g fill="none" stroke="#ffcf5c" stroke-linecap="round">` +
+        `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.014)}" opacity=".65"/>` +
+        `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.01)}" opacity=".42"/>` +
+        `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.012)}" opacity=".55"/>` +
+        `</g>`;
+    },
+    fill: '#ffcf5c',
+  },
   // 5.2.2 Crimson (deep-red roses): a rose-pink wallet on a crimson radial with rose-pink tide lines, like Cobalt's.
   crimson: {
     bg: (s, adaptive) => {

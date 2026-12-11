@@ -620,7 +620,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* After 3.6.9 (owner picked splash "B · Theme tile"): the loading tile wears the theme's icon colours (the same as its
    Android launcher icon), and a thin line runs under the tagline instead of the three hopping dots. */
 :root { --mark-band: #004225; --mark-soft: #8fb59c; }
-:root[data-look='aubergine'] { --mark-band: #1f0f33; --mark-soft: #b79fd6; }
+:root[data-look='saffron'] { --mark-band: #7f4405; --mark-soft: #ffcf5c; } /* 5.4.0 Saffron */
 :root[data-look='crimson'] { --mark-band: #7a0f24; --mark-soft: #f4a6b8; } /* 5.2.2 Crimson */
 :root[data-look='denim'] { --mark-band: #11141a; --mark-soft: #c4ad7f; } /* 5.1.0, matches the launcher icon */
 :root[data-look='sea-glass'] { --mark-band: #062a7a; --mark-soft: #e3a07a; } /* 5.2.0 ink + copper */
@@ -1494,63 +1494,63 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 }
 :root[data-look] .segmented button.active { background: var(--seg-active); }
 
-/* Aubergine Ink (after 3.9.10, owner: "remove velvet and make it a dark purple", then picked "Aubergine Ink" from
-   eight purples): nearly black, a deep ink-purple band, a soft aubergine highlight. Darkest of the themes (OLED). */
-:root[data-look='aubergine'] {
-  --bg: #050308;
-  --card: #0f0916;
-  --card2: #170e21;
-  --line: #2a1c3b;
-  --divider: #1a1125;
-  --press: #08050c;
-  --hover: #140c1c;
-  --handle: #3a2a50;
-  --nav-bg: rgba(5, 3, 8, 0.96);
-  --toast-bg: #170e21;
-  --accent: #b39bd2;
-  --accent-text: #b79fd6;
-  --on-accent: #170a27;
-  --lime: #b79fd6;
-  --band: #1f0f33;
-  --on-band: #f0eaf7;
-  --on-band-2: #c3b4d6;
-  --text: #eee9f4;
-  --text2: #c7bfd3;
-  --mute: #958aa6;
-  --mark-track: #2a1c3b;
-  --seg-active: #22163a;
+/* 5.4.0 Saffron (owner picked it from ten ideas to replace Aubergine Ink): the spice. Warm dark-amber screens, a deep
+   saffron band with golden tide lines, gold as the one accent in dark mode and saffron-brown buttons in light mode. */
+:root[data-look='saffron'] {
+  --bg: #120b04;
+  --card: #1c1208;
+  --card2: #261909;
+  --line: #3d2a12;
+  --divider: #22170a;
+  --press: #0c0703;
+  --hover: #22160a;
+  --handle: #4d3416;
+  --nav-bg: rgba(18, 11, 4, 0.96);
+  --toast-bg: #261909;
+  --accent: #ffcf5c;
+  --accent-text: #ffcf5c;
+  --on-accent: #2a1a00;
+  --lime: #ffcf5c;
+  --band: #7f4405;
+  --on-band: #fff8ea;
+  --on-band-2: #f9e7c4;
+  --text: #f7efe3;
+  --text2: #e0d0bb;
+  --mute: #b09a80;
+  --mark-track: #3d2a12;
+  --seg-active: #2e1f0c;
   color-scheme: dark;
-  --glass: linear-gradient(180deg, #140c1e 0%, #0f0916 70%);
-  --surface-edge: #21162f;
-  --surface-shadow: inset 0 1px 0 rgba(183, 159, 214, 0.1), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --glass: #1c1208;
+  --surface-edge: #3a2810;
+  --surface-shadow: inset 0 1px 0 rgba(255, 207, 92, 0.07);
 }
-:root[data-look='aubergine'][data-theme='light'] {
-  --bg: #f3f0f7;
+:root[data-look='saffron'][data-theme='light'] {
+  --bg: #faf5ec;
   --card: #ffffff;
-  --card2: #e8e2f0;
-  --line: #d8d0e4;
-  --divider: #e8e3ef;
-  --press: #ece7f3;
-  --hover: #e8e2f0;
-  --handle: #c4b8d6;
+  --card2: #f2e7d4;
+  --line: #e6d5b8;
+  --divider: #f0e4cf;
+  --press: #f3e9d8;
+  --hover: #f5ecdd;
+  --handle: #dcc5a0;
   --nav-bg: rgba(255, 255, 255, 0.96);
-  --toast-bg: #140a1f;
-  --accent: #1f0f33;
-  --accent-text: #3a2160;
-  --on-accent: #f0eaf7;
-  --lime: #b79fd6;
-  --band: #1f0f33;
-  --on-band: #f0eaf7;
-  --on-band-2: #c3b4d6;
-  --text: #130b1e;
-  --text2: #352a45;
-  --mute: #574c68;
-  --mark-track: #d4cbe1;
+  --toast-bg: #261909;
+  --accent: #7d4305;
+  --accent-text: #7a4204;
+  --on-accent: #ffffff;
+  --lime: #ffcf5c;
+  --band: #7f4405;
+  --on-band: #fff8ea;
+  --on-band-2: #f9e7c4;
+  --text: #1f1406;
+  --text2: #4a3418;
+  --mute: #6e5433;
+  --mark-track: #e9dcc4;
   --seg-active: #ffffff;
   color-scheme: light;
   --glass: #ffffff;
-  --surface-edge: #d8d0e4;
-  --surface-shadow: 0 1px 2px rgba(19, 11, 30, 0.06), 0 6px 18px rgba(19, 11, 30, 0.07);
+  --surface-edge: #e6d5b8;
+  --surface-shadow: 0 1px 2px rgba(31, 20, 6, 0.06), 0 6px 18px rgba(31, 20, 6, 0.07);
 }
 
 /* 5.2.2 Crimson (owner: deep-red roses, named Crimson; replaces the old stone theme completely): a deep red
@@ -1754,13 +1754,13 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look='sea-glass'] .tone-pink { --on-pastel: #2c140e; }
 :root[data-look='sea-glass'] .tone-sky { --on-pastel: #16220e; }
 :root[data-look='sea-glass'] .tone-coral { --on-pastel: #1c1430; }
-:root[data-look='aubergine'] { --mint: #b79fd6; --lavender: #aeb8c4; --sand: #d6a9c9; --pink: #9fb6dc; --sky: #d9c3a0; --coral: #a9cbbf; }
-:root[data-look='aubergine'] .tone-mint { --on-pastel: #170a27; }
-:root[data-look='aubergine'] .tone-lavender { --on-pastel: #121a22; }
-:root[data-look='aubergine'] .tone-sand { --on-pastel: #2a1024; }
-:root[data-look='aubergine'] .tone-pink { --on-pastel: #0c1830; }
-:root[data-look='aubergine'] .tone-sky { --on-pastel: #2a1d08; }
-:root[data-look='aubergine'] .tone-coral { --on-pastel: #0a221c; }
+:root[data-look='saffron'] { --mint: #ffcf5c; --lavender: #c9b8e8; --sand: #e8c49a; --pink: #f2b8a8; --sky: #a9c8e0; --coral: #b9d49a; }
+:root[data-look='saffron'] .tone-mint { --on-pastel: #2a1a00; }
+:root[data-look='saffron'] .tone-lavender { --on-pastel: #1c1430; }
+:root[data-look='saffron'] .tone-sand { --on-pastel: #2a1a0a; }
+:root[data-look='saffron'] .tone-pink { --on-pastel: #2a1008; }
+:root[data-look='saffron'] .tone-sky { --on-pastel: #0f1a26; }
+:root[data-look='saffron'] .tone-coral { --on-pastel: #16220e; }
 :root[data-look='crimson'] { --mint: #f4a6b8; --lavender: #c9b2d9; --sand: #e3c6a8; --pink: #e6c3c9; --sky: #b3c4d6; --coral: #e8a890; }
 :root[data-look='crimson'] .tone-mint { --on-pastel: #2a0610; }
 :root[data-look='crimson'] .tone-lavender { --on-pastel: #1c1430; }
@@ -1789,23 +1789,18 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root[data-look] .home-band { border-radius: 0 0 var(--band-radius, 28px) var(--band-radius, 28px); }
 @media (min-width: 592px) { :root[data-look] .home-band { border-radius: var(--band-radius, 28px); } }
 
-/* Aubergine Ink: ink at night. Flat surfaces with a violet hairline and no shadow; in dark mode the band is ink that
-   bleeds down into the page instead of ending in an edge. Tight, calligraphic corners.
-   4.2.1: the dark colours and both bands' dark values are replaced by "Night reading" at the end of this file. */
-:root[data-look='aubergine'] { --radius: 14px; --row-radius: 12px; --tile-radius: 14px; --add-radius: 16px; --band-radius: 0px; }
-:root[data-look='aubergine']:not([data-theme='light']) {
-  --glass: #0b0711; --card: #0b0711; --surface-edge: #2a1c3b; --surface-shadow: none;
+/* Saffron: warm, generous corners, a deep saffron band with golden tide lines through two corners (Cobalt's lines,
+   in Saffron's own second colour), a golden + in dark mode and a saffron-brown one in light. */
+:root[data-look='saffron'] { --radius: 20px; --row-radius: 14px; --tile-radius: 18px; --add-radius: 18px; --band-radius: 26px; }
+:root[data-look='saffron'] .home-band {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffcf5c' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1' opacity='.28'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    radial-gradient(90% 80% at 85% 10%, #9a5308, #7f4405 60%, #552d03);
+  background-color: var(--band);
+  box-shadow: inset 0 0 0 1px rgba(255, 207, 92, 0.36), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
-:root[data-look='aubergine']:not([data-theme='light']) .home-band {
-  /* 4.1.1 (owner picked "all six" theme gradients): violet ink pooling into wine before it bleeds into the page */
-  background-image: radial-gradient(80% 60% at 90% 0%, rgba(214, 120, 170, 0.22) 0%, rgba(214, 120, 170, 0) 70%),
-    linear-gradient(170deg, #2a1544 0%, #3a1640 55%, #4f1a3a 85%, var(--bg) 100%);
-}
-:root[data-look='aubergine'][data-theme='light'] { --band-radius: 14px; --surface-shadow: none; }
-:root[data-look='aubergine'][data-theme='light'] .home-band {
-  background-image: radial-gradient(80% 60% at 90% 0%, rgba(214, 120, 170, 0.22) 0%, rgba(214, 120, 170, 0) 70%),
-    linear-gradient(170deg, #2a1544 0%, #3a1640 55%, #4f1a3a 100%);
-}
+:root[data-look='saffron'] .tab-add { background: linear-gradient(135deg, #ffd978, #f2b43a); }
+:root[data-look='saffron'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #8e4c07, #6e3a04); }
+:root[data-look='saffron'] ::selection { background: rgba(255, 207, 92, 0.35); }
 
 /* Crimson: petal-round corners, a crimson band like a deep red rose with rose-pink tide lines through two corners
    (Cobalt's lines, in Crimson's own second colour), a rose-pink + and a faint rose edge on tiles. */
@@ -1815,7 +1810,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
     radial-gradient(90% 80% at 40% 40%, #a3183a, #7a0f24 68%, #4f0816);
   box-shadow: inset 0 0 0 1px rgba(244, 166, 184, 0.38), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
-:root[data-look='crimson'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(244, 166, 184, 0.24); }
+:root[data-look='crimson'] .more-icon { box-shadow: inset 0 0 0 1px rgba(244, 166, 184, 0.24); }
 :root[data-look='crimson'] .tab-add { background: linear-gradient(135deg, #f6b5c4, #e27d96); }
 :root[data-look='crimson'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #b51a3d, #8c0f2a); }
 :root[data-look='crimson'] ::selection { background: rgba(244, 166, 184, 0.35); }
@@ -1848,12 +1843,12 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
     radial-gradient(90% 80% at 45% 45%, #0a3a9e, #062a7a 70%, #041d5a);
   box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.4), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
-:root[data-look='sea-glass'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.28); }
+:root[data-look='sea-glass'] .more-icon { box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.28); }
 /* 5.3.1 (owner: the little square around Crimson's and Cobalt's icons on every theme): the same faint edge, in each
-   theme's own second colour. */
-:root:not([data-look]) :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(143, 181, 156, 0.3); }
-:root[data-look='aubergine'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(199, 178, 227, 0.28); }
-:root[data-look='denim'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(196, 173, 127, 0.32); }
+   theme's own second colour. 5.4.0 (owner): no square around the quick-action icons (Expense, Income, Save, Pay back) on any theme; More keeps it. */
+:root:not([data-look]) .more-icon { box-shadow: inset 0 0 0 1px rgba(143, 181, 156, 0.3); }
+:root[data-look='saffron'] .more-icon { box-shadow: inset 0 0 0 1px rgba(255, 207, 92, 0.28); }
+:root[data-look='denim'] .more-icon { box-shadow: inset 0 0 0 1px rgba(196, 173, 127, 0.32); }
 :root[data-look='sea-glass'] .tab-add { background: linear-gradient(135deg, #f2bb98, #d98a62); }
 :root[data-look='sea-glass'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #c87650, #a4532f); }
 
@@ -2011,7 +2006,7 @@ body:has(.select-bar) .fab { visibility: hidden; }
 /* 4.1.4 the empty-list receipt in each theme's world (components/Illustration.tsx): show only the theme in use */
 .illustration .scene { display: none; }
 :root:not([data-look]) .illustration .scene-racing-green,
-:root[data-look='aubergine'] .illustration .scene-aubergine,
+:root[data-look='saffron'] .illustration .scene-saffron,
 :root[data-look='crimson'] .illustration .scene-crimson,
 :root[data-look='denim'] .illustration .scene-denim,
 :root[data-look='sea-glass'] .illustration .scene-sea-glass { display: inline; }
@@ -2160,41 +2155,6 @@ form.numpad-open > .form-error { bottom: 360px; }
 
 /* Sea Glass's frosted glass (4.2.0 clear glass, 4.2.1 "Sea frost") was retired in 5.0.6 for Cobalt's clear panes. */
 
-/* Aubergine Ink, 4.2.1 "Night reading" (owner's pick after "critique the aubergine ink and make it more eye friendly").
-   No true black and no pure white: a dim aubergine page with cards set apart by fill, text and the + dimmed, and the
-   pastel tones turned into tinted ink so the goal card no longer glows. Overrides the earlier Aubergine tokens. */
-:root[data-look='aubergine']:not([data-theme='light']) {
-  --bg: #121016; --card: #1a1720; --glass: #1a1720; --card2: #221e29; --line: #35303f; --surface-edge: #35303f; --divider: #26222d;
-  --press: #0e0c12; --hover: #1f1b25; --nav-bg: rgba(18, 16, 22, 0.96); --mark-track: #2f2a38; --seg-active: #2a2533;
-  --text: #d6cfdf; --text2: #b0a8bc; --mute: #958da2; --accent: #9d8db8; --accent-text: #ab9bc6; --on-accent: #16101f;
-  --on-band: #e6dfee; --on-band-2: #bcb1cc;
-  --sky: #8f8270; --mint: #82769a; --sand: #8f7889; --pink: #72809a; --lavender: #7a818b; --coral: #758c85;
-  --surface-shadow: none;
-}
-/* The band fades into the page at the top as well as the bottom, so no hard edge under the status bar. */
-:root[data-look='aubergine']:not([data-theme='light']) .home-band {
-  background: var(--band-mark), linear-gradient(180deg, var(--bg) 0%, rgba(18, 16, 22, 0) 14%),
-    linear-gradient(170deg, #241a33 0%, #2b1c33 55%, #311e30 85%, var(--bg) 100%);
-  background-color: var(--band);
-  box-shadow: inset 0 0 0 1px rgba(199, 178, 227, 0.32);
-}
-/* 5.2.2 (owner: every band like Cobalt, in its own second colour): lavender tide lines through two corners. */
-:root[data-look='aubergine'] {
-  --band-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23c7b2e3' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1' opacity='.28'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
-}
-:root[data-look='aubergine'][data-theme='light'] .home-band {
-  background: var(--band-mark), radial-gradient(80% 60% at 90% 0%, rgba(214, 120, 170, 0.22) 0%, rgba(214, 120, 170, 0) 70%),
-    linear-gradient(170deg, #2a1544 0%, #3a1640 55%, #4f1a3a 100%);
-  background-color: var(--band);
-  box-shadow: inset 0 0 0 1px rgba(199, 178, 227, 0.32);
-}
-:root[data-look='aubergine'][data-theme='light'] {
-  --bg: #e7e3ec; --card: #f1eef4; --glass: #f1eef4; --card2: #dedae5; --line: #cbc5d4; --surface-edge: #cbc5d4; --divider: #dcd7e2;
-  --press: #e1dce7; --hover: #e3dfe8; --nav-bg: rgba(241, 238, 244, 0.96); --mark-track: #d3cddb; --seg-active: #f1eef4;
-  --text: #2b2436; --text2: #453c52; --mute: #5d546b; --accent: #4b3d63; --accent-text: #4b3d63;
-}
-/* Reports: spending less shows as plain text with its sign instead of a purple figure on every row. */
-:root[data-look='aubergine'] { --change-good: var(--text2); }
 
 /* 5.0.0 Import a statement: a tick, the row and its amount on one line, the category under it. */
 .import-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }

@@ -417,8 +417,16 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     expect(sql).toMatch(/SET theme = 'denim' WHERE theme = 'midnight-ink'/);
   });
 
-  it('Velvet is replaced by Aubergine Ink: velvet is refused and migration 027 moves its accounts', async () => {
-    expect((await agent.put('/api/settings').send({ theme: 'aubergine' })).body.user.theme).toBe('aubergine');
+  it('5.4.0: Saffron replaces Aubergine Ink; aubergine is refused and migration 036 moves its accounts to Saffron', async () => {
+    expect((await agent.put('/api/settings').send({ theme: 'saffron' })).body.user.theme).toBe('saffron');
+    expect((await agent.put('/api/settings').send({ theme: 'aubergine' })).status).toBe(400);
+    await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
+    const sql = readFileSync(new URL('../migrations/036_saffron.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/SET theme = 'saffron' WHERE theme NOT IN \('racing-green', 'crimson', 'denim', 'sea-glass'\)/);
+    expect(sql).toMatch(/CHECK \(theme IN \('racing-green', 'saffron', 'crimson', 'denim', 'sea-glass'\)\)/);
+  });
+
+  it('Velvet was replaced by Aubergine Ink (now Saffron): velvet is refused and migration 027 moved its accounts', async () => {
     expect((await agent.put('/api/settings').send({ theme: 'velvet' })).status).toBe(400);
     await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
     const sql = readFileSync(new URL('../migrations/027_velvet_to_aubergine.sql', import.meta.url), 'utf8');
