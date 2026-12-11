@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.5.0',
+    date: '2026-12-11',
+    items: [
+      'Every theme has a second colour of its own: steel for Racing Green, thread red for Saffron, rose leaf for Crimson, indigo for Denim and copper-gold for Cobalt.',
+      'The second colour draws the lines on the Home band, the quick-action icons, the progress bar and the past days of the week chart. The lines are a little thicker, so they show.',
+      'The app icons have the same lines in the second colour (needs the app update).',
+    ],
+  },
+  {
     version: '5.4.0',
     date: '2026-12-11',
     items: [

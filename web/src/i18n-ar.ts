@@ -226,6 +226,9 @@ export const AR: Record<string, string> = {
     'الثيم اللي اسمه دلوقتي قرمزي بقى شكله زي الحجر: رمادي دافي، شريط الرئيسية منقّط، زوايا مربعة، ولون برتقالي واحد، في الغامق والفاتح.',
   'Smoother everywhere: switches slide, months slide in, big numbers glide to their new value, and sections fold open gently. Theme and language changes fade instead of snapping.':
     'كل حاجة بقت أنعم: الاختيارات بتتزحلق، الشهور بتدخل بالراحة، الأرقام الكبيرة بتوصل لقيمتها الجديدة بهدوء، والأجزاء بتتفتح براحة. وتغيير الثيم أو اللغة بقى بيختفي ويظهر بدل ما يقلب فجأة.',
+  'Every theme has a second colour of its own: steel for Racing Green, thread red for Saffron, rose leaf for Crimson, indigo for Denim and copper-gold for Cobalt.': 'كل ثيم بقى ليه لون تاني خاص بيه: رصاصي معدني لأخضر السباق، أحمر خيوط الزعفران لزعفران، أخضر ورق الورد لقرمزي، نيلي للدنيم، ودهبي نحاسي للكوبالت.',
+  'The second colour draws the lines on the Home band, the quick-action icons, the progress bar and the past days of the week chart. The lines are a little thicker, so they show.': 'اللون التاني بيرسم الخطوط في شريط الرئيسية، وأيقونات الاختصارات، وشريط التقدم، والأيام اللي فاتت في رسمة الأسبوع. والخطوط بقت أتخن شوية عشان تبان.',
+  'The app icons have the same lines in the second colour (needs the app update).': 'أيقونات التطبيق فيها نفس الخطوط باللون التاني (محتاجة تحديث التطبيق).',
   'New theme, Saffron: a deep saffron band with golden lines and golden buttons. If you used Aubergine Ink, you are on Saffron now.': 'ثيم جديد اسمه زعفران: شريط زعفراني غامق بخطوط وزراير دهبي. لو كنت على الحبر الباذنجاني، إنت دلوقتي على زعفران.',
   'The Expense, Income, Save and Pay back buttons on Home no longer have a square around their icons.': 'زراير المصروف والدخل والتحويش والسداد في الرئيسية مبقاش حوالين أيقوناتها مربع.',
   'The app icon for Saffron is a golden wallet on saffron (needs the app update).': 'أيقونة التطبيق لثيم زعفران بقت محفظة دهبي على زعفراني (محتاجة تحديث التطبيق).',

@@ -147,7 +147,7 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 }
 .tab-icon { display: grid; place-items: center; width: 54px; height: 30px; border-radius: 16px; transition: background .15s; }
 .tab.active { color: var(--accent-text); }
-.tab.active .tab-icon { background: color-mix(in srgb, var(--accent-text) 16%, transparent); }
+.tab.active .tab-icon { background: color-mix(in srgb, var(--sec, var(--accent-text)) 22%, transparent); }
 /* Owner: "polish the tabs and make it look smoother" (chose the sliding highlight). One shape glides between tabs;
    the per-tab background stays only as the fallback before the glider is placed. */
 .tab { position: relative; transition: color .22s ease; }
@@ -807,8 +807,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Bottom navigation */
 .bottom-nav { background: var(--nav-bg); border-top: 1px solid var(--line); backdrop-filter: none; }
 .tab-icon { width: 56px; height: 32px; border-radius: 14px; }
-.tab-glider { border-radius: 14px; background: color-mix(in srgb, var(--accent-text) 15%, transparent); }
-.tab.active .tab-icon { background: color-mix(in srgb, var(--accent-text) 15%, transparent); }
+.tab-glider { border-radius: 14px; background: color-mix(in srgb, var(--sec, var(--accent-text)) 22%, transparent); }
+.tab.active .tab-icon { background: color-mix(in srgb, var(--sec, var(--accent-text)) 22%, transparent); }
 
 /* Buttons: rounded rectangles, 52px tall */
 .btn { height: 52px; border-radius: 16px; }
@@ -887,7 +887,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .week-day.today .week-bar { background: var(--accent-text); }
 .week-day.today { color: var(--text); font-weight: 800; }
 /* 3.6.9: on the themed cards the other days' bars (card2 on card) almost vanished; a tint of the theme's accent */
-:root[data-look] .week-day:not(.today) .week-bar { background: color-mix(in srgb, var(--accent-text) 30%, transparent); }
+:root .week-day:not(.today) .week-bar { background: color-mix(in srgb, var(--sec, var(--accent-text)) 38%, transparent); }
 /* "Where it went": one stacked bar instead of a donut, then a ranked list */
 .stackbar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin: 4px 0 14px; }
 .stackbar span { display: block; height: 100%; min-width: 4px; }
@@ -983,7 +983,7 @@ button.more-row { width: 100%; border: 0; background: none; font: inherit; text-
 .home-band .hero-cur { color: var(--on-band-2); }
 .home-band .hero-sub { color: var(--on-band-2); }
 .home-band .bar { background: rgba(255, 255, 255, 0.16); }
-.home-band .bar-fill { background: var(--on-band) !important; }
+.home-band .bar-fill { background: var(--sec-band, var(--on-band)) !important; }
 .home-band .hero-sum { background: rgba(255, 255, 255, 0.07); border: 0; }
 .home-band .sum-row, .home-band .sum-row .mute, .home-band .sum-hint { color: var(--on-band) !important; border-bottom-color: rgba(255, 255, 255, 0.12); }
 .home-band .sum-row svg { color: var(--on-band-2); }
@@ -1793,7 +1793,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    in Saffron's own second colour), a golden + in dark mode and a saffron-brown one in light. */
 :root[data-look='saffron'] { --radius: 20px; --row-radius: 14px; --tile-radius: 18px; --add-radius: 18px; --band-radius: 26px; }
 :root[data-look='saffron'] .home-band {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ffcf5c' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1' opacity='.28'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff6a3d' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
     radial-gradient(90% 80% at 85% 10%, #9a5308, #7f4405 60%, #552d03);
   background-color: var(--band);
   box-shadow: inset 0 0 0 1px rgba(255, 207, 92, 0.36), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
@@ -1806,7 +1806,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    (Cobalt's lines, in Crimson's own second colour), a rose-pink + and a faint rose edge on tiles. */
 :root[data-look='crimson'] { --radius: 18px; --row-radius: 14px; --tile-radius: 16px; --add-radius: 50%; --band-radius: 28px; }
 :root[data-look='crimson'] .home-band {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23f4a6b8' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1' opacity='.28'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%238ae69b' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
     radial-gradient(90% 80% at 40% 40%, #a3183a, #7a0f24 68%, #4f0816);
   box-shadow: inset 0 0 0 1px rgba(244, 166, 184, 0.38), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
@@ -1822,7 +1822,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   outline: 1.5px dashed rgba(17, 20, 26, 0.4); outline-offset: -8px;
   /* 5.0.7 khaki canvas, lighter where the light catches it.
      5.2.2 (owner: every band like Cobalt, in its own second colour): black-denim tide lines through two corners. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%231b2130' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1' opacity='.28'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E"),
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%232f3cb0' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(70% 55% at 85% 10%, rgba(255, 250, 235, 0.38) 0%, rgba(255, 250, 235, 0) 70%),
     linear-gradient(160deg, #b39b6c 0%, #c4ad7f 55%, #d3c098 100%);
   background-size: 100% 100%, auto, auto;
@@ -1839,7 +1839,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --radius: 14px; --row-radius: 12px; --tile-radius: 12px; --add-radius: 50%; --band-radius: 26px;
 }
 :root[data-look='sea-glass'] .home-band {
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20300%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23eea47e%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M250%20-10%20C300%2040%20330%2070%20410%2060%27%20stroke-width%3D%271.6%27%20opacity%3D%27.55%27%2F%3E%3Cpath%20d%3D%27M215%20-10%20C270%2060%20320%20100%20410%2092%27%20stroke-width%3D%271.2%27%20opacity%3D%27.4%27%2F%3E%3Cpath%20d%3D%27M180%20-10%20C245%2080%20310%20130%20410%20126%27%20stroke-width%3D%271%27%20opacity%3D%27.28%27%2F%3E%3Cpath%20d%3D%27M-10%20250%20C60%20230%20110%20260%20150%20310%27%20stroke-width%3D%271.4%27%20opacity%3D%27.45%27%2F%3E%3Cpath%20d%3D%27M-10%20222%20C80%20200%20140%20240%20190%20310%27%20stroke-width%3D%271%27%20opacity%3D%27.3%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat,
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20300%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d9a046%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M250%20-10%20C300%2040%20330%2070%20410%2060%27%20stroke-width%3D%272.6%27%20opacity%3D%27.72%27%2F%3E%3Cpath%20d%3D%27M215%20-10%20C270%2060%20320%20100%20410%2092%27%20stroke-width%3D%272%27%20opacity%3D%27.54%27%2F%3E%3Cpath%20d%3D%27M180%20-10%20C245%2080%20310%20130%20410%20126%27%20stroke-width%3D%271.6%27%20opacity%3D%27.4%27%2F%3E%3Cpath%20d%3D%27M-10%20250%20C60%20230%20110%20260%20150%20310%27%20stroke-width%3D%272.4%27%20opacity%3D%27.62%27%2F%3E%3Cpath%20d%3D%27M-10%20222%20C80%20200%20140%20240%20190%20310%27%20stroke-width%3D%271.6%27%20opacity%3D%27.44%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat,
     radial-gradient(90% 80% at 45% 45%, #0a3a9e, #062a7a 70%, #041d5a);
   box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.4), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
@@ -1859,7 +1859,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 :root:not([data-look]) .home-band {
   /* 4.1.1 gradient: lacquered racing green running into a deep petrol teal.
      5.2.2 (owner: every band like Cobalt, in its own second colour): sage tide lines through two corners. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b4d6bf' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='1.6' opacity='.55'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1' opacity='.28'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='1.4' opacity='.45'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1' opacity='.3'/%3E%3C/g%3E%3C/svg%3E"),
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23a7b9d4' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(80% 60% at 100% 0%, rgba(140, 210, 170, 0.26) 0%, rgba(140, 210, 170, 0) 70%),
     linear-gradient(150deg, #12753f 0%, #004225 50%, #07525a 100%);
   background-size: 100% 100%, auto, auto;
@@ -2086,7 +2086,7 @@ form.numpad-open > .form-error { bottom: 360px; }
 .quick-action { gap: 6px; min-height: 80px; padding: 12px 2px 10px; background: var(--card); border: 1px solid var(--surface-edge, var(--line));
   border-radius: calc(var(--radius) * 0.8); box-shadow: var(--surface-shadow, none); }
 .quick-action:active { background: var(--press); }
-:root .quick-action .qa-icon, :root[data-look] .quick-action .qa-icon { width: 28px; height: 28px; background: none; color: var(--accent-text); border-radius: 0; }
+:root .quick-action .qa-icon, :root[data-look] .quick-action .qa-icon { width: 28px; height: 28px; background: none; color: var(--sec, var(--accent-text)); border-radius: 0; }
 .quick-action:active .qa-icon { transform: none; }
 
 /* Home accounts: the total line heads the accounts themselves */
@@ -2198,3 +2198,20 @@ form.numpad-open > .form-error { bottom: 360px; }
   .identity { flex-wrap: wrap; }
   .identity-btn { flex-basis: 100%; justify-content: center; }
 }
+
+/* 5.5.0 (owner picked them): every theme has a second colour of its own, taken from its story. It colours the
+   quick-action icons, the past days in the week chart, the band's progress bar and tide lines, the active-tab pill
+   and the stripes on the app icon. The main colour keeps the + button, links and key numbers.
+   Racing Green: steel · Saffron: thread red (the spice's own threads) · Crimson: rose leaf · Denim: indigo (the dye) ·
+   Cobalt: copper-gold with a brass note, beside its copper. The band's tide lines are drawn thicker (owner: visible, not huge).
+   --sec-band is the version drawn on the band (Denim's band is light khaki, so it takes the deep indigo). */
+:root { --sec: #a7b9d4; --sec-band: #a7b9d4; }
+:root[data-theme='light'] { --sec: #34465e; }
+:root[data-look='saffron'] { --sec: #ff6a3d; --sec-band: #ff6a3d; }
+:root[data-look='saffron'][data-theme='light'] { --sec: #b0300c; }
+:root[data-look='crimson'] { --sec: #8ae69b; --sec-band: #8ae69b; }
+:root[data-look='crimson'][data-theme='light'] { --sec: #1b6b34; }
+:root[data-look='denim'] { --sec: #6f86ff; --sec-band: #2f3cb0; }
+:root[data-look='denim'][data-theme='light'] { --sec: #2f3cb0; }
+:root[data-look='sea-glass'] { --sec: #d9a046; --sec-band: #d9a046; }
+:root[data-look='sea-glass'][data-theme='light'] { --sec: #7a5208; }

@@ -1,7 +1,7 @@
 // 3.5.0: one Android launcher icon per theme (owner: "the icons should match every theme"). Renders the Masrofy
 // wallet mark (web/public/icon.svg) in each theme's colours into the app's mipmaps: an adaptive background and
 // foreground (108dp, art inside the safe zone) plus the legacy square and round icons (48dp) for Android 7.
-// Racing Green keeps the existing ic_launcher. 3.6.9: the Aero themes (and their glow/shadow options) are gone. Run from the repo root (uses e2e's Playwright):
+// Racing Green is default (the app's own ic_launcher; 5.5.0 adds its stripes). 3.6.9: the Aero themes (and their glow/shadow options) are gone. Run from the repo root (uses e2e's Playwright):
 //   node mobile/scripts/theme-icons.mjs
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -17,62 +17,35 @@ const icon = readFileSync(path.join(root, 'web', 'public', 'icon.svg'), 'utf8');
 const paths = [...icon.matchAll(/<path d="([^"]+)"\/>/g)].map((m) => m[1]);
 const VB = { x: 285.83, y: 0, w: 360.85, h: 341.41 };
 
-/** Each theme: background (SVG paint + extra layers), wallet fill, optional glow. */
-const THEMES = {
-  // After 3.6.9 (owner): Denim replaced Midnight Ink (whose alias is retired, see AppIcon.RETIRED)
-  // 5.2.0 Cobalt ink: a copper wallet on a pool of cobalt ink, with two thin copper tide lines (the Home band's).
-  sea_glass: {
-    // `adaptive`: the 108dp layer, where only the middle ~66dp shows, so the lines are drawn inside that zone.
-    bg: (s, adaptive) => {
-      const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
-      const p = (u) => (s * (o + u * k)).toFixed(1);
-      const w = (u) => (s * u * k).toFixed(2);
-      return `<defs><radialGradient id="ink" cx="45%" cy="40%" r="75%"><stop offset="0" stop-color="#0a3a9e"/><stop offset=".7" stop-color="#062a7a"/><stop offset="1" stop-color="#041d5a"/></radialGradient></defs>` +
-        `<rect width="${s}" height="${s}" fill="url(#ink)"/>` +
-        `<g fill="none" stroke="#eea47e" stroke-linecap="round">` +
-        `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.014)}" opacity=".65"/>` +
-        `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.01)}" opacity=".42"/>` +
-        `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.012)}" opacity=".55"/>` +
-        `</g>`;
-    },
-    fill: '#e3a07a',
-  },
-  denim: { bg: (s) => `<rect width="${s}" height="${s}" fill="#11141a"/>`, fill: '#c4ad7f' }, // 5.1.0 khaki on black denim
-  // 5.4.0 Saffron (replaces Aubergine Ink): a golden wallet on a deep saffron radial with golden tide lines.
-  saffron: {
-    bg: (s, adaptive) => {
-      const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
-      const p = (u) => (s * (o + u * k)).toFixed(1);
-      const w = (u) => (s * u * k).toFixed(2);
-      return `<defs><radialGradient id="spice" cx="42%" cy="40%" r="75%"><stop offset="0" stop-color="#9a5308"/><stop offset=".68" stop-color="#7f4405"/><stop offset="1" stop-color="#552d03"/></radialGradient></defs>` +
-        `<rect width="${s}" height="${s}" fill="url(#spice)"/>` +
-        `<g fill="none" stroke="#ffcf5c" stroke-linecap="round">` +
-        `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.014)}" opacity=".65"/>` +
-        `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.01)}" opacity=".42"/>` +
-        `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.012)}" opacity=".55"/>` +
-        `</g>`;
-    },
-    fill: '#ffcf5c',
-  },
-  // 5.2.2 Crimson (deep-red roses): a rose-pink wallet on a crimson radial with rose-pink tide lines, like Cobalt's.
-  crimson: {
-    bg: (s, adaptive) => {
-      const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
-      const p = (u) => (s * (o + u * k)).toFixed(1);
-      const w = (u) => (s * u * k).toFixed(2);
-      return `<defs><radialGradient id="rose" cx="42%" cy="40%" r="75%"><stop offset="0" stop-color="#a3183a"/><stop offset=".68" stop-color="#7a0f24"/><stop offset="1" stop-color="#4f0816"/></radialGradient></defs>` +
-        `<rect width="${s}" height="${s}" fill="url(#rose)"/>` +
-        `<g fill="none" stroke="#f4a6b8" stroke-linecap="round">` +
-        `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.014)}" opacity=".65"/>` +
-        `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.01)}" opacity=".42"/>` +
-        `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.012)}" opacity=".55"/>` +
-        `</g>`;
-    },
-    fill: '#f4a6b8',
-  },
-  // 5.1.0: Espresso is gone (its alias is retired, see AppIcon.RETIRED)
+/** A radial background with three tide lines (the Home band's) in the theme's second colour. `adaptive`: the 108dp
+ *  layer, where only the middle ~66dp shows, so the lines are drawn inside that zone. */
+const tide = (id, stops, line) => (s, adaptive) => {
+  const o = adaptive ? 0.17 : 0, k = adaptive ? 0.66 : 1;
+  const p = (u) => (s * (o + u * k)).toFixed(1);
+  const w = (u) => (s * u * k).toFixed(2);
+  return `<defs><radialGradient id="${id}" cx="42%" cy="40%" r="75%"><stop offset="0" stop-color="${stops[0]}"/><stop offset=".68" stop-color="${stops[1]}"/><stop offset="1" stop-color="${stops[2]}"/></radialGradient></defs>` +
+    `<rect width="${s}" height="${s}" fill="url(#${id})"/>` +
+    `<g fill="none" stroke="${line}" stroke-linecap="round">` +
+    `<path d="M${p(0.5)} ${p(-0.04)} C${p(0.68)} ${p(0.14)} ${p(0.8)} ${p(0.22)} ${p(1.04)} ${p(0.2)}" stroke-width="${w(0.022)}" opacity=".82"/>` +
+    `<path d="M${p(0.36)} ${p(-0.04)} C${p(0.6)} ${p(0.22)} ${p(0.76)} ${p(0.34)} ${p(1.04)} ${p(0.32)}" stroke-width="${w(0.016)}" opacity=".62"/>` +
+    `<path d="M${p(-0.04)} ${p(0.78)} C${p(0.16)} ${p(0.72)} ${p(0.3)} ${p(0.82)} ${p(0.42)} ${p(1.04)}" stroke-width="${w(0.019)}" opacity=".72"/>` +
+    `</g>`;
 };
 
+/** Each theme: background and wallet fill. 5.5.0 (owner): the stripes are in each theme's second colour, drawn thicker (visible, not huge).
+ *  `default` is Racing Green, written to the app's own ic_launcher files (also shown by retired launcher entries). */
+const THEMES = {
+  default: { bg: tide('green', ['#0d5c34', '#004225', '#02331c'], '#a7b9d4'), fill: '#8fb59c' }, // sage wallet, steel lines
+  // 5.2.0 Cobalt ink: a copper wallet on a pool of cobalt ink (Midnight Ink's alias is retired, see AppIcon.RETIRED)
+  sea_glass: { bg: tide('ink', ['#0a3a9e', '#062a7a', '#041d5a'], '#d9a046'), fill: '#e3a07a' }, // 5.5.0 copper-gold lines
+  // 5.1.0 khaki on black denim; 5.5.0 indigo lines (the dye)
+  denim: { bg: tide('denimbg', ['#1c212b', '#11141a', '#0a0c10'], '#6f86ff'), fill: '#c4ad7f' },
+  // 5.4.0 Saffron: a golden wallet on deep saffron; 5.5.0 thread-red lines
+  saffron: { bg: tide('spice', ['#9a5308', '#7f4405', '#552d03'], '#ff6a3d'), fill: '#ffcf5c' },
+  // 5.2.2 Crimson (deep-red roses): a rose-pink wallet; 5.5.0 rose-leaf lines
+  crimson: { bg: tide('rose', ['#a3183a', '#7a0f24', '#4f0816'], '#8ae69b'), fill: '#f4a6b8' },
+  // 5.1.0: Espresso is gone; 5.4.0: Aubergine Ink is gone (their aliases are retired, see AppIcon.RETIRED)
+};
 /** The wallet, `w` wide, centred in a square of side `s`. */
 function wallet(t, s, w) {
   const h = (w * VB.h) / VB.w;
@@ -90,23 +63,24 @@ async function png(svg, s, file) {
   await page.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`);
   await page.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: s, height: s } });
 }
+const base = (key) => (key === 'default' ? 'ic_launcher' : `ic_launcher_${key}`);
 const dens = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 // ONLY=<key> renders just one theme (5.2.2), so the other icons are not rewritten.
 for (const [key, t] of Object.entries(THEMES).filter(([k]) => !process.env.ONLY || k === process.env.ONLY)) {
   for (const [d, k] of Object.entries(dens)) {
     const dir = path.join(res, `mipmap-${d}`);
     const a = 108 * k, l = 48 * k;
-    await png(doc(t, a, t.bg(a, true)), a, path.join(dir, `ic_launcher_${key}_background.png`));
-    await png(doc(t, a, wallet(t, a, a * 0.42)), a, path.join(dir, `ic_launcher_${key}_foreground.png`));
+    await png(doc(t, a, t.bg(a, true)), a, path.join(dir, `${base(key)}_background.png`));
+    await png(doc(t, a, wallet(t, a, a * 0.42)), a, path.join(dir, `${base(key)}_foreground.png`));
     const sq = `<clipPath id="sq"><rect width="${l}" height="${l}" rx="${l * 0.22}"/></clipPath>`;
-    await png(doc(t, l, `<g clip-path="url(#sq)">${t.bg(l)}</g>${wallet(t, l, l * 0.62)}`, sq), l, path.join(dir, `ic_launcher_${key}.png`));
+    await png(doc(t, l, `<g clip-path="url(#sq)">${t.bg(l)}</g>${wallet(t, l, l * 0.62)}`, sq), l, path.join(dir, `${base(key)}.png`));
     const rd = `<clipPath id="rd"><circle cx="${l / 2}" cy="${l / 2}" r="${l / 2}"/></clipPath>`;
-    await png(doc(t, l, `<g clip-path="url(#rd)">${t.bg(l)}</g>${wallet(t, l, l * 0.56)}`, rd), l, path.join(dir, `ic_launcher_${key}_round.png`));
+    await png(doc(t, l, `<g clip-path="url(#rd)">${t.bg(l)}</g>${wallet(t, l, l * 0.56)}`, rd), l, path.join(dir, `${base(key)}_round.png`));
   }
-  const xml = `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@mipmap/ic_launcher_${key}_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_${key}_foreground"/>\n</adaptive-icon>\n`;
+  const xml = `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@mipmap/${base(key)}_background"/>\n    <foreground android:drawable="@mipmap/${base(key)}_foreground"/>\n</adaptive-icon>\n`;
   mkdirSync(path.join(res, 'mipmap-anydpi-v26'), { recursive: true });
-  writeFileSync(path.join(res, 'mipmap-anydpi-v26', `ic_launcher_${key}.xml`), xml);
-  writeFileSync(path.join(res, 'mipmap-anydpi-v26', `ic_launcher_${key}_round.xml`), xml);
+  writeFileSync(path.join(res, 'mipmap-anydpi-v26', `${base(key)}.xml`), xml);
+  writeFileSync(path.join(res, 'mipmap-anydpi-v26', `${base(key)}_round.xml`), xml);
   console.log('wrote', key);
 }
 await browser.close();
