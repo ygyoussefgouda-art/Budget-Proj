@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.3.1',
+    date: '2026-12-11',
+    items: ["The quick-action and More icons have a thin edge in your theme's colour, on every theme."],
+  },
+  {
     version: '5.3.0',
     date: '2026-12-11',
     items: [

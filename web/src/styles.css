@@ -1849,6 +1849,11 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.4), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
 }
 :root[data-look='sea-glass'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.28); }
+/* 5.3.1 (owner: the little square around Crimson's and Cobalt's icons on every theme): the same faint edge, in each
+   theme's own second colour. */
+:root:not([data-look]) :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(143, 181, 156, 0.3); }
+:root[data-look='aubergine'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(199, 178, 227, 0.28); }
+:root[data-look='denim'] :is(.qa-icon, .more-icon) { box-shadow: inset 0 0 0 1px rgba(196, 173, 127, 0.32); }
 :root[data-look='sea-glass'] .tab-add { background: linear-gradient(135deg, #f2bb98, #d98a62); }
 :root[data-look='sea-glass'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #c87650, #a4532f); }
 
