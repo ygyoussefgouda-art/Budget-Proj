@@ -555,8 +555,9 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Owner: stripes "a bit thicker so the colors look visible but not huge": band tide lines 2.6/2/1.6/2.4/1.6 px (were 1.6/1.2/1/1.4/1) with higher opacity; icon lines about 1.6x.
 - The launcher-icon script now also renders Racing Green as `default` into the app's own ic_launcher files (adaptive background is now a mipmap with the lines).
 
-## Visibility audit (2026-12-12, 5.5.1, web-only, not released yet)
+## Visibility audit (2026-12-12, 5.5.1 released; 5.5.2 Export)
 - Owner asked to check visibility everywhere. Measured every text and icon on 21 pages × 5 themes × dark/light (+ Arabic on the main pages); text on the Home band was measured from real pixels (the band is a gradient, so stop colours lie).
 - Rule now: **any bar a chart needs you to read is at least 3:1 against its card** (WCAG 1.4.11). Quiet bars use `--bar-quiet` (text at 40% dark / 50% light); Home's past week days use the second colour at 66% (was 38%). Never use `--card2` for a data bar (it is about 1.1:1); it stays fine for empty tracks.
 - `--on-band-2`: Racing Green #d6e4da, Denim #33322c (the band's lightest corner sits under "Your budget left").
 - Flagged but fine: swipe Edit/Delete (hidden until swiped; 4.9:1+ when shown), chart labels at 9px (readable at phone size).
+- 5.5.2 (owner: the greyed-out Export on Expenses was hard to see): a control that can't do anything is hidden, not shown disabled. Export only appears when the list has expenses. The audit skips disabled controls on purpose, so check those by eye.

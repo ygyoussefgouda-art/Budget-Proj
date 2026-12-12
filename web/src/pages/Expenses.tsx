@@ -306,9 +306,10 @@ export default function Expenses() {
           </div>
           <div className="small mute">{count === 1 ? t('1 expense') : t('{n} expenses', { n: count })}</div>
         </div>
-        <button type="button" className="btn text small" onClick={() => setExportOpen(true)} disabled={count === 0}>
+        {/* 5.5.1 (owner: the greyed-out Export was hard to see): shown only when there is something to export */}
+        {count > 0 && <button type="button" className="btn text small" onClick={() => setExportOpen(true)}>
           <Download size={15} /> {t('Export')}
-        </button>
+        </button>}
       </section>
 
       {/* 4.2.0: a payment that looks monthly is offered here too (it used to wait behind the dot on Recurring) */}

@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.5.2',
+    date: '2026-12-12',
+    items: [
+      'Export on the Expenses page now shows only when there are expenses to export, instead of a faint button you could not use.',
+    ],
+  },
+  {
     version: '5.5.1',
     date: '2026-12-12',
     items: [
