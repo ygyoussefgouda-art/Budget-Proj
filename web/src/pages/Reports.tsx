@@ -14,7 +14,7 @@ import { fmtMoney, wholeUnits } from '../domain/money';
 import { thisMonth, tidyDate, useApp } from '../state';
 
 /** 4.1.4: spent bars stay neutral (only saved uses the accent), a step quieter than the text. */
-const SPENT_BAR = 'color-mix(in srgb, var(--text) 26%, transparent)';
+const SPENT_BAR = 'var(--bar-quiet)';
 
 interface MonthTotals { month: string; hasBudget: boolean; income: number; spent: number; saved: number; repaid: number }
 

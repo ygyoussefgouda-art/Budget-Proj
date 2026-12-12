@@ -223,7 +223,7 @@ export function WeekdaySpending({ year }: { year: number }) {
               values={values}
               labels={WEEK_ORDER.map((d) => weekdayName(d, 'short'))}
               // 2.5.0 polish: the same rule as Home's "This week": neutral bars, the top one in the one accent
-              color="var(--card2)"
+              color="var(--bar-quiet)"
               highlightColor={COLORS.accent}
               ariaLabel={t('Average spending per weekday')}
             />

@@ -549,8 +549,14 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Owner: no square around the quick-action icons (Expense, Income, Save, Pay back) on any theme; the More page icons keep their faint edge in each theme's colour.
 - Needs a new APK (launcher alias + icon): middle-number bump.
 
-## A second colour for every theme (2026-12-11, 5.5.0, new APK, not released yet)
+## A second colour for every theme (2026-12-11, 5.5.0, new APK, released 2026-12-11)
 - Owner asked for a second colour unique to each theme, picked from options checked for overlap (deltaE) against every theme's colours: **Racing Green steel** #a7b9d4 (light #34465e), **Saffron thread red** #ff6a3d (#b0300c), **Crimson rose leaf** #8ae69b (#1b6b34), **Denim indigo** #6f86ff (#2f3cb0; the band, being light khaki, takes #2f3cb0), **Cobalt copper-gold** #d9a046 (#7a5208; owner: deeper than brass/champagne, then a copper-gold mix with a brass note, a bit brighter; copper stays the main colour).
 - Tokens `--sec` (text/icon use, per light/dark) and `--sec-band` (drawn on the band), at the end of styles.css. The second colour draws the band's tide lines, the quick-action icons, the band's progress bar, the past days of the week chart, the active-tab pill and the app icon's stripes. The main colour keeps the + button, links and key numbers. All >= 4.5:1 as text; Cobalt's copper-gold is 3.6:1 on the band (a graphic, 3:1 needed).
 - Owner: stripes "a bit thicker so the colors look visible but not huge": band tide lines 2.6/2/1.6/2.4/1.6 px (were 1.6/1.2/1/1.4/1) with higher opacity; icon lines about 1.6x.
 - The launcher-icon script now also renders Racing Green as `default` into the app's own ic_launcher files (adaptive background is now a mipmap with the lines).
+
+## Visibility audit (2026-12-12, 5.5.1, web-only, not released yet)
+- Owner asked to check visibility everywhere. Measured every text and icon on 21 pages × 5 themes × dark/light (+ Arabic on the main pages); text on the Home band was measured from real pixels (the band is a gradient, so stop colours lie).
+- Rule now: **any bar a chart needs you to read is at least 3:1 against its card** (WCAG 1.4.11). Quiet bars use `--bar-quiet` (text at 40% dark / 50% light); Home's past week days use the second colour at 66% (was 38%). Never use `--card2` for a data bar (it is about 1.1:1); it stays fine for empty tracks.
+- `--on-band-2`: Racing Green #d6e4da, Denim #33322c (the band's lightest corner sits under "Your budget left").
+- Flagged but fine: swipe Edit/Delete (hidden until swiped; 4.9:1+ when shown), chart labels at 9px (readable at phone size).

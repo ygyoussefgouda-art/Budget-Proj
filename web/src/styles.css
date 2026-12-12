@@ -29,7 +29,7 @@
   --lime: #8fb59c;
   --band: #004225;
   --on-band: #e8f0ea;
-  --on-band-2: #b9ccbf;
+  --on-band-2: #d6e4da;
   --highlight: #8eaef5;
   --red: #f2877a;
   --danger: #c0392b;
@@ -66,7 +66,7 @@
   --lime: #8fb59c;
   --band: #004225;
   --on-band: #e8f0ea;
-  --on-band-2: #b9ccbf;
+  --on-band-2: #d6e4da;
   --highlight: #2e5bba;
   --red: #b42a1f;
   --danger: #b42a1f;
@@ -887,7 +887,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .week-day.today .week-bar { background: var(--accent-text); }
 .week-day.today { color: var(--text); font-weight: 800; }
 /* 3.6.9: on the themed cards the other days' bars (card2 on card) almost vanished; a tint of the theme's accent */
-:root .week-day:not(.today) .week-bar { background: color-mix(in srgb, var(--sec, var(--accent-text)) 38%, transparent); }
+:root .week-day:not(.today) .week-bar { background: color-mix(in srgb, var(--sec, var(--accent-text)) 66%, transparent); }
 /* "Where it went": one stacked bar instead of a donut, then a ranked list */
 .stackbar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin: 4px 0 14px; }
 .stackbar span { display: block; height: 100%; min-width: 4px; }
@@ -1633,7 +1633,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --lime: #e6d8b8;
   --band: #c4ad7f;
   --on-band: #11141a;
-  --on-band-2: #3b3a33;
+  --on-band-2: #33322c;
   --text: #eeeff1;
   --text2: #c7cad1;
   --mute: #969ba6;
@@ -1662,7 +1662,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
   --lime: #e6d8b8;
   --band: #c4ad7f;
   --on-band: #11141a;
-  --on-band-2: #3b3a33;
+  --on-band-2: #33322c;
   --text: #11141a;
   --text2: #31363f;
   --mute: #5a5f69;
@@ -2215,3 +2215,11 @@ form.numpad-open > .form-error { bottom: 360px; }
 :root[data-look='denim'][data-theme='light'] { --sec: #2f3cb0; }
 :root[data-look='sea-glass'] { --sec: #d9a046; --sec-band: #d9a046; }
 :root[data-look='sea-glass'][data-theme='light'] { --sec: #7a5208; }
+/* 5.5.1 visibility audit: every bar a chart needs you to read reaches 3:1 against its card (WCAG 1.4.11). Quiet bars
+   are the text colour at 40% (dark) / 50% (light), so the one bar in the accent still leads; the past days of the week
+   chart went from 38% to 66% of the second colour; the selected theme's tick gets a soft shadow so it shows on the
+   light half of its swatch. The Home band's small labels (--on-band-2) passed everywhere except Racing Green and
+   Denim, now #d6e4da and #33322c (4.8:1 and 5:1 on the band's lightest corner). */
+:root { --bar-quiet: color-mix(in srgb, var(--text) 40%, transparent); }
+:root[data-theme='light'] { --bar-quiet: color-mix(in srgb, var(--text) 50%, transparent); }
+.accent-dot svg { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.75)); }

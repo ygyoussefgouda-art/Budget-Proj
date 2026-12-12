@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.5.1',
+    date: '2026-12-12',
+    items: [
+      'Easier to see: the grey bars in Reports (Spending vs savings, Spending by weekday) and the past days of the Home week chart are stronger, in light and dark.',
+      'The small text on the Home band is clearer on Racing Green and Denim, and the tick on the theme you picked shows on both halves of its circle.',
+    ],
+  },
+  {
     version: '5.5.0',
     date: '2026-12-11',
     items: [
