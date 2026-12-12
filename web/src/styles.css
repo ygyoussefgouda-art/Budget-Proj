@@ -70,7 +70,7 @@
   --highlight: #2e5bba;
   --red: #b42a1f;
   --danger: #b42a1f;
-  --amber: #8a5a00;
+  --amber: #7a4f00;
   --blue: #2e5bba;
   --purple: #6b4fc8;
   --text: #0d1c15;
@@ -1113,9 +1113,9 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .goal-amount, .where-total, .day-head span:last-child, td, th { font-variant-numeric: tabular-nums; }
 
 /* Over budget on the lime band: the warning colours win over the band's dark ink (AA on lime) */
-.home-band .hero-value.is-over, .home-band .allowance.is-over, .home-band .over-note.is-over { color: #ff9c8f !important; }
-.home-band .allowance.is-over svg { color: #ff9c8f; }
-.home-band .bar-fill.is-over { background: #ff9c8f !important; }
+.home-band .hero-value.is-over, .home-band .allowance.is-over, .home-band .over-note.is-over { color: var(--band-over, #ff9c8f) !important; }
+.home-band .allowance.is-over svg { color: var(--band-over, #ff9c8f); }
+.home-band .bar-fill.is-over { background: var(--band-over, #ff9c8f) !important; }
 /* Hero amounts: the currency sits after a no-break space (no extra margin; same gap in Arabic) */
 .hero-cur { margin-inline-start: 0; }
 [dir='rtl'] .hero-value { text-align: right; }
@@ -2074,7 +2074,7 @@ form.numpad-open > .form-error { bottom: 360px; }
 
 /* Home band: the number, then the per-day line, then the bar with a tick for the share of the month still to come */
 .home-band .band-perday { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--on-band); }
-.home-band .band-perday.is-over { color: #ff9c8f; }
+.home-band .band-perday.is-over { color: var(--band-over, #ff9c8f); }
 .pace-track { position: relative; margin: 16px 0 8px; }
 .pace-track .bar { margin: 0; }
 .pace-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--on-band); }
@@ -2223,3 +2223,21 @@ form.numpad-open > .form-error { bottom: 360px; }
 :root { --bar-quiet: color-mix(in srgb, var(--text) 40%, transparent); }
 :root[data-theme='light'] { --bar-quiet: color-mix(in srgb, var(--text) 50%, transparent); }
 .accent-dot svg { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.75)); }
+/* 5.5.3 "in the red" (owner asked to check it): one fixed salmon was the over-budget colour on every band. It vanished
+   on Denim's khaki (1:1) and was under 4.5:1 on Saffron, Crimson and Racing Green, where it also read as one more pink.
+   Each band now has its own warning colour, picked for contrast on its lightest corner: a lighter coral on the dark
+   bands, deep maroon on Denim's light band, and amber on Crimson (red can't be told apart on a red band; amber still
+   reads as a warning). Light --amber went from #8a5a00 to #7a4f00 so warnings on the pink alert card pass. */
+:root:not([data-look]) { --band-over: #ffb4a8; }
+/* Saffron (owner picked a deep-red chip): red text can't be read on this band, so the number and daily line keep the
+   band's light text, a deep-red "Over budget" chip with a pale-red edge appears by the label, and the bar is pale red. */
+:root[data-look='saffron'] { --band-over: #fff8ea; }
+:root[data-look='saffron'] .home-band .bar-fill.is-over { background: #ffd9d3 !important; }
+.over-chip { display: none; }
+:root[data-look='saffron'] .home-band .over-chip {
+  display: inline-flex; align-items: center; margin-inline-start: 8px; padding: 1px 9px; border-radius: 99px; vertical-align: 1px;
+  background: #8b1a12; color: #fff0eb; border: 1.5px solid #ffd9d3; font-size: 12px; font-weight: 700; line-height: 1.5;
+}
+:root[data-look='crimson'] { --band-over: #fff07a; } /* owner picked Lemon */
+:root[data-look='denim'] { --band-over: #64100a; }
+:root[data-look='sea-glass'] { --band-over: #ff9c8f; }

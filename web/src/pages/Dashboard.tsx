@@ -111,7 +111,8 @@ export default function Dashboard() {
       ) : (
         <section className="hero home-band" aria-label={t('Your budget left')}>
           {/* 2.0.0: a full-width Lime band (Coinpay-style) with the number as the hero, currency small */}
-          <div className="hero-label">{t('Your budget left')}</div>
+          {/* 5.5.3 (owner picked a deep-red chip for Saffron): shown only on Saffron (CSS), where red text can't be read on the band */}
+          <div className="hero-label">{t('Your budget left')}{left < 0 && <span className="over-chip">{t('Over budget')}</span>}</div>
           <div className={`hero-value ${left < 0 ? 'is-over' : ''}`}>
             <HeroAmount text={fmt(shownLeft ?? left)} />
           </div>

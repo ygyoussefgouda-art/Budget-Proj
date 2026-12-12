@@ -555,9 +555,14 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - Owner: stripes "a bit thicker so the colors look visible but not huge": band tide lines 2.6/2/1.6/2.4/1.6 px (were 1.6/1.2/1/1.4/1) with higher opacity; icon lines about 1.6x.
 - The launcher-icon script now also renders Racing Green as `default` into the app's own ic_launcher files (adaptive background is now a mipmap with the lines).
 
-## Visibility audit (2026-12-12, 5.5.1 released; 5.5.2 Export)
+## Visibility audit (2026-12-12, 5.5.1 + 5.5.2 released)
 - Owner asked to check visibility everywhere. Measured every text and icon on 21 pages × 5 themes × dark/light (+ Arabic on the main pages); text on the Home band was measured from real pixels (the band is a gradient, so stop colours lie).
 - Rule now: **any bar a chart needs you to read is at least 3:1 against its card** (WCAG 1.4.11). Quiet bars use `--bar-quiet` (text at 40% dark / 50% light); Home's past week days use the second colour at 66% (was 38%). Never use `--card2` for a data bar (it is about 1.1:1); it stays fine for empty tracks.
 - `--on-band-2`: Racing Green #d6e4da, Denim #33322c (the band's lightest corner sits under "Your budget left").
 - Flagged but fine: swipe Edit/Delete (hidden until swiped; 4.9:1+ when shown), chart labels at 9px (readable at phone size).
 - 5.5.2 (owner: the greyed-out Export on Expenses was hard to see): a control that can't do anything is hidden, not shown disabled. Export only appears when the list has expenses. The audit skips disabled controls on purpose, so check those by eye.
+
+## Over budget on the band (2026-12-13, 5.5.3, web-only, not released yet)
+- Owner: "check the in the red". Over-budget text and bar on the Home band use `--band-over`, one per theme, checked from real pixels on the band's lightest corner: Racing Green coral #ffb4a8, Crimson **lemon #fff07a** (owner's pick from options; red on a red band reads as one more pink), Saffron: **deep-red chip** (owner's pick; deep red text was 1:1 on its band, so the number and daily line keep the light band text, a #8b1a12 "Over budget" chip with a #ffd9d3 edge shows by the label (`.over-chip`, Saffron only) and the bar is #ffd9d3), Denim **#64100a** (its band is light; the old salmon was 1:1), Cobalt keeps #ff9c8f. A new theme needs its own `--band-over`.
+- Light `--amber` is #7a4f00 (was #8a5a00, 4.0:1 on the pink alert card).
+- Known small one: in the over-budget layout a Crimson tide line crosses "How this adds up" (3.6:1 at that spot); fine in the normal layout.

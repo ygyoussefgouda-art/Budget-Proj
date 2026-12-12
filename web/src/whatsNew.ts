@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.5.3',
+    date: '2026-12-13',
+    items: [
+      'When you go over budget, the Home band shows it clearly on every theme: deep red on Denim, lemon on Crimson, coral on Racing Green and Cobalt, and a deep-red "Over budget" label on Saffron.',
+    ],
+  },
+  {
     version: '5.5.2',
     date: '2026-12-12',
     items: [
