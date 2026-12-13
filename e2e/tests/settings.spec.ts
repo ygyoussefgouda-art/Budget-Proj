@@ -145,7 +145,8 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.band-perday')).toHaveText(/^You can spend .+ a day until/);
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Your month');
-    const today = new Date().toLocaleDateString('en-GB', { weekday: 'long' });
+    // The phone's weekday (the test runner may be in UTC, a day behind Cairo just after midnight).
+    const today = await page.evaluate(() => new Date().toLocaleDateString('en-GB', { weekday: 'long' }));
     const day = page.getByRole('group', { name: 'Your days off' }).getByRole('button', { name: today });
     await expect(day).toHaveAttribute('aria-pressed', 'false');
     await day.click();
@@ -178,7 +179,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.5.3');
+    await expect(footer).toContainText('Masrofy MK1 · Version 5.5.4');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

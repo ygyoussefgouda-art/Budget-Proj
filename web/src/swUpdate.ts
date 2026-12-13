@@ -3,8 +3,10 @@ import { APP_VERSION } from './version';
 
 /**
  * Service worker updates without surprises: a new version installs in the background and waits.
- * The app shows "New version ready" and only switches when the user taps Reload
- * (then sw.js gets SKIP_WAITING, takes over, and the page reloads once).
+ * 5.5.4 (owner: the "New version ready / Reload" bar made the app look cheap): no bar any more. The app switches
+ * by itself at a moment nobody sees: when it goes to the background, or in the first seconds after it opens or comes
+ * back (before any tap or key). Never while a sheet or dialog is open, so nothing typed is lost.
+ * (sw.js gets SKIP_WAITING, takes over, and the page reloads once.)
  */
 let waiting: ServiceWorker | null = null;
 /** The server runs a different version than this page (e.g. a release that didn't change sw.js). */
@@ -15,6 +17,39 @@ const emit = () => listeners.forEach((l) => l());
 function setWaiting(w: ServiceWorker | null) {
   waiting = w;
   emit();
+  maybeApply();
+}
+
+/** When the page was last shown; a tap or key press ends the quiet window. */
+let shownAt = Date.now();
+let touched = false;
+const QUIET_MS = 5000;
+
+const updateReady = () => waiting !== null || serverNewer;
+
+/** Apply a ready update only when the switch can't be seen or lose anything. */
+function maybeApply() {
+  if (!updateReady() || applying) return;
+  // An open sheet or dialog (a closing sheet stays a moment for its animation, without aria-modal).
+  if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+  const hidden = document.visibilityState === 'hidden';
+  const quiet = !touched && Date.now() - shownAt < QUIET_MS;
+  if (hidden || quiet) applyUpdate();
+}
+
+function watchQuietMoments() {
+  const touch = () => {
+    touched = true;
+  };
+  window.addEventListener('pointerdown', touch, { capture: true, passive: true });
+  window.addEventListener('keydown', touch, { capture: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      shownAt = Date.now();
+      touched = false;
+    }
+    maybeApply();
+  });
 }
 
 function track(reg: ServiceWorkerRegistration) {
@@ -30,6 +65,7 @@ function track(reg: ServiceWorkerRegistration) {
 
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
+  watchQuietMoments();
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     // Only reload when the user asked for the new version (not on the first install).
@@ -75,9 +111,12 @@ export async function checkServerVersion() {
     if (!res.ok) return;
     const v = (await res.json()) as { web?: string };
     // Only a *newer* server version means "reload": an older one (rollback) or a mismatch can't be fixed by reloading.
-    if (v.web && isNewer(v.web, APP_VERSION) && !serverNewer) {
+    // Reload for a given server version only once per tab, so a stale cache can never cause a reload loop.
+    if (v.web && isNewer(v.web, APP_VERSION) && !serverNewer && sessionStorage.getItem('bm-auto-reload') !== v.web) {
       serverNewer = true;
+      reloadTarget = v.web;
       emit();
+      maybeApply();
     }
   } catch {
     // offline: try again next time
@@ -85,10 +124,12 @@ export async function checkServerVersion() {
 }
 
 let applying = false;
-/** User tapped Reload: let the waiting version take over (the page reloads on controllerchange). */
+let reloadTarget: string | null = null;
+/** Let the waiting version take over (the page reloads on controllerchange). */
 export function applyUpdate() {
-  if (!waiting) return window.location.reload();
   applying = true;
+  if (reloadTarget) sessionStorage.setItem('bm-auto-reload', reloadTarget);
+  if (!waiting) return window.location.reload();
   waiting.postMessage({ type: 'SKIP_WAITING' });
   // Safety net if the switch doesn't happen (old worker that ignores the message).
   setTimeout(() => window.location.reload(), 4000);
@@ -100,6 +141,6 @@ export function useUpdateReady(): boolean {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => waiting !== null || serverNewer,
+    updateReady,
   );
 }

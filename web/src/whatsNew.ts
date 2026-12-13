@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.5.4',
+    date: '2026-12-13',
+    items: [
+      'The white tick on the Home bar now says "Today", and the line under it tells you if you are on track or spending fast for this point in the month.',
+      'Updates now arrive quietly in the background, with no "new version" message.',
+    ],
+  },
+  {
     version: '5.5.3',
     date: '2026-12-13',
     items: [

@@ -25,7 +25,7 @@ test.describe('3.2.0: repeating shared bills', () => {
     await setUp.getByRole('button', { name: 'Set up repeating bill' }).click();
     await expect(setUp.getByText('Give the bill a name, like Rent.')).toBeVisible();
     await setUp.getByLabel('Name').fill('Rent');
-    await expect(setUp.getByLabel('On day')).toHaveValue(String(new Date().getDate()));
+    await expect(setUp.getByLabel('On day')).toHaveValue(String(await page.evaluate(() => new Date().getDate())));
     await setUp.getByRole('button', { name: 'Set up repeating bill' }).click();
     await expect(setUp).toHaveCount(0);
 

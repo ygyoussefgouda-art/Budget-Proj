@@ -7,7 +7,6 @@ import { ApiError } from './api';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OverlayProvider } from './components/Overlays';
-import { UpdateBar } from './components/UpdateBar';
 import { NativeLayer, UpdateGate, UpdateOffer } from './components/AndroidApp';
 import { watchGlobalErrors } from './errors';
 import { clearKit } from './offline';
@@ -72,7 +71,6 @@ createRoot(document.getElementById('root')!).render(
           <I18nProvider>
             <OverlayProvider>
               <App />
-              <UpdateBar />
               {/* Android app only (each renders nothing in a browser) */}
               <NativeLayer />
               <UpdateOffer />
@@ -85,5 +83,5 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// New versions download in the background; the app asks before switching (UpdateBar).
+// New versions download in the background and switch in by themselves at a quiet moment (swUpdate.ts).
 if (import.meta.env.PROD) registerServiceWorker();

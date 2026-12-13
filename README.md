@@ -1,4 +1,4 @@
-# Masrofy (مصروفي) · MK1 (version 5.5.3)
+# Masrofy (مصروفي) · MK1 (version 5.5.4)
 
 *See where every pound goes.*
 
@@ -123,7 +123,7 @@ It is a standalone Compose project with its own network, Postgres and volume, so
 
 Run **one** app container: rate limits and a few guards are kept in memory per container.
 
-**When something goes wrong:** a crashed screen shows "Something went wrong" with a **Reload** button instead of a blank page. A new deploy shows "A new version is ready" (**Reload** / **Later**). Server errors carry a short reference ("ref. 1a2b3c4d") that matches a line in `docker compose logs app`; the log never contains request bodies, passwords, cookies or codes. `GET /api/version` says which version is running.
+**When something goes wrong:** a crashed screen shows "Something went wrong" with a **Reload** button instead of a blank page. A new deploy switches in by itself at a quiet moment (when the app goes to the background, or in its first seconds on screen), never while a sheet is open. Server errors carry a short reference ("ref. 1a2b3c4d") that matches a line in `docker compose logs app`; the log never contains request bodies, passwords, cookies or codes. `GET /api/version` says which version is running.
 
 ## Develop locally
 

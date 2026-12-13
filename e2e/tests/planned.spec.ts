@@ -34,6 +34,10 @@ async function planOne(page: Page, date: string, amount: string, what: string) {
 test.describe('3.11.0: planned expenses', () => {
   test('plan for tomorrow, then on the day add it with the real amount, or say it didn’t happen', async ({ page }) => {
     test.setTimeout(120_000);
+    // The phone starts at noon on the server's (UTC) day. Just after midnight in Cairo the phone's "tomorrow" would be two
+    // days past the server's date, and the server ignores a phone date more than a day off, so the plan would never come due.
+    const serverDay = new Date().toISOString().slice(0, 10);
+    await page.clock.install({ time: await page.evaluate((d) => new Date(`${d}T12:00:00`).getTime(), serverDay) });
     await signUpAndSkipTutorial(page);
     await setUpBudget(page);
     const { iso, at } = await tomorrowInPage(page);
@@ -62,7 +66,7 @@ test.describe('3.11.0: planned expenses', () => {
     await expect(coming.getByText('Cinema')).toBeVisible();
 
     // The next day
-    await page.clock.install({ time: at });
+    await page.clock.setSystemTime(at);
     await page.reload();
     await tab(page, 'Home').click();
     const card = page.locator('.due-card', { hasText: 'Planned' });

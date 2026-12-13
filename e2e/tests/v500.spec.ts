@@ -142,8 +142,9 @@ test('payments found in alerts: one draft for two alerts, Add keeps the date, Di
   await expect(form.getByRole('textbox', { name: /What|Description/ }).first()).toHaveValue('CAFE NILE');
   await form.getByRole('button', { name: 'Add expense' }).click();
   await expect(page.locator('.draft-row', { hasText: 'CAFE NILE' })).toHaveCount(0);
-  const expenses = await call(page, 'GET', `/expenses?month=${new Date(yesterday).toLocaleDateString('en-CA').slice(0, 7)}`);
-  const yd = new Date(yesterday).toLocaleDateString('en-CA');
+  // Yesterday as the phone sees it (the test runner may be in UTC, a day behind Cairo just after midnight).
+  const yd = await page.evaluate((t) => new Date(t).toLocaleDateString('en-CA'), yesterday);
+  const expenses = await call(page, 'GET', `/expenses?month=${yd.slice(0, 7)}`);
   expect(JSON.stringify(expenses.json)).toMatch(new RegExp(`"date":"${yd}"[^}]*CAFE NILE|CAFE NILE[^}]*"date":"${yd}"`));
   expect(await page.evaluate(() => (window as unknown as { __alerts: { id: string }[] }).__alerts.map((a) => a.id))).toEqual(['a4']);
 

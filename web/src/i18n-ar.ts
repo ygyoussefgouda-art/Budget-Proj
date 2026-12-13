@@ -925,7 +925,6 @@ export const AR: Record<string, string> = {
   'The app hit a problem and stopped. Your data is safe on the server. Reload to continue.':
     'الأبلكيشن وقف بسبب مشكلة. بياناتك في أمان على السيرفر. اعمل تحديث للصفحة وكمّل.',
   Reload: 'تحديث',
-  'A new version is ready.': 'فيه نسخة جديدة جاهزة.',
   Later: 'بعدين',
   'ref.': 'مرجع',
   'Too many reports. Try again later.': 'بلاغات كتير. جرّب تاني بعدين.',
@@ -1681,6 +1680,9 @@ export const AR: Record<string, string> = {
   '{used} of {total}': '{used} من {total}',
   'Set your income on the Budget tab.': 'حط دخلك في صفحة الميزانية.',
   'On track': 'ماشي تمام',
+  'Spending fast': 'بتصرف بسرعة',
+  'Updates now arrive quietly in the background, with no "new version" message.': 'التحديثات بقت بتنزل لوحدها في الخلفية من غير رسالة "نسخة جديدة".',
+  'The white tick on the Home bar now says "Today", and the line under it tells you if you are on track or spending fast for this point in the month.': 'العلامة البيضا على شريط الرئيسية بقى مكتوب عليها "النهارده"، والسطر اللي تحتها بيقولك إنت ماشي تمام ولا بتصرف بسرعة بالنسبة للوقت ده من الشهر.',
   'over': 'زيادة',
   'left today': 'فاضل النهارده',
   'Show amounts on home-screen widgets': 'اعرض المبالغ في ويدجت الشاشة الرئيسية',

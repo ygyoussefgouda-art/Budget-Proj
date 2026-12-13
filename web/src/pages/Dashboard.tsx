@@ -137,7 +137,15 @@ export default function Dashboard() {
                 .filter(Boolean)
                 .join(' · ')}
             </span>
-            {allowance && <span className="pace-day">{t('Day {d} of {n}', { d: monthDays - allowance.calendarDays + 1, n: monthDays })}</span>}
+            {allowance && (
+              <span className="pace-day">
+                {t('Day {d} of {n}', { d: monthDays - allowance.calendarDays + 1, n: monthDays })}
+                {/* 5.5.4: money left vs month left, so the tick has a meaning in words */}
+                {s.actualTotal <= s.income && s.income > 0 && (
+                  <> · {1 - Math.max(0, Math.min(1, usageIncome)) >= allowance.calendarDays / monthDays ? t('On track') : t('Spending fast')}</>
+                )}
+              </span>
+            )}
           </div>
           {/* The sum behind "budget left": income minus everything spent or set aside this month. 3.6.9: folded
               away (it repeated the line above); one tap shows how the number adds up. */}
@@ -281,7 +289,13 @@ function Bar2({ value, over, timeLeft }: { value: number; over: boolean; timeLef
         <div className={`bar-fill ${over ? 'is-over' : ''}`} style={{ width: `${v * 100}%`, background: over ? COLORS.red : COLORS.accent }} />
       </div>
       {/* 4.2.0: a tick for the share of the month still to come. Money reaching past it = ahead of pace. */}
-      {tl !== null && !over && <span className="pace-now" style={{ insetInlineStart: `${tl * 100}%` }} aria-hidden="true" />}
+      {/* 5.5.4 (owner: "what is this white line?"): the tick says what it is */}
+      {tl !== null && !over && (
+        <>
+          <span className="pace-now" style={{ insetInlineStart: `${tl * 100}%` }} aria-hidden="true" />
+          <span className="pace-today" style={{ insetInlineStart: `${tl * 100}%`, ['--tl' as string]: tl }} aria-hidden="true">{t('Today')}</span>
+        </>
+      )}
     </div>
   );
 }

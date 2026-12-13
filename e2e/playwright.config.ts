@@ -27,7 +27,8 @@ export default defineConfig({
     locale: 'en-US',
     // 5.0.5: dark/light follows the phone by default, so the tests run on a phone set to dark.
     colorScheme: 'dark',
-    timezoneId: 'Africa/Cairo',
+    // E2E_TZ lets a run put the phone a day ahead of the server (e.g. Pacific/Kiritimati), like Cairo just after midnight.
+    timezoneId: process.env.E2E_TZ || 'Africa/Cairo',
     // The phone profile is Android, so the "download the app?" question would come before every sign-in.
     // Answer it up front; tests/android.spec.ts clears this to test the question itself.
     storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'masrofy.appOffer', value: 'web' }] }] },

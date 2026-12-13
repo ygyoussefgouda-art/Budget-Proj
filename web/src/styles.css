@@ -2075,7 +2075,11 @@ form.numpad-open > .form-error { bottom: 360px; }
 /* Home band: the number, then the per-day line, then the bar with a tick for the share of the month still to come */
 .home-band .band-perday { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--on-band); }
 .home-band .band-perday.is-over { color: var(--band-over, #ff9c8f); }
-.pace-track { position: relative; margin: 16px 0 8px; }
+.pace-track { position: relative; margin: 26px 0 8px; }
+/* 5.5.4: "Today" over the tick; it slides so it never runs past the bar's ends (start at the month's start, end at its end) */
+.pace-today { position: absolute; bottom: calc(100% + 5px); translate: calc(var(--tl) * -100%) 0; font-size: 11px; font-weight: 600;
+  line-height: 1; white-space: nowrap; color: var(--on-band); }
+[dir='rtl'] .pace-today { translate: calc(var(--tl) * 100%) 0; }
 .pace-track .bar { margin: 0; }
 .pace-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--on-band); }
 .pace-labels { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 0; font-size: 12.5px; }
