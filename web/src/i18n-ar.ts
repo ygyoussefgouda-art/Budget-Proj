@@ -2201,7 +2201,7 @@ export const AR: Record<string, string> = {
   'Keep an Add expense button in your notifications': 'خلّي زرار «ضيف مصروف» ثابت في الإشعارات',
   'Add a Quick Settings tile': 'ضيف مربع في الإعدادات السريعة',
   'Type it': 'اكتبها',
-  'Fills in the form for you: how much, what for and the day.': 'بيملالك الخانات لوحده: كام، وعلى إيه، وإمتى.',
+  'Fills in the form for you.': 'بيملالك الخانات لوحده.',
   '250 coffee yesterday': '250 قهوة امبارح',
   // 5.6.0 what's new
   'Type an expense the way you would say it, like "250 coffee yesterday", and Masrofy fills in the amount, what for, the day and the category.': 'اكتب المصروف زي ما بتقوله، زي «250 قهوة امبارح»، ومصروفي هيملا المبلغ والسبب واليوم والفئة لوحده.',

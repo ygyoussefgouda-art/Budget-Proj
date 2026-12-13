@@ -1033,7 +1033,7 @@ export function ExpenseForm({
         />
       )}
       {!edit && !draft && !copy && !fxOn && (
-        <Field label={t('Type it')} hint={t('Fills in the form for you: how much, what for and the day.')}>
+        <Field label={t('Type it')} hint={t('Fills in the form for you.')}>
           <input
             className="input"
             value={typed}
