@@ -161,6 +161,60 @@ public class BudgetNativePlugin extends Plugin {
         call.resolve();
     }
 
+    // ---------- 5.6.0 quick add from anywhere ----------
+
+    /** The quiet "Add expense" notification on or off (QuickAddNotice). Resolves { shown }. */
+    @PluginMethod
+    public void setQuickAddNotice(PluginCall call) {
+        boolean shown = QuickAddNotice.set(
+            getContext(),
+            Boolean.TRUE.equals(call.getBoolean("on", false)),
+            call.getString("title", ""),
+            call.getString("text", ""),
+            call.getString("action", ""),
+            call.getString("channel", "")
+        );
+        JSObject r = new JSObject();
+        r.put("shown", shown);
+        call.resolve(r);
+    }
+
+    /**
+     * Android 13+: the system's own "Add this tile to Quick Settings?" dialog for the Add expense tile.
+     * Resolves { result: added | already | not_added | unsupported }; older Android: unsupported (add it by hand).
+     */
+    @PluginMethod
+    public void requestAddTile(final PluginCall call) {
+        if (Build.VERSION.SDK_INT < 33) {
+            JSObject r = new JSObject();
+            r.put("result", "unsupported");
+            call.resolve(r);
+            return;
+        }
+        android.app.StatusBarManager sbm = getContext().getSystemService(android.app.StatusBarManager.class);
+        if (sbm == null) {
+            JSObject r = new JSObject();
+            r.put("result", "unsupported");
+            call.resolve(r);
+            return;
+        }
+        String label = call.getString("label", "");
+        if (label == null || label.isEmpty()) label = getContext().getString(R.string.shortcut_add_expense);
+        sbm.requestAddTileService(
+            new android.content.ComponentName(getContext(), QuickAddTile.class),
+            label,
+            android.graphics.drawable.Icon.createWithResource(getContext(), R.drawable.ic_tile_add),
+            getContext().getMainExecutor(),
+            code -> {
+                JSObject r = new JSObject();
+                r.put("result", code == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ? "added"
+                    : code == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED ? "already"
+                    : code == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED ? "not_added" : "unsupported");
+                call.resolve(r);
+            }
+        );
+    }
+
     // ---------- self-update ----------
 
     @PluginMethod

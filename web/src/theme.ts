@@ -100,11 +100,15 @@ function savedLook(): AppTheme {
 let look: AppTheme = savedLook();
 export const currentLook = () => look;
 
+/** 5.6.0: sent after the theme or light/dark changes (the home-screen widgets repaint). */
+export const THEME_EVENT = 'bm-theme';
+
 export function applyTheme(pref: ThemePref = getThemePref()) {
   const info = THEME_INFO[look];
   const light = pref === 'light' || (pref === 'system' && !!media()?.matches);
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? info.light : info.dark);
+  window.dispatchEvent(new Event(THEME_EVENT));
 }
 
 export function setThemePref(pref: ThemePref) {

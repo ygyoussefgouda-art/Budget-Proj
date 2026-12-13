@@ -1,34 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3.1.0 1×1 Quick add widget (QuickAddWidget.java): one tap opens the Add expense form. Shows no amounts. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 3.1.0 1x1 Quick add widget (QuickAddWidget.java): one tap opens the Add expense form. Shows no amounts.
+     5.6.0: theme colours. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
-    android:contentDescription="@string/shortcut_add_expense"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="6dp">
+    android:contentDescription="@string/shortcut_add_expense">
 
-    <TextView
-        android:id="@+id/widget_add"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@drawable/widget_add_bg"
-        android:gravity="center"
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:importantForAccessibility="no"
-        android:text="+"
-        android:textColor="#FFFFFF"
-        android:textSize="26sp" />
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_shape" />
 
-    <TextView
-        android:id="@+id/widget_add_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="@string/widget_add_short"
-        android:textColor="#C3CFC8"
-        android:textSize="11sp" />
-</LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp">
+
+            <ImageView
+                android:id="@+id/widget_add_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/widget_dot" />
+
+            <TextView
+                android:id="@+id/widget_add"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/widget_add_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_add_short"
+            android:textColor="#C3CFC8"
+            android:textSize="11sp" />
+    </LinearLayout>
+</FrameLayout>

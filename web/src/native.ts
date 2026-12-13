@@ -23,7 +23,7 @@ interface BudgetNativePlugin {
   biometricStatus(): Promise<{ available: boolean; reason: 'ok' | 'none_enrolled' | 'no_hardware' | 'unavailable' }>;
   biometricVerify(o: { title: string; subtitle?: string; cancel?: string }): Promise<{ verified: boolean; code?: number; message?: string }>;
   /** Home-screen widget text (1.2.0+; older app versions don't have it; 3.1.0 APK reads the 1×1 and 2×2 fields too). */
-  updateWidget(o: import('./widget').WidgetText): Promise<void>;
+  updateWidget(o: import('./widget').WidgetText & Partial<import('./widget').WidgetColors>): Promise<void>;
   addListener(event: 'downloadProgress', fn: (p: { received: number; total: number }) => void): Promise<PluginListenerHandle>;
   /** 3.0.0: a picture shared into the app is waiting (3.0.0 APK; older versions never send it). */
   addListener(event: 'sharedImage', fn: (p: { error?: string }) => void): Promise<PluginListenerHandle>;
@@ -42,6 +42,9 @@ interface BudgetNativePlugin {
   ackCaptures(o: { ids: string[] }): Promise<void>;
   clearCaptures(): Promise<void>;
   addListener(event: 'captured', fn: (p: { pending: number }) => void): Promise<PluginListenerHandle>;
+  // 5.6.0 (versionCode 31) quick add from anywhere: the "Add expense" notification and the Quick Settings tile.
+  setQuickAddNotice(o: { on: boolean; title?: string; text?: string; action?: string; channel?: string }): Promise<{ shown: boolean }>;
+  requestAddTile(o: { label: string }): Promise<{ result: 'added' | 'already' | 'not_added' | 'unsupported' }>;
 }
 /** 5.0.0: one payment alert as the phone kept it (raw text; it never leaves the phone). */
 export interface CapturedAlert { id: string; kind: 'app' | 'sms'; source: string; text: string; time: number }
@@ -57,6 +60,18 @@ export function canCapturePayments(): Promise<boolean> {
     .then((v) => v.versionCode >= CAPTURE_VERSION_CODE)
     .catch(() => false);
   return captureCheck;
+}
+
+/** 5.6.0: first APK with the Quick Settings tile and the "Add expense" notification. */
+const QUICK_ADD_VERSION_CODE = 31;
+let quickAddCheck: Promise<boolean> | null = null;
+/** False in a browser and in older APKs. */
+export function canQuickAdd(): Promise<boolean> {
+  if (!isAndroid() || !isNative()) return Promise.resolve(false);
+  quickAddCheck ??= BudgetNative.getInstalledVersion()
+    .then((v) => v.versionCode >= QUICK_ADD_VERSION_CODE)
+    .catch(() => false);
+  return quickAddCheck;
 }
 
 /** First APK with addCalendarEvent. */

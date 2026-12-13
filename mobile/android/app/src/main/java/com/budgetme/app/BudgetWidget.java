@@ -7,7 +7,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.net.Uri;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -28,6 +27,8 @@ public class BudgetWidget extends AppWidgetProvider {
         {"title", "40"}, {"value", "40"}, {"sub", "80"}, {"add", "40"},
         {"short", "24"}, {"shortLabel", "24"}, {"tone", "8"},
         {"mTitle", "40"}, {"mDays", "40"}, {"mPctText", "8"}, {"mUsed", "80"}, {"mStatus", "80"},
+        // 5.6.0: the theme (WidgetPalette): dark / light / system, and ten colours for each mode
+        {"wMode", "8"}, {"wDark", "100"}, {"wLight", "100"},
     };
 
     @Override
@@ -57,11 +58,15 @@ public class BudgetWidget extends AppWidgetProvider {
         return s.length() > max ? s.substring(0, max) : s;
     }
 
-    /** Colour for a number: on track, heading over, over budget (the app's dark-theme colours). */
-    static int toneColor(String tone) {
-        if ("over".equals(tone)) return Color.parseColor("#F2877A");
-        if ("warn".equals(tone)) return Color.parseColor("#EDB453");
-        return Color.parseColor("#EEF3EF");
+    /** 5.6.0: the card behind every widget, in the theme's card colour. */
+    static void paintCard(RemoteViews v, WidgetPalette c) {
+        v.setInt(R.id.widget_bg, "setColorFilter", c.bg);
+    }
+
+    /** 5.6.0: the round + button, in the theme's button colour with its own "+" colour. */
+    static void paintAdd(RemoteViews v, WidgetPalette c) {
+        v.setInt(R.id.widget_add_bg, "setColorFilter", c.accent);
+        v.setTextColor(R.id.widget_add, c.onAccent);
     }
 
     static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
@@ -83,6 +88,12 @@ public class BudgetWidget extends AppWidgetProvider {
         SharedPreferences p = prefs(ctx);
         String value = p.getString("value", "");
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.budget_widget);
+        WidgetPalette c = WidgetPalette.of(ctx);
+        paintCard(v, c);
+        paintAdd(v, c);
+        v.setTextColor(R.id.widget_title, c.mute);
+        v.setTextColor(R.id.widget_value, c.text);
+        v.setTextColor(R.id.widget_sub, c.accentText);
         v.setTextViewText(R.id.widget_title, p.getString("title", "Masrofy"));
         v.setTextViewText(R.id.widget_value, value);
         v.setViewVisibility(R.id.widget_value, value.isEmpty() ? View.GONE : View.VISIBLE);

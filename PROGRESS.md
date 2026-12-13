@@ -5,6 +5,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.6.0: quick add from anywhere, typed entry, themed widgets (owner picked, 2026-12-13; APK versionCode 31)
+- [x] Widgets wear the app's theme, light and dark (`WidgetPalette.java`, tinted card and +, ring drawn in code; `widget.ts` `widgetColors`)
+- [x] Quick Settings tile "Add expense" (`QuickAddTile.java`; Android 13+ add dialog from Settings → Reminders)
+- [x] Optional "Add expense" notification (`QuickAddNotice.java`, `quickAdd.ts`, `QuickAddCard.tsx`)
+- [x] Typed entry in Add expense (`domain/quickEntry.ts` + unit tests); E2E `v560.spec.ts`
+- [ ] Owner: try the tile, the notification and the widgets in each theme on the phone
 ## 5.2.0: Cobalt becomes ink with tide lines (APK)
 - [x] Three rounds of Cobalt ideas (artifacts), then five refinements of Ink with sheen; owner picked Tide lines
 - [x] Copper accent, ink band with copper tide lines, copper-sheen +, pebble shapes removed
@@ -152,6 +158,7 @@ Phase 1 test results: see the Log below.
 - [ ] `LICENSE`: owner's choice (none = all rights reserved)
 - [~] Dependency majors: done in 0.6.6: React Router 7 (two moderate advisories), Vite 8 + plugin-react 6, Vitest 5 (server + web), Playwright 1.65 (`npm audit`: 0 vulnerabilities in server, web, mobile, e2e). Still as Dependabot PRs, one at a time with green CI: React 19, TypeScript 7, Express 5, express-rate-limit 8, Node 26 image, upload-artifact 7
 ## Log
+- 2026-12-13: **5.6.0 Quick add from anywhere, typed entry, themed widgets** (new APK, versionCode 31; not released yet). Quick Settings tile and an optional "Add expense" notification; "250 coffee yesterday" in Add expense fills the form; the four widgets follow the theme in light and dark.
 - 2026-12-11: **5.5.0 A second colour for every theme** (owner's picks; released). Steel, thread red, rose leaf, indigo, copper-gold; in the band's tide lines (thicker), quick actions, progress bar, week chart, tab pill and app-icon stripes. New APK (icons).
 - 2026-12-12: **5.5.1 Visibility audit** (web-only; released). Chart bars reach 3:1 in every theme (`--bar-quiet`, week bars 66%), Home band labels fixed on Racing Green and Denim, theme tick shadow.
 - 2026-12-12: **5.5.2 Export hidden when empty** (web-only; released). Expenses' Export shows only when there is something to export (was a faint disabled button).

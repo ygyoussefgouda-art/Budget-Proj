@@ -7,6 +7,16 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.6.0',
+    date: '2026-12-13',
+    items: [
+      'Type an expense the way you would say it, like "250 coffee yesterday", and Masrofy fills in the amount, what for, the day and the category.',
+      'New app update: add an expense from anywhere with an "Add expense" tile in Quick Settings, or a button that stays in your notifications. Settings, Reminders.',
+      'Home-screen widgets now wear your theme, in light and dark.',
+      'Racing Green gets a fresh aqua mint second colour, in the app and on its icon.',
+    ],
+  },
+  {
     version: '5.5.5',
     date: '2026-12-13',
     items: [

@@ -2189,4 +2189,23 @@ export const AR: Record<string, string> = {
   'Smaller fixes: a clearer savings chart label, a solid bottom bar and a bigger "Mark as read" button.': 'تصليحات صغيرة: كلام أوضح على رسمة التحويش، وشريط تحت مقفول، وزرار "اتقرا" أكبر.',
   "\"Days you go out\" is now \"Your days off\": tap the days you don't go to work or uni. Days you already picked stay as they were.": "«الأيام اللي بتنزل فيها» بقت «أيام إجازتك»: دوس على الأيام اللي مش بتروح فيها الشغل أو الجامعة. الأيام اللي اخترتها قبل كده زي ما هي.",
   "Mark your days off, like the days you don't go to work or uni, and your daily amount is spread over the other days only. Settings, Your month.": "علّم أيام إجازتك، زي الأيام اللي مش بتروح فيها الشغل أو الجامعة، ومصروفك اليومي هيتقسّم على باقي الأيام بس. الإعدادات، شهرك.",
+  // 5.6.0 quick add from anywhere, typed entry, widgets in the theme
+  'Tap to add an expense': 'دوس عشان تضيف مصروف',
+  'Allow notifications for Masrofy to show this.': 'اسمح لمصروفي بالإشعارات عشان يظهر ده.',
+  'Added. Pull down from the top of the screen to find it.': 'اتضاف. اسحب من فوق الشاشة لتحت وهتلاقيه.',
+  'It is already in your Quick Settings.': 'موجود فعلًا في الإعدادات السريعة.',
+  'Pull down from the top twice, tap the pencil, then drag Add expense into your tiles.': 'اسحب من فوق لتحت مرتين، دوس على القلم، وبعدين اسحب «ضيف مصروف» للمربعات بتاعتك.',
+  'Add from anywhere': 'ضيف من أي مكان',
+  'Update the app to add expenses from the notification shade.': 'حدّث التطبيق عشان تضيف مصاريف من شريط الإشعارات.',
+  'Add an expense without opening the app first. Nothing here shows amounts.': 'ضيف مصروف من غير ما تفتح التطبيق الأول. مفيش حاجة هنا بتبيّن مبالغ.',
+  'Keep an Add expense button in your notifications': 'خلّي زرار «ضيف مصروف» ثابت في الإشعارات',
+  'Add a Quick Settings tile': 'ضيف مربع في الإعدادات السريعة',
+  'Type it': 'اكتبها',
+  'Fills in the form for you: how much, what for and the day.': 'بيملالك الخانات لوحده: كام، وعلى إيه، وإمتى.',
+  '250 coffee yesterday': '250 قهوة امبارح',
+  // 5.6.0 what's new
+  'Type an expense the way you would say it, like "250 coffee yesterday", and Masrofy fills in the amount, what for, the day and the category.': 'اكتب المصروف زي ما بتقوله، زي «250 قهوة امبارح»، ومصروفي هيملا المبلغ والسبب واليوم والفئة لوحده.',
+  'New app update: add an expense from anywhere with an "Add expense" tile in Quick Settings, or a button that stays in your notifications. Settings, Reminders.': 'تحديث جديد للتطبيق: ضيف مصروف من أي مكان بمربع «ضيف مصروف» في الإعدادات السريعة، أو زرار ثابت في الإشعارات. الإعدادات، التنبيهات.',
+  'Home-screen widgets now wear your theme, in light and dark.': 'ويدجتس الشاشة الرئيسية بقت بألوان الثيم بتاعك، في الفاتح والداكن.',
+  'Racing Green gets a fresh aqua mint second colour, in the app and on its icon.': 'ثيم الأخضر الغامق بقى لونه التاني أكوا مِنت جديد، في التطبيق وعلى الأيقونة.',
 };

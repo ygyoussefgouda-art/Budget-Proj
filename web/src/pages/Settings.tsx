@@ -24,6 +24,7 @@ import { removeLock } from '../pin';
 import AppLockSettings from '../components/AppLockSettings';
 import { GetAndroidAppCard, UpdateCard } from '../components/AndroidApp';
 import RemindersCard from '../components/RemindersCard';
+import QuickAddCard from '../components/QuickAddCard';
 import TwoFactorCard from '../components/TwoFactorCard';
 import ContactCard from '../components/ContactCard';
 import { CURRENCIES, ordinal, periodLabel, thisMonth, useApp } from '../state';
@@ -298,6 +299,7 @@ export default function Settings() {
       )}
 
       {section === 'reminders' && <RemindersCard />}
+      {section === 'reminders' && isNative() && <QuickAddCard />}
 
       {section === 'alerts' && <PaymentAlertsSettings />}
 

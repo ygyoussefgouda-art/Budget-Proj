@@ -46,13 +46,14 @@ const Accounts = lazy(() => import('./pages/Accounts'));
 const AccountDetail = lazy(() => import('./pages/Accounts').then((m) => ({ default: m.AccountDetail })));
 const Import = lazy(() => import('./pages/Import'));
 const Drafts = lazy(() => import('./pages/Drafts'));
-import { t } from './i18n';
+import { t, useI18n } from './i18n';
 import { clearKit, isNetworkError, readKit, saveKit } from './offline';
 import { clearOfflineCache, readCacheOwner, writeCacheOwner } from './persist';
 import { AppStateProvider, thisMonth, todayIso, useApp, type User } from './state';
 import { applyLook } from './theme';
 import { setAppIcon } from './native';
 import { useCaptureSync } from './capture';
+import { useQuickNoteSync } from './quickAdd';
 import type { DueItem } from './domain/calc';
 
 const NO_DUE: DueItem[] = [];
@@ -184,6 +185,8 @@ function Shell() {
   usePlannedNotes();
   // 5.0.0: payment alerts: the phone's list of sources, and new found payments.
   useCaptureSync(user.id);
+  // 5.6.0: the optional "Add expense" notification comes back on each start, in the app's language.
+  useQuickNoteSync(useI18n().lang);
   // 3.1.0: Settings → "Show amounts on widgets" (off = the widgets look as they do with App lock on).
   const widgetAmounts = useWidgetAmounts(user.id);
   const income = summary?.income ?? 0;

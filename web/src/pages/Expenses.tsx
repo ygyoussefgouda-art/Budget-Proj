@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Download, FileText, FolderInput, Image as ImageIcon, ListChecks, Paperclip, Repeat, Search, Trash2, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, receiptUrl, saveWithConfirm, uploadReceipt } from '../api';
 import { Sheet, useOverlay } from '../components/Overlays';
@@ -31,6 +31,7 @@ import { convert, inMonth, mostUsedCategory, parseTags, periodRange, splitShares
 import { canAddToCalendar, haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
+import { parseQuickEntry } from '../domain/quickEntry';
 import { t } from '../i18n';
 import { isNetworkError } from '../offline';
 import { prepareReceipt, RECEIPT_ACCEPT } from '../receipt';
@@ -804,6 +805,47 @@ export function ExpenseForm({
     staleTime: 60_000,
   });
   const chips = (suggestions.data ?? []).filter((s) => s.description.toLowerCase() !== desc.trim().toLowerCase()).slice(0, 6);
+  // 5.6.0 typed entry: "250 coffee yesterday" fills the amount, what for, the day and (when it can tell) the category.
+  const [typed, setTyped] = useState('');
+  const typedSeq = useRef(0);
+  const startDate = useRef(date);
+  const typedSet = useRef({ amount: '', desc: '' });
+  const history = useMemo(
+    () => [
+      ...(suggestions.data ?? []).map((s) => ({ description: s.description, categoryId: s.categoryId })),
+      ...[...(data?.expenses ?? [])].sort((a, b) => b.date.localeCompare(a.date)).map((x) => ({ description: x.description, categoryId: x.categoryId })),
+    ],
+    [suggestions.data, data?.expenses],
+  );
+  const applyTyped = (v: string) => {
+    setTyped(v);
+    const seq = ++typedSeq.current;
+    const q = parseQuickEntry(v, todayIso(), cats, history);
+    // Only what this box filled in is replaced or cleared; an amount typed in the Amount field stays.
+    const nextAmount = q.amount ? plain(q.amount) : '';
+    if (q.amount || amount === typedSet.current.amount) setAmount(nextAmount);
+    if (q.description || desc === typedSet.current.desc) setDesc(q.description);
+    typedSet.current = { amount: nextAmount, desc: q.description };
+    if (q.date && q.date > todayIso()) pickDate(q.date);
+    else {
+      setMode('spent');
+      setDate(q.date ?? startDate.current);
+    }
+    if (q.categoryId) setCatId(q.categoryId);
+    else if (q.description.trim().length >= 2) {
+      // Not in the words or this month's list: ask what this text was filed under before (merchant rules, history).
+      window.setTimeout(() => {
+        if (seq !== typedSeq.current) return;
+        void api<{ categories: (number | null)[] }>('/categorize', 'POST', { items: [q.description] })
+          .then((r) => {
+            const id = r.categories[0];
+            if (seq === typedSeq.current && id && cats.some((c) => c.id === id)) setCatId(id);
+          })
+          .catch(() => undefined); // offline: the category stays as it was
+      }, 450);
+    }
+    setErr(null);
+  };
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // 3.11.0 (owner: "Use a Plan tab"): Spent / Plan at the top of a new expense. A plan is for a day still to come,
@@ -989,6 +1031,19 @@ export function ExpenseForm({
             { value: 'plan', label: t('Plan') },
           ]}
         />
+      )}
+      {!edit && !draft && !copy && !fxOn && (
+        <Field label={t('Type it')} hint={t('Fills in the form for you: how much, what for and the day.')}>
+          <input
+            className="input"
+            value={typed}
+            onChange={(e) => applyTyped(e.target.value)}
+            placeholder={t('250 coffee yesterday')}
+            maxLength={120}
+            enterKeyHint="done"
+            autoComplete="off"
+          />
+        </Field>
       )}
       {fxOn && !planning ? (
         <div className="fx-box">

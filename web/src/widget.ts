@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { t } from './i18n';
 import { BudgetNative, isNative } from './native';
 import { readLock } from './pin';
+import { getThemePref, THEME_EVENT, type ThemePref } from './theme';
 
 /** Colour of a widget number: on track, heading over (forecast), over budget, or no amounts shown. */
 export type WidgetTone = 'ok' | 'warn' | 'over' | 'none';
@@ -122,14 +123,76 @@ export function widgetText(x: WidgetInput | null, locked: boolean): WidgetText {
   };
 }
 
+/**
+ * 5.6.0: the widgets wear the app's theme. Ten colour tokens, in the order WidgetPalette.java reads them:
+ * card, title, numbers, labels, accent text, + button, its "+", ring track, heading over, over budget.
+ */
+const WIDGET_TOKENS = ['--card', '--mute', '--text', '--text2', '--accent-text', '--accent', '--on-accent', '--line', '--amber', '--red'] as const;
+
+/** "#abc" / "#AABBCC" → "#aabbcc"; anything else (a gradient, rgba…) → null, and the widget keeps its own colours. */
+export function hex6(v: string): string | null {
+  const s = v.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(s)) return s;
+  if (/^#[0-9a-f]{3}$/.test(s)) return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`;
+  return null;
+}
+
+/** One mode's palette as "#rrggbb,…" from the given token reader, or '' when a token isn't a plain colour. */
+export function paletteString(read: (token: string) => string): string {
+  const out: string[] = [];
+  for (const k of WIDGET_TOKENS) {
+    const h = hex6(read(k));
+    if (!h) return '';
+    out.push(h);
+  }
+  return out.join(',');
+}
+
+export interface WidgetColors {
+  /** dark / light, or system: the phone's dark mode decides each time a widget is drawn. */
+  wMode: ThemePref;
+  wDark: string;
+  wLight: string;
+}
+
+/**
+ * The current theme's light and dark palettes, read from the page's own CSS tokens. Both are read by switching
+ * data-theme for a moment and back in the same task, so nothing is painted in between.
+ */
+export function widgetColors(): WidgetColors {
+  const root = document.documentElement;
+  const was = root.getAttribute('data-theme');
+  const read = (mode: 'dark' | 'light') => {
+    root.setAttribute('data-theme', mode);
+    const cs = getComputedStyle(root);
+    return paletteString((k) => cs.getPropertyValue(k));
+  };
+  try {
+    return { wMode: getThemePref(), wDark: read('dark'), wLight: read('light') };
+  } finally {
+    if (was === null) root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', was);
+  }
+}
+
 let lastSent = '';
-/** Sends new widget text to the app (only when it changed). Does nothing in the browser. */
+let lastText: WidgetText | null = null;
+/** Sends new widget text (and the theme's colours) to the app, only when something changed. Does nothing in the browser. */
 export function sendWidget(w: WidgetText) {
   if (!isNative()) return;
-  const key = JSON.stringify(w);
+  lastText = w;
+  const full = { ...w, ...widgetColors() };
+  const key = JSON.stringify(full);
   if (key === lastSent) return;
   lastSent = key;
-  void BudgetNative.updateWidget(w).catch(() => undefined); // an older app without the widget
+  void BudgetNative.updateWidget(full).catch(() => undefined); // an older app without the widget
+}
+
+// 5.6.0: a new theme, or light/dark, repaints the widgets at once (theme.ts sends this event).
+if (typeof window !== 'undefined') {
+  window.addEventListener(THEME_EVENT, () => {
+    if (lastText) sendWidget(lastText);
+  });
 }
 
 // ---------- Settings → "Show amounts on widgets" (this phone only; on by default) ----------

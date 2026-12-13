@@ -35,7 +35,7 @@ const tide = (id, stops, line) => (s, adaptive) => {
 /** Each theme: background and wallet fill. 5.5.0 (owner): the stripes are in each theme's second colour, drawn thicker (visible, not huge).
  *  `default` is Racing Green, written to the app's own ic_launcher files (also shown by retired launcher entries). */
 const THEMES = {
-  default: { bg: tide('green', ['#0d5c34', '#004225', '#02331c'], '#a7b9d4'), fill: '#8fb59c' }, // sage wallet, steel lines
+  default: { bg: tide('green', ['#0d5c34', '#004225', '#02331c'], '#8fd8e6'), fill: '#8fb59c' }, // sage wallet, aqua mint lines (5.6.0; were steel)
   // 5.2.0 Cobalt ink: a copper wallet on a pool of cobalt ink (Midnight Ink's alias is retired, see AppIcon.RETIRED)
   sea_glass: { bg: tide('ink', ['#0a3a9e', '#062a7a', '#041d5a'], '#d9a046'), fill: '#e3a07a' }, // 5.5.0 copper-gold lines
   // 5.1.0 khaki on black denim; 5.5.0 indigo lines (the dye)

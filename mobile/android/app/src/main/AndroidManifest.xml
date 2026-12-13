@@ -171,6 +171,26 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_month_info" />
         </receiver>
 
+        <!-- 5.6.0 quick add from anywhere: the Quick Settings tile "Add expense" (only the system can bind it) ... -->
+        <service
+            android:name=".QuickAddTile"
+            android:icon="@drawable/ic_tile_add"
+            android:label="@string/shortcut_add_expense"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="false" />
+        </service>
+        <!-- ... and the optional "Add expense" notification, shown again after a restart or an app update. -->
+        <receiver android:name=".QuickAddNotice" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- 5.0.0 payment alerts. Android only binds the listener after the user turns on Notification access for Masrofy;
              only notifications from apps the user picked are kept (CaptureStore). -->
         <service
