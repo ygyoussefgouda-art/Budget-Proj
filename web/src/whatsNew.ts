@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.5.5',
+    date: '2026-12-13',
+    items: [
+      'Fixes: updates now switch in only while the app is in the background, so you never see a reload, and "On track" no longer turns into "Spending fast" after your first expense on the 1st.',
+    ],
+  },
+  {
     version: '5.5.4',
     date: '2026-12-13',
     items: [

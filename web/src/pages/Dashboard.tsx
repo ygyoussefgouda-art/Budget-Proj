@@ -140,9 +140,9 @@ export default function Dashboard() {
             {allowance && (
               <span className="pace-day">
                 {t('Day {d} of {n}', { d: monthDays - allowance.calendarDays + 1, n: monthDays })}
-                {/* 5.5.4: money left vs month left, so the tick has a meaning in words */}
+                {/* 5.5.4: money left vs month left after today (spending within today's share is on track), in words */}
                 {s.actualTotal <= s.income && s.income > 0 && (
-                  <> · {1 - Math.max(0, Math.min(1, usageIncome)) >= allowance.calendarDays / monthDays ? t('On track') : t('Spending fast')}</>
+                  <> · {1 - Math.max(0, Math.min(1, usageIncome)) >= (allowance.calendarDays - 1) / monthDays ? t('On track') : t('Spending fast')}</>
                 )}
               </span>
             )}

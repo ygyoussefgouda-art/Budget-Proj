@@ -4,8 +4,8 @@ import { APP_VERSION } from './version';
 /**
  * Service worker updates without surprises: a new version installs in the background and waits.
  * 5.5.4 (owner: the "New version ready / Reload" bar made the app look cheap): no bar any more. The app switches
- * by itself at a moment nobody sees: when it goes to the background, or in the first seconds after it opens or comes
- * back (before any tap or key). Never while a sheet or dialog is open, so nothing typed is lost.
+ * by itself at a moment nobody sees: when it goes to the background. Never while a sheet or dialog is open, so nothing
+ * typed is lost. (A first try also reloaded in the first seconds after opening; that could be seen, so it was dropped.)
  * (sw.js gets SKIP_WAITING, takes over, and the page reloads once.)
  */
 let waiting: ServiceWorker | null = null;
@@ -20,10 +20,6 @@ function setWaiting(w: ServiceWorker | null) {
   maybeApply();
 }
 
-/** When the page was last shown; a tap or key press ends the quiet window. */
-let shownAt = Date.now();
-let touched = false;
-const QUIET_MS = 5000;
 
 const updateReady = () => waiting !== null || serverNewer;
 
@@ -32,24 +28,11 @@ function maybeApply() {
   if (!updateReady() || applying) return;
   // An open sheet or dialog (a closing sheet stays a moment for its animation, without aria-modal).
   if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
-  const hidden = document.visibilityState === 'hidden';
-  const quiet = !touched && Date.now() - shownAt < QUIET_MS;
-  if (hidden || quiet) applyUpdate();
+  if (document.visibilityState === 'hidden') applyUpdate();
 }
 
 function watchQuietMoments() {
-  const touch = () => {
-    touched = true;
-  };
-  window.addEventListener('pointerdown', touch, { capture: true, passive: true });
-  window.addEventListener('keydown', touch, { capture: true });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      shownAt = Date.now();
-      touched = false;
-    }
-    maybeApply();
-  });
+  document.addEventListener('visibilitychange', maybeApply);
 }
 
 function track(reg: ServiceWorkerRegistration) {
@@ -78,6 +61,7 @@ export function registerServiceWorker() {
       .register('/sw.js')
       .then((reg) => {
         track(reg);
+        checkServerVersion();
         // Look for a new version when the app comes back to the screen, and every 30 minutes.
         const check = () => {
           reg.update().catch(() => undefined);

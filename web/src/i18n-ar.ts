@@ -1681,6 +1681,7 @@ export const AR: Record<string, string> = {
   'Set your income on the Budget tab.': 'حط دخلك في صفحة الميزانية.',
   'On track': 'ماشي تمام',
   'Spending fast': 'بتصرف بسرعة',
+  'Fixes: updates now switch in only while the app is in the background, so you never see a reload, and "On track" no longer turns into "Spending fast" after your first expense on the 1st.': 'إصلاحات: التحديثات بقت بتتركّب بس والتطبيق في الخلفية، فعمرك ما هتشوف إعادة تحميل، و"ماشي تمام" مبقتش بتتقلب "بتصرف بسرعة" بعد أول مصروف يوم 1 في الشهر.',
   'Updates now arrive quietly in the background, with no "new version" message.': 'التحديثات بقت بتنزل لوحدها في الخلفية من غير رسالة "نسخة جديدة".',
   'The white tick on the Home bar now says "Today", and the line under it tells you if you are on track or spending fast for this point in the month.': 'العلامة البيضا على شريط الرئيسية بقى مكتوب عليها "النهارده"، والسطر اللي تحتها بيقولك إنت ماشي تمام ولا بتصرف بسرعة بالنسبة للوقت ده من الشهر.',
   'over': 'زيادة',
