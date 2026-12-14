@@ -2245,3 +2245,12 @@ form.numpad-open > .form-error { bottom: 360px; }
 :root[data-look='crimson'] { --band-over: #fff07a; } /* owner picked Lemon */
 :root[data-look='denim'] { --band-over: #64100a; }
 :root[data-look='sea-glass'] { --band-over: #ff9c8f; }
+/* 5.6.1 Type it: first field, with what it understood underneath */
+.quick-type { display: grid; gap: 8px; }
+.quick-got { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.quick-got-label { color: var(--mute); font-weight: 600; }
+.quick-got-item { padding: 4px 10px; border-radius: 99px; background: var(--card2); color: var(--text); font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-got-item.is-missing { background: none; border: 1px dashed var(--line); color: var(--mute); }
+/* The box follows its own text direction (dir=auto); the clear button follows the page, so pad by the page side. */
+.quick-type .input-wrap .input { padding-left: 14px; padding-right: 48px; }
+[dir='rtl'] .quick-type .input-wrap .input { padding-left: 48px; padding-right: 14px; }

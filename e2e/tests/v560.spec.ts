@@ -32,9 +32,21 @@ test('typed entry fills amount, what for, the day and the category', async ({ pa
   await tab(page, 'Expenses').click();
   await page.getByRole('button', { name: 'Add an expense' }).click();
   let f = sheet(page, 'Add expense');
-  await f.getByLabel('Type it').fill('85 Koshary yesterday');
+  // 5.6.1: Type it gets the focus, not Amount, and shows what it understood.
+  await expect(f.getByLabel('Type it')).toBeFocused();
+  await page.keyboard.type('85 Koshary yesterday');
   await expect(f.getByLabel('Amount')).toHaveValue('85');
   await expect(f.getByLabel(/What for/)).toHaveValue('Koshary');
+  const got = f.locator('.quick-got');
+  await expect(got).toContainText('Got it:');
+  await expect(got).toContainText('Koshary');
+  await expect(got).toContainText('Yesterday');
+  // The clear button empties the box and what it filled in.
+  await f.getByRole('button', { name: 'Clear what you typed' }).click();
+  await expect(f.getByLabel('Type it')).toHaveValue('');
+  await expect(f.getByLabel('Amount')).toHaveValue('');
+  await expect(got).toHaveCount(0);
+  await f.getByLabel('Type it').fill('85 Koshary yesterday');
   await f.getByLabel('Category').selectOption({ label: 'Food' });
   await f.getByRole('button', { name: 'Add expense' }).click();
   await expect(f).toHaveCount(0);

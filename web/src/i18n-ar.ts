@@ -2202,6 +2202,10 @@ export const AR: Record<string, string> = {
   'Add a Quick Settings tile': 'ضيف مربع في الإعدادات السريعة',
   'Type it': 'اكتبها',
   'Fills in the form for you.': 'بيملالك الخانات لوحده.',
+  'Clear what you typed': 'امسح اللي كتبته',
+  'Got it:': 'فهمت:',
+  'Adding an expense now starts in "Type it", and shows what it understood as you type, with a button to clear it.': 'إضافة مصروف بقت تبدأ من «اكتبها»، وبتوريك فهمت إيه وانت بتكتب، وفيه زرار تمسح بيه.',
+  'How much? Add a number': 'بكام؟ اكتب رقم',
   '250 coffee yesterday': '250 قهوة امبارح',
   // 5.6.0 what's new
   'Type an expense the way you would say it, like "250 coffee yesterday", and Masrofy fills in the amount, what for, the day and the category.': 'اكتب المصروف زي ما بتقوله، زي «250 قهوة امبارح»، ومصروفي هيملا المبلغ والسبب واليوم والفئة لوحده.',

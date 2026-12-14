@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.6.1',
+    date: '2026-12-14',
+    items: [
+      'Adding an expense now starts in "Type it", and shows what it understood as you type, with a button to clear it.',
+    ],
+  },
+  {
     version: '5.6.0',
     date: '2026-12-13',
     items: [

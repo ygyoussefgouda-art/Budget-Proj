@@ -808,6 +808,7 @@ export function ExpenseForm({
   // 5.6.0 typed entry: "250 coffee yesterday" fills the amount, what for, the day and (when it can tell) the category.
   const [typed, setTyped] = useState('');
   const typedSeq = useRef(0);
+  const typedInput = useRef<HTMLInputElement>(null);
   const startDate = useRef(date);
   const typedSet = useRef({ amount: '', desc: '' });
   const history = useMemo(
@@ -1020,6 +1021,11 @@ export function ExpenseForm({
     );
   }
 
+  // 5.6.1 (owner): Type it is the first field and takes the focus; underneath, what it understood.
+  const typeIt = !edit && !draft && !copy && !fxOn;
+  const typedAmount = typed.trim() ? parseMoney(amount) : null;
+  const typedCat = typed.trim() ? cats.find((c) => c.id === catId)?.name : undefined;
+
   return (
     <form onSubmit={submit} className="form">
       {!edit && !draft && (
@@ -1032,24 +1038,54 @@ export function ExpenseForm({
           ]}
         />
       )}
-      {!edit && !draft && !copy && !fxOn && (
-        <Field label={t('Type it')} hint={t('Fills in the form for you.')}>
-          <input
-            className="input"
-            value={typed}
-            onChange={(e) => applyTyped(e.target.value)}
-            placeholder={t('250 coffee yesterday')}
-            maxLength={120}
-            enterKeyHint="done"
-            autoComplete="off"
-          />
-        </Field>
+      {typeIt && (
+        <div className="quick-type">
+          <Field label={t('Type it')} hint={typed.trim() ? undefined : t('Fills in the form for you.')}>
+            <span className="input-wrap">
+              <input
+                ref={typedInput}
+                className="input"
+                value={typed}
+                onChange={(e) => applyTyped(e.target.value)}
+                placeholder={t('250 coffee yesterday')}
+                maxLength={120}
+                dir="auto"
+                enterKeyHint="done"
+                autoComplete="off"
+                autoFocus
+              />
+              {typed && (
+                <button
+                  type="button"
+                  className="input-icon-btn"
+                  aria-label={t('Clear what you typed')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    applyTyped('');
+                    typedInput.current?.focus();
+                  }}
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              )}
+            </span>
+          </Field>
+          {typed.trim() && (
+            <div className="quick-got" aria-live="polite">
+              <span className="quick-got-label">{t('Got it:')}</span>
+              {typedAmount ? <span className="quick-got-item">{fmtMoney(typedAmount, user.currency)}</span> : <span className="quick-got-item is-missing">{t('How much? Add a number')}</span>}
+              {desc.trim() && <span className="quick-got-item">{desc.trim()}</span>}
+              <span className="quick-got-item">{dayLabel(planning ? planDate : date)}</span>
+              {typedCat && <span className="quick-got-item">{typedCat}</span>}
+            </div>
+          )}
+        </div>
       )}
       {fxOn && !planning ? (
         <div className="fx-box">
           <div className="grid2">
             <Field label={t('Amount in {currency}', { currency: fxCurrency })}>
-              <MoneyInput value={fxAmount} onChange={setFxAmount} suffix={fxCurrency} autoFocus={!edit && !copy} calc />
+              <MoneyInput value={fxAmount} onChange={setFxAmount} suffix={fxCurrency} autoFocus={!edit && !copy && !typeIt} calc />
             </Field>
             <Field label={t('Currency')}>
               <select className="input" value={fxCurrency} onChange={(e) => setFxCurrency(e.target.value)}>
@@ -1068,7 +1104,7 @@ export function ExpenseForm({
         </div>
       ) : (
         <Field label={splitOn && !planning ? t('Total paid') : t('Amount')}>
-          <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit && !copy} calc />
+          <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit && !copy && !typeIt} calc />
         </Field>
       )}
       <Field label={t('Category')}>
