@@ -606,4 +606,5 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
   - `entryAccount` (new entries, imports, recurring, planned) falls back to the first active account; edits still use `ownAccount`, so an old entry without an account stays without one.
   - Income: `ensureMonth` puts a NEW month's income in the previous month's account if active, else the first bank, else the first account. Months that already started are untouched on purpose: linking them would make today's balances jump.
   - Fixed with it: in Arabic the water slid away from the right edge as the waves drifted (live in 5.7.0). `.tide-water` and `.goal-water` need `will-change: transform`: keep it.
+  - Deploy failed twice on the VPS while CI was green: npm skipped lightningcss's Linux part without an error and Docker kept that install layer. The Dockerfile now checks the build tools right after `npm ci`, so a bad download fails there and isn't kept; run `deploy/update.sh` again.
   - Left out: group shares added to the budget and loans created by a friend's entry name no account (who really paid isn't known).

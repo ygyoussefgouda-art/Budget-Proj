@@ -6,7 +6,9 @@ FROM node:26-alpine AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 # npm ci installs exactly what the lockfile says (reproducible, no surprise upgrades)
-RUN npm ci --no-audit --no-fund
+# The build tools' Linux parts are optional to npm: a failed download is not an error there, and Docker would keep the
+# incomplete install. So check them in the same step (5.7.1).
+RUN npm ci --no-audit --no-fund && node -e "require('lightningcss');require('rolldown')"
 COPY web/ ./
 RUN npm run build
 
