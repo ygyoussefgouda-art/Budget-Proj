@@ -17,7 +17,8 @@ function serviceWorkerBuild(): Plugin {
     configResolved(c) {
       outDir = c.build.outDir;
     },
-    closeBundle() {
+    // Not closeBundle: that also runs after a failed build, and its missing-folder error hid the real one.
+    writeBundle() {
       const dist = path.resolve(outDir);
       const assets = readdirSync(path.join(dist, 'assets'))
         // Fonts in every script would be a lot; keep the app code, styles and the Latin/Arabic fonts in use.
