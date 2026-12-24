@@ -2,12 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { createPortal } from 'react-dom';
 import type { ConfirmFn } from '../api';
 import { t } from '../i18n';
-import { useLeaveLayer } from '../motion';
+import { useLeaveLayer, useOpenFromRow } from '../motion';
+import { closeLayer, isTopLayer, openLayer } from './covered';
 
 // ---------- focus handling shared by sheets and dialogs ----------
 
-/** Open layers, newest last: only the top one reacts to Escape and Tab. */
-const layers: symbol[] = [];
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -20,7 +19,7 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
   useEffect(() => {
     if (!active) return;
     const me = Symbol('layer');
-    layers.push(me);
+    openLayer(me);
     const before = document.activeElement as HTMLElement | null;
     const el = ref.current;
     // Focus the element marked autoFocus, else the first field/button, else the layer itself.
@@ -30,7 +29,7 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
       (el?.querySelector<HTMLElement>('[data-autofocus]') ?? el)?.focus({ preventScroll: true });
     }
     const onKey = (e: KeyboardEvent) => {
-      if (layers[layers.length - 1] !== me || !el) return;
+      if (!isTopLayer(me) || !el) return; // only the top layer reacts to Escape and Tab
       if (e.key === 'Escape') {
         e.preventDefault();
         escape.current();
@@ -50,7 +49,7 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      layers.splice(layers.indexOf(me), 1);
+      closeLayer(me);
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
   }, [active, ref]);
@@ -62,11 +61,25 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
 const SHEET_CLOSE_PX = 90;
 const SHEET_CLOSE_SPEED = 0.6;
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  origin,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** 5.7.0: `data-motion-key` of the list row this sheet is about; the sheet opens from it and closes back into it. */
+  origin?: string;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   useLayer(ref, open, onClose);
   useLeaveLayer(backdropRef, open); // 3.12.0: slides down instead of vanishing
+  useOpenFromRow(ref, open, origin);
   useEffect(() => {
     if (!open) return;
     document.body.classList.add('no-scroll');
@@ -114,7 +127,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   const dragging = drag.current !== null;
   return createPortal(
-    <div ref={backdropRef} className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()} style={dy ? { opacity: Math.max(0.35, 1 - dy / 400) } : undefined}>
+    <div ref={backdropRef} className="backdrop" data-origin={origin} onMouseDown={(e) => e.target === e.currentTarget && onClose()} style={dy ? { opacity: Math.max(0.35, 1 - dy / 400) } : undefined}>
       <div
         ref={ref}
         className="sheet"

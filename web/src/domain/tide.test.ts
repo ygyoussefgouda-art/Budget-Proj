@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tideAt } from './tide';
+import { SWELL, TIDE_LINES, tideAt, WAVE_WIDTH, waveY } from './tide';
 
 const LABEL = 20;
 
@@ -44,5 +44,24 @@ describe('the tide', () => {
         }
       }
     }
+  });
+});
+
+describe('the moving lines', () => {
+  it('repeat every swell, so the loop has no seam', () => {
+    for (const l of TIDE_LINES) for (let x = 0; x <= SWELL; x += 7) expect(waveY(x + SWELL, l.height)).toBeCloseTo(waveY(x, l.height), 6);
+    // Still covers the widest screen after sliding a whole swell and swaying
+    expect(WAVE_WIDTH - SWELL).toBeGreaterThanOrEqual(560 + 2 * 60);
+  });
+
+  it('never cross, wherever each one has drifted to', () => {
+    const reach = TIDE_LINES.map((l) => {
+      const ys = Array.from({ length: SWELL }, (_, x) => l.y + waveY(x, l.height));
+      return [Math.min(...ys) - l.width / 2, Math.max(...ys) + l.width / 2];
+    });
+    for (let i = 1; i < reach.length; i++) expect(reach[i][0]).toBeGreaterThan(reach[i - 1][1]);
+    // The edge stays inside the 28px that tideAt keeps clear for it
+    expect(reach[0][0]).toBeGreaterThan(0);
+    expect(reach[0][1]).toBeLessThan(28);
   });
 });

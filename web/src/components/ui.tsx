@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ChevronDown, Delete, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { Check, ChevronDown, Delete, Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { haptic } from '../native';
 import { curLabel, evalMoney, fmtMoney, groupThousands, hasMaths, plain, ungroupThousands } from '../domain/money';
 import Illustration from './Illustration';
 import { t } from '../i18n';
 import { useListMotion } from '../motion';
-import { useCountTo } from './useCountTo';
+import { useUncovered } from './covered';
+import { RollingNumber } from './RollingNumber';
 
 /** Theme colours as CSS variables, so they follow light/dark mode (see styles.css). */
 export const COLORS = {
@@ -62,20 +63,20 @@ export function Pill({ children, color }: { children: ReactNode; color: string }
  * A hero amount: big number, small currency ("3,100 EGP"). Reads and copies as one amount. Used by every
  * screen's top number (Home, Savings, a goal, Loans) so they all look the same (2.1.2).
  */
-export function HeroAmount({ text }: { text: string }) {
+export function HeroAmount({ text, roll = false }: { text: string; roll?: boolean }) {
   const i = text.lastIndexOf(' ');
   if (i < 0) return <>{text}</>;
   return (
     <>
-      {text.slice(0, i)}
+      {roll ? <RollingNumber text={text.slice(0, i)} /> : text.slice(0, i)}
       <span className="hero-cur">{' '}{text.slice(i + 1)}</span>
     </>
   );
 }
 
-/** 4.1.2: a hero money figure that glides to its new value when it changes on screen (see useCountTo). */
+/** 5.7.0: a page's hero money figure; its digits roll when it changes, once the sheet that changed it has closed. */
 export function HeroMoney({ value, format }: { value: number; format: (minor: number) => string }) {
-  return <HeroAmount text={format(useCountTo(value, '') ?? value)} />;
+  return <HeroAmount roll text={format(useUncovered(value))} />;
 }
 
 /**
@@ -423,10 +424,19 @@ export function FormError({ text }: { text: string | null }) {
   ) : null;
 }
 
-export function SaveButton({ label, busy }: { label: string; busy: boolean }) {
+/** `done` (5.7.0): it's saved; the word with a check that draws itself, shown for a moment before the sheet closes. */
+export function SaveButton({ label, busy, done }: { label: string; busy: boolean; done?: string }) {
   return (
-    <button type="submit" className="btn primary block" disabled={busy}>
-      {busy ? t('Saving…') : label}
+    <button type="submit" className={`btn primary block ${done ? 'is-done' : ''}`} disabled={busy}>
+      {done ? (
+        <span className="save-done" role="status">
+          <Check size={20} strokeWidth={3} aria-hidden="true" /> {done}
+        </span>
+      ) : busy ? (
+        t('Saving…')
+      ) : (
+        label
+      )}
     </button>
   );
 }

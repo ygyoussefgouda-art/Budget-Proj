@@ -40,3 +40,36 @@ export function tideAt({ left, income, pace, say, small }: TideInput) {
   }
   return { height, top, share, y, inWater, sayY, mark };
 }
+
+/** One swell, in pixels. The wave repeats exactly every swell, so sliding it by one swell forever shows no seam. */
+export const SWELL = 420;
+/** Drawn three swells long: wide enough for the widest screen (560px), plus the swell it slides by. */
+export const WAVE_WIDTH = SWELL * 3;
+/** Middle of the wave in its own picture. */
+const MIDDLE = 14;
+
+/**
+ * The tide lines: the water's edge, then fainter ones under it. Each drifts at its own pace (seconds per swell), the
+ * deeper the slower. The deeper ones are also flatter, so wherever each one is, no line ever crosses another.
+ */
+export const TIDE_LINES = [
+  { y: 0, height: 9, seconds: 16, width: 3.5, opacity: 1 },
+  { y: 17, height: 6, seconds: 23, width: 2.4, opacity: 0.45 },
+  { y: 35, height: 5, seconds: 31, width: 1.8, opacity: 0.3 },
+  { y: 56, height: 4, seconds: 41, width: 1.3, opacity: 0.22 },
+];
+
+/** The wave's height at x: a long swell with a smaller one on it, so it doesn't look like a ruler's curve. */
+export const waveY = (x: number, height: number) => {
+  const a = (x / SWELL) * 2 * Math.PI;
+  return MIDDLE + (height / 1.4) * (Math.sin(a) + 0.4 * Math.sin(2 * a + 1.1));
+};
+
+/** The wave as an SVG path, smooth through its points. */
+export function wavePath(height: number) {
+  const step = SWELL / 14;
+  const at = (x: number) => `${x} ${waveY(x, height).toFixed(2)}`;
+  let d = `M${at(0)}`;
+  for (let x = step; x < WAVE_WIDTH; x += step) d += `Q${at(x)} ${x + step / 2} ${((waveY(x, height) + waveY(x + step, height)) / 2).toFixed(2)}`;
+  return `${d}L${at(WAVE_WIDTH)}`;
+}

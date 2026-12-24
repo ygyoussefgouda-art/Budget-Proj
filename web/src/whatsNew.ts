@@ -7,6 +7,18 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.7.0',
+    date: '2026-12-24',
+    items: [
+      'The water on Home and in Add expense now moves, slowly.',
+      'Save an expense and it drops into the water: the level goes down and the digits roll to what is left.',
+      'Savings goals are now small tanks of water that rise as you save.',
+      'Tap an expense and it opens from its own row, then folds back into it.',
+      'The save button shows a check when your expense is saved.',
+      'All of it stays still if your phone is set to reduce motion.',
+    ],
+  },
+  {
     version: '5.6.2',
     date: '2026-12-24',
     items: [

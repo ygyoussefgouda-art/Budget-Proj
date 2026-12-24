@@ -1,15 +1,15 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarClock, Minus, Coins, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarClock, Minus, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from '../components/AccountPicker';
 import { LineArea } from '../components/charts';
+import { GoalTank } from '../components/GoalTank';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
 import { useUndoDelete } from '../components/useUndoDelete';
 import {
   AddButton,
-  Bar,
   Card,
   COLORS,
   DeleteButton,
@@ -22,7 +22,6 @@ import {
   MoneyInput,
   PageHeader,
   Pill,
-  RingIcon,
   SaveButton,
   SectionTitle,
   Segmented,
@@ -157,11 +156,11 @@ export default function Savings() {
           const monthly = plannedFor(g, data.goals, data.budget.savePlan, bal, startDay);
           const months = monthsToGoal(rem, monthly);
           return (
-            // 4.2.0 rework: goals sit on the theme's own surface with an accent ring (the pastel cards stay on Home)
+            // 4.2.0 rework: goals sit on the theme's own surface with an accent ring ; 5.7.0: the ring is now a round tank of the same water as Home
             <div key={g.id} data-motion-key={g.id} className="list-item goal-row">
               <button type="button" className="list-row grow" onClick={() => nav(`/savings/${g.id}`)}>
                 <div className="row gap">
-                  <RingIcon icon={Coins} color={COLORS.accent} progress={prog} size={52} />
+                  <GoalTank progress={prog} className="is-round" />
                   <div className="grow">
                     <div className="row between">
                       <strong className="big-name">{g.name}</strong>
@@ -277,9 +276,7 @@ export function GoalDetail() {
         <div className="hero-value" style={{ color: COLORS.accent }}>
           <HeroMoney value={bal} format={fmt} />
         </div>
-        <div style={{ margin: '12px 0 8px' }}>
-          <Bar value={prog} />
-        </div>
+        <GoalTank progress={prog} className="is-wide" />
         <div className="tiny mute">{t('Target {a} · {b} remaining', { a: fmt(g.target), b: fmt(rem) })}</div>
         {!g.targetDate && !hasPace(g, bal, data.goalEntries, startDay, monthly) && <div className="tiny mute">{monthsText(months, fmt(monthly))}</div>}
         <ByDateLine g={g} balance={bal} />

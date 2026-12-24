@@ -55,6 +55,81 @@ test.describe('the tide', () => {
     await expect(home).not.toContainText('You can spend');
   });
 
+  test('the waves drift, rest behind a sheet, and stand still with reduced motion', async ({ page }) => {
+    const x = () => page.locator('.tide .tide-drift').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    const a = await x();
+    await expect.poll(x).not.toBe(a);
+    const wave = page.locator('.tide .tide-drift').first();
+    await page.getByRole('button', { name: 'New expense' }).click();
+    await expect(wave).toHaveCSS('animation-play-state', 'paused');
+    await expect(sheet(page, 'Add expense').locator('.tide-drift').first()).toHaveCSS('animation-play-state', 'running');
+    await sheet(page, 'Add expense').getByRole('button', { name: 'Close' }).click();
+    await expect(wave).toHaveCSS('animation-play-state', 'running');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(wave).toHaveCSS('animation-name', 'none');
+  });
+  test('a saved expense shows a check, drops into the water, and the digits land on the new amount', async ({ page }) => {
+    const f = await add(page, '250');
+    await f.getByRole('button', { name: 'Add expense' }).click();
+    await expect(f.getByRole('status').filter({ hasText: 'Added' })).toBeVisible();
+    await expect(page.locator('.tide-drop')).toContainText(/250\sEGP/);
+    await expect(f).toHaveCount(0);
+    await expect(page.locator('.tide .hero-value')).toHaveText(/^4,750\sEGP$/);
+    await expect(page.locator('.tide-drop')).toHaveCount(0);
+    // Another change of the same page is not an expense: no drop
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await expect(page.locator('.tide-drop')).toHaveCount(0);
+  });
+
+  test('with reduced motion the new amount is simply there', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const f = await add(page, '250');
+    await f.getByRole('button', { name: 'Add expense' }).click();
+    await expect(f).toHaveCount(0);
+    await expect(page.locator('.tide .hero-value')).toHaveText(/^4,750\sEGP$/);
+    expect(await page.locator('.tide-drop, .tide-rings').count()).toBe(0);
+  });
+
+  test('in Arabic the big number still reads left to right', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('bm-lang', 'ar'));
+    await page.reload();
+    const x = await page.locator('.tide .roll-d').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().x));
+    expect(x.length).toBe(4);
+    expect(x).toEqual([...x].sort((a, b) => a - b));
+  });
+
+  test('an expense opens from its row and folds back; a goal is a tank that fills', async ({ page }) => {
+    const f = await add(page, '85');
+    await f.getByRole('button', { name: 'Add expense' }).click();
+    await expect(f).toHaveCount(0);
+    await tab(page, 'Expenses').click();
+    const row = page.locator('.list-item .list-main').first();
+    await row.click();
+    const e = sheet(page, 'Edit expense');
+    await expect(e.getByLabel('Amount')).toHaveValue('85');
+    await expect(page.locator('.row-twin')).toHaveCount(0); // the travelling copy is gone
+    await page.keyboard.press('Escape');
+    await expect(e).toHaveCount(0);
+    await expect(page.locator('.backdrop')).toHaveCount(0);
+    await expect(row).toBeVisible();
+
+    await tab(page, 'Savings').click();
+    await page.getByRole('button', { name: 'Add a savings goal' }).click();
+    const g = sheet(page, 'New savings goal');
+    await g.getByLabel('Saving for').fill('Laptop');
+    await g.getByLabel('Target amount').fill('1000');
+    await g.getByRole('button', { name: 'Save' }).click();
+    await page.locator('.list-item', { hasText: 'Laptop' }).locator('.list-row').click();
+    const level = () => page.locator('.goal-tank.is-wide .goal-water').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+    const empty = await level();
+    await page.getByRole('button', { name: 'Deposit' }).first().click();
+    const d = sheet(page, 'Add to savings');
+    await d.getByLabel('Amount').fill('500');
+    await d.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('50% there')).toBeVisible();
+    await expect.poll(level).toBeLessThan(empty - 40);
+  });
+
   test('Expenses is a ledger: the day in the margin, its total beside it', async ({ page }) => {
     for (const n of ['85', '40']) {
       const f = await add(page, n);

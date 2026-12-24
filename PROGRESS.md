@@ -5,6 +5,11 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.7.0: the waves move, and six more animations (owner asked, 2026-12-24; APK versionCode 32)
+- [x] Four lines drift at their own pace; paused off screen and behind sheets, still with reduced motion; unit tests + E2E in `tide.spec.ts`
+- [x] Six more the owner picked ("All six"): the expense drops into the water, digits roll, goals are tanks of water, an expense opens from its row, the save button draws a check, fold-out lines settle in. `domain/roll.ts` unit tests + E2E in `tide.spec.ts`
+- [x] Owner: "release 5.7 with a new APK" (2026-12-24); nothing native changed
+
 ## 5.6.2: the tide (web-only, owner picked, 2026-12-23)
 - [x] Home's water, the ledger lists, the preview in Add expense (`domain/tide.ts` + unit tests, `Tide.tsx`, `Ledger.tsx`); E2E `tide.spec.ts`
 - [x] Owner looked at it and released it (2026-12-24)

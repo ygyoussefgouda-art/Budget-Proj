@@ -17,7 +17,7 @@ import { useDrafts } from '../capture';
 import { SettingsForm } from '../components/BudgetForms';
 import { IncomePanel } from '../components/IncomeSheet';
 import { useAddExpense } from '../components/AddExpense';
-import { useCountTo } from '../components/useCountTo';
+import { GoalTank } from '../components/GoalTank';
 import { ForecastLine } from '../components/Forecast';
 import { CategoryIcon, useCategoryColor } from '../components/CategoryIcon';
 import Illustration from '../components/Illustration';
@@ -70,9 +70,6 @@ export default function Dashboard() {
     if (params.get('add') === 'expense') addExpense();
     if (params.has('add')) setParams({}, { replace: true });
   }, [params, setParams, addExpense]);
-  // 2.7.0: the big number counts to its new value after a save, so you see where the money went.
-  // 4.1.2: and when you move to another month (it used to jump there).
-  const shownLeft = useCountTo(s ? s.moneyLeft : null, 'home');
   if (!data || !s) return null;
 
   const left = s.moneyLeft;
@@ -114,7 +111,7 @@ export default function Dashboard() {
         </Card>
       ) : (
         <section className="tide" aria-label={t('Your budget left')}>
-          <Tide left={left} shown={shownLeft ?? left} income={s.income} pace={pace} label={left < 0 ? t('over this month') : t('Your budget left')}>
+          <Tide left={left} income={s.income} pace={pace} label={left < 0 ? t('over this month') : t('Your budget left')}>
             {allowance && left >= 0 && (
               <div className="tide-perday">
                 {allowance.dayOff
@@ -308,9 +305,7 @@ function StripAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: 
   );
 }
 
-const GOAL_TONES = ['sky', 'lavender', 'mint', 'sand', 'coral', 'pink'];
-
-/** Savings goals as pastel cards in a sideways row (Financy-style). Hidden when there are none. */
+/** Savings goals in a sideways row, each a small tank filled to the share saved (5.7.0). Hidden when there are none. */
 function GoalStrip() {
   const { data, fmt } = useApp();
   const goals = data?.goals ?? [];
@@ -319,18 +314,18 @@ function GoalStrip() {
     <section className="goal-strip-wrap" aria-label={t('Savings goals')}>
       <SectionTitle trailing={<Link to="/savings" className="link">{t('See all')}</Link>}>{t('Savings goals')}</SectionTitle>
       <div className="goal-strip">
-        {goals.map((g, i) => {
+        {goals.map((g) => {
           const bal = g.balance ?? 0;
           const p = goalProgress(g, bal);
           return (
-            <Link key={g.id} to={`/savings/${g.id}`} className={`goal-card tone-${GOAL_TONES[i % GOAL_TONES.length]}`}>
-              <strong className="goal-name">{g.name}</strong>
+            <Link key={g.id} to={`/savings/${g.id}`} className="goal-card">
+              <span className="goal-top">
+                <strong className="goal-name">{g.name}</strong>
+                <span className="goal-pct">{Math.round(p * 100)}%</span>
+              </span>
               <span className="goal-amount">{fmt(bal)}</span>
               <span className="goal-of">{t('of {amount}', { amount: fmt(g.target) })}</span>
-              <span className="goal-bar" aria-hidden="true">
-                <span style={{ width: `${Math.round(p * 100)}%` }} />
-              </span>
-              <span className="goal-pct">{Math.round(p * 100)}%</span>
+              <GoalTank progress={p} />
             </Link>
           );
         })}

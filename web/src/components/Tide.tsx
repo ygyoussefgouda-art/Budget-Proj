@@ -1,36 +1,33 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { tideAt } from '../domain/tide';
+import { TIDE_LINES, tideAt, WAVE_WIDTH, wavePath } from '../domain/tide';
 import { t } from '../i18n';
+import { justSpent, reducedMotion, useAway } from '../motion';
 import { useApp } from '../state';
+import { useUncovered } from './covered';
 import { HeroAmount } from './ui';
 
-/** One wave, twice as wide as it needs to be so it can sway without showing an edge. */
-const WAVE = 'M0 14C60 0 110 0 170 12S290 26 350 13 470 0 530 12 620 22 640 16';
-/** The tide lines: the edge itself, then fainter ones under it. */
-const LINES = [
-  { y: 0, width: 3.5, opacity: 1 },
-  { y: 15, width: 2.4, opacity: 0.45 },
-  { y: 33, width: 1.8, opacity: 0.3 },
-  { y: 55, width: 1.3, opacity: 0.22 },
-];
+const LINES = TIDE_LINES.map((l) => ({ ...l, d: wavePath(l.height) }));
 
 /**
  * The owner's pick for the app's own feel: the theme colour is water, standing at the share of the month's income that
  * is left. Spending lowers it; the dashed mark is where an even pace would be today. `small` is the short version on
  * top of Add expense, showing the month as it will be after the expense.
+ *
+ * 5.7.0 (owner: "make these waves move"): the lines drift all the time, slowly. Each is its own layer moved only by CSS
+ * `transform`, so the phone's graphics chip does the work; they stop off screen, behind an open sheet and with reduced motion.
+ * Also 5.7.0 (owner's picks): Home waits for the sheet to close; an expense then falls in as a drop, and only when it
+ * lands do the rings spread, the water go down and the digits roll.
  */
+const FALL = { delay: 160, ms: 560, hit: 480 };
 export function Tide({
-  left,
-  shown = left,
-  income,
-  pace,
-  label,
+  left: nowLeft,
+  income: nowIncome,
+  pace: nowPace,
+  label: nowLabel,
   small = false,
   children,
 }: {
   left: number;
-  /** The number on screen while it counts to `left`. */
-  shown?: number;
   income: number;
   pace: number | null;
   label: string;
@@ -38,6 +35,19 @@ export function Tide({
   children?: ReactNode;
 }) {
   const { fmt } = useApp();
+  const now = { left: nowLeft, income: nowIncome, pace: nowPace, label: nowLabel };
+  const next = useUncovered(now);
+  const [view, setView] = useState(now);
+  const [drop, setDrop] = useState<number | null>(null);
+  const [splash, setSplash] = useState(0);
+  const latest = useRef(next);
+  latest.current = next;
+  if (!small && drop === null && (view.left !== next.left || view.income !== next.income || view.pace !== next.pace || view.label !== next.label)) {
+    const amount = view.left - next.left;
+    if (view.left > 0 && view.income === next.income && justSpent(amount) && !reducedMotion()) setDrop(amount);
+    else setView(next);
+  }
+  const { left, income, pace, label } = small ? now : view;
   const words = useRef<HTMLDivElement>(null);
   const [say, setSay] = useState(small ? 62 : 130);
   // The words wrap differently per language, amount and font size, so their real height decides where they go.
@@ -52,34 +62,79 @@ export function Tide({
     return () => cancelAnimationFrame(id);
   }, []);
   const last = useRef(left);
-  const [sway, setSway] = useState(0);
+  const waves = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (last.current === left) return;
     last.current = left;
-    if (!small) setSway((n) => n + 1);
+    if (small || reducedMotion()) return;
+    // On top of the drift, so the lines never jump back to where they started.
+    waves.current?.animate?.(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(44px)', offset: 0.35 }, { transform: 'translateX(-20px)', offset: 0.7 }, { transform: 'translateX(0)' }],
+      { duration: 1600, easing: 'ease-in-out' },
+    );
   }, [left, small]);
+  const sea = useRef<HTMLDivElement>(null);
+  const away = useAway(sea);
 
   const g = tideAt({ left, income, pace, say, small });
   const over = left < 0;
-  const amount = fmt(Math.abs(shown));
+  const amount = fmt(Math.abs(left));
+
+  const falling = useRef<HTMLSpanElement>(null);
+  const surface = useRef(0);
+  surface.current = g.y;
+  useEffect(() => {
+    if (drop === null) return;
+    const y = surface.current;
+    falling.current?.animate?.(
+      [
+        { transform: 'translateY(0)', opacity: 1 },
+        { transform: `translateY(${y + 34}px)`, opacity: 1, offset: 0.85 },
+        { transform: `translateY(${y + 62}px) scale(.7)`, opacity: 0 },
+      ],
+      { duration: FALL.ms, delay: FALL.delay, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'both' },
+    );
+    const hit = setTimeout(() => {
+      setView(latest.current);
+      setSplash((n) => n + 1);
+    }, FALL.delay + FALL.hit);
+    const gone = setTimeout(() => setDrop(null), FALL.delay + FALL.ms);
+    return () => {
+      clearTimeout(hit);
+      clearTimeout(gone);
+    };
+  }, [drop]);
   const digits = amount.replace(/\s.*$/, '').length;
   const size = small ? Math.min(36, 250 / digits) : Math.max(30, Math.min(62, 380 / digits));
 
   return (
-    <div className={`tide-sea ${small ? 'is-small' : ''} ${ready ? 'is-ready' : ''}`} style={{ height: g.height }}>
+    <div ref={sea} className={`tide-sea ${small ? 'is-small' : ''} ${ready ? 'is-ready' : ''} ${away ? 'is-away' : ''}`} style={{ height: g.height }}>
       <div
         className="tide-water"
         role="img"
         aria-label={t('{pct}% of your income left', { pct: Math.round(g.share * 100) })}
         style={{ transform: `translateY(${g.y}px)` }}
       >
-        <svg key={sway} className={`tide-edge ${sway ? 'is-swaying' : ''}`} viewBox="0 0 640 120" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          <path className="tide-air" d={`${WAVE}V-6H0z`} />
-          {LINES.map((l) => (
-            <path key={l.y} className="tide-line" d={WAVE} transform={`translate(0 ${l.y})`} strokeWidth={l.width} opacity={l.opacity} />
+        <div ref={waves} className="tide-waves" aria-hidden="true">
+          {LINES.map((l, i) => (
+            <svg key={l.y} className="tide-drift" width={WAVE_WIDTH} height={28} fill="none" style={{ top: l.y, opacity: l.opacity, animationDuration: `${l.seconds}s`, animationDelay: `${-i * 7}s` }}>
+              {i === 0 && <path className="tide-air" d={`${l.d}V-6H0z`} />}
+              <path className="tide-line" d={l.d} strokeWidth={l.width} />
+            </svg>
           ))}
-        </svg>
+        </div>
+        {splash > 0 && (
+          <span key={splash} className="tide-rings" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        )}
       </div>
+      {drop !== null && (
+        <span ref={falling} className="tide-drop" aria-hidden="true">
+          <bdi>{fmt(drop, '−')}</bdi>
+        </span>
+      )}
       {!small && income > 0 && (
         <span className="tide-mark" style={{ top: g.top - 20 }}>
           <span>{t('Income')} <bdi>{fmt(income)}</bdi></span>
@@ -94,7 +149,7 @@ export function Tide({
       )}
       <div ref={words} className={`tide-say ${g.inWater ? 'in-water' : ''}`} style={{ transform: `translateY(${g.sayY}px)` }}>
         <div className={`tide-n ${small ? '' : 'hero-value'} ${over ? 'is-over' : ''}`} style={{ ['--n' as string]: Math.round(size) }}>
-          <HeroAmount text={amount} />
+          <HeroAmount roll={!small} text={amount} />
         </div>
         <div className="tide-label">{label}</div>
         {children}

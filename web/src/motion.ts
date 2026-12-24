@@ -4,7 +4,7 @@
  * Every helper is a no-op or an opacity-only fade with reduced motion. Nothing here hides content by default:
  * if an animation never runs, the page simply shows its final state.
  */
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 
@@ -16,6 +16,76 @@ const EASE_OUT = 'cubic-bezier(.16, 1, .3, 1)';
 const EASE_IN = 'cubic-bezier(.4, 0, 1, 1)';
 
 const canAnimate = (el: Element | null): el is HTMLElement => !!el && typeof (el as HTMLElement).animate === 'function';
+
+/** True while `ref` is scrolled out of view: nobody watches a wave there, so it can rest. */
+export function useAway(ref: RefObject<HTMLElement | null>) {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === 'undefined') return;
+    const seen = new IntersectionObserver(([e]) => setAway(!e.isIntersecting));
+    seen.observe(ref.current);
+    return () => seen.disconnect();
+  }, [ref]);
+  return away;
+}
+
+/** 5.7.0: the expense just saved, so Home's water can tell it from any other change (another month, a new income). */
+let spent = { amount: 0, at: -Infinity };
+export const noteSpend = (amount: number) => void (spent = { amount, at: performance.now() });
+export const justSpent = (amount: number) => amount > 0 && spent.amount === amount && performance.now() - spent.at < 15_000;
+
+/** The list row a sheet belongs to (`data-motion-key`), when all of it is on screen. */
+function rowOnScreen(key: string | undefined) {
+  const row = key ? document.querySelector<HTMLElement>(`[data-motion-key="${CSS.escape(key)}"]:not(.is-leaving)`) : null;
+  const r = row?.getBoundingClientRect();
+  return row && r && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight ? { row, r } : null;
+}
+
+/** The sheet squeezed into the row's place: moved up to it and cut to its size. */
+function asRow(panel: DOMRect, r: DOMRect): Keyframe {
+  const cut = (n: number) => `${Math.max(0, n)}px`;
+  return {
+    transform: `translateY(${r.top - panel.top}px)`,
+    clipPath: `inset(0 ${cut(panel.right - r.right)} ${cut(panel.height - r.height)} ${cut(r.left - panel.left)} round 16px)`,
+  };
+}
+const AS_SHEET: Keyframe = { transform: 'translateY(0)', clipPath: 'inset(0 0 0 0 round 28px 28px 0 0)' };
+
+/**
+ * 5.7.0 (owner's pick): a sheet about one row grows out of that row instead of sliding up, and `leaveLayer` folds it back.
+ * Falls back to the normal slide when the row isn't wholly on screen, and with reduced motion.
+ */
+export function useOpenFromRow(ref: RefObject<HTMLElement | null>, open: boolean, origin: string | undefined) {
+  const key = useRef(origin);
+  key.current = origin;
+  useLayoutEffect(() => {
+    const panel = ref.current;
+    if (!open || !canAnimate(panel) || reducedMotion()) return;
+    const from = rowOnScreen(key.current);
+    if (!from) return;
+    panel.style.animation = 'none'; // not the slide up as well
+    const at = panel.getBoundingClientRect();
+    const opts: KeyframeAnimationOptions = { duration: 380, easing: EASE_OUT };
+    panel.animate([asRow(at, from.r), AS_SHEET], opts);
+    // The row itself rides along on top, solid, and gives way to the sheet, so it reads as one thing opening. What's in
+    // the sheet comes up only once there is room for it.
+    for (const el of panel.children) el.animate([{ opacity: 0 }, { opacity: 0, offset: 0.12 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], { ...opts, easing: 'linear' });
+    const twin = from.row.cloneNode(true) as HTMLElement;
+    twin.removeAttribute('data-motion-key');
+    twin.setAttribute('aria-hidden', 'true');
+    twin.setAttribute('inert', '');
+    twin.classList.add('row-twin');
+    Object.assign(twin.style, { top: `${from.r.top}px`, left: `${from.r.left}px`, width: `${from.r.width}px`, height: `${from.r.height}px` });
+    document.body.appendChild(twin);
+    const a = twin.animate(
+      [{ transform: 'none', opacity: 1 }, { opacity: 0, offset: 0.3 }, { transform: `translateY(${at.top - from.r.top}px)`, opacity: 0 }],
+      opts,
+    );
+    const done = () => twin.remove();
+    a.finished.then(done, done);
+    return done;
+  }, [open, ref]);
+}
 
 /**
  * A sheet or dialog that React has just removed: put its last frame back for a moment and let it leave
@@ -44,7 +114,13 @@ export function leaveLayer(backdrop: HTMLElement) {
     if (!reduced && canAnimate(panel)) {
       const from = getComputedStyle(panel).transform;
       const start = from && from !== 'none' ? from : 'translateY(0)';
-      panel.animate(
+      // Opened from a row: back into it, unless it was pulled down by hand or the row is gone from the screen.
+      const row = start === 'translateY(0)' ? rowOnScreen(backdrop.dataset.origin) : null;
+      if (row) {
+        const end = asRow(panel.getBoundingClientRect(), row.r);
+        opts.duration = 240;
+        panel.animate([{ ...AS_SHEET, opacity: 1 }, { opacity: 1, offset: 0.55 }, { ...end, opacity: 0 }], { ...opts, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+      } else panel.animate(
         backdrop.classList.contains('center')
           ? [{ transform: start, opacity: 1 }, { transform: 'scale(.97)', opacity: 0 }]
           : [{ transform: start }, { transform: 'translateY(100%)' }],

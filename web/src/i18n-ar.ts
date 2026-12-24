@@ -2213,6 +2213,14 @@ export const AR: Record<string, string> = {
   'Home-screen widgets now wear your theme, in light and dark.': 'ويدجتس الشاشة الرئيسية بقت بألوان الثيم بتاعك، في الفاتح والداكن.',
   'Racing Green gets a fresh aqua mint second colour, in the app and on its icon.': 'ثيم الأخضر الغامق بقى لونه التاني أكوا مِنت جديد، في التطبيق وعلى الأيقونة.',
   // The tide
+  'The water on Home and in Add expense now moves, slowly.': 'الميّه في الرئيسية وفي إضافة مصروف بقت بتتحرك بالراحة.',
+  'Save an expense and it drops into the water: the level goes down and the digits roll to what is left.': 'سجّل مصروف وهينزل نقطة في الميّه: المستوى بيقل والأرقام بتلف لحد الباقي.',
+  'Savings goals are now small tanks of water that rise as you save.': 'أهداف التحويش بقت خزانات ميّه صغيرة بتعلى كل ما تحوّش.',
+  'Tap an expense and it opens from its own row, then folds back into it.': 'دوس على أي مصروف وهيفتح من سطره، ويرجع يتقفل فيه.',
+  'The save button shows a check when your expense is saved.': 'زرار الحفظ بيعلّم صح لما مصروفك يتسجل.',
+  'All of it stays still if your phone is set to reduce motion.': 'كل ده بيفضل ثابت لو موبايلك مظبوط على تقليل الحركة.',
+  'Added': 'اتضاف',
+  'Changes saved': 'التعديلات اتحفظت',
   'A new look for Home: your budget is now water. It is full when your income comes in and falls as you spend, and a mark shows where an even pace would be today.':
     'شكل جديد للرئيسية: ميزانيتك بقت ميّه. بتبقى مليانة لما دخلك ينزل وبتقل كل ما تصرف، وفيه علامة بتوريك المفروض تكون فين النهارده لو بتصرف بمعدّل عادي.',
   'Add an expense and see where the water will stand before you save it.': 'وإنت بتضيف مصروف، شوف الميّه هتوصل لفين قبل ما تحفظ.',

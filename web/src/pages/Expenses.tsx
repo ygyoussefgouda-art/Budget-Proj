@@ -10,7 +10,7 @@ import { QueuedList, useOffline } from '../components/OfflineQueue';
 import { DueList, RecurringManager, useRepeatSuggestions } from '../components/Recurring';
 import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/Planned';
 import { useUndoDelete } from '../components/useUndoDelete';
-import { useListMotion } from '../motion';
+import { noteSpend, useListMotion } from '../motion';
 import { MonthBar } from '../components/rows';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccountName, useAccounts } from '../components/AccountPicker';
 import {
@@ -459,7 +459,7 @@ export default function Expenses() {
           </div>
         )}
       </Sheet>
-      <Sheet open={!!form} onClose={() => setForm(null)} title={form?.edit ? t('Edit expense') : t('Add expense')}>
+      <Sheet open={!!form} origin={form?.edit && `e${form.edit.id}`} onClose={() => setForm(null)} title={form?.edit ? t('Edit expense') : t('Add expense')}>
         {form && (
           <ExpenseForm
             key={form.edit ? `e${form.edit.id}` : form.copy ? `c${form.copy.id}` : 'new'}
@@ -838,6 +838,12 @@ export function ExpenseForm({
   };
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // 5.7.0: once it's saved the button says so with a check, for a moment, before the sheet closes
+  const [saved, setSaved] = useState(false);
+  const showSaved = () => {
+    setSaved(true);
+    return new Promise((done) => setTimeout(done, 600));
+  };
   // 3.11.0 (owner: "Use a Plan tab"): Spent / Plan at the top of a new expense. A plan is for a day still to come,
   // asked about on that day, optionally in the phone calendar. Picking a later day under Spent moves to Plan.
   const [mode, setMode] = useState<'spent' | 'plan'>('spent');
@@ -951,27 +957,32 @@ export function ExpenseForm({
       rememberAccount(user, account);
       onSaved?.();
       haptic();
+      await showSaved();
       toast(t('Saved on this phone. It will be sent when you are back online.'));
       onDone();
     };
     if (!edit && offline && !navigator.onLine) return saveOffline();
     try {
-      const saved = await saveWithConfirm<Expense & { merged?: boolean }>(edit ? `/expenses/${edit.id}` : '/expenses', edit ? 'PUT' : 'POST', body, confirm);
-      if (saved === false) return setBusy(false);
+      const done = await saveWithConfirm<Expense & { merged?: boolean }>(edit ? `/expenses/${edit.id}` : '/expenses', edit ? 'PUT' : 'POST', body, confirm);
+      if (done === false) return setBusy(false);
+      const seen = showSaved(); // runs while the numbers refresh
+      if (!edit) noteSpend(body.amount);
       // 2.7.0: a light buzz says it's saved; the warning pattern when this expense took its category over budget.
       const row = !edit && summary && inMonth(date, month, startDay) ? summary.rows.find((r) => r.catId === catId) : undefined;
       const wasLeft = row && row.planned > 0 ? row.planned - row.actual : null;
       if (wasLeft !== null && wasLeft >= 0 && wasLeft - body.amount < 0) hapticPattern('warning');
       else haptic();
-      const name = saved.description || cats.find((c) => c.id === saved.categoryId)?.name || '';
-      if (saved.merged) {
-        toast(t('Added to your last {name} expense: now {amount}.', { name, amount: fmtMoney(saved.amount, user.currency) }));
+      // Said once the sheet has closed: until then the button itself says so.
+      let tell = () => {};
+      const name = done.description || cats.find((c) => c.id === done.categoryId)?.name || '';
+      if (done.merged) {
+        tell = () => toast(t('Added to your last {name} expense: now {amount}.', { name, amount: fmtMoney(done.amount, user.currency) }));
       } else if (!edit) {
         // 2.7.0: "Koshary · 85 EGP added", with Undo (it goes to the trash like any delete)
-        toastAction(t('{name} · {amount} added', { name, amount: fmtMoney(saved.amount, user.currency) }), {
+        tell = () => toastAction(t('{name} · {amount} added', { name, amount: fmtMoney(done.amount, user.currency) }), {
           label: t('Undo'),
           run: () => {
-            void api(`/expenses/${saved.id}`, 'DELETE')
+            void api(`/expenses/${done.id}`, 'DELETE')
               .then(async () => {
                 await refresh();
                 await qc.invalidateQueries({ queryKey: ['expenses'] });
@@ -985,15 +996,18 @@ export function ExpenseForm({
       if (!edit) rememberAccount(user, account);
       onSaved?.();
       try {
-        if (file) await uploadReceipt(saved.id, await prepareReceipt(file));
+        if (file) await uploadReceipt(done.id, await prepareReceipt(file));
         else if (edit?.hasReceipt && removeExisting) await api(`/expenses/${edit.id}/receipt`, 'DELETE');
       } catch (x) {
         toast(t('The expense was saved, but the receipt was not: {error}', { error: (x as Error).message }));
       }
       await refresh();
       await qc.invalidateQueries({ queryKey: ['expenses'] });
+      await seen;
       onDone();
+      tell();
     } catch (x) {
+      setSaved(false);
       if (!edit && offline && isNetworkError(x)) return saveOffline();
       setErr((x as Error).message);
       setBusy(false);
@@ -1317,7 +1331,7 @@ export function ExpenseForm({
       )}
 
       <FormError text={err} />
-      <SaveButton label={edit ? t('Save changes') : planning ? t('Plan for {date}', { date: shortDate(planDate) }) : t('Add expense')} busy={busy} />
+      <SaveButton label={edit ? t('Save changes') : planning ? t('Plan for {date}', { date: shortDate(planDate) }) : t('Add expense')} busy={busy} done={saved ? (edit ? t('Changes saved') : t('Added')) : undefined} />
       {edit && onLogAgain && (
         <button type="button" className="btn ghost block log-again" onClick={() => onLogAgain(edit)}>
           <CopyPlus size={17} /> {t('Log again today')}
