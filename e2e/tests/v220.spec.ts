@@ -119,7 +119,7 @@ test.describe('2.2.0: time on expenses, alerts open their cause, extra income, S
     // The band counts it, and says how much of the income is extra
     const band = page.getByText('Your budget left').locator('..');
     await expect(band).toContainText(/6,200\sEGP/);
-    await expect(band).toContainText(/incl\.\s1,200\sEGP\sextra/);
+    await expect(page.locator('.hero-sum')).toContainText(/incl\.\s1,200\sEGP\sextra/);
     await expect(page.locator('.txn', { hasText: 'Freelance logo' })).toContainText(/\+1,200\sEGP/);
 
     // The monthly income line still opens the usual form

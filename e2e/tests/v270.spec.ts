@@ -23,7 +23,7 @@ test.describe('2.7.0: moments', () => {
   test('a new expense says what was added, with Undo, and Home counts to the new number', async ({ page }) => {
     await setUpBudget(page); // income 5,000
     await tab(page, 'Home').click();
-    const left = page.locator('.home-band .hero-value');
+    const left = page.locator('.tide .hero-value');
     await expect(left).toContainText('5,000');
 
     await page.getByRole('button', { name: 'New expense' }).click();
@@ -125,7 +125,7 @@ test.describe('2.7.0: moments', () => {
     await expect(wrap).toHaveCount(0);
 
     await page.reload(); // once only
-    await expect(page.locator('.home-band, .first-step').first()).toBeVisible();
+    await expect(page.locator('.tide, .first-step').first()).toBeVisible();
     await expect(page.getByRole('dialog', { name: /How .* went/ })).toHaveCount(0);
   });
 });

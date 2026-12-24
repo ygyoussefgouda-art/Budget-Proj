@@ -2212,4 +2212,12 @@ export const AR: Record<string, string> = {
   'New app update: add an expense from anywhere with an "Add expense" tile in Quick Settings, or a button that stays in your notifications. Settings, Reminders.': 'تحديث جديد للتطبيق: ضيف مصروف من أي مكان بمربع «ضيف مصروف» في الإعدادات السريعة، أو زرار ثابت في الإشعارات. الإعدادات، التنبيهات.',
   'Home-screen widgets now wear your theme, in light and dark.': 'ويدجتس الشاشة الرئيسية بقت بألوان الثيم بتاعك، في الفاتح والداكن.',
   'Racing Green gets a fresh aqua mint second colour, in the app and on its icon.': 'ثيم الأخضر الغامق بقى لونه التاني أكوا مِنت جديد، في التطبيق وعلى الأيقونة.',
+  // The tide
+  'A new look for Home: your budget is now water. It is full when your income comes in and falls as you spend, and a mark shows where an even pace would be today.':
+    'شكل جديد للرئيسية: ميزانيتك بقت ميّه. بتبقى مليانة لما دخلك ينزل وبتقل كل ما تصرف، وفيه علامة بتوريك المفروض تكون فين النهارده لو بتصرف بمعدّل عادي.',
+  'Add an expense and see where the water will stand before you save it.': 'وإنت بتضيف مصروف، شوف الميّه هتوصل لفين قبل ما تحفظ.',
+  'Expenses are easier to scan: each day stands in the margin, with its total beside it.': 'المصاريف بقت أسهل في القراية: كل يوم على الجنب ومجموعه جنبه.',
+  'Even pace': 'المعدّل العادي',
+  'left this month': 'فاضل الشهر ده',
+  'left after this': 'هيفضل بعد كده',
 };

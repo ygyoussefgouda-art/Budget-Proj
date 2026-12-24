@@ -29,7 +29,9 @@ import {
 } from '../components/ui';
 import { convert, inMonth, mostUsedCategory, parseTags, periodRange, splitShares, type Expense, type PlannedItem } from '../domain/calc';
 import { canAddToCalendar, haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
-import { CategoryIcon } from '../components/CategoryIcon';
+import { CatMark, CategoryIcon } from '../components/CategoryIcon';
+import { DayMark, dayLabel, groupByDay, manyMonths, yesterdayIso } from '../components/Ledger';
+import { Tide } from '../components/Tide';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
 import { parseQuickEntry } from '../domain/quickEntry';
 import { t } from '../i18n';
@@ -46,27 +48,6 @@ interface Filters { scope: Scope; from: string; to: string; search: string; catI
  * memory only: nothing is saved on the phone, and they are gone once the app is closed.
  */
 const rememberedFilters = new Map<number, Filters>();
-
-/** Expenses (already newest first) split into [date, rows] groups, keeping the order. */
-function groupByDay(items: Expense[]): [string, Expense[]][] {
-  const out: [string, Expense[]][] = [];
-  for (const e of items) {
-    const last = out[out.length - 1];
-    if (last && last[0] === e.date) last[1].push(e);
-    else out.push([e.date, [e]]);
-  }
-  return out;
-}
-
-const yesterdayIso = () => {
-  const [y, m, d] = todayIso().split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
-};
-
-/** "Today", "Yesterday" or the short date. */
-function dayLabel(iso: string) {
-  return iso === todayIso() ? t('Today') : iso === yesterdayIso() ? t('Yesterday') : shortDate(iso);
-}
 
 /**
  * 2.1.0: the expense date as Today / Yesterday / another day. The phone's own date picker opens from the
@@ -196,6 +177,7 @@ export default function Expenses() {
 
   const items = list.data?.items ?? [];
   const count = list.data?.count ?? 0;
+  const months = manyMonths(items);
   const selecting = picked !== null;
   const toggle = (id: number) =>
     setPicked((p) => {
@@ -354,14 +336,20 @@ export default function Expenses() {
       {items.length > 0 && items.length <= 5 && !filtered && (
         <p className="tiny mute">{t('Tip: swipe a row left to delete it or right to edit it. Open one to log it again today.')}</p>
       )}
-      {/* Grouped by day (newest first): the date is said once in the heading instead of on every row */}
-      <div ref={listRef} className={`list-motion ${selecting ? 'is-selecting' : ''}`}>
+      {/* A ledger, newest first: the day stands in the margin, its total and its expenses beside it */}
+      <div ref={listRef} className={`ledger list-motion ${selecting ? 'is-selecting' : ''}`}>
       {groupByDay(items).map(([day, rows]) => (
-      <section key={day} className="day-group" aria-label={dayLabel(day)}>
-      <h3 className="day-head" data-motion-key={`d${day}`}>
-        <span>{dayLabel(day)}</span>
-        <span>{fmt(rows.reduce((s, e) => s + e.amount, 0))}</span>
+      <section key={day} className="ledger-day" aria-label={dayLabel(day)}>
+      <h3 className="day-mark" data-motion-key={`d${day}`}>
+        <DayMark iso={day} withMonth={months} />
       </h3>
+      <div>
+      {(rows.length > 1 || day >= yesterdayIso()) && (
+        <div className="day-sum">
+          <span>{day >= yesterdayIso() && day <= todayIso() ? dayLabel(day) : t('{n} expenses', { n: rows.length })}</span>
+          <span>{fmt(rows.reduce((s, e) => s + e.amount, 0))}</span>
+        </div>
+      )}
       <div className="list">
         {rows.map((e) => (
           <SwipeRow
@@ -383,10 +371,10 @@ export default function Expenses() {
                   {picked!.has(e.id) && <Check size={15} strokeWidth={3} />}
                 </span>
               )}
-              <CategoryIcon cat={data?.categories.find((c) => c.id === e.categoryId) ?? { name: e.categoryName }} fallbackColor={COLORS.text} />
               <span className="grow">
                 <span className="txn-title">{e.description || e.categoryName}</span>
                 <span className="tiny mute block">
+                  <CatMark cat={data?.categories.find((c) => c.id === e.categoryId) ?? { name: e.categoryName }} />
                   {e.time ? `${fmtTime(e.time)} · ` : ''}
                   {e.categoryName}
                   {e.split ? ` · ${t('Split with {name}', { name: e.split.person })}` : ''}
@@ -414,6 +402,7 @@ export default function Expenses() {
             {!selecting && <DeleteButton label={t('Delete expense')} onClick={() => del(e)} />}
           </SwipeRow>
         ))}
+      </div>
       </div>
       </section>
       ))}
@@ -699,7 +688,7 @@ function NewCategory({ month, open: startOpen = false, onCreated }: { month: str
  * "After this: Food has 115 EGP left" or "…is 12,385 EGP over budget", and what is left of the month.
  * Only for the budget month on screen; an edit counts without its old amount.
  */
-function ImpactLine({ catId, amount, date, edit }: { catId: number; amount: number | null; date: string; edit?: Expense }) {
+function ImpactLine({ catId, amount, date, edit, tide }: { catId: number; amount: number | null; date: string; edit?: Expense; /** The tide above already shows the month. */ tide: boolean }) {
   const { summary: s, month, startDay, fmt, data } = useApp();
   if (!s || !amount || amount <= 0 || !inMonth(date, month, startDay)) return null;
   const before = edit && inMonth(edit.date, month, startDay) ? edit : undefined;
@@ -711,7 +700,7 @@ function ImpactLine({ catId, amount, date, edit }: { catId: number; amount: numb
   if (row && row.planned > 0 && catLeft !== null) {
     parts.push(catLeft >= 0 ? t('{name} has {amount} left', { name, amount: fmt(catLeft) }) : t('{name} is {amount} over budget', { name, amount: fmt(-catLeft) }));
   }
-  if (s.income > 0) parts.push(monthLeft >= 0 ? t('{amount} left this month', { amount: fmt(monthLeft) }) : t('{amount} over for the month', { amount: fmt(-monthLeft) }));
+  if (s.income > 0 && !tide) parts.push(monthLeft >= 0 ? t('{amount} left this month', { amount: fmt(monthLeft) }) : t('{amount} over for the month', { amount: fmt(-monthLeft) }));
   if (!parts.length) return null;
   const over = (catLeft !== null && row && row.planned > 0 && catLeft < 0) || monthLeft < 0;
   return (
@@ -1021,6 +1010,9 @@ export function ExpenseForm({
     );
   }
 
+  // The month's water at the top, as it will stand after this expense (new ones, in the month on screen).
+  const tide = !edit && !planning && !!summary && summary.income > 0 && inMonth(date, month, startDay);
+  const mine = Math.max(0, (shares ? shares.mine : total) ?? 0);
   // 5.6.1 (owner): Type it is the first field and takes the focus; underneath, what it understood.
   const typeIt = !edit && !draft && !copy && !fxOn;
   const typedAmount = typed.trim() ? parseMoney(amount) : null;
@@ -1036,6 +1028,15 @@ export function ExpenseForm({
             { value: 'spent', label: t('Spent') },
             { value: 'plan', label: t('Plan') },
           ]}
+        />
+      )}
+      {tide && (
+        <Tide
+          small
+          left={summary.moneyLeft - mine}
+          income={summary.income}
+          pace={null}
+          label={summary.moneyLeft - mine < 0 ? t('over this month') : mine > 0 ? t('left after this') : t('left this month')}
         />
       )}
       {typeIt && (
@@ -1116,7 +1117,7 @@ export function ExpenseForm({
           ))}
         </select>
       </Field>
-      {!planning && <ImpactLine catId={catId} amount={shares ? shares.mine : total} date={date} edit={edit} />}
+      {!planning && <ImpactLine catId={catId} amount={shares ? shares.mine : total} date={date} edit={edit} tide={tide} />}
       <NewCategory month={month} onCreated={setCatId} />
       <Field label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />

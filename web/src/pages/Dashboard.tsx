@@ -6,7 +6,6 @@ import {
   Landmark,
   LineChart,
   Coins,
-  Receipt,
   Scale,
   type LucideIcon,
 } from 'lucide-react';
@@ -23,6 +22,7 @@ import { ForecastLine } from '../components/Forecast';
 import { CategoryIcon, useCategoryColor } from '../components/CategoryIcon';
 import Illustration from '../components/Illustration';
 import { ACCOUNT_ICONS } from '../components/AccountPicker';
+import { DayMark, dayLabel, groupByDay, manyMonths } from '../components/Ledger';
 import { Sheet } from '../components/Overlays';
 import { QueuedList } from '../components/OfflineQueue';
 import { DueList } from '../components/Recurring';
@@ -31,7 +31,8 @@ import { dailyAllowance, goalProgress, periodRange, type Expense, type Recurring
 import { wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
 import { BudgetAlerts, MonthBar, TxnTile } from '../components/rows';
-import { Card, COLORS, Empty, HeroAmount, IconButton, SectionTitle } from '../components/ui';
+import { Tide } from '../components/Tide';
+import { Card, COLORS, Empty, IconButton, SectionTitle } from '../components/ui';
 import { monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
 
@@ -59,7 +60,7 @@ export default function Dashboard() {
   const { data, summary: s, fmt, month, startDay, user } = useApp();
   const nav = useNavigate();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // 2.2.0: the Income quick action and the band's Income line open everything coming in (fixed + extra).
+  // 2.2.0: the Income quick action and the Income line under "How this adds up" open everything coming in (fixed + extra).
   const [incomeOpen, setIncomeOpen] = useState(false);
   const colorOf = useCategoryColor();
   const [params, setParams] = useSearchParams();
@@ -81,9 +82,12 @@ export default function Dashboard() {
   const sliceTotal = slices.reduce((sum, r) => sum + r.actual, 0);
   // Only for the budget month we're in: what's left ÷ going-out days remaining (today included; 5.0.2).
   const allowance = dailyAllowance(left, todayIso(), month, startDay, user.spendDays);
-  // 4.2.0: days in this budget month, for the "Day 6 of 31" label and the time marker on the bar
+  // 4.2.0: days in this budget month, for the "Day 6 of 31" label and the even-pace mark
   const range = periodRange(month, startDay);
   const monthDays = Math.round((Date.parse(`${range.last}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / 86_400_000) + 1;
+  // 5.5.4: money left vs month left after today (spending within today's share is on track)
+  const pace = allowance && s.income > 0 ? (allowance.calendarDays - 1) / monthDays : null;
+  const recentMonths = manyMonths(data.recent);
   // A month with no income and nothing logged: show the first step instead of a wall of zeros.
   const fresh = s.income === 0 && s.actualTotal === 0 && s.plannedTotal === 0;
 
@@ -109,25 +113,63 @@ export default function Dashboard() {
           </button>
         </Card>
       ) : (
-        <section className="hero home-band" aria-label={t('Your budget left')}>
-          {/* 2.0.0: a full-width Lime band (Coinpay-style) with the number as the hero, currency small */}
-          {/* 5.5.3 (owner picked a deep-red chip for Saffron): shown only on Saffron (CSS), where red text can't be read on the band */}
-          <div className="hero-label">{t('Your budget left')}{left < 0 && <span className="over-chip">{t('Over budget')}</span>}</div>
-          <div className={`hero-value ${left < 0 ? 'is-over' : ''}`}>
-            <HeroAmount text={fmt(shownLeft ?? left)} />
-          </div>
-          {/* 4.2.0 rework: what you can spend each day sits right under the number, as plain text */}
-          {allowance && (s.income > 0 || s.actualTotal > 0) && (
-            <div className={`band-perday ${allowance.perDay < 0 ? 'is-over' : ''}`}>
-              {allowance.dayOff
-                ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
-                : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
+        <section className="tide" aria-label={t('Your budget left')}>
+          <Tide left={left} shown={shownLeft ?? left} income={s.income} pace={pace} label={left < 0 ? t('over this month') : t('Your budget left')}>
+            {allowance && left >= 0 && (
+              <div className="tide-perday">
+                {allowance.dayOff
+                  ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
+                  : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
+              </div>
+            )}
+          </Tide>
+        </section>
+      )}
+
+      {/* The three everyday entries besides an expense (that one is the + in the bar), as one plain strip */}
+      <div className="tide-strip" role="group" aria-label={t('Quick actions')}>
+        <StripAction icon={Banknote} label={t('Income')} onClick={() => setIncomeOpen(true)} />
+        <StripAction icon={Coins} label={t('Save')} onClick={() => nav('/savings')} />
+        <StripAction icon={Scale} label={t('Pay back')} onClick={() => nav('/loans')} />
+      </div>
+
+      {/* What needs doing comes first, then what you just did */}
+      <FoundPayments />
+
+      <BudgetAlerts rows={s.rows} />
+      <DueList />
+      <PlannedDue />
+      <QueuedList categories={data.categories} currency={user.currency} />
+
+      <section className="ledger">
+        <SectionTitle
+          trailing={
+            <Link to="/expenses" className="link">
+              {t('See all')}
+            </Link>
+          }
+        >
+          {t('Recent transactions')}
+        </SectionTitle>
+        {data.recent.length === 0 && <Empty text={t('Nothing logged yet.')} />}
+        {groupByDay(data.recent).map(([day, rows]) => (
+          <section key={day} className="ledger-day" aria-label={dayLabel(day)}>
+            <h3 className="day-mark">
+              <DayMark iso={day} withMonth={recentMonths} />
+            </h3>
+            <div>
+              {rows.map((x) => (
+                <TxnTile key={`${x.kind}-${x.id}`} t={x} />
+              ))}
             </div>
-          )}
-          <Bar2 value={usageIncome} over={s.actualTotal > s.income} timeLeft={allowance ? allowance.calendarDays / monthDays : null} />
-          {/* 3.6.9 (critique): the line names each part ("11,900 spent · 2,500 saved · 500 repaid"); 4.2.0: under the
-              bar, with the day of the month across from it */}
-          <div className="hero-sub pace-labels">
+          </section>
+        ))}
+      </section>
+
+      {!fresh && (
+        <Card className="month-facts">
+          {/* 3.6.9 (critique): the line names each part ("11,900 spent · 2,500 saved · 500 repaid") */}
+          <div className="facts-line">
             <span>
               {[
                 t('{amount} spent', { amount: fmt(s.spending) }),
@@ -138,17 +180,15 @@ export default function Dashboard() {
                 .join(' · ')}
             </span>
             {allowance && (
-              <span className="pace-day">
+              <span className="facts-day">
                 {t('Day {d} of {n}', { d: monthDays - allowance.calendarDays + 1, n: monthDays })}
-                {/* 5.5.4: money left vs month left after today (spending within today's share is on track), in words */}
-                {s.actualTotal <= s.income && s.income > 0 && (
-                  <> · {1 - Math.max(0, Math.min(1, usageIncome)) >= (allowance.calendarDays - 1) / monthDays ? t('On track') : t('Spending fast')}</>
-                )}
+                {pace !== null && s.actualTotal <= s.income && <> · {1 - Math.max(0, Math.min(1, usageIncome)) >= pace ? t('On track') : t('Spending fast')}</>}
               </span>
             )}
           </div>
-          {/* The sum behind "budget left": income minus everything spent or set aside this month. 3.6.9: folded
-              away (it repeated the line above); one tap shows how the number adds up. */}
+          {/* 3.0.0: where the month is heading at this pace (hidden until there's enough to go on) */}
+          <ForecastLine />
+          {/* The sum behind the number: income minus everything spent or set aside this month (3.6.9: folded away) */}
           <details className="hero-details">
             <summary className="hero-details-toggle">
               {t('How this adds up')}
@@ -162,52 +202,22 @@ export default function Dashboard() {
               {s.repaid !== 0 && <SumRow label={t('Repaid')} value={fmt(s.repaid)} onClick={() => nav('/loans')} />}
             </div>
           </details>
-          {/* 3.0.0: where the month is heading at this pace (hidden until there's enough to go on) */}
-          <ForecastLine />
           {s.unallocated !== 0 && s.income > 0 && (
-            <div className={`tiny ${s.unallocated < 0 ? 'over-note is-over' : ''}`} style={{ marginTop: 8 }}>
+            <p className={`tiny ${s.unallocated < 0 ? 'is-over' : 'mute'}`}>
               {s.unallocated < 0
                 ? t('Your plan is {amount} over your income. Lower a category.', { amount: fmt(-s.unallocated) })
                 : t('{amount} of income is not planned yet.', { amount: fmt(s.unallocated) })}
-            </div>
+            </p>
           )}
-        </section>
+        </Card>
       )}
 
-      {/* Quick actions (Fintech-style): the four everyday entries, one tap each. 4.2.0: tiles right under the band */}
-      <div className="quick-actions" role="group" aria-label={t('Quick actions')}>
-        <QuickAction icon={Receipt} label={t('Expense')} tone="mint" onClick={addExpense} />
-        <QuickAction icon={Banknote} label={t('Income')} tone="sand" onClick={() => setIncomeOpen(true)} />
-        <QuickAction icon={Coins} label={t('Save')} tone="sky" onClick={() => nav('/savings')} />
-        <QuickAction icon={Scale} label={t('Pay back')} tone="lavender" onClick={() => nav('/loans')} />
-      </div>
-
-      <FoundPayments />
+      {!fresh && month === thisMonth(startDay) && <WeekChart expenses={data.expenses} />}
 
       <AccountsLine />
 
-      {!fresh && month === thisMonth(startDay) && <WeekChart expenses={data.expenses} />}
-      <BudgetAlerts rows={s.rows} />
-      <DueList />
-      <PlannedDue />
-      <QueuedList categories={data.categories} currency={user.currency} />
-
-      {/* 2.1.0: Home is a glance. The four number tiles (they repeated the band above), the big ring and
-          "Budget usage" (the alert above says the same) are gone; the ring lives on Reports. */}
+      {/* 2.1.0: Home is a glance. The four number tiles, the big ring and "Budget usage" are gone; the ring lives on Reports. */}
       <GoalStrip />
-
-      <Card>
-        <SectionTitle
-          trailing={
-            <Link to="/expenses" className="link">
-              {t('See all')}
-            </Link>
-          }
-        >
-          {t('Recent transactions')}
-        </SectionTitle>
-        {data.recent.length === 0 ? <Empty text={t('Nothing logged yet.')} /> : data.recent.map((x) => <TxnTile key={`${x.kind}-${x.id}`} t={x} />)}
-      </Card>
 
       {/* 3.6.9 (critique): Home answers "what's left" first; the breakdowns come after what you just did */}
       <Upcoming />
@@ -277,30 +287,7 @@ function WeekChart({ expenses }: { expenses: Expense[] }) {
   );
 }
 
-/** 2.1.0: the bar under "Your budget left" fills with what is left (it used to fill with what was used). */
-function Bar2({ value, over, timeLeft }: { value: number; over: boolean; timeLeft: number | null }) {
-  const v = over ? 1 : 1 - Math.max(0, Math.min(1, value));
-  const tl = timeLeft === null ? null : Math.max(0, Math.min(1, timeLeft));
-  return (
-    // 3.6.9 (critique): the bar says what it shows: the part of the income that is left
-    <div className="pace-track">
-      <div className="bar" role="img" aria-label={t('{pct}% of your income left', { pct: Math.round(v * 100) })} title={t('{pct}% of your income left', { pct: Math.round(v * 100) })}>
-        {/* Over budget: the whole bar turns red ("nothing left"), never a full dark bar that reads as "all left". */}
-        <div className={`bar-fill ${over ? 'is-over' : ''}`} style={{ width: `${v * 100}%`, background: over ? COLORS.red : COLORS.accent }} />
-      </div>
-      {/* 4.2.0: a tick for the share of the month still to come. Money reaching past it = ahead of pace. */}
-      {/* 5.5.4 (owner: "what is this white line?"): the tick says what it is */}
-      {tl !== null && !over && (
-        <>
-          <span className="pace-now" style={{ insetInlineStart: `${tl * 100}%` }} aria-hidden="true" />
-          <span className="pace-today" style={{ insetInlineStart: `${tl * 100}%`, ['--tl' as string]: tl }} aria-hidden="true">{t('Today')}</span>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** One line of the top card's sum ("Spent − 11,900 EGP"); tapping it opens where that number comes from. */
+/** One line of the sum behind the number ("Spent − 11,900 EGP"); tapping it opens where that number comes from. */
 function SumRow({ label, value, hint, onClick }: { label: string; value: string; hint?: string; onClick: () => void }) {
   return (
     <button type="button" className="sum-row" onClick={onClick}>
@@ -312,14 +299,11 @@ function SumRow({ label, value, hint, onClick }: { label: string; value: string;
   );
 }
 
-/** One round quick-action button with a pastel icon and its label underneath. */
-function QuickAction({ icon: Icon, label, tone, onClick }: { icon: LucideIcon; label: string; tone: string; onClick: () => void }) {
+function StripAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
   return (
-    <button type="button" className="quick-action" onClick={onClick}>
-      <span className={`qa-icon tone-${tone}`} aria-hidden="true">
-        <Icon size={22} />
-      </span>
-      <span className="qa-label">{label}</span>
+    <button type="button" onClick={onClick}>
+      <Icon size={18} aria-hidden="true" />
+      {label}
     </button>
   );
 }

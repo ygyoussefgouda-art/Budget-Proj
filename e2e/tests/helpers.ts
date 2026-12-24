@@ -2,7 +2,7 @@ import { devices, expect, type Browser, type Page } from '@playwright/test';
 
 /** A second, separate browser (other user) with the same phone settings. */
 export const newPhonePage = async (browser: Browser) => {
-  const ctx = await browser.newContext({ ...devices['Pixel 7'], baseURL: 'http://localhost:3100', locale: 'en-US', timezoneId: 'Africa/Cairo' });
+  const ctx = await browser.newContext({ ...devices['Pixel 7'], baseURL: `http://localhost:${process.env.E2E_PORT || 3100}`, locale: 'en-US', timezoneId: 'Africa/Cairo' });
   return { ctx, page: await ctx.newPage() };
 };
 

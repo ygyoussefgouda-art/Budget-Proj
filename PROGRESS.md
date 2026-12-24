@@ -5,6 +5,11 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.6.2: the tide (web-only, owner picked, 2026-12-23)
+- [x] Home's water, the ledger lists, the preview in Add expense (`domain/tide.ts` + unit tests, `Tide.tsx`, `Ledger.tsx`); E2E `tide.spec.ts`
+- [x] Owner looked at it and released it (2026-12-24)
+- [ ] Owner: try it on the phone
+
 ## 5.6.1: Type it first (web-only, 2026-12-14)
 - [x] Type it gets the focus, a "Got it:" summary and a clear button; E2E in `v560.spec.ts`
 

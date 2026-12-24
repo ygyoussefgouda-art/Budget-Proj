@@ -1,16 +1,9 @@
 import {
   AlertTriangle,
-  ArrowDownLeft,
-  ArrowUpRight,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Banknote,
-  Coins,
-  Scale,
   TrendingUp,
-  Undo2,
-  type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -19,8 +12,8 @@ import { alertLevel, budgetAlerts, rowBar, rowLeft, rowMet, rowNoPlan, rowStatus
 import { wholeUnits } from '../domain/money';
 import { t } from '../i18n';
 import { useSlideOnChange } from '../motion';
-import { fmtTime, monthLabel, periodLabel, shiftMonth, shortDate, useApp } from '../state';
-import { CategoryIcon } from './CategoryIcon';
+import { fmtTime, monthLabel, periodLabel, shiftMonth, useApp } from '../state';
+import { CatMark, CategoryIcon } from './CategoryIcon';
 import { Bar, COLORS, Pill } from './ui';
 
 export function MonthBar() {
@@ -245,15 +238,15 @@ function alertText(a: BudgetAlert, fmt: (n: number) => string, name = a.name) {
     : t('{name}: {pct}% of the budget used', { name, pct: a.pct ?? 0 });
 }
 
-const TXN: Record<string, { icon: LucideIcon; color: string }> = {
-  expense: { icon: ArrowUpRight, color: COLORS.red }, // not drawn: expenses use their category icon
-  income: { icon: Banknote, color: COLORS.accent }, // 2.2.0: extra income
-  deposit: { icon: Coins, color: COLORS.blue },
-  withdrawal: { icon: Undo2, color: COLORS.amber },
-  borrow: { icon: ArrowDownLeft, color: COLORS.purple },
-  received: { icon: ArrowDownLeft, color: COLORS.purple },
-  repay: { icon: Scale, color: COLORS.accent }, // a debt getting smaller is good
-  lend: { icon: ArrowUpRight, color: COLORS.purple },
+/** The dot's colour for everything that isn't an expense (those take their category's colour). */
+const TXN: Record<string, string> = {
+  income: COLORS.accent, // 2.2.0: extra income
+  deposit: COLORS.blue,
+  withdrawal: COLORS.amber,
+  borrow: COLORS.purple,
+  received: COLORS.purple,
+  repay: COLORS.accent, // a debt getting smaller is good
+  lend: COLORS.purple,
 };
 
 /** Titles of savings/loan activity come from the server in English: rebuild them in the user's language. */
@@ -279,29 +272,24 @@ function txnText(x: Txn) {
   }
 }
 
+/** One line of Home's ledger. The day stands in the margin, so the row only says what, from where and how much. */
 export function TxnTile({ t: x }: { t: Txn }) {
   const { fmt, data } = useApp();
   const pos = x.amount > 0;
-  const { icon: Icon, color } = TXN[x.kind] ?? TXN.expense;
   const text = txnText(x);
-  // Expenses look the same as in the Expenses list: the category's own icon and colour (or its first letter).
-  const cat = x.kind === 'expense' ? (data?.categories.find((c) => c.name === x.sub) ?? { name: x.sub }) : null;
   return (
     <div className="txn">
-      {cat ? (
-        <CategoryIcon cat={cat} fallbackColor={COLORS.text} />
-      ) : (
-        <span className="badge" style={{ background: color, borderRadius: '50%' }} aria-hidden="true">
-          {/* on the brand colour (lime) the icon needs dark ink; other badges are dark enough for white */}
-          <Icon size={19} color={color === COLORS.accent ? 'var(--on-accent)' : '#fff'} />
-        </span>
-      )}
       <div className="txn-main">
         <div className="txn-title">
           <bdi>{text.title}</bdi>
         </div>
         <div className="tiny mute">
-          {text.sub} · {shortDate(x.date)}
+          {x.kind === 'expense' ? (
+            <CatMark cat={data?.categories.find((c) => c.name === x.sub) ?? { name: x.sub }} />
+          ) : (
+            <i className="cat-dot" style={{ background: TXN[x.kind] ?? COLORS.accent }} aria-hidden="true" />
+          )}
+          {text.sub}
           {x.time ? ` · ${fmtTime(x.time)}` : ''}
         </div>
       </div>

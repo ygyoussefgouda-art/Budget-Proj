@@ -81,7 +81,7 @@ test.describe('3.0.0: smart forecast', () => {
 
   test('a brand-new account with nothing to go on sees no forecast', async ({ page }) => {
     await tab(page, 'Home').click();
-    await expect(page.locator('.home-band')).toBeVisible();
+    await expect(page.locator('.tide')).toBeVisible();
     await expect(page.locator('.forecast-line')).toHaveCount(0);
     await tab(page, 'Budget').click();
     await expect(page.locator('.pace-note')).toHaveCount(0);

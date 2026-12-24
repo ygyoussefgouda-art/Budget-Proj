@@ -122,7 +122,19 @@ export function useCategoryColor() {
   return (cat: CategoryLook | undefined) => categoryColor(cat, cats).hex;
 }
 
-/** The round badge in lists: the category's icon in its colour, or (no colour set) a pastel circle. */
+/** 5.6.2: the ledger's small mark: the icon you picked for the category, in its colour, or a plain dot when it has none. */
+export function CatMark({ cat }: { cat: CategoryLook }) {
+  const tone = useCategoryColor()(cat);
+  const Icon = cat.icon ? CATEGORY_ICONS[cat.icon]?.icon : undefined;
+  if (!Icon) return <i className="cat-dot" style={{ background: tone }} aria-hidden="true" />;
+  return (
+    <span className="cat-mark" style={{ color: inkFor(tone), background: tone }} aria-hidden="true">
+      <Icon size={13} />
+    </span>
+  );
+}
+
+/** The round badge: the category's icon in its colour, or (no colour set) a pastel circle. */
 export function CategoryIcon({ cat, fallbackColor, size = 18 }: { cat: CategoryLook | undefined; fallbackColor: string; size?: number }) {
   const cats = useAppOptional()?.data?.categories ?? [];
   const Icon = cat?.icon ? CATEGORY_ICONS[cat.icon]?.icon : undefined;

@@ -651,7 +651,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 /* ---------- right-to-left (Arabic) ---------- */
 [dir='rtl'] .flip-rtl { transform: scaleX(-1); }
-[dir='rtl'] select.input { background-position: 20px 22px, 15px 22px; }
+[dir='rtl'] select.input { background-position: 15px 22px, 20px 22px; }
 /* Charts read left-to-right in both languages (time runs left to right). */
 .chart-ltr { direction: ltr; }
 /* Numbers, amounts and dates stay in one direction inside Arabic text. */
@@ -745,7 +745,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* 3.6.9: "How this adds up" folds the income/spent/saved/repaid rows away; a 44px row you can tap */
 .hero-details > summary { list-style: none; }
 .hero-details > summary::-webkit-details-marker { display: none; }
-.hero-details-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--on-band-2, var(--mute)); }
+.hero-details-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--mute); }
 .hero-details-toggle:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 8px; }
 .hero-details-chev { transition: transform 0.2s ease; }
 .hero-details[open] .hero-details-chev { transform: rotate(180deg); }
@@ -894,9 +894,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .where .legend { gap: 11px; font-size: 14px; }
 .where-total { font-weight: 800; }
 /* Expenses grouped by day */
-.day-group + .day-group { margin-top: 4px; }
-.day-head { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 4px 8px; font-size: 12.5px; font-weight: 700; color: var(--mute); font-family: var(--font-body); letter-spacing: 0; }
-.day-group .list { margin-bottom: 10px; }
 .where .legend-pct { font-size: 12.5px; color: var(--mute); min-width: 34px; text-align: end; }
 .where .legend-amount { min-width: 84px; text-align: end; }
 
@@ -977,28 +974,8 @@ button.more-row { width: 100%; border: 0; background: none; font: inherit; text-
 .greeting { margin: -4px 2px 12px; font-size: 15px; font-weight: 700; color: var(--text2); }
 
 /* Home: full-width Lime band with the balance (Coinpay-style), dark ink on it */
-.home-band { background: var(--band); color: var(--on-band); margin-inline: -16px; padding: 22px 20px 18px; border-radius: 0 0 28px 28px; margin-bottom: 14px; }
-.home-band .hero-label { color: var(--on-band-2); }
-.home-band .hero-value { color: var(--on-band) !important; }
-.home-band .hero-cur { color: var(--on-band-2); }
-.home-band .hero-sub { color: var(--on-band-2); }
-.home-band .bar { background: rgba(255, 255, 255, 0.16); }
-.home-band .bar-fill { background: var(--sec-band, var(--on-band)) !important; }
-.home-band .hero-sum { background: rgba(255, 255, 255, 0.07); border: 0; }
-.home-band .sum-row, .home-band .sum-row .mute, .home-band .sum-hint { color: var(--on-band) !important; border-bottom-color: rgba(255, 255, 255, 0.12); }
-.home-band .sum-row svg { color: var(--on-band-2); }
-.home-band .allowance { background: rgba(255, 255, 255, 0.07); border: 0; color: var(--on-band) !important; }
-.home-band .allowance svg { color: var(--on-band); }
-.home-band .tiny, .home-band .over-note { color: var(--on-band-2) !important; }
-@media (min-width: 592px) { .home-band { margin-inline: 0; border-radius: 28px; } }
 
 /* Quick actions */
-.quick-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 16px; }
-.quick-action { display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 4px 0; color: var(--text); min-height: 76px; }
-.qa-icon { width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: var(--on-pastel); }
-.quick-action:active .qa-icon { transform: scale(0.95); }
-.quick-action:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 14px; }
-.qa-label { font-size: 12.5px; font-weight: 700; }
 
 /* Savings goals: pastel cards, sideways on Home */
 .goal-strip-wrap { margin-bottom: 14px; }
@@ -1106,16 +1083,12 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 :where(button, a, summary, [role='tab'], [role='radio'], [tabindex='0']):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 :where(button, a):focus:not(:focus-visible) { outline: none; }
 /* On lime surfaces a lime ring disappears: use ink */
-.btn.primary:focus-visible, .home-band :focus-visible, .chip.on:focus-visible { outline-color: var(--text); }
-.home-band :focus-visible { outline-color: var(--on-band); }
+.btn.primary:focus-visible, .chip.on:focus-visible { outline-color: var(--text); }
 /* Amounts in lists and tables line up: same-width digits */
 .txn-amount, .legend-amount, .legend-pct, .sum-value, .big-value, .kv > span:last-child, .stat-value, .mini-value,
-.goal-amount, .where-total, .day-head span:last-child, td, th { font-variant-numeric: tabular-nums; }
+.goal-amount, .where-total, .day-sum span:last-child, td, th { font-variant-numeric: tabular-nums; }
 
 /* Over budget on the lime band: the warning colours win over the band's dark ink (AA on lime) */
-.home-band .hero-value.is-over, .home-band .allowance.is-over, .home-band .over-note.is-over { color: var(--band-over, #ff9c8f) !important; }
-.home-band .allowance.is-over svg { color: var(--band-over, #ff9c8f); }
-.home-band .bar-fill.is-over { background: var(--band-over, #ff9c8f) !important; }
 /* Hero amounts: the currency sits after a no-break space (no extra margin; same gap in Arabic) */
 .hero-cur { margin-inline-start: 0; }
 [dir='rtl'] .hero-value { text-align: right; }
@@ -1183,12 +1156,12 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 [dir='rtl'] body { line-height: 1.6; }
 
 /* M2: one press feel. Small controls 0.97, big surfaces 0.98; only transform, so nothing reflows */
-.btn, .chip, .add-btn, .icon-btn, .qa-icon, .tab-add, .segmented button,
+.btn, .chip, .add-btn, .icon-btn, .tab-add, .segmented button,
 .more-item, .income-line, .list-main, .card.clickable, .budget-row.clickable {
   transition: transform var(--d-fast) var(--ease-out), background-color var(--d-base) var(--ease-out), color var(--d-base) var(--ease-out);
 }
 .btn:active:not(:disabled), .chip:active, .add-btn:active, .icon-btn:active, .tab-add:active,
-.segmented button:active, .quick-action:active .qa-icon { transform: scale(0.97); }
+.segmented button:active { transform: scale(0.97); }
 .more-item:active, .income-line:active, .list-main:active, .card.clickable:active, .budget-row.clickable:active { transform: scale(0.98); }
 
 /* M1: sheets rise like a drawer and follow the finger back with the same curve */
@@ -1201,7 +1174,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .pill-btn { border-radius: 16px; }
 .lang-switch { border-radius: 12px; }
 .tab-add { border-radius: 16px; }
-.qa-icon, .more-icon { border-radius: 16px; }
+.more-icon { border-radius: 16px; }
 .avatar { border-radius: 12px; }
 .stat-tile, .more-item, .first-step { border-radius: 20px; }
 .week-bar { border-radius: 4px; }
@@ -1218,13 +1191,9 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .sum-hint { font-weight: 600; margin-inline-start: 4px; }
 .greeting { font-size: 13px; font-weight: 500; color: var(--mute); }
 .hero .hero-cur { color: var(--text2); }
-.home-band .hero-cur { color: var(--on-band-2); } /* 2.8.0: the band text is pale on racing green */
 
 /* S1-S6: the 4px grid */
-.card, .home-band, .goal-strip-wrap, .list { margin-bottom: 12px; }
-.home-band { padding: 24px 20px 20px; }
-.home-band .hero-sum { margin-top: 16px; }
-.home-band .allowance { padding: 12px 16px; margin-top: 8px; }
+.card, .goal-strip-wrap, .list { margin-bottom: 12px; }
 .section-title { min-height: 44px; margin-bottom: 8px; }
 .add-btn { position: relative; min-height: 36px; }
 .add-btn::after { content: ''; position: absolute; inset: -4px; }
@@ -1269,7 +1238,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .backdrop, .toast, .content.enter { animation: none; }
   .btn:active, .chip:active, .add-btn:active, .icon-btn:active, .tab-add:active, .segmented button:active,
-  .quick-action:active .qa-icon, .more-item:active, .income-line:active, .list-main:active,
+  .more-item:active, .income-line:active, .list-main:active,
   .card.clickable:active, .budget-row.clickable:active { transform: none; }
 }
 /* 3.4.0: the accent pairs (2.8.0) became themes of their own; their colours are in the theme blocks at the end. */
@@ -1783,33 +1752,19 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    --row-radius: list rows; --tile-radius: Home's quick actions and More's icons; --add-radius: the + in the bar.
    ========================================================================== */
 :root[data-look] .list > .swipe, :root[data-look] .list > .list-item { border-radius: var(--row-radius, 16px); }
-:root[data-look] .qa-icon { border-radius: var(--tile-radius, 18px); }
 :root[data-look] .more-icon { border-radius: var(--tile-radius, 15px); }
 :root[data-look] .tab-add { border-radius: var(--add-radius, 20px); }
-:root[data-look] .home-band { border-radius: 0 0 var(--band-radius, 28px) var(--band-radius, 28px); }
-@media (min-width: 592px) { :root[data-look] .home-band { border-radius: var(--band-radius, 28px); } }
 
 /* Saffron: warm, generous corners, a deep saffron band with golden tide lines through two corners (Cobalt's lines,
    in Saffron's own second colour), a golden + in dark mode and a saffron-brown one in light. */
-:root[data-look='saffron'] { --radius: 20px; --row-radius: 14px; --tile-radius: 18px; --add-radius: 18px; --band-radius: 26px; }
-:root[data-look='saffron'] .home-band {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23ff6a3d' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
-    radial-gradient(90% 80% at 85% 10%, #9a5308, #7f4405 60%, #552d03);
-  background-color: var(--band);
-  box-shadow: inset 0 0 0 1px rgba(255, 207, 92, 0.36), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
-}
+:root[data-look='saffron'] { --radius: 20px; --row-radius: 14px; --tile-radius: 18px; --add-radius: 18px; }
 :root[data-look='saffron'] .tab-add { background: linear-gradient(135deg, #ffd978, #f2b43a); }
 :root[data-look='saffron'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #8e4c07, #6e3a04); }
 :root[data-look='saffron'] ::selection { background: rgba(255, 207, 92, 0.35); }
 
 /* Crimson: petal-round corners, a crimson band like a deep red rose with rose-pink tide lines through two corners
    (Cobalt's lines, in Crimson's own second colour), a rose-pink + and a faint rose edge on tiles. */
-:root[data-look='crimson'] { --radius: 18px; --row-radius: 14px; --tile-radius: 16px; --add-radius: 50%; --band-radius: 28px; }
-:root[data-look='crimson'] .home-band {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%238ae69b' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
-    radial-gradient(90% 80% at 40% 40%, #a3183a, #7a0f24 68%, #4f0816);
-  box-shadow: inset 0 0 0 1px rgba(244, 166, 184, 0.38), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
-}
+:root[data-look='crimson'] { --radius: 18px; --row-radius: 14px; --tile-radius: 16px; --add-radius: 50%; }
 :root[data-look='crimson'] .more-icon { box-shadow: inset 0 0 0 1px rgba(244, 166, 184, 0.24); }
 :root[data-look='crimson'] .tab-add { background: linear-gradient(135deg, #f6b5c4, #e27d96); }
 :root[data-look='crimson'][data-theme='light'] .tab-add { background: linear-gradient(135deg, #b51a3d, #8c0f2a); }
@@ -1817,18 +1772,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 
 /* Denim: a pocket. The band and the + carry the same thread-coloured seam as the cards, and corners are cut like
    patches. */
-:root[data-look='denim'] { --radius: 16px; --row-radius: 14px; --tile-radius: 14px; --add-radius: 16px; --band-radius: 22px; }
-:root[data-look='denim'] .home-band {
-  outline: 1.5px dashed rgba(17, 20, 26, 0.4); outline-offset: -8px;
-  /* 5.0.7 khaki canvas, lighter where the light catches it.
-     5.2.2 (owner: every band like Cobalt, in its own second colour): black-denim tide lines through two corners. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%232f3cb0' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(70% 55% at 85% 10%, rgba(255, 250, 235, 0.38) 0%, rgba(255, 250, 235, 0) 70%),
-    linear-gradient(160deg, #b39b6c 0%, #c4ad7f 55%, #d3c098 100%);
-  background-size: 100% 100%, auto, auto;
-  background-position: 0 0, 0 0, 0 0;
-  background-repeat: no-repeat;
-}
+:root[data-look='denim'] { --radius: 16px; --row-radius: 14px; --tile-radius: 14px; --add-radius: 16px; }
 :root[data-look='denim'] .tab-add:not(:focus-visible) { outline: 1.5px dashed color-mix(in srgb, var(--on-accent) 45%, transparent); outline-offset: -6px; }
 :root[data-look='denim'] .chip.on:not(:focus-visible) { outline: 1px dashed color-mix(in srgb, var(--on-accent) 40%, transparent); outline-offset: -4px; }
 
@@ -1836,12 +1780,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    lines. The band is a pool of ink with a few thin copper tide lines through two corners (an SVG, scaled to the band);
    the + carries the sheen, tiles a faint copper edge. Calm, even corners (Sea Glass's pebble shapes are gone). */
 :root[data-look='sea-glass'] {
-  --radius: 14px; --row-radius: 12px; --tile-radius: 12px; --add-radius: 50%; --band-radius: 26px;
-}
-:root[data-look='sea-glass'] .home-band {
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%20300%27%20preserveAspectRatio%3D%27none%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d9a046%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M250%20-10%20C300%2040%20330%2070%20410%2060%27%20stroke-width%3D%272.6%27%20opacity%3D%27.72%27%2F%3E%3Cpath%20d%3D%27M215%20-10%20C270%2060%20320%20100%20410%2092%27%20stroke-width%3D%272%27%20opacity%3D%27.54%27%2F%3E%3Cpath%20d%3D%27M180%20-10%20C245%2080%20310%20130%20410%20126%27%20stroke-width%3D%271.6%27%20opacity%3D%27.4%27%2F%3E%3Cpath%20d%3D%27M-10%20250%20C60%20230%20110%20260%20150%20310%27%20stroke-width%3D%272.4%27%20opacity%3D%27.62%27%2F%3E%3Cpath%20d%3D%27M-10%20222%20C80%20200%20140%20240%20190%20310%27%20stroke-width%3D%271.6%27%20opacity%3D%27.44%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat,
-    radial-gradient(90% 80% at 45% 45%, #0a3a9e, #062a7a 70%, #041d5a);
-  box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.4), 0 18px 34px -22px rgba(0, 0, 0, 0.7);
+  --radius: 14px; --row-radius: 12px; --tile-radius: 12px; --add-radius: 50%;
 }
 :root[data-look='sea-glass'] .more-icon { box-shadow: inset 0 0 0 1px rgba(230, 150, 120, 0.28); }
 /* 5.3.1 (owner: the little square around Crimson's and Cobalt's icons on every theme): the same faint edge, in each
@@ -1856,16 +1795,6 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
    The band is lighter where the light hits its top and deeper below, with a bright top edge and a soft shadow under
    it; the + gets the same polish and dark cards a faint sheen. Same colours (the base stays #004225), no new hue.
    background-image only, so the band's background-color is still the plain green. */
-:root:not([data-look]) .home-band {
-  /* 4.1.1 gradient: lacquered racing green running into a deep petrol teal.
-     5.2.2 (owner: every band like Cobalt, in its own second colour): sage tide lines through two corners. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%238fd8e6' stroke-linecap='round'%3E%3Cpath d='M250 -10 C300 40 330 70 410 60' stroke-width='2.6' opacity='.72'/%3E%3Cpath d='M215 -10 C270 60 320 100 410 92' stroke-width='2' opacity='.54'/%3E%3Cpath d='M180 -10 C245 80 310 130 410 126' stroke-width='1.6' opacity='.4'/%3E%3Cpath d='M-10 250 C60 230 110 260 150 310' stroke-width='2.4' opacity='.62'/%3E%3Cpath d='M-10 222 C80 200 140 240 190 310' stroke-width='1.6' opacity='.44'/%3E%3C/g%3E%3C/svg%3E"),
-    radial-gradient(80% 60% at 100% 0%, rgba(140, 210, 170, 0.26) 0%, rgba(140, 210, 170, 0) 70%),
-    linear-gradient(150deg, #12753f 0%, #004225 50%, #07525a 100%);
-  background-size: 100% 100%, auto, auto;
-  background-position: 0 0, 0 0, 0 0; background-repeat: no-repeat;
-  box-shadow: inset 0 0 0 1px rgba(143, 181, 156, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -14px rgba(0, 0, 0, 0.55);
-}
 :root:not([data-look]):not([data-theme='light']) .card:not(.hero) { box-shadow: inset 0 1px 0 rgba(143, 181, 156, 0.08); }
 :root:not([data-look]) .tab-add { background-image: linear-gradient(180deg, #a3c6af 0%, #8fb59c 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 :root:not([data-look])[data-theme='light'] .tab-add { background-image: linear-gradient(180deg, #0a5732 0%, #004225 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
@@ -2073,25 +2002,9 @@ form.numpad-open > .form-error { bottom: 360px; }
 .home-head .month-bar { margin: 0; margin-inline-start: -10px; }
 
 /* Home band: the number, then the per-day line, then the bar with a tick for the share of the month still to come */
-.home-band .band-perday { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--on-band); }
-.home-band .band-perday.is-over { color: var(--band-over, #ff9c8f); }
-.pace-track { position: relative; margin: 26px 0 8px; }
 /* 5.5.4: "Today" over the tick; it slides so it never runs past the bar's ends (start at the month's start, end at its end) */
-.pace-today { position: absolute; bottom: calc(100% + 5px); transform: translateX(calc(var(--tl) * -100%)); font-size: 11px; font-weight: 600;
-  line-height: 1; white-space: nowrap; color: var(--on-band); }
-[dir='rtl'] .pace-today { transform: translateX(calc(var(--tl) * 100%)); }
-.pace-track .bar { margin: 0; }
-.pace-now { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-inline-start: -1px; border-radius: 1px; background: var(--on-band); }
-.pace-labels { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 0; font-size: 12.5px; }
-.pace-day { flex: none; }
 
 /* Quick actions: four tiles on the theme's surface, the icon in the accent */
-.quick-actions { margin: 0 0 14px; }
-.quick-action { gap: 6px; min-height: 80px; padding: 12px 2px 10px; background: var(--card); border: 1px solid var(--surface-edge, var(--line));
-  border-radius: calc(var(--radius) * 0.8); box-shadow: var(--surface-shadow, none); }
-.quick-action:active { background: var(--press); }
-:root .quick-action .qa-icon, :root[data-look] .quick-action .qa-icon { width: 28px; height: 28px; background: none; color: var(--sec, var(--accent-text)); border-radius: 0; }
-.quick-action:active .qa-icon { transform: none; }
 
 /* Home accounts: the total line heads the accounts themselves */
 .accounts-card { padding: 2px 16px; }
@@ -2155,7 +2068,7 @@ form.numpad-open > .form-error { bottom: 360px; }
 
 /* Denim: the stitching moves off every list row onto the few things you tap (tiles, the nudge) */
 :root[data-look='denim'] :is(.card:not(.hero), .list > .swipe, .list > .list-item):not(:focus-visible) { outline: none; }
-:root[data-look='denim'] :is(.quick-action, .more-tile, .nudge):not(:focus-visible) { outline: 1px dashed var(--stitch); outline-offset: -5px; }
+:root[data-look='denim'] :is(.more-tile, .nudge):not(:focus-visible) { outline: 1px dashed var(--stitch); outline-offset: -5px; }
 
 /* Sea Glass's frosted glass (4.2.0 clear glass, 4.2.1 "Sea frost") was retired in 5.0.6 for Cobalt's clear panes. */
 
@@ -2232,19 +2145,8 @@ form.numpad-open > .form-error { bottom: 360px; }
    Each band now has its own warning colour, picked for contrast on its lightest corner: a lighter coral on the dark
    bands, deep maroon on Denim's light band, and amber on Crimson (red can't be told apart on a red band; amber still
    reads as a warning). Light --amber went from #8a5a00 to #7a4f00 so warnings on the pink alert card pass. */
-:root:not([data-look]) { --band-over: #ffb4a8; }
 /* Saffron (owner picked a deep-red chip): red text can't be read on this band, so the number and daily line keep the
    band's light text, a deep-red "Over budget" chip with a pale-red edge appears by the label, and the bar is pale red. */
-:root[data-look='saffron'] { --band-over: #fff8ea; }
-:root[data-look='saffron'] .home-band .bar-fill.is-over { background: #ffd9d3 !important; }
-.over-chip { display: none; }
-:root[data-look='saffron'] .home-band .over-chip {
-  display: inline-flex; align-items: center; margin-inline-start: 8px; padding: 1px 9px; border-radius: 99px; vertical-align: 1px;
-  background: #8b1a12; color: #fff0eb; border: 1.5px solid #ffd9d3; font-size: 12px; font-weight: 700; line-height: 1.5;
-}
-:root[data-look='crimson'] { --band-over: #fff07a; } /* owner picked Lemon */
-:root[data-look='denim'] { --band-over: #64100a; }
-:root[data-look='sea-glass'] { --band-over: #ff9c8f; }
 /* 5.6.1 Type it: first field, with what it understood underneath */
 .quick-type { display: grid; gap: 8px; }
 .quick-got { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
@@ -2254,3 +2156,92 @@ form.numpad-open > .form-error { bottom: 360px; }
 /* The box follows its own text direction (dir=auto); the clear button follows the page, so pad by the page side. */
 .quick-type .input-wrap .input { padding-left: 14px; padding-right: 48px; }
 [dir='rtl'] .quick-type .input-wrap .input { padding-left: 48px; padding-right: 14px; }
+/* ==========================================================================
+   The tide (owner: "a new feel", then "the tide"). The theme colour is water: it stands at the share of the month's
+   income that is left (domain/tide.ts), drawn by components/Tide.tsx with the theme's tide lines on its edge. Lists are
+   a ledger: the day stands in the margin, its spending beside it, with no boxes. --water is each theme's old band.
+   ========================================================================== */
+:root { --water: radial-gradient(80% 60% at 100% 0%, rgba(140, 210, 170, 0.26) 0%, rgba(140, 210, 170, 0) 70%), linear-gradient(150deg, #12753f 0%, #004225 50%, #07525a 100%); }
+:root[data-look='saffron'] { --water: radial-gradient(90% 80% at 85% 10%, #9a5308, #7f4405 60%, #552d03); }
+:root[data-look='crimson'] { --water: radial-gradient(90% 80% at 40% 40%, #a3183a, #7a0f24 68%, #4f0816); }
+:root[data-look='denim'] { --water: radial-gradient(70% 55% at 85% 10%, rgba(255, 250, 235, 0.38) 0%, rgba(255, 250, 235, 0) 70%), linear-gradient(160deg, #b39b6c 0%, #c4ad7f 55%, #d3c098 100%); }
+:root[data-look='sea-glass'] { --water: radial-gradient(90% 80% at 45% 45%, #0a3a9e, #062a7a 70%, #041d5a); }
+
+/* The header floats on the picture, in the air above a full month's water */
+.home-head { position: relative; z-index: 2; }
+.page-header.home-head .icon-btn { background: none; border: 0; }
+.home-head + .tide { margin: -64px -16px 0; }
+.tide-sea { position: relative; overflow: hidden; }
+.tide-water { position: absolute; inset: 0; background-color: var(--band); background-image: var(--water); }
+.tide-edge { position: absolute; top: -1px; left: -25%; width: 150%; height: 120px; overflow: visible; }
+.tide-air { fill: var(--bg); }
+.tide-line { stroke: var(--sec-band); }
+.tide-say { position: absolute; top: 0; inset-inline-start: 20px; max-width: calc(100% - 136px); color: var(--text); }
+.tide-sea .tide-n { margin: 0; font-family: var(--font-head); font-size: calc(min(1px, 100vw / 390) * var(--n)); font-weight: 800; letter-spacing: -0.045em; line-height: 1.08;
+  white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tide-n .hero-cur { margin-inline: 2px 0; font-size: 17px; font-weight: 700; letter-spacing: 0; color: var(--text2); }
+.tide-n.is-over, .tide-n.is-over .hero-cur { color: var(--red); }
+.tide-label { font-size: 16px; font-weight: 700; line-height: 1.35; }
+.tide-perday { margin-top: 2px; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+.tide-say.in-water, .tide-say.in-water .hero-cur { color: var(--on-band); }
+/* The marks on the shore: the income at the top, and where an even pace would be today */
+.tide-mark { position: absolute; inset-inline-end: 0; padding-inline-end: 20px; font-size: 12.5px; font-weight: 700; line-height: 20px; color: var(--mute); white-space: nowrap; }
+.tide-mark i, .tide-pace { position: absolute; inset-inline-end: 0; width: 96px; border-top: 1.5px dashed currentColor; }
+.tide-pace { color: var(--mute); }
+.tide-mark.in-water, .tide-pace.in-water { color: var(--on-band); }
+.tide-sea.is-ready .tide-water { transition: transform .9s cubic-bezier(.3, 1.2, .5, 1); }
+.tide-sea.is-ready .tide-say { transition: transform .9s cubic-bezier(.3, 1.05, .5, 1); }
+.tide-edge.is-swaying { animation: tide-sway 1.6s cubic-bezier(.3, 0, .2, 1); }
+@keyframes tide-sway { 0% { transform: translateX(-56px); } 40% { transform: translateX(32px); } 70% { transform: translateX(-13px); } }
+/* On top of Add expense */
+.sheet .tide-sea { margin-inline: -24px; }
+.tide-sea.is-small .tide-air { fill: var(--card); }
+.tide-sea.is-small .tide-say { inset-inline-start: 24px; max-width: calc(100% - 48px); }
+.tide-sea.is-small .tide-label { font-size: 15px; }
+@media (min-width: 592px) { .home-head + .tide { margin-inline: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tide-sea.is-ready .tide-water, .tide-sea.is-ready .tide-say { transition: none; }
+  .tide-edge.is-swaying { animation: none; }
+}
+
+/* Income, Save, Pay back: one plain strip */
+.tide-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 14px; border-bottom: 1px solid var(--divider); }
+.tide-strip button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 60px; padding: 0 4px; border: 0; background: none; color: var(--text); font-size: 15px; font-weight: 700; }
+.tide-strip button + button { border-inline-start: 1px solid var(--divider); }
+.tide-strip button:active { background: var(--press); }
+.tide-strip button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+.tide-strip svg { flex: none; color: var(--sec); }
+
+/* The ledger (Home's recent list and Expenses) */
+.ledger { margin-bottom: 14px; }
+.ledger-day { display: grid; grid-template-columns: 54px minmax(0, 1fr); padding: 8px 0; }
+.ledger-day + .ledger-day { border-top: 1px solid var(--divider); }
+.day-mark { margin: 0; padding-top: 8px; font-size: 12.5px; font-weight: 600; line-height: 1.3; letter-spacing: 0; color: var(--mute); font-family: var(--font-body); }
+.day-mark strong { display: block; font-family: var(--font-head); font-size: 25px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.day-sum { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 2px; font-size: 12.5px; font-weight: 600; color: var(--mute); }
+.ledger .txn { min-height: 52px; padding: 6px 0; }
+.ledger .txn + .txn { border-top: 0; }
+.ledger .txn-title { font-size: 15.5px; }
+.ledger .txn-amount { font-size: 15.5px; }
+.cat-mark { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-inline-end: 6px; border-radius: 6px; vertical-align: middle; }
+.cat-dot { display: inline-block; width: 9px; height: 9px; margin-inline-end: 6px; border-radius: 3px; }
+:is(:root[data-look], :root) .ledger .list { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; --swipe-bg: var(--bg); }
+:is(:root[data-look], :root) .ledger .list > .swipe + .swipe { border-top: 0 !important; }
+.ledger .list-main { min-height: 52px; padding: 8px 0; border-radius: 0; }
+
+/* The month in numbers, under the ledger */
+.month-facts { display: grid; gap: 4px; }
+.facts-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.facts-day { color: var(--mute); }
+.month-facts .allowance { min-height: 44px; margin: 0; padding: 4px 0; background: none; color: var(--text); }
+.month-facts .allowance svg { flex: none; color: var(--accent-text); }
+.month-facts p { margin: 0; }
+.month-facts .is-over { color: var(--red); }
+
+/* Type it: written large, right under the water */
+.quick-type .input { height: 60px; border-width: 0 0 2px; border-color: var(--accent-text); border-radius: 0; background-color: transparent; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.quick-type .input::placeholder { font-weight: 500; }
+.quick-type .input:focus { outline: 0; border-color: var(--accent-text); }
+.quick-type .input-wrap .input { padding-left: 0; }
+[dir='rtl'] .quick-type .input-wrap .input { padding-left: 48px; padding-right: 0; }
+@media (max-width: 360px) { .tide-strip button { gap: 6px; font-size: 14px; white-space: nowrap; } }

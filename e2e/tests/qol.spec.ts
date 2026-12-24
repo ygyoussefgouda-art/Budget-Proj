@@ -69,7 +69,7 @@ test.describe('1.2.0 quality of life', () => {
 
     await tab(page, 'Expenses').click();
     await addExpense(page, '30', 'Falafel');
-    const avatar = page.locator('.list-item', { hasText: 'Falafel' }).locator('.avatar');
+    const avatar = page.locator('.list-item', { hasText: 'Falafel' }).locator('.cat-mark');
     await expect(avatar.locator('svg')).toBeVisible();
     await expect(avatar).toHaveCSS('background-color', 'rgb(201, 167, 192)'); // Racing Green's second tone #c9a7c0
   });

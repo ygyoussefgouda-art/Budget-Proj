@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.6.2',
+    date: '2026-12-24',
+    items: [
+      'A new look for Home: your budget is now water. It is full when your income comes in and falls as you spend, and a mark shows where an even pace would be today.',
+      'Add an expense and see where the water will stand before you save it.',
+      'Expenses are easier to scan: each day stands in the margin, with its total beside it.',
+    ],
+  },
+  {
     version: '5.6.1',
     date: '2026-12-14',
     items: [

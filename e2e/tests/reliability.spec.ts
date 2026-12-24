@@ -13,9 +13,9 @@ test.describe('0.6.0: crash screen, version and update prompt', () => {
 
     const alert = page.getByRole('alert');
     await expect(alert.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
-    await expect(alert).toContainText('Masrofy MK1 · Version 5.6.1');
+    await expect(alert).toContainText('Masrofy MK1 · Version 5.6.2');
     const body = (await report).postDataJSON();
-    expect(body).toMatchObject({ kind: 'render', version: '5.6.1' });
+    expect(body).toMatchObject({ kind: 'render', version: '5.6.2' });
     expect(body.message).toBeTruthy();
 
     // Fixed data + Reload = the app is back.
@@ -27,7 +27,7 @@ test.describe('0.6.0: crash screen, version and update prompt', () => {
   test('GET /api/version is public', async ({ request }) => {
     const r = await request.get('/api/version');
     expect(r.ok()).toBe(true);
-    expect(await r.json()).toEqual({ web: '5.6.1', api: '5.6.1', minNativeVersionCode: 0 });
+    expect(await r.json()).toEqual({ web: '5.6.2', api: '5.6.2', minNativeVersionCode: 0 });
   });
 
   test('when the server has a newer version, the app switches by itself, with no bar and no reload loop', async ({ page }) => {
@@ -51,7 +51,7 @@ test.describe('0.6.0: crash screen, version and update prompt', () => {
     await page.waitForTimeout(1500);
     expect(await marker()).toBe(1);
     // A sheet is open when the app goes to the background: no switch, so nothing typed is lost.
-    await page.getByRole('button', { name: 'Expense', exact: true }).click();
+    await page.getByRole('button', { name: 'New expense' }).click();
     const add = page.getByRole('dialog');
     await expect(add).toBeVisible();
     await setShown(false);

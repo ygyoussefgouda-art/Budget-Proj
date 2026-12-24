@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const server = path.join(here, '..', 'server');
-const PORT = 3100;
+// E2E_PORT lets two halves run side by side (--shard=1/2 and 2/2), each with its own server and database.
+const PORT = Number(process.env.E2E_PORT || 3100);
 
 /**
  * End-to-end tests: a real browser drives the real app (built web app + API)

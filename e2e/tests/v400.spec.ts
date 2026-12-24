@@ -188,7 +188,7 @@ test.describe('4.0.0: year in review', () => {
     await page.reload();
     await tab(page, 'Expenses').click();
     await tab(page, 'Home').click();
-    await expect(page.locator('.home-band, .first-step').first()).toBeVisible();
+    await expect(page.locator('.tide, .first-step').first()).toBeVisible();
     await expect(page.getByRole('dialog', { name: /in review/ })).toHaveCount(0);
   });
 });

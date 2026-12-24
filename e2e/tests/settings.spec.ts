@@ -33,7 +33,7 @@ test.describe('settings, language and navigation', () => {
     await setUpBudget(page); // Home shows the coloured band once there is an income
     await tab(page, 'Home').click();
     // The band is British racing green by default
-    await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(0, 66, 37)');
+    await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(0, 66, 37)');
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Look and language');
     const html = page.locator('html');
@@ -77,7 +77,7 @@ test.describe('settings, language and navigation', () => {
     await expect(html).toHaveAttribute('data-theme', 'light');
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#faf5ec');
     await tab(page, 'Home').click();
-    await expect(page.locator('.home-band')).toHaveCSS('background-color', 'rgb(127, 68, 5)');
+    await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(127, 68, 5)');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(250, 245, 236)');
 
     await tab(page, 'Settings').click();
@@ -88,7 +88,7 @@ test.describe('settings, language and navigation', () => {
   });
 
   test('language selector is on the sign-in screen and defaults to the phone language', async ({ browser }) => {
-    const ctx = await browser.newContext({ baseURL: 'http://localhost:3100', locale: 'ar-EG' });
+    const ctx = await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}`, locale: 'ar-EG' });
     const p = await ctx.newPage();
     await p.goto('/');
     await expect(p.locator('html')).toHaveAttribute('dir', 'rtl'); // System = Arabic phone
@@ -100,7 +100,7 @@ test.describe('settings, language and navigation', () => {
   });
 
   test('5.0.5: dark / light follows the phone until you pick one', async ({ browser }) => {
-    const ctx = await browser.newContext({ baseURL: 'http://localhost:3100', colorScheme: 'light' });
+    const ctx = await browser.newContext({ baseURL: `http://localhost:${process.env.E2E_PORT || 3100}`, colorScheme: 'light' });
     const p = await ctx.newPage();
     await p.goto('/');
     await expect(p.locator('html')).toHaveAttribute('data-theme', 'light'); // System = light phone
@@ -142,7 +142,7 @@ test.describe('settings, language and navigation', () => {
   test('5.0.2: marking today as a day off makes Home show a day off', async ({ page }) => {
     await setUpBudget(page);
     await tab(page, 'Home').click();
-    await expect(page.locator('.band-perday')).toHaveText(/^You can spend .+ a day until/);
+    await expect(page.locator('.tide-perday')).toHaveText(/^You can spend .+ a day until/);
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Your month');
     // The phone's weekday (the test runner may be in UTC, a day behind Cairo just after midnight).
@@ -154,7 +154,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.getByText('Days saved')).toBeVisible();
     await expect(page.getByText(/spread over the other 6 days a week/)).toBeVisible();
     await tab(page, 'Home').click();
-    await expect(page.locator('.band-perday')).toHaveText(/^Day off\. .+ a day on your other days until/);
+    await expect(page.locator('.tide-perday')).toHaveText(/^Day off\. .+ a day on your other days until/);
   });
 
   test('every tab opens at the top', async ({ page }) => {
@@ -179,7 +179,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.6.1');
+    await expect(footer).toContainText('Masrofy MK1 · Version 5.6.2');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 
