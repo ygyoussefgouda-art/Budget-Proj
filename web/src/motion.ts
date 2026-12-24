@@ -29,11 +29,6 @@ export function useAway(ref: RefObject<HTMLElement | null>) {
   return away;
 }
 
-/** 5.7.0: the expense just saved, so Home's water can tell it from any other change (another month, a new income). */
-let spent = { amount: 0, at: -Infinity };
-export const noteSpend = (amount: number) => void (spent = { amount, at: performance.now() });
-export const justSpent = (amount: number) => amount > 0 && spent.amount === amount && performance.now() - spent.at < 15_000;
-
 /** The list row a sheet belongs to (`data-motion-key`), when all of it is on screen. */
 function rowOnScreen(key: string | undefined) {
   const row = key ? document.querySelector<HTMLElement>(`[data-motion-key="${CSS.escape(key)}"]:not(.is-leaving)`) : null;

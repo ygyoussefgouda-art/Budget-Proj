@@ -1173,8 +1173,13 @@ export const AR: Record<string, string> = {
   Masrofy: 'مصروفي',
   "Enter your username or email. We email a code to the address on your account. It works once, for 30 minutes.":
     'اكتب اسم المستخدم أو الإيميل. هنبعت كود على الإيميل المسجّل في حسابك. الكود بيشتغل مرة واحدة، لمدة 30 دقيقة.',
-  'If that account exists, a code is on its way to the email registered on it. Check your inbox (and spam).':
-    'لو الحساب ده موجود، الكود في الطريق للإيميل المسجّل عليه. بص في الوارد (والسبام).',
+  'We emailed you a code': 'بعتنالك كود على الإيميل',
+  'It went to the email on your account, from Masrofy. It can take a minute.': 'اتبعت من مصروفي على الإيميل المسجّل في حسابك. ممكن ياخد دقيقة.',
+  "Can't see it? Look in your spam folder.": 'مش لاقيه؟ بص في السبام.',
+  'No account has that username or email. Check the spelling, or create a new account.':
+    'مفيش حساب باسم المستخدم أو الإيميل ده. راجع الكتابة، أو اعمل حساب جديد.',
+  'That account has no email on it. Ask the person who runs the app for a reset code.':
+    'الحساب ده مفيهوش إيميل. اطلب كود من اللي مشغّل التطبيق.',
   // tutorial tips for 1.2.0
   'Same thing again? Open an expense and tap "Log again today".': 'نفس الحاجة تاني؟ افتح المصروف ودوس "سجّله تاني النهارده".',
   'Amounts can be sums: type 45+30 or 120/3 and the app works it out.': 'المبالغ ممكن تكون حسبة: اكتب 45+30 أو 120/3 والتطبيق هيحسبها.',

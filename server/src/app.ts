@@ -296,6 +296,7 @@ export function createApp(db: Db, opts: AppOptions = {}) {
     '/auth/forgot',
     limiter(15, opts.forgotLimit ?? 5, 'Too many requests. Try again in 15 minutes.'),
     limiter(60, 3, 'A code was sent recently. Check your inbox (and spam), or try again in an hour.', {
+      skipFailedRequests: true, // no account matched: nothing was sent, so it must not say so
       keyGenerator: (req: Request) => {
         const b = req.body as { login?: unknown; email?: unknown } | undefined;
         return `f:${String(b?.login ?? b?.email ?? '').trim().toLowerCase().slice(0, 254)}`;

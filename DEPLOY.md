@@ -149,7 +149,7 @@ app is healthy. Database migrations run automatically on start.
 
 New accounts sign up with an email. **Forgot password?** asks for the **username or email**, and emails a
 one-time code to the address registered on that account (valid 30 minutes, 5 wrong tries, 3 emails per
-account per hour; the screen never says whether an account exists).
+account per hour; when no account matches, the screen says so).
 
 **The built-in mail server (default).** `docker compose up -d` also starts the `mail` service: Postfix that
 sends as `Masrofy <no-reply@masrofy.online>`, signs every email with DKIM, publishes no port and only accepts
@@ -304,6 +304,7 @@ Admins listed in `ADMIN_USERNAMES` can't make reset codes for, or remove, other 
 | Task | Command |
 |---|---|
 | Logs | `docker compose logs -f app` (one JSON line per request/event) |
+| Logs from before an update | `logs/app-<date>.log`: `update.sh` and `rollback.sh` keep a copy first, for 14 days |
 | Find one error | `docker compose logs app | grep <request id>`: the id a user sees on an error, or from the `X-Request-Id` header |
 | Status | `docker compose ps` |
 | Restart | `docker compose restart app` |

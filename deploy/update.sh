@@ -3,6 +3,7 @@
 #   sh deploy/update.sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./deploy/lib.sh
 
 [ -f .env ] || { echo "No .env file. Run: cp .env.example .env && nano .env"; exit 1; }
 
@@ -16,6 +17,7 @@ fi
 echo "==> Getting the latest code"
 git pull --ff-only
 
+save_logs
 echo "==> Building and restarting (other apps on this server are not touched)"
 docker compose up -d --build --remove-orphans
 

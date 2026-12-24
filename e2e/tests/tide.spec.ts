@@ -68,17 +68,12 @@ test.describe('the tide', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(wave).toHaveCSS('animation-name', 'none');
   });
-  test('a saved expense shows a check, drops into the water, and the digits land on the new amount', async ({ page }) => {
+  test('a saved expense shows a check, and the digits land on the new amount', async ({ page }) => {
     const f = await add(page, '250');
     await f.getByRole('button', { name: 'Add expense' }).click();
     await expect(f.getByRole('status').filter({ hasText: 'Added' })).toBeVisible();
-    await expect(page.locator('.tide-drop')).toContainText(/250\sEGP/);
     await expect(f).toHaveCount(0);
     await expect(page.locator('.tide .hero-value')).toHaveText(/^4,750\sEGP$/);
-    await expect(page.locator('.tide-drop')).toHaveCount(0);
-    // Another change of the same page is not an expense: no drop
-    await page.getByRole('button', { name: 'Previous month' }).click();
-    await expect(page.locator('.tide-drop')).toHaveCount(0);
   });
 
   test('with reduced motion the new amount is simply there', async ({ page }) => {
@@ -87,7 +82,6 @@ test.describe('the tide', () => {
     await f.getByRole('button', { name: 'Add expense' }).click();
     await expect(f).toHaveCount(0);
     await expect(page.locator('.tide .hero-value')).toHaveText(/^4,750\sEGP$/);
-    expect(await page.locator('.tide-drop, .tide-rings').count()).toBe(0);
   });
 
   test('in Arabic the water reaches both edges, and stays there while the waves drift', async ({ page }) => {

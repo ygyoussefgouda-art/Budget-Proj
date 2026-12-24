@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Brand, { BrandMark } from '../components/Brand';
-import { Eye, EyeOff, Languages } from 'lucide-react';
+import { Eye, EyeOff, Languages, MailCheck } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
@@ -331,7 +331,7 @@ function ResetPassword({
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
   const [err, setErr] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const sendCode = async (e?: FormEvent) => {
@@ -346,7 +346,7 @@ function ResetPassword({
       await api('/auth/forgot', 'POST', { login: who });
       setLogin(who);
       setStep('code');
-      setInfo(t('If that account exists, a code is on its way to the email registered on it. Check your inbox (and spam).'));
+      setSent(true);
     } catch (x) {
       setErr((x as Error).message);
     }
@@ -410,8 +410,15 @@ function ResetPassword({
   return (
     <form className="login-card" onSubmit={submit} noValidate>
       <h1>{t('Reset your password')}</h1>
-      {info ? (
-        <p className="small notice">{info}</p>
+      {sent ? (
+        <div className="code-sent" role="status">
+          <MailCheck size={22} aria-hidden="true" />
+          <div>
+            <strong>{t('We emailed you a code')}</strong>
+            <p>{t('It went to the email on your account, from Masrofy. It can take a minute.')}</p>
+            <p><strong>{t("Can't see it? Look in your spam folder.")}</strong></p>
+          </div>
+        </div>
       ) : (
         <p className="small mute">
           {byEmail
@@ -437,7 +444,7 @@ function ResetPassword({
         {t('Set new password')}
       </button>
       {byEmail && (
-        <button type="button" className="link-btn tiny center-self" onClick={() => { setErr(null); setInfo(null); setStep('ask'); }}>
+        <button type="button" className="link-btn tiny center-self" onClick={() => { setErr(null); setSent(false); setStep('ask'); }}>
           {t("Didn't get a code? Send a new one")}
         </button>
       )}

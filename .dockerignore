@@ -9,6 +9,7 @@ legacy-flutter
 *.jpg
 *.md
 backups
+logs
 e2e
 .pglite
 **/.pglite

@@ -3,6 +3,7 @@ dist/
 .vite/
 .env
 *.log
+/logs/
 .pglite/
 # local tool settings (Claude preview config)
 .claude/

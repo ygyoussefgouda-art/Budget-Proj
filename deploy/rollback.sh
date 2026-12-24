@@ -14,6 +14,7 @@ echo "==> Backing up the database first"
 sh deploy/backup-now.sh
 echo "==> Switching the code to $REF (was $(git rev-parse --short HEAD))"
 git checkout --quiet --detach "$REF"
+save_logs
 echo "==> Rebuilding and restarting"
 docker compose up -d --build --remove-orphans
 if wait_healthy 45; then

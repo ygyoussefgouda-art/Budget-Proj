@@ -45,3 +45,14 @@ wait_healthy() {
     sleep 2
   done
 }
+
+# 6.1.1: Docker throws the app's log away when the container is replaced, so keep a copy first
+# (logs/, readable by this user only, 14 days). Never stops an update.
+save_logs() {
+  (
+    umask 077
+    mkdir -p logs
+    docker compose logs --no-color --no-log-prefix app > "logs/app-$(date +%Y-%m-%d_%H%M%S).log" 2>/dev/null
+    find logs -name 'app-*.log' -mtime +14 -delete
+  ) || echo "   (could not keep the old log)"
+}

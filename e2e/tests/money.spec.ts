@@ -115,13 +115,11 @@ test.describe('budget, expenses and receipts', () => {
     }
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByLabel('Search expenses').fill('train');
-    await expect(page.locator('.list-item')).toHaveCount(1);
-    await expect(page.locator('.list-item')).toContainText('Train');
+    await expect(page.locator('.list-item')).toHaveText([/Train/]); // exactly this one row
     await page.getByLabel('Clear search').click();
     await page.getByRole('button', { name: 'Filters' }).click();
     await page.locator('.chips').getByRole('button', { name: 'Food' }).click();
-    await expect(page.locator('.list-item')).toHaveCount(1);
-    await expect(page.locator('.list-item')).toContainText('Lunch');
+    await expect(page.locator('.list-item')).toHaveText([/Lunch/]); // exactly this one row
   });
 
   test('a category with expenses cannot be removed', async ({ page }) => {

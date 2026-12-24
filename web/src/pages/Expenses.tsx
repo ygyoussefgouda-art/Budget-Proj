@@ -10,7 +10,7 @@ import { QueuedList, useOffline } from '../components/OfflineQueue';
 import { DueList, RecurringManager, useRepeatSuggestions } from '../components/Recurring';
 import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/Planned';
 import { useUndoDelete } from '../components/useUndoDelete';
-import { noteSpend, useListMotion, useSettle } from '../motion';
+import { useListMotion, useSettle } from '../motion';
 import { MonthBar } from '../components/rows';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccountName, useAccounts } from '../components/AccountPicker';
 import {
@@ -999,7 +999,6 @@ export function ExpenseForm({
       const done = await saveWithConfirm<Expense & { merged?: boolean }>(edit ? `/expenses/${edit.id}` : '/expenses', edit ? 'PUT' : 'POST', body, confirm);
       if (done === false) return setBusy(false);
       const seen = showSaved(); // runs while the numbers refresh
-      if (!edit) noteSpend(body.amount);
       // 2.7.0: a light buzz says it's saved; the warning pattern when this expense took its category over budget.
       const row = !edit && summary && inMonth(date, month, startDay) ? summary.rows.find((r) => r.catId === catId) : undefined;
       const wasLeft = row && row.planned > 0 ? row.planned - row.actual : null;

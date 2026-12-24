@@ -304,35 +304,35 @@ const MAX_CODE_TRIES = 5;
 export const EMAIL_CODE_MINUTES = 30;
 
 /**
- * "Forgot password?" by email: always answers the same way, whether or not the address belongs
- * to an account (so nobody can find out who has one); the email is sent in the background.
+ * "Forgot password?" by email. 6.1.1 (owner): it says so when no account matches, instead of "if that account
+ * exists": people waited for emails that never came. Sign-up already tells whether a name or email is taken, and the
+ * limits in app.ts keep anyone from trying long lists.
  */
 export function forgotPasswordHandler(db: Db, mailer: Mailer) {
   return ah(async (req, res) => {
     if (!mailer.enabled) {
       throw new HttpError(503, 'Email is not set up on this server. Ask the person who runs the app for a reset code.', 'no_email');
     }
-    // Username or email; the code always goes to the email registered on that account. The answer is the
-    // same whether or not the account exists (or has an email), so this can't be used to find accounts.
+    // Username or email; the code always goes to the email registered on that account.
     const { login } = schemas.forgotPassword.parse(req.body);
     const u = (
       await db.query('SELECT id, username, email FROM users WHERE lower(email) = $1 OR lower(username) = $1 LIMIT 1', [login])
     ).rows[0];
-    if (u?.email) {
-      const code = newResetCode();
-      await db.tx(async (q) => {
-        await q.query('DELETE FROM password_resets WHERE user_id = $1 AND used_at IS NULL', [u.id]); // only the newest code works
-        await q.query(
-          `INSERT INTO password_resets(user_id, code_hash, created_by, expires_at, via)
-           VALUES ($1, $2, NULL, now() + make_interval(mins => $3), 'email')`,
-          [u.id, sha256(normalizeCode(code)), EMAIL_CODE_MINUTES],
-        );
-        req.user = { id: u.id, username: u.username, currency: '', monthStartDay: 1 };
-        await audit(q, req, 'reset_code_emailed', u.username);
-        req.user = undefined;
-      });
-      sendInBackground(mailer, resetCodeMail(u.email, u.username, code, EMAIL_CODE_MINUTES));
-    }
+    if (!u) throw new HttpError(404, 'No account has that username or email. Check the spelling, or create a new account.', 'no_account');
+    if (!u.email) throw new HttpError(409, 'That account has no email on it. Ask the person who runs the app for a reset code.', 'no_account_email');
+    const code = newResetCode();
+    await db.tx(async (q) => {
+      await q.query("DELETE FROM password_resets WHERE user_id = $1 AND used_at IS NULL AND via = 'email'", [u.id]); // only the newest emailed code works; one an admin made stays good
+      await q.query(
+        `INSERT INTO password_resets(user_id, code_hash, created_by, expires_at, via)
+         VALUES ($1, $2, NULL, now() + make_interval(mins => $3), 'email')`,
+        [u.id, sha256(normalizeCode(code)), EMAIL_CODE_MINUTES],
+      );
+      req.user = { id: u.id, username: u.username, currency: '', monthStartDay: 1 };
+      await audit(q, req, 'reset_code_emailed', u.username);
+      req.user = undefined;
+    });
+    sendInBackground(mailer, resetCodeMail(u.email, u.username, code, EMAIL_CODE_MINUTES));
     res.json({ ok: true });
   });
 }

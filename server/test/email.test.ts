@@ -1,4 +1,5 @@
 /** 0.6.3: sign-up with email + strong passwords, "Forgot password?" by email, change email. */
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import request from 'supertest';
@@ -121,21 +122,48 @@ describe('"Forgot password?" by email', () => {
     await request(mkApp()).post('/api/auth/login').send({ username: name, password: 'New-Pass-2026' }).expect(200);
   });
 
-  it('an account without an email gets the same answer and no email; an empty request is refused', async () => {
+  it('an account without an email is told so, and nothing is sent; an empty request is refused', async () => {
     const name = fresh();
     await request(mkApp({ requireEmail: false })).post('/api/auth/signup').send({ username: name, password: GOOD }).expect(201);
-    const r = await request(mkApp()).post('/api/auth/forgot').send({ login: name }).expect(200);
-    expect(r.body).toEqual({ ok: true });
+    const r = await request(mkApp()).post('/api/auth/forgot').send({ login: name }).expect(409);
+    expect(r.body.code).toBe('no_account_email');
     await new Promise((res) => setTimeout(res, 100));
     expect(outbox).toHaveLength(0);
     expect((await request(mkApp()).post('/api/auth/forgot').send({ login: '   ' })).status).toBe(400);
   });
 
-  it('answers the same for an unknown address and sends nothing', async () => {
-    const r = await request(mkApp()).post('/api/auth/forgot').send({ email: 'nobody-here@example.com' }).expect(200);
-    expect(r.body).toEqual({ ok: true });
+  it('6.1.1: an unknown username or address is told so, every time, and nothing is sent', async () => {
+    const app = mkApp();
+    for (let i = 0; i < 5; i++) {
+      const r = await request(app).post('/api/auth/forgot').send({ email: 'nobody-here@example.com' }).expect(404); // never "a code was sent recently"
+      expect(r.body.code).toBe('no_account');
+    }
+    await request(app).post('/api/auth/forgot').send({ login: 'no.such.person' }).expect(404);
     await new Promise((res) => setTimeout(res, 100));
     expect(outbox).toHaveLength(0);
+  });
+
+  it('guessing which accounts exist is limited per network', async () => {
+    const app = mkApp({ forgotLimit: 5 });
+    for (let i = 0; i < 5; i++) await request(app).post('/api/auth/forgot').send({ login: `guess${i}` }).expect(404);
+    await request(app).post('/api/auth/forgot').send({ login: 'guess5' }).expect(429);
+  });
+
+  it('6.1.1: asking for an email does not cancel a code an admin made; an older emailed code stops working', async () => {
+    const name = fresh();
+    const email = `${name}@example.com`;
+    await request(mkApp()).post('/api/auth/signup').send({ username: name, email, password: GOOD }).expect(201);
+    const hash = createHash('sha256').update('ADMINCODE2').digest('hex');
+    await db.query("INSERT INTO password_resets(user_id, code_hash, expires_at) SELECT id, $2, now() + interval '1 hour' FROM users WHERE username = $1", [name, hash]);
+    await request(mkApp()).post('/api/auth/forgot').send({ login: name }).expect(200);
+    const first = await codeFor(email);
+    outbox.length = 0;
+    await request(mkApp()).post('/api/auth/forgot').send({ login: name }).expect(200);
+    await codeFor(email);
+    expect((await request(mkApp()).post('/api/auth/reset').send({ username: name, code: first, password: 'New-Pass-2026' })).status).toBe(400);
+    await request(mkApp()).post('/api/auth/reset').send({ username: name, code: 'ADMIN-CODE2', password: 'New-Pass-2026' }).expect(200);
+    // Used once: every other open code is gone too
+    expect((await db.query('SELECT 1 FROM password_resets r JOIN users u ON u.id = r.user_id WHERE u.username = $1 AND r.used_at IS NULL', [name])).rows).toHaveLength(0);
   });
 
   it('after 5 wrong codes the code stops working', async () => {

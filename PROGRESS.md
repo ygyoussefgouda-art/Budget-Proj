@@ -5,6 +5,11 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.1: clearer password recovery, and no more drop falling into the water (website and server, no new APK)
+- [x] "Forgot password?" says when no account has that username or email, and points at the spam folder once a code is sent (owner: people got no recovery email)
+- [x] Asking for an email no longer cancels a code an admin made; the app's log survives updates (`logs/`)
+- [x] The expense no longer falls into Home's water as a drop, and the rings are gone (owner). The water still goes down and the digits still roll
+
 ## 6.1.0: no more payment alerts, the pages under More, and the website's icon in the new colours (new APK versionCode 34, 2026-12-24)
 - [x] Payment alerts removed from the app and the screens (owner: "Yes, remove them"): Google Play Protect blocked new downloads because of the SMS and notification-reading abilities
 - [x] Older apps are told to stop listening and delete what they kept; the new app deletes any leftovers

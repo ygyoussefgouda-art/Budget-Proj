@@ -37,7 +37,8 @@ test.describe('0.6.3: email', () => {
     await page.getByRole('button', { name: 'Forgot password?' }).click();
     await page.getByLabel('Username or email').fill(name.toUpperCase()); // the username, not the email
     await page.getByRole('button', { name: 'Email me a code' }).click();
-    await expect(page.getByText(/a code is on its way to the email registered on it/)).toBeVisible();
+    await expect(page.getByText('We emailed you a code')).toBeVisible();
+    await expect(page.getByText("Can't see it? Look in your spam folder.")).toBeVisible();
     const code = await codeFromEmail(email); // arrives at the account's email
 
     await page.getByLabel('Reset code').fill(code);
@@ -56,13 +57,14 @@ test.describe('0.6.3: email', () => {
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
-  test('an unknown username or address gets the same answer (nothing is revealed)', async ({ page }) => {
+  test('6.1.1: an unknown username or address is told so, and stays on the first step', async ({ page }) => {
     await page.goto('/');
     for (const who of ['nobody.at.all@example.com', 'no.such.person']) {
       await page.getByRole('button', { name: 'Forgot password?' }).click();
       await page.getByLabel('Username or email').fill(who);
       await page.getByRole('button', { name: 'Email me a code' }).click();
-      await expect(page.getByText('If that account exists, a code is on its way to the email registered on it. Check your inbox (and spam).')).toBeVisible();
+      await expect(page.getByText('No account has that username or email. Check the spelling, or create a new account.')).toBeVisible();
+      await expect(page.getByLabel('Reset code')).toHaveCount(0);
       await page.getByRole('button', { name: 'Back to sign in' }).click();
     }
   });
