@@ -7,6 +7,7 @@ import { LineArea } from '../components/charts';
 import { GoalTank } from '../components/GoalTank';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
+import { AddRow } from '../components/Tank';
 import { useUndoDelete } from '../components/useUndoDelete';
 import {
   AddButton,
@@ -21,7 +22,7 @@ import {
   IconButton,
   MoneyInput,
   PageHeader,
-  Pill,
+  PageSum,
   SaveButton,
   SectionTitle,
   Segmented,
@@ -56,11 +57,13 @@ function ForecastLines({ g, balance, planned, compact = false }: { g: Goal; bala
   const fc = goalForecast(g, balance, data.goalEntries, thisMonth(startDay), planned, startDay);
   if (!fc || fc.reached) return null;
   return (
-    <div className={`forecast ${compact ? 'tiny' : 'small'}`}>
+    <div className={`forecast small`}>
       <div className="row gap">
-        <TrendingUp size={compact ? 13 : 15} aria-hidden="true" style={{ color: COLORS.accent, flex: 'none' }} />
+        <TrendingUp size={15} aria-hidden="true" style={{ color: COLORS.accent, flex: 'none' }} />
         <span>
-          {fc.reach
+          {fc.reach && compact
+            ? t("You'll reach it in {month} at this pace", { month: monthLabel(fc.reach) })
+            : fc.reach
             ? t("At this pace you'll reach {goal} in {month}", { goal: g.name, month: monthLabel(fc.reach) })
             : t('At this pace you won’t reach it: nothing saved lately.')}
         </span>
@@ -85,7 +88,7 @@ function ForecastLines({ g, balance, planned, compact = false }: { g: Goal; bala
  * 4.1.5: a goal with a "reach it by" date says what to put in each month, and "On track" once the pace covers it.
  * Falling behind is said by the forecast's "Behind plan" line (its plan is this amount when no monthly is set).
  */
-function ByDateLine({ g, balance, compact = false }: { g: Goal; balance: number; compact?: boolean }) {
+function ByDateLine({ g, balance }: { g: Goal; balance: number }) {
   const { data, fmt, startDay } = useApp();
   const now = thisMonth(startDay);
   const by = goalByDate(g, balance, now, startDay);
@@ -93,16 +96,16 @@ function ByDateLine({ g, balance, compact = false }: { g: Goal; balance: number;
   const date = shortDate(g.targetDate!);
   if (by.late) {
     return (
-      <div className={`by-date ${compact ? 'tiny' : 'small'}`} style={{ color: COLORS.highlight }}>
-        <CalendarClock size={compact ? 13 : 15} aria-hidden="true" />
+      <div className="by-date small" style={{ color: COLORS.highlight }}>
+        <CalendarClock size={15} aria-hidden="true" />
         <span>{t('{date} has passed, {amount} still to go', { date, amount: fmt(by.perMonth) })}</span>
       </div>
     );
   }
   const fc = goalForecast(g, balance, data.goalEntries, now, by.perMonth, startDay);
   return (
-    <div className={`by-date ${compact ? 'tiny' : 'small'}`}>
-      <CalendarClock size={compact ? 13 : 15} aria-hidden="true" style={{ color: COLORS.accent }} />
+    <div className="by-date small">
+      <CalendarClock size={15} aria-hidden="true" style={{ color: COLORS.accent }} />
       <span>
         {by.months === 1
           ? t('By {date}: put {amount} in this month', { date, amount: fmt(by.perMonth) })
@@ -121,71 +124,84 @@ function plannedFor(g: Goal, goals: Goal[], savePlan: number, balance: number, s
 }
 
 
+/**
+ * 6.1.0 (owner's pick): every goal is a tall jar of the app's water, side by side, filled to the share saved. The picked
+ * one is outlined and its details stand under the jars, with the two things you do most: put money in, take some out.
+ */
 export default function Savings() {
   const { data, summary, fmt, totals, month, startDay } = useApp();
   const nav = useNavigate();
   const [form, setForm] = useState(false);
-  const undoDelete = useUndoDelete();
+  const [picked, setPicked] = useState<number | null>(null);
+  const [entry, setEntry] = useState<boolean | null>(null); // true = put money in, false = take out
   if (!data || !summary) return null;
+  const g = data.goals.find((x) => x.id === picked) ?? data.goals[0];
 
-  // Deletes the goal and its entries at once; Undo in the toast brings all of it back.
-  const deleteGoal = (g: Goal) => undoDelete(`/goals/${g.id}`, t('"{name}" deleted.', { name: g.name }));
+  const details = (goal: Goal) => {
+    const bal = goal.balance ?? 0;
+    const monthly = plannedFor(goal, data.goals, data.budget.savePlan, bal, startDay);
+    return (
+      <section key={goal.id} className="jar-more" aria-label={goal.name}>
+        <div className="row between">
+          <h2 className="jar-more-name">{goal.name}</h2>
+          <button type="button" className="btn tonal small" aria-label={t('Open {name}', { name: goal.name })} onClick={() => nav(`/savings/${goal.id}`)}>
+            {t('Open goal')}
+          </button>
+        </div>
+        <p className="jar-more-sum">{t('{a} of {b}', { a: fmt(bal), b: fmt(goal.target) })}</p>
+        {!goal.targetDate && !hasPace(goal, bal, data.goalEntries, startDay, monthly) && (
+          <p className="small mute">{monthsText(monthsToGoal(remaining(goal, bal), monthly), fmt(monthly))}</p>
+        )}
+        <ByDateLine g={goal} balance={bal} />
+        <ForecastLines g={goal} balance={bal} planned={monthly} compact />
+        <div className={bal > 0 ? 'grid2' : ''}>
+          <button type="button" className={`btn primary ${bal > 0 ? '' : 'block'}`} onClick={() => setEntry(true)}>
+            <Plus size={18} aria-hidden="true" /> {t('Put money in')}
+          </button>
+          {bal > 0 && (
+            <button type="button" className="btn tonal" onClick={() => setEntry(false)}>
+              <Minus size={18} aria-hidden="true" /> {t('Take out')}
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  };
 
   return (
     <div className="page">
       <PageHeader title={t('Savings')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/more')} flip />} />
-      <Card className="hero">
-        <div className="mute small">{t('Total savings')}</div>
-        <div className="hero-value" style={{ color: COLORS.accent }}>
-          <HeroMoney value={totals.totalSavings} format={fmt} />
-        </div>
-        <div className="tiny mute">
-          {t('{amount} net saved in {month}', { amount: fmt(summary.netSaved), month: monthLabel(month) })}
-        </div>
-      </Card>
+      <PageSum
+        label={t('Total savings')}
+        value={totals.totalSavings}
+        format={fmt}
+        note={t('{amount} net saved in {month}', { amount: fmt(summary.netSaved), month: monthLabel(month) })}
+      />
+      {data.goals.length === 0 && <Empty text={t('No savings goals yet. Add one to start filling its jar.')} art="goal" />}
+      {data.goals.length > 0 && (
+        <MotionList className={`jars ${data.goals.length > 3 ? 'is-many' : ''}`}>
+          {data.goals.map((x) => {
+            const share = goalProgress(x, x.balance ?? 0);
+            return (
+              <button key={x.id} type="button" data-motion-key={x.id} className="jar" aria-pressed={x.id === g.id} onClick={() => setPicked(x.id)}>
+                <span className="jar-n">{Math.floor(share * 100)}%</span>
+                <GoalTank progress={share} />
+                <span className="jar-name"><bdi>{x.name}</bdi></span>
+              </button>
+            );
+          })}
+        </MotionList>
+      )}
+      {g && details(g)}
+      <AddRow label={t('Add a goal')} onClick={() => setForm(true)} />
 
       <SavedByMonth />
 
-      <SectionTitle trailing={<AddButton onClick={() => setForm(true)} title={t('Add a savings goal')} />}>{t('Goals')}</SectionTitle>
-      {data.goals.length === 0 && <Empty text={t('No savings goals yet. Tap "+ Add" to create one.')} art="goal" />}
-      <MotionList className="list">
-        {data.goals.map((g) => {
-          const bal = g.balance ?? 0;
-          const rem = remaining(g, bal);
-          const prog = goalProgress(g, bal);
-          const monthly = plannedFor(g, data.goals, data.budget.savePlan, bal, startDay);
-          const months = monthsToGoal(rem, monthly);
-          return (
-            // 4.2.0 rework: goals sit on the theme's own surface with an accent ring ; 5.7.0: the ring is now a round tank of the same water as Home
-            <div key={g.id} data-motion-key={g.id} className="list-item goal-row">
-              <button type="button" className="list-row grow" onClick={() => nav(`/savings/${g.id}`)}>
-                <div className="row gap">
-                  <GoalTank progress={prog} className="is-round" />
-                  <div className="grow">
-                    <div className="row between">
-                      <strong className="big-name">{g.name}</strong>
-                      <Pill color={COLORS.accent}>{Math.round(prog * 100)}%</Pill>
-                    </div>
-                    <div className="small" style={{ fontWeight: 600, marginTop: 4 }}>
-                      {t('{a} of {b}', { a: fmt(bal), b: fmt(g.target) })}
-                    </div>
-                    <div className="tiny mute">
-                      {t('{amount} to go', { amount: fmt(rem) })}
-                      {!g.targetDate && !hasPace(g, bal, data.goalEntries, startDay, monthly) && <> · {monthsText(months, fmt(monthly))}</>}
-                    </div>
-                    <ByDateLine g={g} balance={bal} compact />
-                    <ForecastLines g={g} balance={bal} planned={monthly} compact />
-                  </div>
-                </div>
-              </button>
-              <DeleteButton label={t('Delete {name}', { name: g.name })} onClick={() => deleteGoal(g)} />
-            </div>
-          );
-        })}
-      </MotionList>
-
       <Sheet open={form} onClose={() => setForm(false)} title={t('New savings goal')}>
         {form && <GoalForm onDone={() => setForm(false)} />}
+      </Sheet>
+      <Sheet open={entry !== null && !!g} onClose={() => setEntry(null)} title={g?.name ?? ''}>
+        {entry !== null && g && <GoalEntryForm goalId={g.id} deposit={entry} onDone={() => setEntry(null)} />}
       </Sheet>
     </div>
   );

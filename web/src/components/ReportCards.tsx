@@ -1,50 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { api } from '../api';
 import { changePct, periodRange } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
-import { isRtl, locale, t } from '../i18n';
+import { locale, t } from '../i18n';
 import { monthLabel, shiftMonth, thisMonth, useApp } from '../state';
-import { Bars, Donut } from './charts';
-import { useCategoryColor } from './CategoryIcon';
+import { Bars } from './charts';
 import { Card, COLORS, Empty, SectionTitle } from './ui';
-
-/** The ring of this budget month's spending by category (moved here from Home in 2.1.0). */
-export function WhereItWent() {
-  const { summary, fmt, month } = useApp();
-  const colorOf = useCategoryColor();
-  if (!summary) return null;
-  const slices = summary.rows.filter((r) => r.catId !== null && r.actual > 0).sort((a, b) => b.actual - a.actual);
-  const total = slices.reduce((s, r) => s + r.actual, 0);
-  return (
-    <Card className="where">
-      <SectionTitle trailing={<span className="mute small">{monthLabel(month)}</span>}>{t('Where it went')}</SectionTitle>
-      {slices.length === 0 ? (
-        <Empty text={t('No expenses logged in this month.')} />
-      ) : (
-        <>
-          <div className="ring-wrap">
-            <Donut values={slices.map((x) => x.actual)} colors={slices.map((x) => colorOf({ id: x.catId ?? undefined, name: x.name }))} size={176} thickness={26}>
-              <strong className="donut-total">{fmt(total)}</strong>
-              <span className="tiny mute">{t('Spent')}</span>
-            </Donut>
-          </div>
-          <ul className="legend">
-            {slices.map((x) => (
-              <li key={x.catId}>
-                <span className="dot" style={{ background: colorOf({ id: x.catId ?? undefined, name: x.name }) }} />
-                <span className="grow ellipsis">{x.name}</span>
-                <span className="legend-pct">{Math.round((x.actual / total) * 100)}%</span>
-                <strong className="legend-amount">{fmt(x.actual)}</strong>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </Card>
-  );
-}
 
 interface CompareRow { categoryId: number; name: string; current: number; previous: number }
 interface Compare { month: string; previous: string; categories: CompareRow[]; total: { current: number; previous: number } }
@@ -72,89 +34,41 @@ function Change({ current, previous }: { current: number; previous: number }) {
   );
 }
 
-function MiniMonthNav({ month, setMonth, children }: { month: string; setMonth: (m: string) => void; children?: ReactNode }) {
-  return (
-    <div className="mini-month-nav">
-      <button type="button" className="icon-btn small" aria-label={t('Previous month')} onClick={() => setMonth(shiftMonth(month, -1))}>
-        <ChevronLeft size={18} className="flip-rtl" />
-      </button>
-      <span className="small">{children ?? monthLabel(month)}</span>
-      <button type="button" className="icon-btn small" aria-label={t('Next month')} onClick={() => setMonth(shiftMonth(month, 1))}>
-        <ChevronRight size={18} className="flip-rtl" />
-      </button>
-    </div>
-  );
-}
-
-/** Spending per category: this month against the month before ("Food +20%"), with the biggest changes first. */
+/** Spending per category: the picked month against the one before, the biggest changes first. */
 export function MonthCompare() {
-  const { fmt, startDay } = useApp();
-  const [month, setMonth] = useState(() => thisMonth(startDay));
+  const { fmt, month } = useApp();
   const q = useQuery({
     queryKey: ['reports-compare', month],
     queryFn: () => api<Compare>(`/reports/compare?month=${month}`),
     placeholderData: (p) => p,
   });
   const d = q.data;
-  const rows = (d?.categories ?? []).filter((c) => c.current > 0 || c.previous > 0);
-  const biggest = [...rows]
-    .filter((c) => c.current !== c.previous)
-    .sort((a, b) => Math.abs(b.current - b.previous) - Math.abs(a.current - a.previous))
-    .slice(0, 3);
-  const prevName = d ? monthLabel(d.previous) : '';
+  const rows = (d?.categories ?? [])
+    .filter((c) => c.current > 0 || c.previous > 0)
+    .sort((a, b) => Math.abs(b.current - b.previous) - Math.abs(a.current - a.previous) || b.current - a.current);
+  const prevName = monthLabel(d?.previous ?? shiftMonth(month, -1));
+  if (d && rows.length === 0) return null; // the river already says there is nothing here
+
+  const row = (key: string | number, name: ReactNode, c: { current: number; previous: number }, total = false) => (
+    <div key={key} className={`compare-row ${total ? 'is-total' : ''}`}>
+      <span className="grow">
+        <span className="txn-title">{name}</span>
+        <span className="tiny mute block">{c.previous > 0 ? t('{amount} in {month}', { amount: fmt(c.previous), month: prevName }) : t('Nothing in {month}', { month: prevName })}</span>
+      </span>
+      <span className="compare-now">
+        <strong>{fmt(c.current)}</strong>
+        <Change current={c.current} previous={c.previous} />
+      </span>
+    </div>
+  );
 
   return (
-    <Card className="compare-card">
-      <SectionTitle>{t('Compared with last month')}</SectionTitle>
-      <MiniMonthNav month={month} setMonth={setMonth} />
+    <section className="compare-card">
+      <SectionTitle>{t('Compared with {month}', { month: prevName })}</SectionTitle>
       {q.isError && <p className="form-error">{(q.error as Error).message}</p>}
-      {d && rows.length === 0 && <Empty text={t('No spending in {a} or {b}.', { a: monthLabel(d.month), b: prevName })} />}
-      {d && rows.length > 0 && (
-        <>
-          <div className="row between compare-total">
-            <span className="small">{t('Total spent')}</span>
-            <span className="row gap">
-              <strong>{fmt(d.total.current)}</strong>
-              <Change current={d.total.current} previous={d.total.previous} />
-            </span>
-          </div>
-          <p className="tiny mute">{t('{month}: {amount}', { month: prevName, amount: fmt(d.total.previous) })}</p>
-
-          {biggest.length > 0 && (
-            <div className="biggest">
-              <div className="tiny mute">{t('Biggest changes')}</div>
-              <ul>
-                {biggest.map((c) => {
-                  const diff = c.current - c.previous;
-                  const Icon = diff > 0 ? TrendingUp : TrendingDown;
-                  return (
-                    <li key={c.categoryId} style={{ color: changeColor(c.current, c.previous) }}>
-                      <Icon size={15} aria-hidden="true" />
-                      <span className="grow" style={{ color: 'var(--text)' }}>
-                        {c.name}
-                      </span>
-                      <Change current={c.current} previous={c.previous} />
-                      <span className="tiny">({fmt(Math.abs(diff), diff > 0 ? '+' : '−')})</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-
-          <div className="compare-list">
-            {rows.map((c) => (
-              <div key={c.categoryId} className="compare-row">
-                <span className="grow ellipsis">{c.name}</span>
-                <span className="tiny mute">{fmt(c.previous)} {isRtl() ? '←' : '→'}</span>
-                <strong className="small">{fmt(c.current)}</strong>
-                <Change current={c.current} previous={c.previous} />
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </Card>
+      {d && row('total', t('Total spent'), d.total, true)}
+      {d && rows.map((c) => row(c.categoryId, <bdi>{c.name}</bdi>, c))}
+    </section>
   );
 }
 

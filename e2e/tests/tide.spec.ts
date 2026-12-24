@@ -139,12 +139,12 @@ test.describe('the tide', () => {
     await expect(row).toBeVisible();
 
     await tab(page, 'Savings').click();
-    await page.getByRole('button', { name: 'Add a savings goal' }).click();
+    await page.getByRole('button', { name: 'Add a goal' }).click();
     const g = sheet(page, 'New savings goal');
     await g.getByLabel('Saving for').fill('Laptop');
     await g.getByLabel('Target amount').fill('1000');
     await g.getByRole('button', { name: 'Save' }).click();
-    await page.locator('.list-item', { hasText: 'Laptop' }).locator('.list-row').click();
+    await page.getByRole('button', { name: 'Open Laptop' }).click();
     const level = () => page.locator('.goal-tank.is-wide .goal-water').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
     const empty = await level();
     await page.getByRole('button', { name: 'Deposit' }).first().click();

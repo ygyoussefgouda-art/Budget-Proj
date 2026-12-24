@@ -29,14 +29,12 @@
             android:exported="true">
 
             <!-- budgetme://add-expense: the "Add expense" home-screen shortcut opens Quick add.
-                 budgetme://budget (3.1.0): the "This month" widget opens the Budget tab.
-                 budgetme://drafts (5.0.0): the "New payment found" notification opens Payments found. -->
+                 budgetme://budget (3.1.0): the "This month" widget opens the Budget tab. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="budgetme" android:host="add-expense" />
                 <data android:scheme="budgetme" android:host="budget" />
-                <data android:scheme="budgetme" android:host="drafts" />
             </intent-filter>
 
             <!-- 3.0.0: Share → Masrofy for one picture (e.g. an InstaPay transfer screenshot), attached to a loan request. -->
@@ -201,27 +199,8 @@
             </intent-filter>
         </receiver>
 
-        <!-- 5.0.0 payment alerts. Android only binds the listener after the user turns on Notification access for Masrofy;
-             only notifications from apps the user picked are kept (CaptureStore). -->
-        <service
-            android:name=".PaymentListenerService"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-        <!-- 5.0.0: new SMS from the senders the user picked (RECEIVE_SMS; the inbox is never read). Only the system,
-             which holds BROADCAST_SMS, can send it this. -->
-        <receiver
-            android:name=".SmsReceiver"
-            android:permission="android.permission.BROADCAST_SMS"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
+        <!-- 6.1.0: nothing here may read SMS or other apps' notifications. Google Play Protect blocks a downloaded app that
+             declares RECEIVE_SMS, READ_SMS, a notification listener or an accessibility service. -->
 
         <!-- Shares only: camera photos (Camera plugin) and downloaded updates in cache/updates/. -->
         <provider
@@ -244,8 +223,6 @@
     <!-- Asked on the first-run "Set up permissions" screen -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- 5.0.0 payment alerts, asked only when the user turns them on in Settings -> Payment alerts. New SMS only. -->
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <!-- Special access ("Install unknown apps" for this app): lets the app install its own updates -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -254,11 +231,6 @@
 
     <!-- Lets the app check that the system installer exists (Android 11+ package visibility). -->
     <queries>
-        <!-- 5.0.0: names of apps with a launcher icon, so "Pick the app" shows "InstaPay" rather than a package name. -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="application/vnd.android.package-archive" />

@@ -52,7 +52,7 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
     await expect(tags).toContainText('Without a tag: 0 EGP');
   });
 
-  test('split a bill: my share is the expense, their share lands in "Owed to me" and follows edits', async ({ page }) => {
+  test('split a bill: my share is the expense, their share lands in "Owed to you" and follows edits', async ({ page }) => {
     const f = await openAdd(page);
     await f.getByLabel('Amount').fill('300');
     await f.getByLabel(/What for/).fill('Dinner');
@@ -67,8 +67,8 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
     await expect(row).toContainText('Split with Omar');
 
     await tab(page, 'Loans').click();
-    await page.getByRole('tab', { name: 'Owed to me' }).click();
-    await expect(page.locator('.hero')).toContainText('150 EGP');
+    await page.getByRole('tab', { name: /^Owed to you/ }).click();
+    await expect(page.getByRole('tab', { selected: true })).toContainText('150 EGP');
     await expect(page.getByText('From a split expense')).toBeVisible();
 
     // Change Omar's share to 100: the loan follows
@@ -82,17 +82,16 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
     await expect(e).toHaveCount(0);
     await expect(page.locator('.list-item', { hasText: 'Dinner' })).toContainText('200 EGP');
     await tab(page, 'Loans').click();
-    await page.getByRole('tab', { name: 'Owed to me' }).click();
-    await expect(page.locator('.hero')).toContainText('100 EGP');
+    await page.getByRole('tab', { name: /^Owed to you/ }).click();
+    await expect(page.getByRole('tab', { selected: true })).toContainText('100 EGP');
 
     // Deleting the expense removes Omar's entry too
     await tab(page, 'Expenses').click();
     await page.locator('.list-item', { hasText: 'Dinner' }).getByRole('button', { name: 'Delete expense' }).click();
     await tab(page, 'Loans').click();
-    await page.getByRole('tab', { name: 'Owed to me' }).click();
-    // 4.1.0: nothing lent any more, so one empty state and no zero hero
+    await page.getByRole('tab', { name: /^Owed to you/ }).click();
     await expect(page.getByText('You have not lent anything.')).toBeVisible();
-    await expect(page.locator('.hero')).toHaveCount(0);
+    await expect(page.getByRole('tab', { selected: true })).toContainText('Nothing lent');
   });
 
   test('paid in another currency: converted at my rate, original shown on the row', async ({ page }) => {

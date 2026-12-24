@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { confirmDialog, setUpBudget, sheet, signUpAndSkipTutorial } from './helpers';
+import { confirmDialog, setUpBudget, signUpAndSkipTutorial } from './helpers';
 
 /**
- * 5.0.0 (owner: "plan everything" after asking about InstaPay, Vodafone Cash and banks): import a bank statement,
- * and payments found in bank and wallet alerts. The Android side is mocked here (a fake BudgetNative plugin).
+ * 5.0.0: import a bank statement. Payment alerts came with it and went in 6.1.0: an Android app from before that is
+ * told to stop listening. The Android side is mocked here (a fake BudgetNative plugin).
  */
 
 const call = (page: Page, method: string, path: string, body?: unknown) =>
@@ -52,16 +52,17 @@ test('import a statement: review, add, nothing twice, undo', async ({ page }) =>
   await expect.poll(async () => (await call(page, 'GET', '/imports')).json.imports.length).toBe(0);
 });
 
-/** A fake Android app: BudgetNative answers from window.__alerts, the other plugins say yes or nothing. */
-async function mockAndroid(page: Page, alerts: { id: string; kind: 'app' | 'sms'; source: string; text: string; time: number }[]) {
-  await page.addInitScript((alerts) => {
+/** A fake Android app of this version; what the page asks BudgetNative to do lands in window.__calls. */
+async function mockAndroid(page: Page, versionCode: number) {
+  await page.addInitScript((versionCode) => {
     const w = window as unknown as Record<string, unknown>;
-    w.__alerts = alerts;
-    w.__sources = null;
+    const calls: { m: string; o: unknown }[] = [];
+    w.__calls = calls;
     const method = (name: string) => ({ name, rtype: 'promise' });
     const listen = [{ name: 'addListener', rtype: 'callback' }, method('removeListener')];
+    const alerts = versionCode < 34 ? ['setCaptureSources', 'clearCaptures'] : [];
     const names: Record<string, string[]> = {
-      BudgetNative: ['getInstalledVersion', 'cleanup', 'captureStatus', 'openNotificationAccess', 'requestSms', 'setCaptureSources', 'recentApps', 'takeCaptures', 'ackCaptures', 'clearCaptures', 'updateWidget', 'setAppIcon', 'canInstall', 'biometricStatus', 'openAppSettings'],
+      BudgetNative: ['getInstalledVersion', 'cleanup', 'updateWidget', 'setAppIcon', 'canInstall', 'biometricStatus', 'openAppSettings', 'setQuickAddNotice', 'requestAddTile', ...alerts],
       App: ['minimizeApp', 'exitApp'],
       LocalNotifications: ['schedule', 'cancel', 'getPending', 'checkPermissions', 'requestPermissions'],
       Haptics: ['impact', 'notification'],
@@ -71,84 +72,36 @@ async function mockAndroid(page: Page, alerts: { id: string; kind: 'app' | 'sms'
     w.Capacitor = {
       PluginHeaders: Object.entries(names).map(([name, m]) => ({ name, methods: [...m.map(method), ...listen] })),
       nativeCallback: () => String(Math.random()),
-      nativePromise: async (plugin: string, m: string, o: { ids?: string[]; packages?: string[] }) => {
-        const list = w.__alerts as { id: string }[];
+      nativePromise: async (plugin: string, m: string, o: unknown) => {
         if (m === 'checkPermissions' || m === 'requestPermissions') return { display: 'granted', camera: 'granted', photos: 'granted' };
         if (plugin !== 'BudgetNative') return m === 'getPending' ? { notifications: [] } : {};
-        switch (m) {
-          case 'getInstalledVersion':
-            return { versionCode: 25, versionName: '5.0.0' };
-          case 'captureStatus':
-            return { notificationAccess: true, sms: 'granted', pending: list.length };
-          case 'recentApps':
-            return { apps: [{ package: 'com.example.wallet', label: 'Wallet app', time: Date.now() }] };
-          case 'takeCaptures':
-            return { items: list };
-          case 'ackCaptures':
-            w.__alerts = list.filter((a) => !o.ids?.includes(a.id));
-            return {};
-          case 'setCaptureSources':
-            w.__sources = o;
-            return {};
-          case 'biometricStatus':
-            return { available: false, reason: 'unavailable' };
-          case 'canInstall':
-            return { value: true };
-          default:
-            return {};
-        }
+        calls.push({ m, o });
+        if (m === 'getInstalledVersion') return { versionCode, versionName: 'test' };
+        if (m === 'biometricStatus') return { available: false, reason: 'unavailable' };
+        if (m === 'canInstall') return { value: true };
+        return {};
       },
     };
-  }, alerts);
+  }, versionCode);
 }
 
-test('payments found in alerts: one draft for two alerts, Add keeps the date, Dismiss', async ({ page }) => {
-  await signUpAndSkipTutorial(page);
-  await setUpBudget(page);
-  const me = await call(page, 'GET', '/auth/me');
-  const uid = me.json.user.id as number;
-  const yesterday = Date.now() - 24 * 3600_000;
-  await mockAndroid(page, [
-    { id: 'a1', kind: 'sms', source: 'MYBANK', text: 'Your card was charged EGP 250.00 at CAFE NILE on 05/12', time: yesterday },
-    { id: 'a2', kind: 'app', source: 'com.example.wallet', text: 'You sent EGP 250 to Cafe Nile', time: yesterday + 60_000 },
-    { id: 'a3', kind: 'sms', source: 'MYBANK', text: 'Your OTP is 123456', time: yesterday },
-    { id: 'a4', kind: 'sms', source: 'MYBANK', text: 'Your account was credited with EGP 1,000 from SARA', time: yesterday + 120_000 },
-  ]);
-  await page.evaluate((uid) => {
-    localStorage.setItem(`bm-permissions-seen:${uid}`, '1');
-    localStorage.setItem(
-      `bm-capture:${uid}`,
-      JSON.stringify({
-        enabled: true,
-        sources: [
-          { id: 'sms:MyBank', kind: 'sms', match: 'MyBank', label: 'My bank', accountId: null, enabled: true },
-          { id: 'app:com.example.wallet', kind: 'app', match: 'com.example.wallet', label: 'Wallet app', accountId: null, enabled: true },
-        ],
-      }),
-    );
-  }, uid);
-  await page.goto('/');
+for (const [name, versionCode, told] of [['an older app is told to stop and forget', 33, true], ['the new app has nothing to stop', 34, false]] as const)
+  test(`6.1.0: payment alerts are gone: ${name}`, async ({ page }) => {
+    await signUpAndSkipTutorial(page);
+    await setUpBudget(page);
+    const uid = (await call(page, 'GET', '/auth/me')).json.user.id as number;
+    await page.evaluate((uid) => {
+      localStorage.setItem(`bm-permissions-seen:${uid}`, '1');
+      localStorage.setItem(`bm-capture:${uid}`, JSON.stringify({ enabled: true, sources: [{ id: 'sms:MyBank', kind: 'sms', match: 'MyBank', label: 'My bank', accountId: null, enabled: true }] }));
+    }, uid);
+    await mockAndroid(page, versionCode);
+    await page.goto('/settings');
+    await expect(page.getByRole('link', { name: /Your data/ })).toBeVisible();
+    await expect(page.getByText('Payment alerts')).toHaveCount(0);
 
-  // Home says how many are waiting (the OTP is not a payment, the two alerts for the cafe are one payment).
-  await page.getByRole('button', { name: /2 payments found/ }).click();
-  await expect(page).toHaveURL(/\/drafts$/);
-  await expect(page.getByText('CAFE NILE')).toBeVisible();
-  await expect(page.getByText('My bank · Wallet app')).toBeVisible();
-
-  // Add: the form keeps yesterday's date; saving lets the phone forget both alerts.
-  const cafe = page.locator('.draft-row', { hasText: 'CAFE NILE' });
-  await cafe.getByRole('button', { name: 'Add' }).click();
-  const form = sheet(page, 'Add expense');
-  await expect(form.getByRole('textbox', { name: /What|Description/ }).first()).toHaveValue('CAFE NILE');
-  await form.getByRole('button', { name: 'Add expense' }).click();
-  await expect(page.locator('.draft-row', { hasText: 'CAFE NILE' })).toHaveCount(0);
-  // Yesterday as the phone sees it (the test runner may be in UTC, a day behind Cairo just after midnight).
-  const yd = await page.evaluate((t) => new Date(t).toLocaleDateString('en-CA'), yesterday);
-  const expenses = await call(page, 'GET', `/expenses?month=${yd.slice(0, 7)}`);
-  expect(JSON.stringify(expenses.json)).toMatch(new RegExp(`"date":"${yd}"[^}]*CAFE NILE|CAFE NILE[^}]*"date":"${yd}"`));
-  expect(await page.evaluate(() => (window as unknown as { __alerts: { id: string }[] }).__alerts.map((a) => a.id))).toEqual(['a4']);
-
-  // Dismiss the money in.
-  await page.locator('.draft-row', { hasText: 'SARA' }).getByRole('button', { name: 'Dismiss' }).click();
-  await expect(page.getByText(/Nothing waiting/)).toBeVisible();
-});
+    // What this phone was set to listen to is forgotten either way; only the older app has something to switch off.
+    await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), `bm-capture:${uid}`)).toBeNull();
+    const calls = await page.evaluate(() => (window as unknown as { __calls: { m: string; o: unknown }[] }).__calls);
+    expect(calls.filter((c) => c.m === 'setCaptureSources').map((c) => c.o)).toEqual(told ? [{ packages: [], senders: [] }] : []);
+    expect(calls.some((c) => c.m === 'clearCaptures')).toBe(told);
+  });

@@ -2,16 +2,21 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Plus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
-import type { PlannedItem } from '../domain/calc';
+import { monthOf, type PlannedItem } from '../domain/calc';
 import { fmtMoney, parseMoney, plain } from '../domain/money';
+import { planSteps } from '../domain/plans';
 import { t } from '../i18n';
 import { addToCalendar, isNative } from '../native';
 import { syncPlannedNotes } from '../notify';
 import { readLock } from '../pin';
-import { shortDate, todayIso, useApp } from '../state';
+import { dayMonth, monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 import { AccountPicker } from './AccountPicker';
+import { GoalTank } from './GoalTank';
+import { DayMark, groupByDay } from './Ledger';
 import { Sheet, useOverlay } from './Overlays';
-import { Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, Pill, SaveButton, SectionTitle, tint } from './ui';
+import { AddRow } from './Tank';
+import { brief } from './WeekGlasses';
+import { Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, OtherMonth, PageSum, Pill, SaveButton, SectionTitle, tint } from './ui';
 
 /**
  * 3.11.0 planned expenses: saved ahead for a later day (from Add expense with a future date). On the day the app
@@ -150,18 +155,36 @@ export function PlannedDue() {
   );
 }
 
-/** Upcoming plans (not due yet), each one opens to change or cancel. Owner: on its own page, More → Planned. */
-export function PlannedList() {
-  const { fmt, catName, refresh } = useApp();
+/**
+ * Upcoming plans (not due yet), by month, in a ledger; each one opens to change or cancel. 6.1.0 (owner's pick): over
+ * them, what will be left of this month once they are paid, dropping glass by glass.
+ */
+export function PlannedList({ onPlan }: { onPlan: () => void }) {
+  const { fmt, catName, refresh, summary, month, setMonth, startDay } = useApp();
   const { confirm, toast } = useOverlay();
   const qc = useQueryClient();
   const list = usePlanned();
   const [edit, setEdit] = useState<PlannedItem | null>(null);
   const today = todayIso();
-  const upcoming = (list.data?.planned ?? []).filter((p) => p.date > today);
+  const upcoming = (list.data?.planned ?? []).filter((p) => p.date > today).sort((a, b) => a.date.localeCompare(b.date));
   if (list.isLoading) return <div className="spinner small" role="status" aria-label={t('Loading')} />;
   if (list.isError) return <p className="form-error">{(list.error as Error).message}</p>;
-  if (!upcoming.length) return <Empty text={t('Nothing planned. To plan an expense, tap + and choose Plan.')} art="receipt" />;
+  if (!upcoming.length) {
+    return (
+      <>
+        <Empty text={t('Nothing planned. Plan an expense for a later day, and on that day Masrofy asks how much you really spent.')} art="receipt" />
+        <AddRow label={t('Plan an expense')} onClick={onPlan} />
+      </>
+    );
+  }
+
+  const now = thisMonth(startDay);
+  const soon = upcoming.filter((p) => monthOf(p.date, startDay) === now);
+  const planned = soon.reduce((s, p) => s + p.amount, 0);
+  const current = month === now;
+  const left = current && summary && summary.income > 0 ? summary.moneyLeft : null;
+  const steps = left === null || !soon.length ? [] : [{ date: today, left }, ...planSteps(left, soon)];
+  const months = [...new Set(upcoming.map((p) => monthOf(p.date, startDay)))];
 
   const cancel = async (p: PlannedItem) => {
     const name = p.description || catName(p.categoryId);
@@ -177,29 +200,65 @@ export function PlannedList() {
 
   return (
     <>
-      <SectionTitle>{t('Coming up')}</SectionTitle>
-      <div className="list planned-list">
-        {upcoming.map((p) => {
-          const name = p.description || catName(p.categoryId);
-          return (
-            <div key={p.id} className="list-item">
-              <button type="button" className="list-main" onClick={() => setEdit(p)}>
-                <span className="avatar" style={{ color: COLORS.accent, background: tint(COLORS.accent, 14) }} aria-hidden="true">
-                  <CalendarClock size={17} />
-                </span>
-                <span className="grow">
-                  <span className="txn-title">{name}</span>
-                  <span className="tiny mute block">
-                    {t('Planned for {date}', { date: shortDate(p.date) })} · {catName(p.categoryId)}
-                  </span>
-                </span>
-                <span className="txn-amount">{fmt(p.amount)}</span>
-              </button>
-              <DeleteButton label={t('Cancel {name}', { name })} onClick={() => cancel(p)} />
+      {steps.length > 0 ? (
+        <>
+          <PageSum
+            label={t('Left after what you planned')}
+            value={left! - planned}
+            format={fmt}
+            note={left! >= 0 ? t('{a} left today, {b} planned this month', { a: fmt(left!), b: fmt(planned) }) : t('{a} over today, {b} planned this month', { a: fmt(-left!), b: fmt(planned) })}
+          />
+          {/* Nothing left to drop from: the words above say it, empty glasses wouldn't */}
+          {left! > 0 && <div className={`jars is-low ${steps.length > 5 ? 'is-many' : ''}`} role="list">
+            {steps.map((s) => (
+              <div key={s.date} className={`jar ${s.left < 0 ? 'is-over' : ''}`} role="listitem">
+                <span className="jar-n">{s.left < 0 ? `−${brief(-s.left)}` : brief(s.left)}</span>
+                <GoalTank progress={(s.left / left!) * 0.92} />
+                <span className="jar-name">{s.date === today ? t('Today') : dayMonth(s.date)}</span>
+              </div>
+            ))}
+          </div>}
+        </>
+      ) : (
+        <PageSum label={t('Planned')} value={upcoming.reduce((s, p) => s + p.amount, 0)} format={fmt} />
+      )}
+      {!current && <OtherMonth month={monthLabel(month)} onBack={() => setMonth(now)} />}
+      <div className="planned-list">
+        {months.map((m) => (
+          <section key={m} aria-label={m === now ? t('This month') : monthLabel(m)}>
+            <SectionTitle>{m === now ? t('This month') : monthLabel(m)}</SectionTitle>
+            <div className="ledger">
+              {groupByDay(upcoming.filter((p) => monthOf(p.date, startDay) === m)).map(([day, plans]) => (
+                <div key={day} className="ledger-day">
+                  <h3 className="day-mark">
+                    <DayMark iso={day} withMonth />
+                  </h3>
+                  <div className="list">
+                    {plans.map((p) => {
+                      const cat = catName(p.categoryId);
+                      const name = p.description || cat;
+                      return (
+                        <div key={p.id} className="list-item">
+                          <button type="button" className="list-main" onClick={() => setEdit(p)}>
+                            <span className="grow">
+                              <span className="txn-title">{name}</span>
+                              {p.description && <span className="tiny mute block">{cat}</span>}
+                            </span>
+                            <span className="txn-amount">{fmt(p.amount)}</span>
+                          </button>
+                          <DeleteButton label={t('Cancel {name}', { name })} onClick={() => cancel(p)} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
-          );
-        })}
+          </section>
+        ))}
       </div>
+      <AddRow label={t('Plan an expense')} onClick={onPlan} />
+      <p className="tiny mute">{t('On the day, Masrofy asks how much you really spent.')}</p>
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={t('Planned expense')}>
         {edit && <PlannedForm key={edit.id} plan={edit} onDone={() => setEdit(null)} />}
       </Sheet>

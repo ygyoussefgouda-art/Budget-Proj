@@ -79,6 +79,31 @@ export function HeroMoney({ value, format }: { value: number; format: (minor: nu
   return <HeroAmount roll text={format(useUncovered(value))} />;
 }
 
+/** 6.1.0: a page's big number, standing on the page itself, with a line above and under it. */
+export function PageSum({ label, value, format, note }: { label?: string; value: number; format: (minor: number) => string; note?: ReactNode }) {
+  return (
+    <section className="page-sum" aria-label={label}>
+      {label && <div className="page-sum-label">{label}</div>}
+      <div className={`hero-value ${value < 0 ? 'is-over' : ''}`}>
+        <HeroMoney value={value} format={format} />
+      </div>
+      {note && <p className="page-sum-note">{note}</p>}
+    </section>
+  );
+}
+
+/** Under a page about today, while another month is picked on Home. */
+export function OtherMonth({ month, onBack }: { month: string; onBack: () => void }) {
+  return (
+    <p className="small mute other-month">
+      {t('You picked {month}. This page needs the current month.', { month })}{' '}
+      <button type="button" className="btn text small" onClick={onBack}>
+        {t('Show this month')}
+      </button>
+    </p>
+  );
+}
+
 /** 6.0.0: an amount in a line of the page, with digits that roll like the hero's. */
 export function RollMoney({ value, format }: { value: number; format: (minor: number) => string }) {
   const [, digits, currency] = /^(.*?)(\s\S*)?$/.exec(format(useUncovered(value))) ?? [];

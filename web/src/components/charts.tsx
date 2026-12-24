@@ -1,68 +1,11 @@
 import { t } from '../i18n';
 /** Small dependency-free SVG charts. */
-import { useId, type ReactNode } from 'react';
 
 /*
- * 3.12.0 (owner chose "charts draw in", quiet and quick): the donut sweeps round from the top, bars grow from
+ * 3.12.0 (owner chose "charts draw in", quiet and quick): bars grow from
  * their base and the savings line draws itself, once when the chart appears (not when its numbers refresh).
  * Pure CSS (classes below, keyframes in styles.css), so reduced motion simply shows the finished chart.
  */
-export function Donut({ values, colors, size = 150, thickness = 22, children }: { values: number[]; colors: string[]; size?: number; thickness?: number; children?: ReactNode }) {
-  const total = values.reduce((s, v) => s + v, 0);
-  const r = (size - thickness) / 2;
-  const c = 2 * Math.PI * r;
-  const mask = `donut-sweep-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  let offset = 0;
-  return (
-    <div className="donut" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t('Spending by category')}>
-        <defs>
-          <mask id={mask}>
-            <circle
-              className="donut-sweep"
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill="none"
-              stroke="#fff"
-              strokeWidth={thickness + 2}
-              pathLength={1}
-              transform={`rotate(-90 ${size / 2} ${size / 2})`}
-            />
-          </mask>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" style={{ stroke: 'var(--card2)' }} strokeWidth={thickness} />
-        <g mask={`url(#${mask})`}>
-        {total > 0 &&
-          values.map((v, i) => {
-            const len = (v / total) * c;
-            // 3.6.9 (critique: neighbouring slices in close tones blurred together): a 2px gap between slices
-            // (when there is more than one, and the slice is big enough to keep a visible arc)
-            const gap = values.filter((x) => x > 0).length > 1 && len > 6 ? 2 : 0;
-            const el = (
-              <circle
-                key={i}
-                cx={size / 2}
-                cy={size / 2}
-                r={r}
-                fill="none"
-                stroke={colors[i % colors.length]}
-                strokeWidth={thickness}
-                strokeDasharray={`${len - gap} ${c - len + gap}`}
-                strokeDashoffset={-offset}
-                transform={`rotate(-90 ${size / 2} ${size / 2})`}
-              />
-            );
-            offset += len;
-            return el;
-          })}
-        </g>
-      </svg>
-      <div className="donut-center">{children}</div>
-    </div>
-  );
-}
-
 /** "25k", "12.5k", "1.2M": amounts in minor units, short, for a chart's scale. Western digits (charts are drawn LTR). */
 export const compactMoney = (minor: number) =>
   new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(minor / 100).toLowerCase();

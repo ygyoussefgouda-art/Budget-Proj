@@ -75,7 +75,7 @@ export interface GroupDetail {
   /** The group's currency is mine, so my share can go into my budget. */
   sameCurrency: boolean;
 }
-export interface GroupSummary { id: number; name: string; currency: string; role: string; members: number; balance: number }
+export interface GroupSummary { id: number; name: string; currency: string; role: string; members: number; balance: number; /** The first few, for their pictures (a list saved on the phone before 6.1.0 has none). */ people?: { id: number; name: string; avatarUrl: string | null }[] }
 export interface GroupInvitation { id: number; name: string; members: number; invitedBy: string | null }
 
 /** Equal parts or parts by weight; leftover units go to the largest remainders, then to whoever is first. */

@@ -1,4 +1,4 @@
-import { CalendarClock, Gift, LineChart, Scale, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ShoppingBag, LineChart, Scale, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
@@ -38,7 +38,7 @@ export default function More() {
   const waitingGroups = inbox.filter((i) => groupKinds.includes(i.kind)).length;
   // 3.11.0: plans not answered yet (upcoming and due)
   const planned = usePlanned().data?.planned.length ?? 0;
-  // 4.1.5: the wishlist ("Can I afford it?")
+  // What is saved for later under "Can I afford it?" (/wishlist)
   const wishes = useWishes().data?.wishes.length ?? 0;
   const waitingText = (n: number) => (n === 1 ? t('1 thing waiting for you') : t('{n} things waiting for you', { n }));
 
@@ -75,8 +75,8 @@ export default function More() {
     },
     { to: '/planned', icon: CalendarClock, label: t('Planned'), count: planned,
       countLabel: planned === 1 ? t('1 expense planned') : t('{n} expenses planned', { n: planned }) },
-    { to: '/wishlist', icon: Gift, label: t('Wishlist'), count: wishes,
-      countLabel: wishes === 1 ? t('1 thing on your wishlist') : t('{n} things on your wishlist', { n: wishes }) },
+    { to: '/wishlist', icon: ShoppingBag, label: t('Can I afford it?'), count: wishes,
+      countLabel: wishes === 1 ? t('1 thing saved for later') : t('{n} things saved for later', { n: wishes }) },
     { to: '/reports', icon: LineChart, label: t('Reports') },
     { to: '/friends', icon: UserPlus, label: t('Friends'), count: waitingFriends, countLabel: waitingText(waitingFriends), waiting: true },
     { to: '/groups', icon: Users, label: t('Groups'), count: waitingGroups, countLabel: waitingText(waitingGroups), waiting: true },

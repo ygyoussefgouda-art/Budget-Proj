@@ -1,31 +1,28 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CheckCircle2, ChevronDown, HandCoins, Plus, Users } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronDown, HandCoins, Plus, Users } from 'lucide-react';
 import { useFriends } from '../social';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from '../components/AccountPicker';
 import { Sheet, useOverlay } from '../components/Overlays';
+import { DayMark, groupByDay } from '../components/Ledger';
 import { SwipeRow } from '../components/SwipeRow';
+import { TankFace } from '../components/Tank';
 import { useUndoDelete } from '../components/useUndoDelete';
 import {
   AddButton,
-  Bar,
-  Card,
   COLORS,
   DeleteButton,
   Empty,
   Field,
   FormError,
-  HeroMoney,
   MotionList,
   IconButton,
   MoneyInput,
   PageHeader,
-  Pill,
   SaveButton,
   SectionTitle,
   Segmented,
-  tint,
 } from '../components/ui';
 import { balances, outstanding, type LoanEntry } from '../domain/calc';
 import { parseMoney, plain } from '../domain/money';
@@ -51,10 +48,6 @@ export default function Loans() {
     data.loans
       .filter((l) => l.borrowed === borrowed && l.person.trim().toLowerCase() === name.trim().toLowerCase())
       .reduce((d, l) => (l.date > d ? l.date : d), '');
-  const principal = people.reduce((s, p) => s + p.principal, 0);
-  const repaid = people.reduce((s, p) => s + p.repaid, 0);
-  const owed = outstanding(data.loans, borrowed); // overpaid people don't lower the total
-  const accent = borrowed ? COLORS.amber : COLORS.accent; // owing is "watch this", not "over budget"
   const history = data.loans
     .filter((l) => l.borrowed === borrowed)
     .sort((x, y) => y.date.localeCompare(x.date) || y.id - x.id);
@@ -63,38 +56,71 @@ export default function Loans() {
   // A person with all their entries, or one entry: deleted at once, with Undo in the toast.
   const removePerson = (name: string) =>
     undoDelete(`/loan-people?borrowed=${borrowed}&name=${encodeURIComponent(name)}`, t('{name} removed.', { name }));
-  const del = (l: LoanEntry, _label: string) => undoDelete(`/loans/${l.id}`);
+  const del = (l: LoanEntry) => undoDelete(`/loans/${l.id}`);
+
+  const row = (l: LoanEntry) => {
+    const inflow = l.borrowed ? !l.repayment : l.repayment;
+    // 2.1.0: one rule on every screen: "+" (money coming to you) in green, "−" (money going out) in ink.
+    const color = inflow ? COLORS.accent : COLORS.text;
+    const name = l.person;
+    const label = l.borrowed
+      ? l.repayment ? t('Paid back {name}', { name }) : t('Borrowed from {name}', { name })
+      : l.repayment ? t('Received from {name}', { name }) : t('Lent to {name}', { name });
+    // An entry made by splitting an expense is changed on that expense (Expenses tab), not here.
+    // 3.0.0: an entry a friend wrote on a shared loan is theirs to change.
+    const theirs = l.linked?.mine === false;
+    const locked = !!l.expenseId || theirs;
+    const lockedTip = () =>
+      toast(theirs ? t('{name} added this entry, so only they can change it.', { name }) : t('This entry comes from a split expense. Edit or delete the expense instead.'));
+    const edit = locked ? lockedTip : () => setForm({ edit: l });
+    const more = [l.note, l.expenseId ? t('From a split expense') : '', l.linked ? t('Shared with {name}', { name }) : ''].filter(Boolean).join(' · ');
+    return (
+      <SwipeRow key={l.id} className="list-item" onDelete={locked ? lockedTip : () => del(l)} onEdit={edit}>
+        <button type="button" className="list-main" onClick={edit}>
+          <span className="grow">
+            <span className="txn-title">{label}</span>
+            {more && <span className="tiny mute block">{more}</span>}
+          </span>
+          <span className="txn-amount" style={{ color }}>
+            {fmt(l.amount, inflow ? '+' : '−')}
+          </span>
+        </button>
+        {!locked && <DeleteButton label={t('Delete entry')} onClick={() => del(l)} />}
+      </SwipeRow>
+    );
+  };
 
   return (
     <div className="page">
       <PageHeader title={t('Loans')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/more')} flip />} />
-      <Segmented
-        value={borrowed ? 'owe' : 'owed'}
-        onChange={(v) => setBorrowed(v === 'owe')}
-        options={[
-          { value: 'owe', label: t('I owe') },
-          { value: 'owed', label: t('Owed to me') },
-        ]}
-      />
-
-      {/* 4.0.1 (Impeccable distill): with nothing on this side, one empty state instead of a zero hero and two empty lists */}
-      {!nothing && (
-      <Card className="hero">
-        <div className="mute small">{borrowed ? t('Still owed by you') : t('Still owed to you')}</div>
-        <div className="hero-value" style={{ color: owed > 0 ? accent : COLORS.accent }}>
-          <HeroMoney value={Math.max(0, owed)} format={fmt} />
-        </div>
-        <div style={{ margin: '12px 0 8px' }}>
-          {/* 3.6.9 (critique): the bar takes the number's colour (amber while you owe), not a green that said "fine" */}
-          <Bar value={principal === 0 ? 0 : repaid / principal} color={accent} />
-        </div>
-        <div className="tiny mute">
-          {borrowed
-            ? t('Borrowed {a} · repaid {b}', { a: fmt(principal), b: fmt(repaid) })
-            : t('Lent {a} · received back {b}', { a: fmt(principal), b: fmt(repaid) })}
-        </div>
-      </Card>
-      )}
+      {/* 6.1.0 (owner's pick): the two sides as tanks, each full when nothing is paid back and empty when all of it is */}
+      <div className="tanks loan-sides" role="tablist" aria-label={t('Loans')}>
+        {[true, false].map((mine) => {
+          const all = balances(data.loans, mine);
+          const lent = all.reduce((s, p) => s + p.principal, 0);
+          const back = all.reduce((s, p) => s + p.repaid, 0);
+          const left = outstanding(data.loans, mine); // overpaid people don't lower the total
+          return (
+            <button key={String(mine)} type="button" role="tab" aria-selected={borrowed === mine} className="tank" onClick={() => setBorrowed(mine)}>
+              <TankFace
+                name={<strong>{mine ? t('You owe') : t('Owed to you')}</strong>}
+                main={fmt(left)}
+                sub={
+                  lent === 0
+                    ? mine ? t('Nothing borrowed') : t('Nothing lent')
+                    : left === 0
+                      ? t('All paid back')
+                      : mine
+                        ? t('{a} of {b} paid back', { a: fmt(back), b: fmt(lent) })
+                        : t('{a} of {b} received', { a: fmt(back), b: fmt(lent) })
+                }
+                level={lent > 0 ? left / lent : 0}
+                drains
+              />
+            </button>
+          );
+        })}
+      </div>
 
       <SectionTitle
         trailing={<AddButton onClick={() => setForm({})} title={borrowed ? t('Add money you borrowed') : t('Add money you lent')} />}
@@ -109,25 +135,24 @@ export default function Loans() {
           <CheckCircle2 size={18} aria-hidden="true" /> {borrowed ? t('Everything you borrowed is paid back.') : t('Everyone has paid you back.')}
         </p>
       )}
-      <MotionList className="list" resetKey={String(borrowed)}>
+      <MotionList className="people" resetKey={String(borrowed)}>
         {active.map((p) => (
-          <div key={p.name.toLowerCase()} data-motion-key={p.name.toLowerCase()} className="list-item">
-            <button type="button" className="list-row grow" onClick={() => setPerson(p.name)}>
-              <div className="row between">
-                <strong className="big-name">{p.name}</strong>
-                <Pill color={accent}>{borrowed ? t('Owing') : t('Owed to you')}</Pill>
-              </div>
-              <div style={{ margin: '10px 0 6px' }}>
-                <Bar value={p.principal === 0 ? 0 : p.repaid / p.principal} />
-              </div>
-              <div className="tiny mute">
-                {borrowed
-                  ? t('Borrowed {a}, repaid {b}, still owed {c}', { a: fmt(p.principal), b: fmt(p.repaid), c: fmt(Math.max(0, p.owed)) })
-                  : t('Lent {a}, received {b}, still to receive {c}', { a: fmt(p.principal), b: fmt(p.repaid), c: fmt(Math.max(0, p.owed)) })}
-              </div>
-            </button>
-            <DeleteButton label={t('Remove {name}', { name: p.name })} onClick={() => removePerson(p.name)} />
-          </div>
+          <button key={p.name.toLowerCase()} data-motion-key={p.name.toLowerCase()} type="button" className="person" onClick={() => setPerson(p.name)}>
+            <span className="person-top">
+              <strong><bdi>{p.name}</bdi></strong>
+              <span className="txn-amount">{fmt(p.owed)}</span>
+            </span>
+            <span className="person-sub">
+              {p.repaid === 0
+                ? borrowed ? t('Nothing paid back yet') : t('Nothing received yet')
+                : borrowed
+                  ? t('{a} of {b} paid back', { a: fmt(p.repaid), b: fmt(p.principal) })
+                  : t('{a} of {b} received', { a: fmt(p.repaid), b: fmt(p.principal) })}
+            </span>
+            <span className="thin-line" aria-hidden="true">
+              <i style={{ width: `${(p.repaid / p.principal) * 100}%` }} />
+            </span>
+          </button>
         ))}
       </MotionList>
       {settled.length > 0 && (
@@ -157,46 +182,15 @@ export default function Loans() {
       {people.length > 0 && <p className="tiny mute">{t('Tap a person to rename them or add an entry for them.')}</p>}
       {!nothing && <SectionTitle trailing={<AddButton onClick={() => setForm({})} title={t('Add a loan entry')} />}>{t('History')}</SectionTitle>}
       {!nothing && history.length === 0 && <Empty text={t('Nothing logged yet.')} />}
-      <div className="list">
-        {history.map((l) => {
-          const inflow = l.borrowed ? !l.repayment : l.repayment;
-          // Green = a debt getting smaller (paid back / received back); a new loan is neutral. The sign still shows cash in or out.
-          // 2.1.0: one rule on every screen: "+" (money coming to you) in green, "−" (money going out) in ink.
-          const color = inflow ? COLORS.accent : COLORS.text;
-          const label = l.borrowed ? (l.repayment ? t('Paid back') : t('Borrowed')) : l.repayment ? t('Received back') : t('Lent');
-          const Icon = inflow ? ArrowDownLeft : ArrowUpRight;
-          // An entry made by splitting an expense is changed on that expense (Expenses tab), not here.
-          // 3.0.0: an entry a friend wrote on a shared loan is theirs to change.
-          const theirs = l.linked?.mine === false;
-          const locked = !!l.expenseId || theirs;
-          const lockedTip = () =>
-            toast(theirs ? t('{name} added this entry, so only they can change it.', { name: l.person }) : t('This entry comes from a split expense. Edit or delete the expense instead.'));
-          const edit = locked ? lockedTip : () => setForm({ edit: l });
-          return (
-            <SwipeRow key={l.id} className="list-item" onDelete={locked ? lockedTip : () => del(l, label)} onEdit={edit}>
-              <button className="list-main" onClick={edit}>
-                <span className="avatar" style={{ background: tint(color, 14), color }}>
-                  <Icon size={19} className="flip-rtl" />
-                </span>
-                <span className="grow">
-                  <span className="txn-title">
-                    {label} · {l.person}
-                  </span>
-                  <span className="tiny mute block">
-                    {shortDate(l.date)}
-                    {l.note ? ` · ${l.note}` : ''}
-                    {l.expenseId ? ` · ${t('From a split expense')}` : ''}
-                    {l.linked ? ` · ${t('Shared with {name}', { name: l.person })}` : ''}
-                  </span>
-                </span>
-                <span className="txn-amount" style={{ color }}>
-                  {fmt(l.amount, inflow ? '+' : '−')}
-                </span>
-              </button>
-              {!locked && <DeleteButton label={t('Delete entry')} onClick={() => del(l, label)} />}
-            </SwipeRow>
-          );
-        })}
+      <div className="ledger">
+        {groupByDay(history).map(([day, entries]) => (
+          <section key={day} className="ledger-day" aria-label={shortDate(day)}>
+            <h3 className="day-mark">
+              <DayMark iso={day} withMonth />
+            </h3>
+            <div className="list">{entries.map(row)}</div>
+          </section>
+        ))}
       </div>
 
       <Sheet open={!!form} onClose={() => setForm(null)} title={form?.edit ? t('Edit loan entry') : t('Add loan entry')}>

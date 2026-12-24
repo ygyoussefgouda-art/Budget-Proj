@@ -289,10 +289,6 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .txn-amount { font-weight: 700; font-size: 14.5px; white-space: nowrap; }
 
 .overview { display: flex; align-items: center; gap: 16px; }
-.donut { position: relative; flex: none; }
-.donut svg { display: block; }
-.donut-center { position: absolute; inset: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.donut-total { font-size: 14px; word-break: break-all; }
 .legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: grid; gap: 9px; font-size: 13px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 
@@ -463,15 +459,9 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .forecast .behind { font-weight: 700; }
 
 /* Reports: month-over-month and weekdays */
-.mini-month-nav { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -4px 0 8px; font-weight: 700; }
 .change { font-weight: 800; font-size: 13px; white-space: nowrap; min-width: 44px; text-align: end; }
-.compare-total { padding: 6px 0 2px; }
-.biggest { margin: 12px 0 6px; padding: 10px 12px; border-radius: 14px; background: var(--card2); }
-.biggest ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
-.biggest li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
 .compare-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
 .compare-row + .compare-row { border-top: 1px solid var(--divider); }
-.compare-list { margin-top: 6px; }
 
 /* Budget alerts (80% amber, 100% red) */
 .alert-banner { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 18px; margin-bottom: 12px; border: 1px solid; }
@@ -624,7 +614,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 @media (max-width: 360px) {
   .overview { flex-direction: column; align-items: stretch; }
-  .donut { align-self: center; }
   .hero-value { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -638,7 +627,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .chart-ltr { direction: ltr; }
 /* Numbers, amounts and dates stay in one direction inside Arabic text. */
 [dir='rtl'] .hero-value, [dir='rtl'] .stat-value, [dir='rtl'] .mini-value, [dir='rtl'] .txn-amount,
-[dir='rtl'] .big-value, [dir='rtl'] .donut-total, [dir='rtl'] .kv > span:last-child { unicode-bidi: plaintext; }
+[dir='rtl'] .big-value, [dir='rtl'] .kv > span:last-child { unicode-bidi: plaintext; }
 [dir='rtl'] input[type='date'], [dir='rtl'] .input[inputmode='decimal'] { text-align: right; }
 .lang-switch {
   display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 12px; border-radius: 99px;
@@ -869,14 +858,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .week-day.today { color: var(--text); font-weight: 800; }
 /* 3.6.9: on the themed cards the other days' bars (card2 on card) almost vanished; a tint of the theme's accent */
 :root .week-day:not(.today) .week-bar { background: color-mix(in srgb, var(--sec, var(--accent-text)) 66%, transparent); }
-/* "Where it went": one stacked bar instead of a donut, then a ranked list */
 .stackbar { display: flex; gap: 3px; height: 12px; border-radius: 6px; overflow: hidden; margin: 4px 0 14px; }
 .stackbar span { display: block; height: 100%; min-width: 4px; }
-.where .legend { gap: 11px; font-size: 14px; }
-.where-total { font-weight: 800; }
 /* Expenses grouped by day */
-.where .legend-pct { font-size: 12.5px; color: var(--mute); min-width: 34px; text-align: end; }
-.where .legend-amount { min-width: 84px; text-align: end; }
 
 /* Sign in: no boxed card, a big logo and the tagline (Figma "Sign in · light") */
 .login-card { background: none; border: 0; padding: 12px 4px; max-width: 400px; gap: 16px; }
@@ -944,7 +928,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .more-row-icon { flex: none; color: var(--text2); }
 button.more-row { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
 .settings-menu { margin-top: 16px; }
-.group-rows { margin-bottom: 14px; }
 .more-row-text { min-width: 0; }
 .more-row-label { display: block; font-weight: 600; }
 .more-row-value { flex: none; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -993,11 +976,9 @@ button.more-row { width: 100%; border: 0; background: none; font: inherit; text-
 .pill-btn { border-radius: 99px; padding: 0 22px; }
 
 /* Ring chart */
-.ring-wrap { display: grid; place-items: center; margin: 6px 0 16px; }
-.ring-wrap .donut-total { font-size: 17px; font-weight: 800; }
 
 /* Pastel category circles; line illustrations */
-.avatar.is-pastel { font-weight: 800; }
+.avatar.is-pastel { font-weight: 800; color: var(--on-pastel); }
 .illustration { display: block; margin: 0 auto; }
 .first-step .illustration { margin: 0 0 4px; }
 .empty { padding: 18px 0 22px; }
@@ -1074,7 +1055,7 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 .btn.primary:focus-visible, .chip.on:focus-visible { outline-color: var(--text); }
 /* Amounts in lists and tables line up: same-width digits */
 .txn-amount, .legend-amount, .legend-pct, .sum-value, .big-value, .kv > span:last-child, .stat-value, .mini-value,
-.goal-amount, .where-total, .day-sum span:last-child, td, th { font-variant-numeric: tabular-nums; }
+.goal-amount, .day-sum span:last-child, td, th { font-variant-numeric: tabular-nums; }
 
 /* Over budget on the lime band: the warning colours win over the band's dark ink (AA on lime) */
 /* Hero amounts: the currency sits after a no-break space (no extra margin; same gap in Arabic) */
@@ -1395,7 +1376,6 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 .code-input { text-transform: uppercase; letter-spacing: 0.08em; }
 .join-preview { display: grid; gap: 2px; }
 /* 3.0.0 Phase D: friends, loan requests, settle up */
-.friend-row { gap: 10px; padding: 8px 12px; }
 .loan-request { display: grid; gap: 4px; }
 .loan-request p { margin: 0; }
 .request-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -1417,7 +1397,6 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 .list-item.has-share { flex-wrap: wrap; }
 .list-item.has-share > .list-main { flex-basis: 100%; }
 .list-item.has-share > .add-share { margin: -10px 0 6px; padding-inline-start: 66px; height: auto; }
-.friend-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-main.is-static { cursor: default; }
 .list-main.is-static:active { background: none; transform: none; }
 .payment-row { padding: 6px 0 6px 12px; gap: 6px; }
@@ -1694,10 +1673,9 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 /* ---------- 3.12.0 motion (owner: "animate some stuff to make the app look pro"; picked page switches, charts
    drawing in, sheets closing smoothly and list rows arriving/leaving, "quiet and quick"). The scripted parts live in
    motion.ts; the global reduced-motion rule above turns all of these keyframes off (the finished state shows). */
-/* Charts draw in once, when they appear: the donut sweeps round from the top, bars grow from their base, the
+/* Charts draw in once, when they appear: bars grow from their base, the
    savings line draws itself. No fill-mode, so nothing stays clipped or offset after the 0.6 s. */
-.donut-sweep { stroke-dasharray: 1 1; animation: donut-sweep .45s cubic-bezier(.16, 1, .3, 1); }
-@keyframes donut-sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes line-sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .chart-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: bar-rise .6s cubic-bezier(.16, 1, .3, 1); }
 .week-bar { transform-origin: 50% 100%; animation: bar-rise .6s cubic-bezier(.16, 1, .3, 1); }
 @keyframes bar-rise { from { transform: scaleY(0); } to { transform: none; } }
@@ -1705,7 +1683,7 @@ button.more-item { width: 100%; text-align: start; color: inherit; font: inherit
 @keyframes bar-grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 [dir='rtl'] .bar-fill, [dir='rtl'] .bar > span { animation-name: bar-grow-rtl; }
 @keyframes bar-grow-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-.chart-line { stroke-dasharray: 1 1; animation: donut-sweep .7s cubic-bezier(.16, 1, .3, 1); }
+.chart-line { stroke-dasharray: 1 1; animation: line-sweep .7s cubic-bezier(.16, 1, .3, 1); }
 .chart-area, .chart-dot { animation: fade .35s ease-out .3s backwards; }
 /* A sheet or dialog on its way out (motion.ts leaveLayer) must not replay its entrance. */
 .is-leaving, .is-leaving * { animation: none !important; }
@@ -1864,14 +1842,8 @@ form.numpad-open > .form-error { bottom: 360px; }
 .by-date svg { flex: none; margin-top: 2px; }
 /* 4.1.5: "Looks like it repeats" suggestions, and the wishlist cards: a row with actions under it */
 .repeat-suggest { display: grid; gap: 6px; margin-bottom: 16px; }
-.repeat-item, .wish-item { display: grid; padding-bottom: 10px; }
-.repeat-actions, .wish-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-inline-start: 60px; }
-.wish-actions .btn.text { display: inline-flex; align-items: center; gap: 6px; }
-.wish-actions .icon-btn, .wish-actions > :last-child { margin-inline-start: auto; }
-.wish-list { margin-top: 10px; }
-.wish-body { display: grid; gap: 8px; }
-.wish-line { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding-inline-start: 60px; font-size: 13px; line-height: 1.45; }
-.wish-line svg { flex: none; margin-top: 2px; }
+.repeat-item { display: grid; padding-bottom: 10px; }
+.repeat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-inline-start: 60px; }
 /* 4.1.5: a quiet dot on the Recurring chip when a repeat was spotted */
 .head-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-text); flex: none; }
 /* ==========================================================================
@@ -1947,19 +1919,6 @@ form.numpad-open > .form-error { bottom: 360px; }
 .import-check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
 .import-cat { margin-inline-start: 32px; width: calc(100% - 32px); }
 .import-bar { position: sticky; bottom: calc(var(--nav-h, 72px) + 8px); z-index: 2; display: grid; gap: 6px; padding: 14px 0 6px; background: linear-gradient(180deg, transparent 0, var(--bg) 14px); }
-/* 5.0.0 payment alerts: found payments, and the sources in Settings */
-.draft-row { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
-.draft-top { display: flex; align-items: flex-start; gap: 12px; }
-.draft-dup { color: var(--amber); margin-top: 2px; }
-.draft-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.draft-actions .btn { min-height: 40px; min-width: 88px; }
-.home-drafts { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-.home-drafts > svg:first-child { color: var(--accent); }
-.perm-line { display: flex; align-items: center; gap: 12px; min-height: 48px; }
-.capture-source { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; }
-.capture-account { margin-top: 8px; }
-.capture-add-row { display: flex; gap: 8px; }
-.capture-apps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
 /* 5.0.7 visual fixes (audit of every screen in six setups, owner: "fix all eight") */
 /* The bottom bar is fully solid in every theme: the page no longer shows faintly through it */
@@ -2278,4 +2237,149 @@ details[open] > :not(summary) > :nth-child(n + 4) { animation-delay: 120ms; }
   .glasses .goal-water, .tanks .goal-water, .glass-n, .tank-main, .tank-sub, .tank-note, .pace-mark, .exp-sum-label, .exp-sum .btn, .login-shore p,
   .place, .place-count, .head-icons .head-dot, .login-card > :not(.form-error, .notice), .login-sea .tide-water { animation: none; }
   .glass:active .goal-tank, .place:active svg { transform: none; }
+}
+
+/* ==========================================================================
+   6.1.0 (owner picked each one): the places under More. Accounts and Loans: tanks. Can I afford it?: one big tank. Savings: tall jars. Planned: what
+   will be left, glass by glass. Friends: faces. Groups: balance bars. Reports: the river.
+   ========================================================================== */
+.page-sum { margin: 2px 0 18px; }
+.page-sum-label { font-size: 15px; font-weight: 600; color: var(--text2); }
+:root .page-sum .hero-value { margin: 0; font-family: var(--font-head); font-size: 46px; font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+:root .page-sum .hero-cur { font-size: 17px; font-weight: 700; letter-spacing: 0; color: var(--text2); }
+:root .page-sum .is-over, :root .page-sum .is-over .hero-cur { color: var(--red); }
+.page-sum-note { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--mute); }
+@media (max-width: 360px) { :root .page-sum .hero-value { font-size: 40px; } }
+.other-month { margin: 0 0 12px; }
+.tank .row-name svg { flex: none; color: var(--sec); }
+.thin-line { display: block; height: 5px; margin-top: 9px; overflow: hidden; border-radius: 3px; background: var(--card2); }
+.thin-line i { display: block; height: 100%; border-radius: inherit; background: var(--sec-band); transform-origin: 0 50%; animation: line-in .5s var(--ease-out) backwards; }
+[dir='rtl'] .thin-line i { transform-origin: 100% 50%; }
+@keyframes line-in { from { transform: scaleX(0); } }
+.add-row { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 52px; margin: 16px 0 14px; border: 1.5px dashed var(--field-line); border-radius: 16px; background: none; color: var(--accent-text); font-size: 15.5px; font-weight: 700; }
+.add-row:active { background: var(--press); }
+.add-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* Savings and Planned: jars side by side; more than fit go on past the edge, with the next one showing */
+.jars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0 -6px 16px; padding: 0 6px 4px; }
+.jars.is-many { grid-auto-columns: 29%; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+.jars.is-low.is-many { grid-auto-columns: 18%; }
+.jars.is-many::-webkit-scrollbar { display: none; }
+.jar { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--mute); font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; scroll-snap-align: start; }
+.jar-n { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.jar.is-over .jar-n { color: var(--red); }
+.jar .goal-tank { height: 196px; border-radius: 8px 8px 20px 20px; box-shadow: inset 0 0 0 1px var(--line); outline: 2px solid transparent; outline-offset: 7px; transition: outline-color var(--d-base) var(--ease-out), outline-offset var(--d-base) var(--ease-out), transform var(--d-fast) var(--ease-out); }
+.jars.is-low { gap: 8px; }
+.is-low .jar .goal-tank { height: 136px; border-radius: 6px 6px 16px 16px; }
+.is-low .jar { font-size: 13px; }
+.is-low .jar-n { font-size: 16px; }
+.jar[aria-pressed='true'] { color: var(--text); font-weight: 700; }
+.jar[aria-pressed='true'] .goal-tank { outline-color: var(--accent-text); outline-offset: 3px; }
+button.jar:active .goal-tank { transform: scale(.97); }
+.jar:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 10px; }
+.jar-name { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; margin-top: 2px; }
+.jar-more { display: grid; gap: 6px; }
+.jar-more > * { animation: rise-in .24s var(--ease-out); }
+.jar-more-name { min-width: 0; font-size: 21px; overflow-wrap: anywhere; }
+.jar-more-sum { margin: 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.jar-more p.small { margin: 0; }
+.jar-more > div:last-child { margin-top: 8px; }
+
+/* Loans */
+.loan-sides { margin-bottom: 14px; }
+.loan-sides .tank { min-height: 156px; outline: 2px solid transparent; outline-offset: 6px; transition: outline-color var(--d-base) var(--ease-out), outline-offset var(--d-base) var(--ease-out); }
+.loan-sides .tank[aria-selected='true'] { outline-color: var(--accent-text); outline-offset: 2px; }
+.loan-sides .tank:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.people { margin-bottom: 12px; }
+.person { display: block; width: 100%; min-height: 60px; padding: 14px 2px; border: 0; background: var(--bg); color: var(--text); text-align: start; }
+.person + .person { border-top: 1px solid var(--divider); }
+.person:active { background: var(--press); }
+.person:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 8px; }
+.person-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 17px; }
+.person-top strong { min-width: 0; overflow-wrap: anywhere; }
+.person-sub { display: block; margin-top: 2px; font-size: 13.5px; color: var(--mute); }
+
+/* Can I afford it?: one price, one tank */
+.afford { display: grid; gap: 14px; margin-bottom: 26px; }
+.afford p { margin: 0; }
+.afford .input { height: 72px; font-family: var(--font-head); font-size: 34px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.afford .input-suffix { font-size: 16px; font-weight: 700; }
+.afford-tank { min-height: 0; }
+.afford-tank .tank-text { align-content: start; min-height: 86px; }
+.afford-tank .goal-tank { height: 124px; }
+.afford-tank .tank-sub { font-size: 14.5px; line-height: 1.4; }
+.afford-say { font-family: var(--font-head); font-size: 27px; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+[dir='rtl'] .afford-say { line-height: 1.45; }
+.afford-tank.is-tight .afford-say { color: var(--amber); }
+.afford-tank.is-later .afford-say { color: var(--red); }
+
+/* Friends */
+.ask-card { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--surface-edge, var(--line)); border-radius: 18px; background: var(--card); }
+.ask-card .avatar { width: 44px; height: 44px; border-radius: 50%; font-size: 17px; }
+.ask-card strong { min-width: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.ask-card .btn { flex: none; }
+.faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 8px; margin: 10px 0 26px; }
+.face { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: center; }
+.face .avatar { width: 80px; height: 80px; margin-bottom: 6px; border-radius: 50%; font-size: 29px; transition: transform var(--d-fast) var(--ease-out); }
+.face:active .avatar { transform: scale(.95); }
+.face strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.face > span:last-child { font-size: 13px; line-height: 1.35; color: var(--mute); }
+.face:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; border-radius: 12px; }
+.face.is-waiting .avatar, .face-add .avatar { background: none; border: 1.5px dashed var(--field-line); }
+.face-add .avatar, .face-add strong { color: var(--accent-text); }
+.friend-card { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+.friend-card .avatar { width: 56px; height: 56px; border-radius: 50%; font-size: 21px; }
+
+/* Groups */
+.two-sums { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 16px; font-size: 14px; color: var(--mute); }
+.two-sums > div:last-child { text-align: end; }
+.two-sums strong { display: block; font-family: var(--font-head); font-size: 26px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.two-sums .owe-text { color: var(--amber); }
+.two-sums .mute { color: var(--mute); }
+.group-cards { display: grid; gap: 12px; }
+.group-card { display: grid; gap: 2px; padding: 16px; border: 1px solid var(--surface-edge, var(--line)); border-radius: 20px; background: var(--card); color: var(--text); text-decoration: none; }
+.group-card:active { background: var(--press); }
+.group-card:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.group-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.group-top > strong { min-width: 0; font-size: 17px; overflow-wrap: anywhere; }
+.stack { display: flex; flex: none; }
+.stack .avatar { width: 34px; height: 34px; border-radius: 50%; font-size: 13px; box-shadow: 0 0 0 3px var(--card); }
+.stack .avatar + .avatar { margin-inline-start: -8px; }
+.group-sum { margin-top: 6px; font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.balance-bar { position: relative; display: block; height: 16px; margin-top: 12px; overflow: hidden; border-radius: 8px; background: var(--card2); }
+.balance-bar::after { content: ''; position: absolute; inset-block: 0; left: calc(50% - 1px); width: 2px; background: var(--card); }
+.balance-bar i { position: absolute; inset-block: 0; animation: line-in .5s var(--ease-out) backwards; }
+.balance-bar .is-back { inset-inline-start: 50%; border-inline-end: 3px solid var(--sec-band); background-color: var(--band); background-image: var(--water); transform-origin: 0 50%; }
+.balance-bar .is-owed { inset-inline-end: 50%; background: var(--amber); transform-origin: 100% 50%; }
+[dir='rtl'] .balance-bar .is-back { transform-origin: 100% 50%; }
+[dir='rtl'] .balance-bar .is-owed { transform-origin: 0 50%; }
+.groups-end { margin: 16px 0 12px; }
+
+/* Reports: the river, then the month before it as plain rows */
+.river { position: relative; margin: 0 -16px 24px; }
+.river svg { position: absolute; inset-block: 0; inset-inline-start: 0; width: 54%; height: 100%; overflow: visible; animation: river-in .9s cubic-bezier(.3, .7, .3, 1) backwards; }
+[dir='rtl'] .river svg { transform: scaleX(-1); }
+.river-end { fill: none; stroke: var(--sec-band); stroke-width: 4; }
+.river ul { margin: 0; padding: 0; list-style: none; }
+.river li { position: absolute; inset-inline: calc(54% + 14px) 12px; display: grid; height: 40px; margin-top: -20px; font-size: 14px; line-height: 19px; color: var(--mute); animation: fade-in .3s var(--ease-out) calc(.3s + var(--i) * 45ms) backwards; }
+.river li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.river li strong { font-size: 17px; line-height: 21px; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+@keyframes river-in { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px -6px -4px 0); } }
+@keyframes fade-in { from { opacity: 0; } }
+.compare-card { margin-bottom: 20px; }
+.compare-row.is-total .txn-title { font-weight: 800; }
+.compare-now { display: grid; justify-items: end; flex: none; font-variant-numeric: tabular-nums; }
+
+/* The same arrival as the other tanks and glasses: one after the other */
+:is(.jar, .face, .group-card):nth-child(1) { --i: 0; } :is(.jar, .face, .group-card):nth-child(2) { --i: 1; } :is(.jar, .face, .group-card):nth-child(3) { --i: 2; }
+:is(.jar, .face, .group-card):nth-child(4) { --i: 3; } :is(.jar, .face, .group-card):nth-child(5) { --i: 4; } :is(.jar, .face, .group-card):nth-child(n + 6) { --i: 5; }
+.jar:nth-child(2n) .tide-drift:first-child { animation-delay: -5s; }
+.jar:nth-child(3n) .tide-drift:first-child { animation-delay: -9s; }
+.jars .goal-water { animation: water-in .8s cubic-bezier(.3, 1.2, .5, 1) calc(var(--i) * 60ms) backwards; }
+.face { animation: place-in .32s var(--ease-out) calc(var(--i) * 40ms) backwards; }
+:is(.row-twin, .is-leaving) :is(.thin-line i, .balance-bar i) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .jar .goal-tank, .loan-sides .tank, .face .avatar { transition: none; }
+  .jars .goal-water, .thin-line i, .balance-bar i, .jar-more > *, .river svg, .river li, .face { animation: none; }
+  button.jar:active .goal-tank, .face:active .avatar { transform: none; }
 }

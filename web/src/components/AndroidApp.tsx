@@ -3,7 +3,7 @@ import { Download, RefreshCw, Smartphone } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getLang, locale, t } from '../i18n';
-import { App, BudgetNative, isNative } from '../native';
+import { App, BudgetNative, isNative, stopPaymentAlerts } from '../native';
 import { setSharedImage } from '../shareTarget';
 import { cancelUpdate, checkForUpdate, continueAfterPermission, startUpdate, useUpdateState, type AndroidRelease } from '../update';
 import { APP_VERSION } from '../version';
@@ -36,6 +36,7 @@ export function NativeLayer() {
     if (!isNative()) return;
     void BudgetNative.cleanup().catch(() => undefined);
     void checkForUpdate();
+    void stopPaymentAlerts();
     const subs = [
       App.addListener('backButton', ({ canGoBack }) => {
         // An open sheet or dialog closes first (the same as pressing Escape).
@@ -51,8 +52,6 @@ export function NativeLayer() {
         if (url.startsWith('budgetme://add-expense')) nav('/?add=expense');
         // 3.1.0: the "This month" widget opens the Budget tab.
         else if (url.startsWith('budgetme://budget')) nav('/budget');
-        // 5.0.0: the "New payment found" notification opens the payments waiting to be added.
-        else if (url.startsWith('budgetme://drafts')) nav('/drafts');
       }),
       App.addListener('resume', () => {
         void continueAfterPermission();

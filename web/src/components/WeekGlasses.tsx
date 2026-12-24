@@ -10,7 +10,7 @@ const part = (iso: string, o: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale(), { ...o, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 
 /** Whole units without the currency, short enough for a glass ("1,250", "125K"). The button's label has the exact amount. */
-const brief = (minor: number) =>
+export const brief = (minor: number) =>
   new Intl.NumberFormat(locale(), { maximumFractionDigits: 0, notation: minor >= 10_000_000 ? 'compact' : 'standard' }).format(minor / 100);
 
 /**

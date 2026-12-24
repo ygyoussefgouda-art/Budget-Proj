@@ -1,14 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { crossfade } from '../motion';
-import { ArrowLeft, Bell, BellRing, FileUp, CalendarDays, Camera, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
+import { ArrowLeft, Bell, FileUp, CalendarDays, Camera, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
 /** 3.6.0: the areas of Settings, each its own page (/settings/<area>). */
-type SettingsArea = 'account' | 'month' | 'reminders' | 'alerts' | 'look' | 'data' | 'help';
+type SettingsArea = 'account' | 'month' | 'reminders' | 'look' | 'data' | 'help';
 import { api } from '../api';
 import { ExportCardBody } from '../components/ExportLinks';
-import { PaymentAlertsSettings } from '../components/PaymentAlerts';
 import MonthStartPicker from '../components/MonthStartPicker';
 import SpendDaysPicker from '../components/SpendDaysPicker';
 import { Avatar } from '../components/Avatar';
@@ -152,10 +151,6 @@ export default function Settings() {
     { key: 'account', icon: Shield, label: t('Account and security'), sub: t('Password, two-step sign-in, App lock, sign out'), tone: 'sky' },
     { key: 'month', icon: CalendarDays, label: t('Your month'), sub: t('Payday on the {day}, days off, carry over, currency', { day: ordinal(startDay) }), tone: 'mint' },
     { key: 'reminders', icon: Bell, label: t('Reminders'), sub: t('A daily nudge to add expenses, and the forecast check'), tone: 'sand' },
-    // 5.0.0: only in the Android app (a browser can't see the phone's alerts)
-    ...(isNative()
-      ? [{ key: 'alerts' as const, icon: BellRing, label: t('Payment alerts'), sub: t('Spot payments in bank and wallet alerts'), tone: 'sky' }]
-      : []),
     { key: 'look', icon: Palette, label: t('Look and language'), sub: `${langName} · ${t(THEME_INFO[look].label)}`, tone: 'lavender' },
     { key: 'data', icon: Database, label: t('Your data'), sub: t('Import a bank statement, export, backup and restore'), tone: 'coral' },
     { key: 'help', icon: CircleHelp, label: t('Help and about'), sub: t('Updates, Android app, contact us, tutorial'), tone: 'pink' },
@@ -301,7 +296,6 @@ export default function Settings() {
       {section === 'reminders' && <RemindersCard />}
       {section === 'reminders' && isNative() && <QuickAddCard />}
 
-      {section === 'alerts' && <PaymentAlertsSettings />}
 
       {section === 'look' && (
       <Card>

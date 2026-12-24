@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, ArrowDownLeft, ArrowLeft, ArrowLeftRight, ArrowUpRight, Pencil, Plus, Scale, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { ACCOUNT_ICONS } from '../components/AccountPicker';
 import { Sheet, useOverlay } from '../components/Overlays';
-import { AddButton, Card, COLORS, Empty, Field, FormError, HeroMoney, IconButton, MoneyInput, MotionList, PageHeader, SaveButton, SectionTitle, Segmented, tint } from '../components/ui';
+import { TankAdd, TankFace } from '../components/Tank';
+import { Card, COLORS, Empty, Field, FormError, HeroMoney, IconButton, MoneyInput, MotionList, PageHeader, PageSum, SaveButton, SectionTitle, Segmented, tint } from '../components/ui';
 import type { Account } from '../domain/calc';
 import { parseMoney, parseSignedMoney, plain } from '../domain/money';
 import { t } from '../i18n';
@@ -60,6 +61,8 @@ export default function Accounts() {
   const all = list.data?.accounts ?? [];
   const active = all.filter((a) => !a.archived);
   const archived = all.filter((a) => a.archived);
+  // A tank's water is its share of the money there is; one below zero takes nothing from the others' shares.
+  const inAll = active.reduce((s, a) => s + Math.max(0, a.balance), 0);
 
   const row = (a: Account) => (
     <div key={a.id} data-motion-key={a.id} className="list-item">
@@ -88,17 +91,37 @@ export default function Accounts() {
         </>
       ) : (
         <>
-          <Card className="hero">
-            <div className="mute small">{t('Total money')}</div>
-            <div className="hero-value">
-              <HeroMoney value={list.data?.total ?? 0} format={fmt} />
-            </div>
-            <div className="tiny mute">{active.length === 1 ? t('In 1 account') : t('In {n} accounts', { n: active.length })}</div>
-          </Card>
-          <SectionTitle trailing={<AddButton onClick={() => setAdding(true)} title={t('Add an account')} />}>{t('Your accounts')}</SectionTitle>
+          <PageSum
+            label={t('Total money')}
+            value={list.data?.total ?? 0}
+            format={fmt}
+            note={active.length === 1 ? t('In 1 account') : t('In {n} accounts', { n: active.length })}
+          />
           {active.length === 0 && <p className="small mute">{t('All your accounts are archived.')}</p>}
-          <MotionList className="list">{active.map(row)}</MotionList>
-          <p className="tiny mute">{t('Pick the account when you add an expense or income. Set where your monthly income lands on Budget → Monthly income.')}</p>
+          <MotionList className="tanks">
+            {active.map((a) => {
+              const Icon = ACCOUNT_ICONS[a.kind];
+              const share = a.balance > 0 ? a.balance / inAll : 0;
+              const pct = Math.round(share * 100);
+              return (
+                <Link key={a.id} data-motion-key={a.id} to={`/accounts/${a.id}`} className={`tank ${a.balance < 0 ? 'is-over' : ''}`}>
+                  <TankFace
+                    name={
+                      <>
+                        <Icon size={16} aria-hidden="true" />
+                        <strong><bdi>{a.name}</bdi></strong>
+                      </>
+                    }
+                    main={fmt(a.balance)}
+                    sub={a.balance < 0 ? t('Below zero') : t('{pct}% of your money', { pct: share > 0 && pct === 0 ? '<1' : pct })}
+                    level={share}
+                  />
+                </Link>
+              );
+            })}
+            <TankAdd label={t('Add an account')} onClick={() => setAdding(true)} />
+          </MotionList>
+          <p className="tiny mute tanks-tip">{t('Pick the account when you add an expense or income. Set where your monthly income lands on Budget → Monthly income.')}</p>
           {archived.length > 0 && (
             <>
               <button type="button" className="btn text small" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}>

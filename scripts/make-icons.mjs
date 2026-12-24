@@ -1,8 +1,9 @@
 // Renders the Masrofy mark (2.4.2: the owner's wallet with a rising arrow, scripts/mark.mjs) into every icon
-// the app ships: web PWA icons, the favicon, the Orion store icon, and the Android launcher icons and splash.
+// the app ships besides the launcher icons: web PWA icons, the Orion store icon and the Android splash tile.
+// The launcher icons, one per theme, come from mobile/scripts/theme-icons.mjs. web/public/icon.svg is edited by hand.
 //   node scripts/make-icons.mjs        (from the repo root; uses e2e's Playwright Chromium)
-// 2.8.0 (owner: "Racing Green Tonal"): icons are the sage wallet on racing green; the splash is the sage wallet on
-// the deep night green. (2.4.2–2.7.0 were the dark wallet on lime, too close to inDrive's brand.)
+// 6.1.0 (owner: "match the new colours"): the tan wallet on racing green, the default theme's pair. (2.8.0–6.0.0 were
+// sage on green; 2.4.2–2.7.0 the dark wallet on lime, too close to inDrive's brand.)
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,16 +13,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'e2e', 'package.json'));
 const { chromium } = require('@playwright/test');
 
-const NIGHT = '#09110D'; // deep night green (the app's dark page)
-const GREEN = '#004225'; // British racing green (the brand band)
-const SAGE = '#8FB59C'; // the soft sage highlight (the mark)
+const GREEN = '#0a4a2a'; // racing green, the primary
+const TAN = '#dc9a62'; // tan leather, the secondary (the mark)
 const [, , vbW, vbH] = MARK_VIEWBOX.split(' ').map(Number);
 
 /**
  * w×h image; `shape` = background: 'rounded' | 'square' | 'circle' | 'none'; `scale` = mark width as a share of the
  * shorter side; `bg`/`fg` = background and mark colours.
  */
-function svg(w, h, shape, scale, bg = GREEN, fg = SAGE) {
+function svg(w, h, shape, scale, bg = GREEN, fg = TAN) {
   const mw = Math.min(w, h) * scale;
   const mh = (mw * vbH) / vbW;
   const back =
@@ -43,18 +43,10 @@ const jobs = [
   [path.join(root, 'docs', 'store', 'icon-512.png'), 512, 512, 'rounded', 0.62],
 ];
 const dens = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
-for (const [d, k] of Object.entries(dens)) {
-  jobs.push([path.join(res, `mipmap-${d}`, 'ic_launcher.png'), 48 * k, 48 * k, 'rounded', 0.6]);
-  jobs.push([path.join(res, `mipmap-${d}`, 'ic_launcher_round.png'), 48 * k, 48 * k, 'circle', 0.56]);
-  // adaptive foreground: 108dp canvas, launchers show the middle 66dp, so the mark stays well inside it.
-  // The adaptive background colour (racing green) is in values/ic_launcher_background.xml.
-  jobs.push([path.join(res, `mipmap-${d}`, 'ic_launcher_foreground.png'), 108 * k, 108 * k, 'none', 0.42]);
-}
-// After 3.6.9 (owner picked splash "B · Theme tile"): the Android splash is drawable/splash.xml, the night colour with
+// After 3.6.9 (owner picked splash "B · Theme tile"): the Android splash is drawable/splash.xml, the colour in values/splash.xml with
 // this 80dp tile centred (the same tile as the web loading screen). The old full-screen splash.png bitmaps stretched on
 // tall phones and are gone.
 for (const [d, k] of Object.entries(dens)) jobs.push([path.join(res, `drawable-${d}`, 'splash_tile.png'), 80 * k, 80 * k, 'rounded', 0.62]);
-void NIGHT; // the splash background colour lives in values/splash.xml
 
 const browser = await chromium.launch();
 const page = await browser.newPage();

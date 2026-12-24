@@ -7,7 +7,9 @@ import { api } from '../api';
 import { compactMoney, PairBars } from '../components/charts';
 import { PatternsCard } from '../components/Patterns';
 import { YearReview } from '../components/YearReview';
-import { MonthCompare, TagSpending, WeekdaySpending, WhereItWent } from '../components/ReportCards';
+import { MonthCompare, TagSpending, WeekdaySpending } from '../components/ReportCards';
+import { River } from '../components/River';
+import { MonthBar } from '../components/rows';
 import { Card, COLORS, IconButton, KV, PageHeader, SectionTitle } from '../components/ui';
 import { isRtl, locale, t } from '../i18n';
 import { fmtMoney, wholeUnits } from '../domain/money';
@@ -45,9 +47,10 @@ export default function Reports() {
   return (
     <div className="page">
       <PageHeader title={t('Reports')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/')} flip />} />
-      {/* A new month start day starts the comparison again from this month. */}
-      <WhereItWent />
-      <MonthCompare key={startDay} />
+      {/* 6.1.0: one month switch for the river and the comparison under it (the same month as Home and Budget) */}
+      <MonthBar />
+      <River />
+      <MonthCompare />
       <PatternsCard />
       <WeekdaySpending year={year} />
       <TagSpending year={year} />

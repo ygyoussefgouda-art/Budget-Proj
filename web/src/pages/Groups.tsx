@@ -3,13 +3,14 @@
  * invitations to accept, a new group, and joining with a code. Online only (the server keeps the shared list).
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ChevronRight, Ticket, Users } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
+import { Avatar } from '../components/Avatar';
 import { Sheet, useOverlay } from '../components/Overlays';
-import { AddButton, Card, Empty, Field, FormError, IconButton, PageHeader, SaveButton, SectionTitle } from '../components/ui';
-import { type GroupInvitation, type GroupSummary } from '../domain/groups';
+import { Card, Empty, Field, FormError, IconButton, MotionList, PageHeader, SaveButton } from '../components/ui';
+import { toneFor, type GroupInvitation, type GroupSummary } from '../domain/groups';
 import { fmtMoney } from '../domain/money';
 import { t } from '../i18n';
 
@@ -22,7 +23,7 @@ export function myBalanceText(balance: number, currency: string) {
 
 export const membersText = (n: number) => (n === 1 ? t('1 member') : t('{n} members', { n }));
 
-export const useGroups =() => useQuery({ queryKey: ['groups'], queryFn: () => api<{ groups: GroupSummary[]; invitations: GroupInvitation[] }>('/groups') });
+export const useGroups = () => useQuery({ queryKey: ['groups'], queryFn: () => api<{ groups: GroupSummary[]; invitations: GroupInvitation[] }>('/groups') });
 
 export default function Groups() {
   const nav = useNavigate();
@@ -48,6 +49,16 @@ export default function Groups() {
 
   const groups = q.data?.groups ?? [];
   const invitations = q.data?.invitations ?? [];
+  // Groups can each have their own currency, and those don't add up together
+  const sums = new Map<string, { owe: number; get: number }>();
+  for (const g of groups) {
+    const s = sums.get(g.currency) ?? { owe: 0, get: 0 };
+    if (g.balance < 0) s.owe -= g.balance;
+    else s.get += g.balance;
+    sums.set(g.currency, s);
+  }
+  const totals = [...sums.entries()];
+  const biggest = (cur: string) => Math.max(...groups.filter((g) => g.currency === cur).map((g) => Math.abs(g.balance)));
   return (
     <div className="page">
       <PageHeader title={t('Groups')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/more')} flip />} />
@@ -68,28 +79,48 @@ export default function Groups() {
         </Card>
       ))}
 
-      <SectionTitle trailing={<AddButton onClick={() => setCreating(true)} title={t('New group')} />}>{t('Your groups')}</SectionTitle>
       {q.data && groups.length === 0 && <Empty text={t('Split shared costs with friends: a flat, a trip, study snacks. Make a group or join one with a code.')} />}
-      {/* 4.0.1 (Impeccable distill): plain rows in one group, the balance and the members on one line */}
-      {groups.length > 0 && (
-      <nav className="more-rows group-rows" aria-label={t('Your groups')}>
+      {totals.map(([cur, x]) => (
+        <div key={cur} className="two-sums">
+          <div>
+            {t('You owe')}
+            <strong className={x.owe > 0 ? 'owe-text' : 'mute'}>{fmtMoney(x.owe, cur)}</strong>
+          </div>
+          <div>
+            {t('You get back')}
+            <strong className={x.get > 0 ? undefined : 'mute'}>{fmtMoney(x.get, cur)}</strong>
+          </div>
+        </div>
+      ))}
+      <MotionList className="group-cards">
         {groups.map((g) => (
-          <button key={g.id} type="button" className="more-row" onClick={() => nav(`/groups/${g.id}`)}>
-            <Users size={20} className="more-row-icon" aria-hidden="true" />
-            <span className="grow more-row-text">
-              <span className="more-row-label">{g.name}</span>
-              <span className="small block mute">
-                <span className={g.balance > 0 ? 'owed-text' : undefined}>{myBalanceText(g.balance, g.currency)}</span> · {membersText(g.members)}
+          <Link key={g.id} data-motion-key={g.id} to={`/groups/${g.id}`} className="group-card">
+            <span className="group-top">
+              <strong><bdi>{g.name}</bdi></strong>
+              <span className="stack" aria-hidden="true">
+                {(g.people ?? []).map((p) => (
+                  <Avatar key={p.id} name={p.name} url={p.avatarUrl} className={`avatar is-pastel tone-${toneFor(p.id)}`} />
+                ))}
+                {g.members > 4 && <span className="avatar">+{g.members - 4}</span>}
               </span>
             </span>
-            <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
-          </button>
+            <span className="group-sum">{myBalanceText(g.balance, g.currency)}</span>
+            <span className="small mute">{membersText(g.members)}</span>
+            {/* From the middle: what you get back to the end, what you owe to the start; the longest is the biggest of them */}
+            <span className="balance-bar" aria-hidden="true">
+              {g.balance !== 0 && <i className={g.balance > 0 ? 'is-back' : 'is-owed'} style={{ width: `${Math.max(3, (Math.abs(g.balance) / biggest(g.currency)) * 46)}%` }} />}
+            </span>
+          </Link>
         ))}
-      </nav>
-      )}
-      <button type="button" className="btn tonal block" style={{ marginTop: 14 }} onClick={() => setJoining(true)}>
-        <Ticket size={18} /> {t('Join with a code')}
-      </button>
+      </MotionList>
+      <div className="grid2 groups-end">
+        <button type="button" className="btn primary block" onClick={() => setCreating(true)}>
+          <Plus size={18} aria-hidden="true" /> {t('New group')}
+        </button>
+        <button type="button" className="btn tonal block" onClick={() => setJoining(true)}>
+          {t('Join with a code')}
+        </button>
+      </div>
       <p className="tiny mute">{t('Your share is what counts in your own budget, never the whole bill.')}</p>
 
       <Sheet open={creating} onClose={() => setCreating(false)} title={t('New group')}>

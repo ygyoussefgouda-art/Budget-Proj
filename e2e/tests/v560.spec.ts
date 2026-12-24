@@ -87,7 +87,7 @@ async function mockAndroid(page: Page) {
     const method = (name: string) => ({ name, rtype: 'promise' });
     const listen = [{ name: 'addListener', rtype: 'callback' }, method('removeListener')];
     const names: Record<string, string[]> = {
-      BudgetNative: ['getInstalledVersion', 'cleanup', 'captureStatus', 'setCaptureSources', 'takeCaptures', 'updateWidget', 'setAppIcon', 'canInstall', 'biometricStatus', 'openAppSettings', 'setQuickAddNotice', 'requestAddTile'],
+      BudgetNative: ['getInstalledVersion', 'cleanup', 'setCaptureSources', 'clearCaptures', 'updateWidget', 'setAppIcon', 'canInstall', 'biometricStatus', 'openAppSettings', 'setQuickAddNotice', 'requestAddTile'],
       App: ['minimizeApp', 'exitApp'],
       LocalNotifications: ['schedule', 'cancel', 'getPending', 'checkPermissions', 'requestPermissions'],
       Haptics: ['impact', 'notification'],
@@ -104,10 +104,6 @@ async function mockAndroid(page: Page) {
         switch (m) {
           case 'getInstalledVersion':
             return { versionCode: 31, versionName: '5.6.0' };
-          case 'captureStatus':
-            return { notificationAccess: false, sms: 'prompt', pending: 0 };
-          case 'takeCaptures':
-            return { items: [] };
           case 'setQuickAddNotice':
             return { shown: !!(o as { on: boolean }).on };
           case 'requestAddTile':

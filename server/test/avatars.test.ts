@@ -94,8 +94,14 @@ describe('profile pictures', () => {
     const { id: gid } = (await ann.a.post('/api/groups').send({ name: 'Pics' }).expect(201)).body;
     await ann.a.post(`/api/groups/${gid}/members`).send({ username: 'cy.vis' }).expect(201);
     await cy.a.get(url).expect(404);
+    const invited = (await cy.a.get('/api/groups').expect(200)).body;
+    expect(invited.groups).toEqual([]);
+    expect(invited.invitations[0].people).toBeUndefined();
     await cy.a.post(`/api/groups/${gid}/accept`).expect(200);
     await cy.a.get(url).expect(200);
+    // 6.1.0: the list of groups shows the members' pictures too
+    const listed = (await cy.a.get('/api/groups').expect(200)).body.groups.find((g: { id: number }) => g.id === gid);
+    expect(listed.people.map((p: { name: string; avatarUrl: string | null }) => [p.name, p.avatarUrl])).toEqual([['ann.vis', url], ['cy.vis', null]]);
     const members = (await cy.a.get(`/api/groups/${gid}`).expect(200)).body.members;
     expect(members.find((m: { name: string }) => m.name === 'ann.vis').avatarUrl).toBe(url);
     expect(members.find((m: { name: string }) => m.name === 'cy.vis').avatarUrl).toBeNull();

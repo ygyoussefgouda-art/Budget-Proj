@@ -146,16 +146,17 @@ test.describe('savings and loans', () => {
 
   test('savings goal: deposit, refuse over-withdrawal, delete', async ({ page }) => {
     await tab(page, 'Savings').click();
-    await page.getByRole('button', { name: 'Add a savings goal' }).click();
+    await page.getByRole('button', { name: 'Add a goal' }).click();
     const g = sheet(page, 'New savings goal');
     await g.getByLabel('Saving for').fill('Laptop');
     await g.getByLabel('Target amount').fill('10000');
     await g.getByLabel(/Planned per month/).fill('1000');
     await g.getByRole('button', { name: 'Save' }).click();
     await expect(g).toHaveCount(0);
-    await expect(page.locator('.list-item', { hasText: 'Laptop' })).toContainText('About 10 months at 1,000 EGP a month');
+    await expect(page.locator('.jar', { hasText: 'Laptop' })).toContainText('0%');
+    await expect(page.locator('.jar-more')).toContainText('About 10 months at 1,000 EGP a month');
 
-    await page.locator('.list-item', { hasText: 'Laptop' }).locator('.list-row').click();
+    await page.getByRole('button', { name: 'Open Laptop' }).click();
     await page.getByRole('button', { name: 'Deposit' }).first().click();
     let s = sheet(page, 'Add to savings');
     await s.getByLabel('Amount').fill('2500');
@@ -176,7 +177,8 @@ test.describe('savings and loans', () => {
     await expect(page).toHaveURL(/\/savings$/);
     await expect(page.getByText(/No savings goals yet/)).toBeVisible();
     await page.locator('.toast', { hasText: '"Laptop" deleted.' }).getByRole('button', { name: 'Undo' }).click();
-    await expect(page.locator('.list-item', { hasText: 'Laptop' })).toContainText('2,500 EGP of 10,000 EGP');
+    await expect(page.locator('.jar', { hasText: 'Laptop' })).toContainText('25%');
+    await expect(page.locator('.jar-more')).toContainText('2,500 EGP of 10,000 EGP');
   });
 
   test('loans: borrow, over-repayment warning, rename and remove a person', async ({ page }) => {
@@ -187,7 +189,8 @@ test.describe('savings and loans', () => {
     await l.getByLabel('Amount').fill('300');
     await l.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(l).toHaveCount(0);
-    await expect(page.locator('.hero')).toContainText('300 EGP');
+    const owe = page.getByRole('tab', { name: /^You owe/ });
+    await expect(owe).toContainText('300 EGP');
 
     // Repay more than owed: the app warns first
     await page.getByRole('button', { name: 'Add a loan entry' }).click();
@@ -201,23 +204,24 @@ test.describe('savings and loans', () => {
     await l.getByLabel('Amount').fill('100');
     await l.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(l).toHaveCount(0);
-    await expect(page.locator('.hero')).toContainText('200 EGP');
+    await expect(owe).toContainText('200 EGP');
 
     // Rename (fixes every entry)
-    await page.locator('.list-item', { hasText: 'Ahmed' }).locator('.list-row').click();
+    await expect(page.locator('.person', { hasText: 'Ahmed' })).toContainText('100 EGP of 300 EGP paid back');
+    await page.locator('.person', { hasText: 'Ahmed' }).click();
     const p = sheet(page, 'Ahmed');
     await p.getByLabel('Name').fill('Ahmed Ali');
     await p.getByRole('button', { name: 'Save name' }).click();
-    await expect(page.locator('.list-item', { hasText: 'Ahmed Ali' }).first()).toBeVisible();
-    await expect(page.getByText('Paid back · Ahmed Ali')).toBeVisible();
+    await expect(page.locator('.person', { hasText: 'Ahmed Ali' })).toBeVisible();
+    await expect(page.getByText('Paid back Ahmed Ali')).toBeVisible();
 
     // Remove the person and all their entries: instant, and Undo brings every entry back
-    await page.getByRole('button', { name: 'Remove Ahmed Ali' }).click();
+    await page.locator('.person', { hasText: 'Ahmed Ali' }).click();
+    await sheet(page, 'Ahmed Ali').getByRole('button', { name: 'Remove Ahmed Ali' }).click();
     await expect(page.getByText('You have not borrowed anything.')).toBeVisible();
-    // 4.1.0: with nothing on this side, one empty state and no zero hero
-    await expect(page.locator('.hero')).toHaveCount(0);
+    await expect(owe).toContainText('Nothing borrowed');
     await page.locator('.toast', { hasText: 'Ahmed Ali removed.' }).getByRole('button', { name: 'Undo' }).click();
-    await expect(page.locator('.hero')).toContainText('200 EGP');
-    await expect(page.getByText('Paid back · Ahmed Ali')).toBeVisible();
+    await expect(owe).toContainText('200 EGP');
+    await expect(page.getByText('Paid back Ahmed Ali')).toBeVisible();
   });
 });

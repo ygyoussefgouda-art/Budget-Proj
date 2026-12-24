@@ -7,6 +7,21 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.1.0',
+    date: '2026-12-24',
+    items: [
+      'The pages under More have the new look: your accounts as tanks, each filled by its share of your money.',
+      'Savings goals stand side by side as tall jars. Tap one to put money in or take some out.',
+      'Loans shows what you owe and what is owed to you as two tanks, and how much of it is paid back.',
+      'Planned shows what will be left of your month after each expense you planned.',
+      'The Wishlist is now "Can I afford it?": type a price and see at once if this month can take it. What you had saved is still there.',
+      'Friends are faces now, with what is between you under each. Groups show who owes whom at a glance.',
+      'Reports opens with a river: what came in, splitting into where it went.',
+      'The website icon has the new colours too.',
+      'Payment alerts are gone from the Android app: Google was blocking new downloads because of them. You can still type an expense or import a bank statement.',
+    ],
+  },
+  {
     version: '6.0.0',
     date: '2026-12-24',
     items: [
@@ -209,7 +224,6 @@ export const RELEASES: Release[] = [
     date: '2026-12-07',
     items: [
       'Import a bank statement: pick a CSV or Excel file from your bank, check every row, and add them all at once. The same file never adds anything twice, and a whole import can be undone.',
-      'In the Android app, Masrofy can spot payments in the alerts from your bank, InstaPay or wallet, and asks you before adding each one. Turn it on in Settings, Payment alerts.',
       'Masrofy remembers the category you pick for a shop and suggests it next time.',
     ],
   },

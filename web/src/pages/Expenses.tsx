@@ -764,37 +764,23 @@ function ImpactLine({ catId, amount, date, edit, tide }: { catId: number; amount
  * Add or edit an expense: the same form everywhere (2.4.0). `quick` (the centre + and Home) only means
  * it starts on today instead of the month on screen.
  */
-/** 5.0.0: a payment found in a bank or wallet alert, opened as a new expense that keeps its own date and time. */
-export interface ExpenseDraft {
-  amount: number;
-  description: string;
-  date: string;
-  time: string;
-  categoryId: number | null;
-  accountId: number | null;
-  /** The same payment is never saved twice (the server keeps one expense per clientId). */
-  clientId: string;
-}
-
 export function ExpenseForm({
   edit,
   copy,
-  draft,
-  onSaved,
   onDone,
   onLogAgain,
   quick = false,
+  plan = false,
 }: {
   edit?: Expense;
   /** "Log again": a new expense filled in from this one, dated today (no receipt). */
   copy?: Expense;
-  draft?: ExpenseDraft;
-  /** Called once the expense is saved (or kept on the phone to send later). */
-  onSaved?: () => void;
   onDone: () => void;
   /** Shown on an existing expense: opens a copy of it, dated today. */
   onLogAgain?: (e: Expense) => void;
   quick?: boolean;
+  /** Opens on the Plan tab (More → Planned). */
+  plan?: boolean;
 }) {
   const { data, month, refresh, user, startDay, summary } = useApp();
   const { confirm, toast, toastAction } = useOverlay();
@@ -803,7 +789,7 @@ export function ExpenseForm({
   const cats = data?.categories ?? [];
   const src = edit ?? copy;
   // "Amount" is the whole bill; with a split, my share is what gets recorded.
-  const [amount, setAmount] = useState(src ? plain(src.amount + (src.split?.share ?? 0)) : draft ? plain(draft.amount) : '');
+  const [amount, setAmount] = useState(src ? plain(src.amount + (src.split?.share ?? 0)) : '');
   const [tagText, setTagText] = useState((src?.tags ?? []).map((x) => `#${x}`).join(' '));
   const [splitOn, setSplitOn] = useState(!!src?.split);
   const [person, setPerson] = useState(src?.split?.person ?? '');
@@ -822,20 +808,20 @@ export function ExpenseForm({
   const mostUsed = mostUsedCategory(data?.expenses ?? [], cats.map((c) => c.id));
   const [catId, setCatId] = useState<number>(
     (src && cats.some((c) => c.id === src.categoryId) ? src.categoryId : undefined) ??
-      (draft?.categoryId && cats.some((c) => c.id === draft.categoryId) ? draft.categoryId : undefined) ?? lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0]?.id ?? 0,
+      lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0]?.id ?? 0,
   );
   // Categories can arrive after the form opened (a brand-new account making its first one): never keep an id
   // that isn't in the list, or the picker would show one category while another (none) is saved.
   useEffect(() => {
     if (cats.length && !cats.some((c) => c.id === catId)) setCatId(lastCategory(user, cats.map((c) => c.id)) ?? mostUsed ?? cats[0].id);
   }, [cats, catId, user, mostUsed]);
-  const [desc, setDesc] = useState(src?.description ?? draft?.description ?? '');
+  const [desc, setDesc] = useState(src?.description ?? '');
   // 4.0.0: the account it was paid from (the picker only shows once the user has an account)
   const accounts = useAccounts();
-  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : (copy?.accountId ?? draft?.accountId ?? defaultAccountId(user, accounts))));
-  const [date, setDate] = useState(edit?.date ?? draft?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : (copy?.accountId ?? defaultAccountId(user, accounts))));
+  const [date, setDate] = useState(edit?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
   // 2.2.0: the time it was spent; a new expense starts at the phone's clock now (older ones may have none).
-  const [time, setTime] = useState(edit ? (edit.time ?? '') : draft ? draft.time : nowTime());
+  const [time, setTime] = useState(edit ? (edit.time ?? '') : nowTime());
   // Most-used descriptions as tap-to-fill chips (new expenses only).
   const suggestions = useQuery({
     queryKey: ['suggestions'],
@@ -896,9 +882,9 @@ export function ExpenseForm({
   };
   // 3.11.0 (owner: "Use a Plan tab"): Spent / Plan at the top of a new expense. A plan is for a day still to come,
   // asked about on that day, optionally in the phone calendar. Picking a later day under Spent moves to Plan.
-  const [mode, setMode] = useState<'spent' | 'plan'>('spent');
+  const [mode, setMode] = useState<'spent' | 'plan'>(plan ? 'plan' : 'spent');
   const [planDate, setPlanDate] = useState(() => dayAfter(todayIso()));
-  const planning = !edit && !draft && mode === 'plan';
+  const planning = !edit && mode === 'plan';
   const pickDate = (v: string) => {
     if (!edit && v > todayIso()) {
       setPlanDate(v);
@@ -992,9 +978,7 @@ export function ExpenseForm({
       foreign: fxOn ? { amount: fxMinor, currency: fxCurrency, rate } : null,
       accountId: account,
       // A receipt belongs to this one expense: never add it into the last one ("Add quick repeats together").
-      ...(file || draft ? { noMerge: true } : {}),
-      // 5.0.0: a found payment teaches the category for this shop, and is saved at most once.
-      ...(draft ? { clientId: draft.clientId, learn: true } : {}),
+      ...(file ? { noMerge: true } : {}),
     };
     // No connection: a new expense waits on this phone and is sent later (edits need a connection).
     const saveOffline = async () => {
@@ -1005,7 +989,6 @@ export function ExpenseForm({
       await offline!.queue(body);
       rememberCategory(user, catId);
       rememberAccount(user, account);
-      onSaved?.();
       haptic();
       await showSaved();
       toast(t('Saved on this phone. It will be sent when you are back online.'));
@@ -1044,7 +1027,6 @@ export function ExpenseForm({
       }
       if (!edit) rememberCategory(user, catId);
       if (!edit) rememberAccount(user, account);
-      onSaved?.();
       try {
         if (file) await uploadReceipt(done.id, await prepareReceipt(file));
         else if (edit?.hasReceipt && removeExisting) await api(`/expenses/${edit.id}/receipt`, 'DELETE');
@@ -1077,14 +1059,14 @@ export function ExpenseForm({
   // The month's water at the top, as it will stand after this expense (new ones, in the month on screen).
   const tide = !edit && !planning && !!summary && summary.income > 0 && inMonth(date, month, startDay);
   const mine = Math.max(0, (shares ? shares.mine : total) ?? 0);
-  // 5.6.1 (owner): Type it is the first field and takes the focus; underneath, what it understood.
-  const typeIt = !edit && !draft && !copy && !fxOn;
+  // 5.6.0.1 (owner): Type it is the first field and takes the focus; underneath, what it understood.
+  const typeIt = !edit && !copy && !fxOn;
   const typedAmount = typed.trim() ? parseMoney(amount) : null;
   const typedCat = typed.trim() ? cats.find((c) => c.id === catId)?.name : undefined;
 
   return (
     <form onSubmit={submit} className="form">
-      {!edit && !draft && (
+      {!edit && (
         <Segmented
           value={mode}
           onChange={(m) => (setMode(m), setErr(null))}

@@ -5,6 +5,17 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.0: no more payment alerts, the pages under More, and the website's icon in the new colours (new APK versionCode 34, 2026-12-24)
+- [x] Payment alerts removed from the app and the screens (owner: "Yes, remove them"): Google Play Protect blocked new downloads because of the SMS and notification-reading abilities
+- [x] Older apps are told to stop listening and delete what they kept; the new app deletes any leftovers
+- [ ] Owner: install 6.1.0 on the phone that showed "App blocked", to confirm the block is gone
+- [x] The eight pages under More (owner picked each one): Accounts tanks, Savings tall jars, Loans two tanks, Planned "what will be left", Friends faces, Groups balance bars, Reports "the river"
+- [x] Wishlist became "Can I afford it?" (owner asked): type a price, the tank drops, the answer changes as you type; saved wishes stay under it as "Saved for later"
+- [x] English + Arabic, dark and light, all four themes; unit tests `river.test.ts`, server test for the faces in `/groups`, E2E updated
+- [x] `icon.svg`, the installed web app's icons, the store picture and the "Get the app" page: tan on racing green (were sage, and lime on that page)
+- [x] The Android splash tile and notification colour too, in this APK
+- [ ] Owner: say when to release it
+
 ## 6.0.0: Home's water on four more pages, and four new themes (owner picked each one, 2026-12-24; APK versionCode 33)
 - [x] Expenses: seven glasses (`WeekGlasses.tsx`, `domain/week.ts` + unit tests); search and filters behind icons
 - [x] Budget: a tank per category (`BudgetTank.tsx`); More: two tanks and an icon grid; sign in, create account, reset and two-step: `LoginSea.tsx`
@@ -102,7 +113,7 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 - [x] Web: alert parser (`domain/alerts.ts`), drafts (`domain/drafts.ts`, `capture.ts`), `/drafts` page, Home row, Settings → Payment alerts, prefilled expense/income forms
 - [x] What's new, Arabic, versions 5.0.0; E2E `e2e/tests/v500.spec.ts` (mocked Android plugin)
 - [ ] Owner: real anonymised alert texts (InstaPay, Vodafone Cash, banks) and a statement file for fixtures
-- [ ] Owner: test on a phone (notification access, SMS, the notification tap, amounts hidden with App lock)
+- [-] Owner: test on a phone (notification access, SMS, the notification tap, amounts hidden with App lock): payment alerts were removed in 6.1.0
 - [ ] Committed / released (waiting for the owner's go-ahead)
 
 ## Phase 0: Hand-off setup

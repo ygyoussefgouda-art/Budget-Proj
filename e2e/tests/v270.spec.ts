@@ -44,13 +44,13 @@ test.describe('2.7.0: moments', () => {
 
   test('reaching a savings goal opens its moment once, never again for that goal', async ({ page }) => {
     await tab(page, 'Savings').click();
-    await page.getByRole('button', { name: 'Add a savings goal' }).click();
+    await page.getByRole('button', { name: 'Add a goal' }).click();
     const g = sheet(page, 'New savings goal');
     await g.getByLabel('Saving for').fill('Laptop');
     await g.getByLabel('Target amount').fill('100');
     await g.getByRole('button', { name: 'Save' }).click();
     await expect(g).toHaveCount(0);
-    await page.locator('.list-item', { hasText: 'Laptop' }).locator('.list-row').click();
+    await page.getByRole('button', { name: 'Open Laptop' }).click();
 
     const deposit = async (amount: string) => {
       await page.getByRole('button', { name: 'Deposit' }).first().click();

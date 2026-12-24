@@ -31,7 +31,10 @@ export function DayMark({ iso, withMonth }: { iso: string; withMonth: boolean })
   return (
     <>
       <strong>{part({ day: 'numeric' })}</strong>
-      <span>{part(withMonth ? { month: 'short' } : { weekday: 'short' })}</span>
+      <span>
+        {part(withMonth ? { month: 'short' } : { weekday: 'short' })}
+        {withMonth && iso.slice(0, 4) !== todayIso().slice(0, 4) && ` ${part({ year: 'numeric' })}`}
+      </span>
     </>
   );
 }

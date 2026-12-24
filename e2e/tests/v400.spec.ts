@@ -84,7 +84,8 @@ test.describe('4.0.0: accounts', () => {
 
     // The bank's page: the expense in its history, then a transfer to cash
     await line.click();
-    await page.locator('.list-item', { hasText: 'Banque' }).getByRole('button').click();
+    await expect(page.locator('.tank', { hasText: 'Banque' })).toContainText('95% of your money');
+    await page.locator('.tank', { hasText: 'Banque' }).click();
     await expect(page.getByRole('heading', { name: 'Banque', level: 1 })).toBeVisible();
     await expect(page.locator('.hero-value')).toContainText('9,750');
     await expect(page.locator('.list-item', { hasText: 'Groceries' })).toContainText('250');

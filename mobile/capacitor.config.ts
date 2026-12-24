@@ -32,7 +32,7 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: { launchShowDuration: 600, backgroundColor: '#0d1511', showSpinner: false }, // the app's dark page colour, like the web loading screen
-    LocalNotifications: { smallIcon: 'ic_stat_budget', iconColor: '#8FB59C' },
+    LocalNotifications: { smallIcon: 'ic_stat_budget', iconColor: '#DC9A62' },
   },
 };
 

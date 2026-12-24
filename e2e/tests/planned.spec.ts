@@ -64,6 +64,12 @@ test.describe('3.11.0: planned expenses', () => {
     const coming = page.locator('.planned-list');
     await expect(coming.getByText('Dentist')).toBeVisible();
     await expect(coming.getByText('Cinema')).toBeVisible();
+    // 6.1.0: a plan can be made here too, and the form opens on Plan
+    await page.getByRole('button', { name: 'Plan an expense' }).click();
+    const here = sheet(page, 'Add expense');
+    await expect(here.getByRole('tab', { name: 'Plan' })).toHaveAttribute('aria-selected', 'true');
+    await here.getByRole('button', { name: 'Close' }).click();
+    await expect(here).toHaveCount(0);
 
     // The next day
     await page.clock.setSystemTime(at);

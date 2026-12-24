@@ -2,15 +2,17 @@
  * 3.0.0 Phase D (docs/PLAN-3.0.md, Part 3): More → Friends. Friend requests (by exact username, the other
  * person accepts) and loan requests between friends: ask → they approve or decline → they send the money and
  * tap "I sent it" (with the transfer screenshot) → it becomes a loan you both see → you confirm it arrived.
+ * 6.1.0 (owner's pick): friends are faces, each saying what is between you; tap one to ask for a loan or remove them.
  */
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, HandCoins, ImagePlus, UserMinus, X } from 'lucide-react';
+import { ArrowLeft, Check, HandCoins, ImagePlus, Plus, UserMinus, X } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, loanProofUrl, uploadLoanProof } from '../api';
 import { Avatar } from '../components/Avatar';
 import { Sheet, useOverlay } from '../components/Overlays';
-import { Card, Empty, Field, FormError, IconButton, MoneyInput, PageHeader, SaveButton, SectionTitle } from '../components/ui';
+import { Card, Empty, Field, FormError, IconButton, MoneyInput, MotionList, PageHeader, SaveButton, SectionTitle } from '../components/ui';
+import { balances } from '../domain/calc';
 import { toneFor } from '../domain/groups';
 import { parseMoney } from '../domain/money';
 import { t } from '../i18n';
@@ -24,13 +26,15 @@ export default function Friends() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const { toast, confirm } = useOverlay();
-  const { fmt, refresh } = useApp();
+  const { data, fmt, refresh } = useApp();
   const f = useFriends();
   const lr = useLoanRequests();
   const shared = useSharedImage();
   const [username, setUsername] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<Friend | null>(null);
+  const [adding, setAdding] = useState(false);
   const [asking, setAsking] = useState<Friend | null>(null);
   const [proof, setProof] = useState<LoanRequest | null>(null);
 
@@ -54,6 +58,7 @@ export default function Friends() {
     try {
       const r = await api<{ status: string; username: string }>('/friends', 'POST', { username: username.trim() });
       setUsername('');
+      setAdding(false);
       toast(r.status === 'accepted' ? t('You and {name} are now friends.', { name: r.username }) : t('Friend request sent to {name}.', { name: r.username }));
       await reload();
     } catch (x) {
@@ -76,6 +81,17 @@ export default function Friends() {
   const open = requests.filter((r) => ['requested', 'approved', 'sent'].includes(r.status));
   const done = requests.filter((r) => !['requested', 'approved', 'sent'].includes(r.status)).slice(0, 10);
   const friends = f.data?.friends ?? [];
+  const waitingFor = f.data?.outgoing ?? [];
+  // What is between me and a friend: only the loans we both see
+  const ours = (data?.loans ?? []).filter((l) => l.linked);
+  const between = (name: string) => {
+    const of = (borrowed: boolean) => balances(ours, borrowed).find((p) => p.name.toLowerCase() === name.toLowerCase())?.owed ?? 0;
+    return of(false) - of(true);
+  };
+  const betweenText = (fr: Friend) => {
+    const n = between(fr.username);
+    return n > 0 ? t('Owes you {amount}', { amount: fmt(n) }) : n < 0 ? t('You owe {amount}', { amount: fmt(-n) }) : t('All square');
+  };
 
   return (
     <div className="page">
@@ -93,19 +109,40 @@ export default function Friends() {
       )}
 
       {(f.data?.incoming ?? []).map((r) => (
-        <Card key={r.id} className="group-invitation">
-          <strong className="block">{t('{name} wants to be friends', { name: r.username })}</strong>
-          <span className="small mute">{t('Friends can share loans and ask each other for one.')}</span>
-          <div className="row gap" style={{ marginTop: 12 }}>
-            <button type="button" className="btn primary grow" onClick={() => run(() => api(`/friends/${r.id}/accept`, 'POST'), t('You and {name} are now friends.', { name: r.username }))}>
-              {t('Accept')}
-            </button>
-            <button type="button" className="btn tonal grow" onClick={() => run(() => api(`/friends/${r.id}`, 'DELETE'))}>
-              {t('No thanks')}
-            </button>
-          </div>
-        </Card>
+        <div key={r.id} className="ask-card">
+          <Avatar name={r.username} url={r.avatarUrl} className={`avatar is-pastel tone-${toneFor(r.userId)}`} />
+          <strong className="grow">{t('{name} wants to be friends', { name: r.username })}</strong>
+          <button type="button" className="btn primary small" onClick={() => run(() => api(`/friends/${r.id}/accept`, 'POST'), t('You and {name} are now friends.', { name: r.username }))}>
+            {t('Accept')}
+          </button>
+          <button type="button" className="btn tonal small" aria-label={t('No thanks')} onClick={() => run(() => api(`/friends/${r.id}`, 'DELETE'))}>
+            {t('No')}
+          </button>
+        </div>
       ))}
+
+      {f.data && friends.length + waitingFor.length === 0 && <Empty text={t('Add friends by their exact username to share loans and ask each other for one.')} art="wallet" />}
+      <MotionList className="faces">
+        {friends.map((fr) => (
+          <button key={fr.id} type="button" data-motion-key={fr.id} className="face" onClick={() => setPicked(fr)}>
+            <Avatar name={fr.username} url={fr.avatarUrl} className={`avatar is-pastel tone-${toneFor(fr.userId)}`} />
+            <strong><bdi>{fr.username}</bdi></strong>
+            <span>{betweenText(fr)}</span>
+          </button>
+        ))}
+        {waitingFor.map((fr) => (
+          <button key={fr.id} type="button" data-motion-key={fr.id} className="face is-waiting" onClick={() => setPicked(fr)}>
+            <Avatar name={fr.username} className="avatar" />
+            <strong><bdi>{fr.username}</bdi></strong>
+            <span>{t('Hasn’t answered yet')}</span>
+          </button>
+        ))}
+        <button type="button" data-motion-key="add" className="face face-add" onClick={() => setAdding(true)} aria-label={t('Add a friend')}>
+          <span className="avatar"><Plus size={26} aria-hidden="true" /></span>
+          <strong>{t('Add')}</strong>
+          <span>{t('by username')}</span>
+        </button>
+      </MotionList>
 
       {(open.length > 0 || done.length > 0) && <SectionTitle>{t('Loan requests')}</SectionTitle>}
       {open.map((r) => (
@@ -135,47 +172,44 @@ export default function Friends() {
         </details>
       )}
 
-      <SectionTitle>{t('Your friends')}</SectionTitle>
-      {f.data && friends.length === 0 && <Empty text={t('Add friends by their exact username to share loans and ask each other for one.')} art="wallet" />}
-      <div className="list">
-        {friends.map((fr) => (
-          <div key={fr.id} className="list-item friend-row">
-            <Avatar name={fr.username} url={fr.avatarUrl} className={`avatar is-pastel tone-${toneFor(fr.userId)}`} />
-            <strong className="grow friend-name">{fr.username}</strong>
-            <button type="button" className="btn small tonal" onClick={() => setAsking(fr)}>
-              <HandCoins size={16} /> {t('Ask for a loan')}
-            </button>
-            <button type="button" className="icon-btn" aria-label={t('Remove {name} from your friends', { name: fr.username })} onClick={() => unfriend(fr)}>
-              <UserMinus size={18} />
-            </button>
+      <Sheet open={!!picked} onClose={() => setPicked(null)} title={picked?.username ?? ''}>
+        {picked && (
+          <div className="form">
+            {waitingFor.some((x) => x.id === picked.id) ? (
+              <>
+                <p className="small mute">{t('Request sent, waiting for them')}</p>
+                <button type="button" className="btn tonal block" onClick={() => (setPicked(null), void run(() => api(`/friends/${picked.id}`, 'DELETE')))}>
+                  <X size={18} aria-hidden="true" /> {t('Take back the request to {name}', { name: picked.username })}
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="friend-card">
+                  <Avatar name={picked.username} url={picked.avatarUrl} className={`avatar is-pastel tone-${toneFor(picked.userId)}`} />
+                  <strong>{betweenText(picked)}</strong>
+                </div>
+                <button type="button" className="btn primary block" onClick={() => (setPicked(null), setAsking(picked))}>
+                  <HandCoins size={18} aria-hidden="true" /> {t('Ask for a loan')}
+                </button>
+                <button type="button" className="btn text danger-text block" onClick={() => (setPicked(null), void unfriend(picked))}>
+                  <UserMinus size={18} aria-hidden="true" /> {t('Remove {name} from your friends', { name: picked.username })}
+                </button>
+              </>
+            )}
           </div>
-        ))}
-        {(f.data?.outgoing ?? []).map((fr) => (
-          <div key={fr.id} className="list-item friend-row">
-            <span className="avatar" aria-hidden="true">
-              {fr.username.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="grow">
-              <strong className="block">{fr.username}</strong>
-              <span className="tiny mute">{t('Request sent, waiting for them')}</span>
-            </span>
-            <button type="button" className="icon-btn" aria-label={t('Take back the request to {name}', { name: fr.username })} onClick={() => run(() => api(`/friends/${fr.id}`, 'DELETE'))}>
-              <X size={18} />
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <form className="form" onSubmit={add} style={{ marginTop: 14 }}>
-        <Field label={t('Add a friend')} hint={t('Their exact username. They get a request in the app and choose to accept.')}>
-          <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={60} autoCapitalize="none" autoComplete="off" dir="ltr" />
-        </Field>
-        <FormError text={err} />
-        <button type="submit" className="btn primary block" disabled={busy}>
-          {t('Send friend request')}
-        </button>
-      </form>
-
+        )}
+      </Sheet>
+      <Sheet open={adding} onClose={() => (setAdding(false), setErr(null))} title={t('Add a friend')}>
+        {adding && (
+          <form className="form" onSubmit={add}>
+            <Field label={t('Username')} hint={t('Their exact username. They get a request in the app and choose to accept.')}>
+              <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={60} autoCapitalize="none" autoComplete="off" autoFocus dir="ltr" />
+            </Field>
+            <FormError text={err} />
+            <SaveButton label={t('Send friend request')} busy={busy} />
+          </form>
+        )}
+      </Sheet>
       <Sheet open={!!asking} onClose={() => setAsking(null)} title={asking ? t('Ask {name} for a loan', { name: asking.username }) : ''}>
         {asking && (
           <AskForm

@@ -44,9 +44,10 @@ test.describe('phase 2: budget alerts, reports, savings forecast', () => {
     await page.getByRole('button', { name: 'Reports' }).click();
 
     const compare = page.locator('.compare-card');
-    await expect(compare.getByRole('heading', { name: 'Compared with last month' })).toBeVisible();
+    await expect(page.locator('.river')).toContainText('Food'); // 6.1.0: where the money went, as a river
+    await expect(page.locator('.river')).toContainText('Still here');
+    await expect(compare.getByRole('heading', { name: /^Compared with \w+ \d{4}$/ })).toBeVisible();
     await expect(compare.locator('.compare-row', { hasText: 'Food' })).toContainText('new'); // nothing last month
-    await expect(compare.locator('.biggest')).toContainText('Food');
 
     await expect(page.getByRole('heading', { name: 'Spending by weekday' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'Average spending per weekday' })).toBeVisible();
@@ -58,7 +59,7 @@ test.describe('phase 2: budget alerts, reports, savings forecast', () => {
 
   test('a savings goal shows when it will be reached and warns when behind plan', async ({ page }) => {
     await tab(page, 'Savings').click();
-    await page.getByRole('button', { name: 'Add a savings goal' }).click();
+    await page.getByRole('button', { name: 'Add a goal' }).click();
     const g = sheet(page, 'New savings goal');
     await g.getByLabel('Saving for').fill('Laptop');
     await g.getByLabel('Target amount').fill('10000');
@@ -66,7 +67,7 @@ test.describe('phase 2: budget alerts, reports, savings forecast', () => {
     await g.getByRole('button', { name: 'Save' }).click();
     await expect(g).toHaveCount(0);
 
-    await page.locator('.list-item', { hasText: 'Laptop' }).locator('.list-row').click();
+    await page.getByRole('button', { name: 'Open Laptop' }).click();
     await page.getByRole('button', { name: 'Deposit' }).first().click();
     const s = sheet(page, 'Add to savings');
     await s.getByLabel('Amount').fill('500');

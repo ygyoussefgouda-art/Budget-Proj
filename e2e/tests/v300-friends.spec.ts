@@ -14,17 +14,19 @@ test.describe('3.0.0: friends and loan requests', () => {
 
     // Bob asks Ann to be friends; Ann accepts
     await bob.page.goto('/friends');
-    await bob.page.getByLabel('Add a friend').fill(ann);
+    await bob.page.getByRole('button', { name: 'Add a friend' }).click();
+    await bob.page.getByLabel('Username').fill(ann);
     await bob.page.getByRole('button', { name: 'Send friend request' }).click();
-    await expect(bob.page.getByText('Request sent, waiting for them')).toBeVisible();
+    await expect(bob.page.locator('.face', { hasText: ann })).toContainText('Hasn’t answered yet');
     await page.goto('/friends');
     await expect(page.getByText(`${bobName} wants to be friends`)).toBeVisible();
     await page.getByRole('button', { name: 'Accept' }).click();
-    await expect(page.locator('.friend-row', { hasText: bobName })).toBeVisible();
+    await expect(page.locator('.face', { hasText: bobName })).toContainText('All square');
 
     // Bob asks Ann for 500
     await bob.page.reload();
-    await bob.page.locator('.friend-row', { hasText: ann }).getByRole('button', { name: 'Ask for a loan' }).click();
+    await bob.page.locator('.face', { hasText: ann }).click();
+    await bob.page.getByRole('button', { name: 'Ask for a loan' }).click();
     const ask = sheet(bob.page, `Ask ${ann} for a loan`);
     await ask.getByLabel('Amount').fill('500');
     await ask.getByLabel('What for (optional)').fill('Books');
@@ -57,6 +59,8 @@ test.describe('3.0.0: friends and loan requests', () => {
     await tab(bob.page, 'Loans').click();
     await expect(bob.page.locator('.list-item', { hasText: ann }).first()).toContainText('500');
     await expect(bob.page.getByText(`Shared with ${ann}`)).toBeVisible();
+    await bob.page.goto('/friends');
+    await expect(bob.page.locator('.face', { hasText: ann })).toContainText('You owe 500 EGP');
 
     // A group with Bob picked from friends; Ann pays 300 for both; Bob settles up
     await page.goto('/groups');

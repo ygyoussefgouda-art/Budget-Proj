@@ -128,6 +128,12 @@ export const shortDate = (iso: string) => {
   return tidyDate(new Date(y, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }));
 };
 
+/** "27 Dec": under a glass or a tank, where the year is plain from the page. */
+export const dayMonth = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return tidyDate(new Date(y, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }));
+};
+
 /** 2.2.0: the phone's clock now, "HH:MM" (24-hour, as stored). */
 export const nowTime = () => {
   const d = new Date();

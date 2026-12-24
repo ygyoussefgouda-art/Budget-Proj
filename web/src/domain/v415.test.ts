@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { goalByDate, type Goal } from './calc';
-import { canAfford, plusDays, waiting, type Wish } from './wishes';
+import { canAfford, judge, plusDays, waiting, type Wish } from './wishes';
 
 const goal = (targetDate: string | null, target = 120_000): Goal => ({ id: 1, name: 'Trip', target, start: 0, monthly: 0, sort: 0, targetDate });
 
@@ -31,6 +31,15 @@ describe('canAfford', () => {
     expect(canAfford(50_000, 80_000, 0)).toEqual({ kind: 'now', after: 30_000 });
     expect(canAfford(50_000, 20_000, 10_000)).toEqual({ kind: 'later', short: 30_000, months: 3 });
     expect(canAfford(50_000, -5_000, 0)).toEqual({ kind: 'later', short: 50_000, months: null });
+  });
+  it('6.1.0: keeps what is planned this month aside', () => {
+    expect(judge(50_000, 80_000, 0, 0)).toEqual({ kind: 'now', after: 30_000 });
+    expect(judge(50_000, 80_000, 30_000, 0)).toEqual({ kind: 'now', after: 0 });
+    expect(judge(50_000, 80_000, 40_000, 0)).toEqual({ kind: 'tight', short: 10_000 });
+    // Plans already need more than is left: all of the price is missing for them
+    expect(judge(50_000, 80_000, 90_000, 0)).toEqual({ kind: 'tight', short: 50_000 });
+    expect(judge(90_000, 80_000, 40_000, 10_000)).toEqual({ kind: 'later', short: 10_000, months: 1 });
+    expect(judge(1, -500, 0, 0)).toEqual({ kind: 'later', short: 1, months: null });
   });
   it('knows when the wait is over', () => {
     const w: Wish = { id: 1, name: 'Bike', price: 1, note: '', waitUntil: '2026-12-10', createdAt: '' };

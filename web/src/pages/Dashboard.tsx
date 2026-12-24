@@ -1,6 +1,5 @@
 import {
   Banknote,
-  BellRing,
   ChevronDown,
   ChevronRight,
   Landmark,
@@ -13,7 +12,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
-import { useDrafts } from '../capture';
 import { SettingsForm } from '../components/BudgetForms';
 import { IncomePanel } from '../components/IncomeSheet';
 import { useAddExpense } from '../components/AddExpense';
@@ -35,26 +33,6 @@ import { Tide } from '../components/Tide';
 import { Card, COLORS, Empty, IconButton, SectionTitle } from '../components/ui';
 import { monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
-
-/** 5.0.0: payments found in bank and wallet alerts, waiting to be added (Android app; nothing in a browser). */
-function FoundPayments() {
-  const { user } = useApp();
-  const nav = useNavigate();
-  const n = useDrafts(user.id).data?.drafts.length ?? 0;
-  if (!n) return null;
-  return (
-    <Card>
-      <button type="button" className="home-drafts" onClick={() => nav('/drafts')}>
-        <BellRing size={20} aria-hidden="true" />
-        <span className="grow">
-          <strong className="block">{n === 1 ? t('1 payment found') : t('{n} payments found', { n })}</strong>
-          <span className="tiny mute block">{t('From your bank and wallet alerts. Check and add them.')}</span>
-        </span>
-        <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
-      </button>
-    </Card>
-  );
-}
 
 export default function Dashboard() {
   const { data, summary: s, fmt, month, startDay, user } = useApp();
@@ -136,7 +114,6 @@ export default function Dashboard() {
       </div>
 
       {/* What needs doing comes first, then what you just did */}
-      <FoundPayments />
 
       <BudgetAlerts rows={s.rows} />
       <DueList />

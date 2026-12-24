@@ -32,34 +32,31 @@ interface BudgetNativePlugin {
   setAppIcon(o: { theme: string }): Promise<void>;
   /** 3.11.0 (versionCode 20): open the phone's calendar app on a filled-in all-day event. Older APKs lack it. */
   addCalendarEvent(o: { title: string; date: string; notes: string }): Promise<{ opened: boolean }>;
-  // 5.0.0 (versionCode 25) payment alerts: notifications and SMS from the apps and senders the user picked.
-  captureStatus(): Promise<{ notificationAccess: boolean; sms: 'granted' | 'denied' | 'prompt'; pending: number }>;
-  openNotificationAccess(): Promise<void>;
-  requestSms(): Promise<{ sms: 'granted' | 'denied' | 'prompt' }>;
-  setCaptureSources(o: { packages: string[]; senders: string[]; hideAmounts: boolean; texts: { title: string; body: string; bodyHidden: string; channel: string } }): Promise<void>;
-  recentApps(): Promise<{ apps: { package: string; label: string; time: number }[] }>;
-  takeCaptures(): Promise<{ items: CapturedAlert[] }>;
-  ackCaptures(o: { ids: string[] }): Promise<void>;
+  // Only in versionCode 25 to 33: payment alerts, gone since 6.1.0 (stopPaymentAlerts).
+  setCaptureSources(o: { packages: string[]; senders: string[] }): Promise<void>;
   clearCaptures(): Promise<void>;
-  addListener(event: 'captured', fn: (p: { pending: number }) => void): Promise<PluginListenerHandle>;
   // 5.6.0 (versionCode 31) quick add from anywhere: the "Add expense" notification and the Quick Settings tile.
   setQuickAddNotice(o: { on: boolean; title?: string; text?: string; action?: string; channel?: string }): Promise<{ shown: boolean }>;
   requestAddTile(o: { label: string }): Promise<{ result: 'added' | 'already' | 'not_added' | 'unsupported' }>;
 }
-/** 5.0.0: one payment alert as the phone kept it (raw text; it never leaves the phone). */
-export interface CapturedAlert { id: string; kind: 'app' | 'sms'; source: string; text: string; time: number }
 export const BudgetNative = registerPlugin<BudgetNativePlugin>('BudgetNative');
 
-/** 5.0.0: first APK that can read payment alerts. */
-const CAPTURE_VERSION_CODE = 25;
-let captureCheck: Promise<boolean> | null = null;
-/** False in a browser and in older APKs (the Payment alerts settings then explain that an update is needed). */
-export function canCapturePayments(): Promise<boolean> {
-  if (!isAndroid() || !isNative()) return Promise.resolve(false);
-  captureCheck ??= BudgetNative.getInstalledVersion()
-    .then((v) => v.versionCode >= CAPTURE_VERSION_CODE)
-    .catch(() => false);
-  return captureCheck;
+/**
+ * 6.1.0: payment alerts are gone (Google blocked new downloads of the app because of them). An app from before that
+ * still listens, so it is told to stop and to delete what it kept. The new app has nothing to stop.
+ */
+export async function stopPaymentAlerts(): Promise<void> {
+  if (!isAndroid() || !isNative()) return;
+  try {
+    const { versionCode } = await BudgetNative.getInstalledVersion();
+    if (versionCode >= 25 && versionCode <= 33) {
+      await BudgetNative.setCaptureSources({ packages: [], senders: [] });
+      await BudgetNative.clearCaptures();
+    }
+    for (const k of Object.keys(localStorage)) if (k.startsWith('bm-capture:')) localStorage.removeItem(k);
+  } catch {
+    /* tried again on the next start */
+  }
 }
 
 /** 5.6.0: first APK with the Quick Settings tile and the "Add expense" notification. */
