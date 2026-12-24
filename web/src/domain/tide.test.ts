@@ -65,3 +65,10 @@ describe('the moving lines', () => {
     expect(reach[0][1]).toBeLessThan(28);
   });
 });
+
+it('5.7.1: with no income and nothing spent there is no water and no empty space above the words', () => {
+  const g = tideAt({ left: 0, income: 0, pace: null, say: 90, small: false });
+  expect(g.height).toBeLessThan(200);
+  expect(g.y).toBeGreaterThan(g.height);
+  expect(g.sayY + 90).toBeLessThan(g.height);
+});

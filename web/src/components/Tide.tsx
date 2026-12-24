@@ -25,6 +25,7 @@ export function Tide({
   pace: nowPace,
   label: nowLabel,
   small = false,
+  total: nowTotal = null,
   children,
 }: {
   left: number;
@@ -32,22 +33,24 @@ export function Tide({
   pace: number | null;
   label: string;
   small?: boolean;
+  /** 5.7.1 (owner): all the money in the accounts. Given, it is the big number and the budget left goes on the line under it. */
+  total?: number | null;
   children?: ReactNode;
 }) {
   const { fmt } = useApp();
-  const now = { left: nowLeft, income: nowIncome, pace: nowPace, label: nowLabel };
+  const now = { left: nowLeft, income: nowIncome, pace: nowPace, label: nowLabel, total: nowTotal };
   const next = useUncovered(now);
   const [view, setView] = useState(now);
   const [drop, setDrop] = useState<number | null>(null);
   const [splash, setSplash] = useState(0);
   const latest = useRef(next);
   latest.current = next;
-  if (!small && drop === null && (view.left !== next.left || view.income !== next.income || view.pace !== next.pace || view.label !== next.label)) {
+  if (!small && drop === null && (view.left !== next.left || view.income !== next.income || view.pace !== next.pace || view.label !== next.label || view.total !== next.total)) {
     const amount = view.left - next.left;
     if (view.left > 0 && view.income === next.income && justSpent(amount) && !reducedMotion()) setDrop(amount);
     else setView(next);
   }
-  const { left, income, pace, label } = small ? now : view;
+  const { left, income, pace, label, total } = small ? now : view;
   const words = useRef<HTMLDivElement>(null);
   const [say, setSay] = useState(small ? 62 : 130);
   // The words wrap differently per language, amount and font size, so their real height decides where they go.
@@ -77,8 +80,8 @@ export function Tide({
   const away = useAway(sea);
 
   const g = tideAt({ left, income, pace, say, small });
-  const over = left < 0;
-  const amount = fmt(Math.abs(left));
+  const over = (total ?? left) < 0;
+  const amount = total === null ? fmt(Math.abs(left)) : fmt(Math.abs(total), total < 0 ? '−' : undefined);
 
   const falling = useRef<HTMLSpanElement>(null);
   const surface = useRef(0);
@@ -151,7 +154,12 @@ export function Tide({
         <div className={`tide-n ${small ? '' : 'hero-value'} ${over ? 'is-over' : ''}`} style={{ ['--n' as string]: Math.round(size) }}>
           <HeroAmount roll={!small} text={amount} />
         </div>
-        <div className="tide-label">{label}</div>
+        <div className="tide-label">{total === null ? label : t('Total money')}</div>
+        {total !== null && (income > 0 || left !== 0) && (
+          <div className="tide-left">
+            {left < 0 ? t('Over your budget this month: {amount}', { amount: fmt(-left) }) : t('Your budget left: {amount}', { amount: fmt(left) })}
+          </div>
+        )}
         {children}
       </div>
     </div>

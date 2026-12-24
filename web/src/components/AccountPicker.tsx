@@ -1,12 +1,13 @@
 import { Banknote, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
 import type { Account } from '../domain/calc';
 import { t } from '../i18n';
 import { useApp, type User } from '../state';
 
 /**
- * 4.0.0 Accounts: "Paid from" / "Goes into" on the entry forms. It only shows when the user has at least one
- * active account, so the forms look exactly as before for everyone who never adds one. A new entry starts on
- * the account used last on this phone, else the first one.
+ * 4.0.0 Accounts: "Paid from" / "Goes into" on the entry forms. A new entry starts on the account used last on this
+ * phone, else the first one. 5.7.1 (owner: accounts are required): "No account" is only offered on an entry that was
+ * saved without one, so opening an old entry never moves money by itself.
  */
 export const ACCOUNT_ICONS: Record<Account['kind'], LucideIcon> = { cash: Banknote, bank: Landmark, wallet: Smartphone, other: Wallet };
 
@@ -58,6 +59,7 @@ export function AccountPicker({
   label?: string;
 }) {
   const accounts = useAccounts();
+  const [hadNone] = useState(value === null);
   if (!accounts.length) return null;
   const title = label ?? (incoming ? t('Goes into') : t('Paid from'));
   return (
@@ -74,9 +76,11 @@ export function AccountPicker({
             </button>
           );
         })}
-        <button type="button" className={`chip ${value === null ? 'on' : ''}`} aria-pressed={value === null} onClick={() => onChange(null)}>
-          {t('No account')}
-        </button>
+        {hadNone && (
+          <button type="button" className={`chip ${value === null ? 'on' : ''}`} aria-pressed={value === null} onClick={() => onChange(null)}>
+            {t('No account')}
+          </button>
+        )}
       </div>
     </div>
   );

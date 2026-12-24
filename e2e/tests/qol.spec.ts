@@ -90,7 +90,7 @@ test.describe('1.2.0 quality of life', () => {
   test('pull down at the top of a page reloads the data', async ({ page }) => {
     await tab(page, 'Home').click();
     // A person pulls once the page has opened: Home shown, at the top, its entrance (3.12.0) and any closing sheet done.
-    await expect(page.getByRole('region', { name: 'Your budget left' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Total money' })).toBeVisible();
     await page.waitForFunction(() => window.scrollY === 0 && !document.querySelector('[aria-modal="true"], .is-leaving') && document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
     const reload = page.waitForRequest((r) => r.url().includes('/api/state'), { timeout: 15_000 });
     // A finger pulling down 150 px from the top of the page.

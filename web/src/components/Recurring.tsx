@@ -221,7 +221,7 @@ function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: Rul
   const [autoAdd, setAutoAdd] = useState(edit?.autoAdd ?? false);
   const [paused, setPaused] = useState(edit?.paused ?? false);
   const accounts = useAccounts();
-  const [account, setAccount] = useState<number | null>(() => (from ? (from.accountId ?? null) : defaultAccountId(user, accounts)));
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : (preset?.accountId ?? defaultAccountId(user, accounts))));
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

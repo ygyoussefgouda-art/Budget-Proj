@@ -75,7 +75,7 @@ test.describe('4.2.0: reworked screens', () => {
     await tab(page, 'More').click();
     const tiles = page.locator('.more-tiles');
     await expect(tiles.locator('.more-tile')).toHaveCount(2);
-    await expect(tiles).toContainText('Add an account');
+    await expect(tiles).toContainText('1 account');
     await expect(tiles).toContainText('1 goal');
 
     await page.locator('.more-list').getByRole('link', { name: /^Savings/ }).click();

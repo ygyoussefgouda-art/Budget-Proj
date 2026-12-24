@@ -10,7 +10,7 @@ import { addDays, firstOfNextMonth, localToday, monthlyDates } from './dates.js'
 import { ah, HttpError } from './http.js';
 import { underLimit } from './limits.js';
 import { mapExpense } from './repo.js';
-import { ownAccount } from './accounts.js';
+import { entryAccount, ownAccount } from './accounts.js';
 import { id as idSchema, schemas } from './validation.js';
 
 const mapRule = (r: Row, nextDate: string | null) => ({
@@ -65,7 +65,7 @@ async function addOccurrence(q: Queryable, u: number, rule: Row, date: string) {
   const e = (
     await q.query(
       `INSERT INTO expenses(user_id, date, category_id, description, amount, account_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-      [u, date, rule.category_id, rule.description, rule.amount, rule.account_id ?? null],
+      [u, date, rule.category_id, rule.description, rule.amount, await entryAccount(q, u, rule.account_id)],
     )
   ).rows[0];
   await q.query('UPDATE recurring_occurrences SET expense_id = $1 WHERE rule_id = $2 AND due_date = $3', [e.id, rule.id, date]);
@@ -144,7 +144,7 @@ export function recurringRoutes(db: Db): Router {
       const row = await db.tx(async (q) => {
         await checkCategory(q, u, b.categoryId);
         await underLimit(q, 'recurring_rules', u);
-        const acc = await ownAccount(q, u, b.accountId);
+        const acc = await entryAccount(q, u, b.accountId);
         // Starts today: an occurrence earlier this month (probably already logged by hand) is not due.
         return (
           await q.query(

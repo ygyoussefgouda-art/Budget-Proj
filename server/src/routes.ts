@@ -19,7 +19,7 @@ import {
   SPLIT_JOIN,
 } from './repo.js';
 import { checkPassword, publicUser } from './auth.js';
-import { accountBalances, ownAccount } from './accounts.js';
+import { accountBalances, entryAccount, ownAccount } from './accounts.js';
 import { yearMonths, yearReview } from './yearReview.js';
 import { exportBackup, restoreBackup } from './backup.js';
 import { localToday } from './dates.js';
@@ -362,7 +362,7 @@ export function apiRoutes(db: Db): Router {
         }
         const cat = await q.query('SELECT name FROM categories WHERE id = $1 AND user_id = $2', [e.categoryId, u]);
         if (!cat.rows.length) throw new HttpError(400, 'Pick a valid category.');
-        const acc = await ownAccount(q, u, e.accountId); // 4.0.0
+        const acc = await (mode === 'create' ? entryAccount : ownAccount)(q, u, e.accountId); // 4.0.0
         // Merge repeats (Settings, off by default): "Transport 10" right after "Transport 10" becomes one
         // "Transport 20". Only into the very last expense added, within 5 minutes, same category, date and
         // description, and never with splits, other currencies, offline syncs or a new receipt.
@@ -575,7 +575,7 @@ export function apiRoutes(db: Db): Router {
           if (dup.rows.length) throw new ConfirmNeeded('An identical income already exists. Save it anyway?');
         }
         await underLimit(q, 'incomes', u);
-        const acc = await ownAccount(q, u, i.accountId);
+        const acc = await entryAccount(q, u, i.accountId);
         return (
           await q.query('INSERT INTO incomes(user_id, date, amount, description, account_id) VALUES ($1, $2, $3, $4, $5) RETURNING *', [
             u,
@@ -723,7 +723,7 @@ export function apiRoutes(db: Db): Router {
           );
           if (dup.rows.length) throw new ConfirmNeeded('An identical entry already exists. Save it anyway?');
         }
-        const acc = await ownAccount(q, u, e.accountId); // 4.0.0
+        const acc = await (mode === 'create' ? entryAccount : ownAccount)(q, u, e.accountId); // 4.0.0
         if (mode === 'create') {
           await underLimit(q, 'goal_entries', u);
           return (
@@ -816,7 +816,7 @@ export function apiRoutes(db: Db): Router {
           );
           if (dup.rows.length) throw new ConfirmNeeded('An identical entry already exists. Save it anyway?');
         }
-        const acc = await ownAccount(q, u, l.accountId); // 4.0.0
+        const acc = await (mode === 'create' ? entryAccount : ownAccount)(q, u, l.accountId); // 4.0.0
         if (mode === 'create') {
           await underLimit(q, 'loan_entries', u);
           return (

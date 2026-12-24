@@ -6,7 +6,7 @@
  * undone. "This shop is Food" is learned whenever an imported or found payment is saved with a category.
  */
 import { Router } from 'express';
-import { ownAccount } from './accounts.js';
+import { entryAccount } from './accounts.js';
 import type { Db, Queryable } from './db.js';
 import { addDays } from './dates.js';
 import { ah, HttpError } from './http.js';
@@ -136,7 +136,7 @@ export function importRoutes(db: Db): Router {
       const b = schemas.importRows.parse(req.body);
       const u = uid(req);
       const out = await db.tx(async (q) => {
-        const acc = await ownAccount(q, u, b.accountId);
+        const acc = await entryAccount(q, u, b.accountId);
         const expenses = b.rows.filter((x) => x.kind === 'expense');
         const incomes = b.rows.filter((x) => x.kind === 'income');
         if (expenses.some((x) => !x.categoryId)) throw new HttpError(400, 'Pick a category for every expense.');

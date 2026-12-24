@@ -3,7 +3,7 @@ import { confirmDialog, setUpBudget, sheet, signUpAndSkipTutorial, tab } from '.
 
 /**
  * 4.0.0 (owner: "Accounts + Year review").
- * Accounts: optional; each starts from today's balance, entries that name it move it, transfers and "Fix balance".
+ * Accounts: required since 5.7.1 (v571.spec.ts); each starts from today's balance, entries that name it move it, transfers and "Fix balance".
  * Year in review: tap-through cards from Reports any time; in January it opens by itself once on Home.
  * The balance maths and the year numbers are covered by server tests; these check the screens.
  */
@@ -38,17 +38,17 @@ test.describe('4.0.0: accounts', () => {
     await signUpAndSkipTutorial(page);
     await setUpBudget(page);
 
-    // No accounts yet: the forms look as before
+    // 5.7.1: signing up made the first account (Cash), so the forms ask where the money comes from
     await tab(page, 'Expenses').click();
     await page.getByRole('button', { name: 'Add an expense' }).click();
     let add = sheet(page, 'Add expense');
     await expect(add.getByLabel('Amount')).toBeVisible();
-    await expect(add.getByRole('group', { name: 'Paid from' })).toHaveCount(0);
+    await expect(add.getByRole('group', { name: 'Paid from' })).toBeVisible();
     await add.getByRole('button', { name: 'Close' }).click();
     await tab(page, 'Home').click();
-    await expect(page.locator('.accounts-line')).toHaveCount(0);
+    await expect(page.locator('.accounts-line')).toBeVisible();
 
-    // More → Accounts: the empty state, then two accounts
+    // More → Accounts: two more accounts
     await tab(page, 'More').click();
     await page.locator('.more-list').getByRole('link', { name: /^Accounts/ }).click();
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
@@ -58,7 +58,7 @@ test.describe('4.0.0: accounts', () => {
     await addAccount(page, 'Pocket', 'Cash', '500');
     const hero = page.locator('.hero-value');
     await expect(hero).toContainText('10,500');
-    await expect(page.getByText('In 2 accounts')).toBeVisible();
+    await expect(page.getByText('In 3 accounts')).toBeVisible();
 
     // An expense paid from the bank lowers its balance
     await tab(page, 'Expenses').click();
@@ -76,11 +76,11 @@ test.describe('4.0.0: accounts', () => {
     // More than one account: the row says which one
     await expect(page.locator('.list-item', { hasText: 'Groceries' })).toContainText('Banque');
 
-    // Home: one quiet line with all the money
+    // Home: all the money is the big number, and the accounts are listed
     await tab(page, 'Home').click();
     const line = page.locator('.accounts-line');
-    await expect(line).toContainText('Total money');
-    await expect(line).toContainText('10,250');
+    await expect(line).toContainText('Your accounts');
+    await expect(page.locator('.tide .hero-value')).toContainText('10,250');
 
     // The bank's page: the expense in its history, then a transfer to cash
     await line.click();
@@ -114,7 +114,7 @@ test.describe('4.0.0: accounts', () => {
     await confirmDialog(page, 'Archive');
     await expect(page.getByRole('heading', { name: 'Accounts', level: 1 })).toBeVisible();
     await expect(page.locator('.hero-value')).toContainText('1,500'); // Pocket: 500 + 1,000
-    await expect(page.getByText('In 1 account')).toBeVisible();
+    await expect(page.getByText('In 2 accounts')).toBeVisible();
   });
 });
 

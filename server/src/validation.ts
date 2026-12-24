@@ -275,6 +275,9 @@ export const schemas = {
     /** What is in it today (may be negative, e.g. an overdrawn card). */
     balance: signedMoney.default(0),
   }),
+  accountSetup: z.object({
+    accounts: z.array(z.object({ name: name(40), kind: z.enum(ACCOUNT_KINDS), balance: signedMoney })).min(1).max(5),
+  }),
   accountUpdate: z
     .object({ name: name(40).optional(), kind: z.enum(ACCOUNT_KINDS).optional(), archived: z.boolean().optional() })
     .refine((s) => Object.values(s).some((v) => v !== undefined), 'Nothing to change.'),

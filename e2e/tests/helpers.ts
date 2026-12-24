@@ -12,8 +12,17 @@ export const newUsername = (prefix = 'e2e') => `${prefix}.${Date.now().toString(
 export const PASSWORD = 'Correct-horse-9'; // meets the rules: lower, upper, number, special, 8+
 export const emailFor = (username: string) => `${username}@example.com`;
 
+type Amounts = Partial<Record<'Bank' | 'Cash' | 'Phone wallet', string>>;
+/** 5.7.1: the required first step, where the money is. The tests start with an empty Cash account unless they say otherwise. */
+export async function setUpAccounts(page: Page, amounts: Amounts = { Cash: '0' }) {
+  await expect(page.getByRole('heading', { name: 'Where is your money?' })).toBeVisible();
+  for (const [place, amount] of Object.entries(amounts)) await page.getByLabel(place).fill(amount);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'Where is your money?' })).toHaveCount(0);
+}
+
 /** Creates a brand-new account through the UI. Leaves the first-run tutorial open. */
-export async function signUp(page: Page, username = newUsername()) {
+export async function signUp(page: Page, username = newUsername(), amounts?: Amounts) {
   await page.goto('/');
   await page.getByRole('tab', { name: 'Create account' }).click();
   await page.getByLabel('Email').fill(emailFor(username));
@@ -21,13 +30,14 @@ export async function signUp(page: Page, username = newUsername()) {
   await page.getByLabel(/^Password/).fill(PASSWORD);
   await page.getByLabel('Repeat password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await setUpAccounts(page, amounts);
   await expect(page.getByRole('dialog', { name: /Welcome to Masrofy/ })).toBeVisible();
   return username;
 }
 
 /** Sign up and close the tutorial: ready on the Budget tab. */
-export async function signUpAndSkipTutorial(page: Page, username = newUsername()) {
-  await signUp(page, username);
+export async function signUpAndSkipTutorial(page: Page, username = newUsername(), amounts?: Amounts) {
+  await signUp(page, username, amounts);
   await page.getByRole('button', { name: 'Skip' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   // 2.1.0: the tour ends on Home; the tests start from Budget, as before.

@@ -17,7 +17,7 @@ const add = async (page: Page, amount: string) => {
 
 test.describe('the tide', () => {
   test.beforeEach(async ({ page }) => {
-    await signUpAndSkipTutorial(page);
+    await signUpAndSkipTutorial(page, undefined, { Cash: '5000' }); // the same as the month's income
     await setUpBudget(page); // income 5,000
     await tab(page, 'Home').click();
   });
@@ -51,7 +51,7 @@ test.describe('the tide', () => {
     const home = page.locator('.tide');
     await expect(home.getByRole('img', { name: '0% of your income left' })).toBeVisible();
     await expect(home).toContainText(/400\sEGP/);
-    await expect(home).toContainText('over this month');
+    await expect(home).toContainText('Over your budget this month');
     await expect(home).not.toContainText('You can spend');
   });
 
@@ -88,6 +88,31 @@ test.describe('the tide', () => {
     await expect(f).toHaveCount(0);
     await expect(page.locator('.tide .hero-value')).toHaveText(/^4,750\sEGP$/);
     expect(await page.locator('.tide-drop, .tide-rings').count()).toBe(0);
+  });
+
+  test('in Arabic the water reaches both edges, and stays there while the waves drift', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('bm-lang', 'ar'));
+    await page.reload();
+    await expect(page.locator('.tide-left')).toBeVisible();
+    await page.waitForTimeout(5000); // it used to slide away about 11px a second
+    const box = (await page.locator('.tide-sea').boundingBox())!;
+    const strip = await page.screenshot({ clip: { x: box.x, y: box.y + box.height * 0.9, width: box.width, height: 3 } });
+    // Racing Green's water has far more green than the page behind it
+    const wet = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 1, img.width, 1).data;
+      let n = 0;
+      for (let x = 0; x < img.width; x++) if (d[x * 4 + 1] > 45) n++;
+      return n / img.width;
+    }, strip.toString('base64'));
+    expect(wet).toBeGreaterThan(0.99);
   });
 
   test('in Arabic the big number still reads left to right', async ({ page }) => {

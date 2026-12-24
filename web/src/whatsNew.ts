@@ -7,6 +7,16 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '5.7.1',
+    date: '2026-12-24',
+    items: [
+      'The big number on Home is now all your money: everything in your accounts, added up. What is left of your budget is on the line under it.',
+      'Everyone now keeps their money in accounts. If you have none yet, Masrofy asks what you have today in the bank, in cash and in your phone wallet.',
+      'Every new expense and income now belongs to an account, so the total stays right.',
+      'From next month, your monthly income goes into your bank account, or your first account. Change it in Budget.',
+    ],
+  },
+  {
     version: '5.7.0',
     date: '2026-12-24',
     items: [

@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newPhonePage, PASSWORD, sheet, signIn, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
+import { newPhonePage, PASSWORD, sheet, signIn, signUpAndSkipTutorial, tab, settingsArea, setUpAccounts } from './helpers';
 
 const OWNER_PASSWORD = 'e2e-owner-pass-123'; // set for the test server in playwright.config.ts
 
 async function openAdminAsOwner(page: Page) {
   await signIn(page, 'owner', OWNER_PASSWORD);
+  // 5.7.1: the owner's first ever sign-in asks where the money is; later ones don't.
+  const where = page.getByRole('heading', { name: 'Where is your money?' });
+  await expect(where.or(page.getByRole('dialog', { name: /Welcome to Masrofy/ }))).toBeVisible();
+  if (await where.isVisible()) await setUpAccounts(page);
   // First sign-in on this (fresh) browser: the tutorial opens; skip it.
   await expect(page.getByRole('dialog', { name: /Welcome to Masrofy/ })).toBeVisible();
   await page.getByRole('button', { name: 'Skip' }).click();

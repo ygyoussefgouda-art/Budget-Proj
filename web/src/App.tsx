@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Home, LayoutGrid, PieChart, Plus, Receipt } from 'lucide-react';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import PullToRefresh from './components/PullToRefresh';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { api, ApiError } from './api';
+import { AccountSetup } from './components/AccountSetup';
 import { AppLock } from './components/AppLock';
 import OfflineApp from './components/OfflineApp';
 import Splash, { SplashExit } from './components/Splash';
-import { OfflineBar, OfflineProvider } from './components/OfflineQueue';
+import { OfflineBar, OfflineProvider, useOffline } from './components/OfflineQueue';
 import Tutorial from './components/Tutorial';
 import { Moments } from './components/Moments';
 import { AddExpenseProvider, useAddExpense } from './components/AddExpense';
@@ -149,7 +150,8 @@ function ScrollToTop() {
 }
 
 function Shell() {
-  const { data, error, loading, summary, refresh, updatedAt, user, month, catName } = useApp();
+  const { data, error, loading, summary, refresh, updatedAt, user, month, catName, fresh, fetching } = useApp();
+  const online = useOffline()?.online !== false;
   const qc = useQueryClient();
   // Pull to refresh: this month, every list on screen and the account itself.
   const reloadAll = useCallback(() => Promise.all([refresh(), qc.invalidateQueries()]), [refresh, qc]);
@@ -210,8 +212,25 @@ function Shell() {
   // 3.0.0: friend requests, loan requests and group invitations (checked about once a minute while open).
   const inboxFmt = useCallback((m: number) => fmtMoney(m, user.currency), [user.currency]);
   const { waiting } = useInboxNotices(user.id, inboxFmt, !!readLock(user.id));
+  // 5.7.1: accounts are required. Only the server's own answer counts (the saved copy may be from before one was added on
+  // another phone), so ask it when the copy has none. With no connection the app stays open: expenses can still be logged.
+  const noAccount = online && !!data?.accounts && !data.accounts.some((a) => !a.archived);
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (!noAccount || fresh || fetching || asked) return;
+    setAsked(true);
+    void refresh();
+  }, [noAccount, fresh, fetching, asked, refresh]);
   if (loading && !data) return <Splash />;
   if (error && !data) return <Splash text={error.message} retry={() => void refresh()} />;
+  if (noAccount && fresh)
+    return (
+      <>
+        <SplashExit />
+        <AccountSetup />
+      </>
+    );
+  if (noAccount && (fetching || !asked)) return <Splash />;
   return (
     <AddExpenseProvider>
     <div className="shell">

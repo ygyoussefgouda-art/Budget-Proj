@@ -162,6 +162,9 @@ interface AppCtx {
   refresh: () => Promise<void>;
   /** When this month's data was last loaded from the server (ms), for "Last updated" offline. */
   updatedAt: number;
+  /** 5.7.1: the data came from the server since the app opened (not only the saved copy), or is being asked for. */
+  fresh: boolean;
+  fetching: boolean;
 }
 
 const Ctx = createContext<AppCtx | null>(null);
@@ -229,6 +232,8 @@ export function AppStateProvider({ user, children }: { user: User; children: Rea
     catName,
     refresh,
     updatedAt: q.dataUpdatedAt,
+    fresh: q.isFetchedAfterMount && q.isSuccess,
+    fetching: q.isFetching,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

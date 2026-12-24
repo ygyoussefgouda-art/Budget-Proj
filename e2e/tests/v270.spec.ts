@@ -17,7 +17,7 @@ const call = (page: Page, method: string, path: string, body?: unknown) =>
 
 test.describe('2.7.0: moments', () => {
   test.beforeEach(async ({ page }) => {
-    await signUpAndSkipTutorial(page);
+    await signUpAndSkipTutorial(page, undefined, { Cash: '5000' }); // the same as the month's income
   });
 
   test('a new expense says what was added, with Undo, and Home counts to the new number', async ({ page }) => {

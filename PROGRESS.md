@@ -5,6 +5,14 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 5.7.1: all your money first, accounts required (web-only, owner asked, 2026-12-24)
+- [x] Home's big number is the total of the active accounts (this month); budget left and per-day go under it; the accounts card is a plain list
+- [x] `AccountSetup.tsx` before the app until there is an active account; "No account" gone from new entries; `POST /accounts/setup`
+- [x] New entries that name no account use the first one (`entryAccount`); new months' income lands in an account (`ensureMonth`, migration 037)
+- [x] Fixed: in Arabic the water (Home and goal tanks) slid away from the right edge as the waves drifted, live since 5.7.0; E2E in `tide.spec.ts`
+- [ ] Not covered: a group bill added to the budget and a loan a friend sent don't move any account
+- [ ] Owner: try it on the phone
+
 ## 5.7.0: the waves move, and six more animations (owner asked, 2026-12-24; APK versionCode 32)
 - [x] Four lines drift at their own pace; paused off screen and behind sheets, still with reduced motion; unit tests + E2E in `tide.spec.ts`
 - [x] Six more the owner picked ("All six"): the expense drops into the water, digits roll, goals are tanks of water, an expense opens from its row, the save button draws a check, fold-out lines settle in. `domain/roll.ts` unit tests + E2E in `tide.spec.ts`

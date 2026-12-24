@@ -19,6 +19,10 @@ const WAVE = 28;
 const LABEL = 20;
 
 export function tideAt({ left, income, pace, say, small }: TideInput) {
+  // No income and nothing spent yet: there is no water to show, so only the words, without the empty sky (5.7.1).
+  if (!small && income <= 0 && left === 0) {
+    return { height: say + 92, top: 0, share: 0, y: say + 132, inWater: false, sayY: 72, mark: null };
+  }
   /** Where a full month's water stands; on Home that is just under the header. */
   const top = small ? 14 : 86;
   const minSay = small ? 12 : 68;

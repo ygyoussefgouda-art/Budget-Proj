@@ -99,10 +99,18 @@ export async function ensureMonth(q: Queryable, userId: number, month: string) {
     ]);
   }
   const s = src.rows[0];
+  // 5.7.1: a new month's income always lands in an active account: the same one as before, else the first bank account.
+  const landsIn = (
+    await q.query(
+      `SELECT id FROM accounts WHERE user_id = $1 AND NOT archived
+       ORDER BY (id = $2::bigint) DESC NULLS LAST, (kind = 'bank') DESC, sort, id LIMIT 1`,
+      [userId, s?.income_account_id ?? null],
+    )
+  ).rows[0];
   const ins = await q.query(
     `INSERT INTO month_budgets(user_id, month, income, uni_days, uni_weeks, uni_cost, save_plan, loan_plan, income_account_id)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING RETURNING month`,
-    [userId, month, s?.income ?? 0, s?.uni_days ?? 0, s?.uni_weeks ?? 4, s?.uni_cost ?? 0, s?.save_plan ?? 0, s?.loan_plan ?? 0, s?.income_account_id ?? null],
+    [userId, month, s?.income ?? 0, s?.uni_days ?? 0, s?.uni_weeks ?? 4, s?.uni_cost ?? 0, s?.save_plan ?? 0, s?.loan_plan ?? 0, landsIn?.id ?? null],
   );
   if (s && ins.rows.length) {
     await q.query(

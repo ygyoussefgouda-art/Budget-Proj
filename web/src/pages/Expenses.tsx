@@ -782,7 +782,7 @@ export function ExpenseForm({
   const [desc, setDesc] = useState(src?.description ?? draft?.description ?? '');
   // 4.0.0: the account it was paid from (the picker only shows once the user has an account)
   const accounts = useAccounts();
-  const [account, setAccount] = useState<number | null>(() => (src ? (src.accountId ?? null) : (draft?.accountId ?? defaultAccountId(user, accounts))));
+  const [account, setAccount] = useState<number | null>(() => (edit ? (edit.accountId ?? null) : (copy?.accountId ?? draft?.accountId ?? defaultAccountId(user, accounts))));
   const [date, setDate] = useState(edit?.date ?? draft?.date ?? (quick || copy ? todayIso() : defaultDate(month, startDay)));
   // 2.2.0: the time it was spent; a new expense starts at the phone's clock now (older ones may have none).
   const [time, setTime] = useState(edit ? (edit.time ?? '') : draft ? draft.time : nowTime());

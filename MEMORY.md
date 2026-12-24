@@ -600,3 +600,10 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
   - **Expense from its row:** `Sheet origin="<data-motion-key>"` + `useOpenFromRow` / `leaveLayer`. Falls back to the normal slide when the row isn't fully on screen or the sheet was pulled down by hand.
   - **Save check:** `SaveButton done`, held 600 ms while the numbers refresh; the "added, Undo" message now comes after the sheet has closed.
   - Fold-outs already slid open where the browser supports it (4.1.2); 5.7.0 adds their lines arriving one by one, on every browser.
+- **5.7.1, accounts are required and lead Home** (owner: "make the money in the accounts to be the main number", "forcing ppl to use the accounts feature"; replaces 4.0.0's "optional").
+  - The big number is the sum of active accounts, only for the current budget month (balances are today's); another month shows its budget left. The water still stands at the share of the month's income left. Widgets and notifications still show the budget.
+  - The setup only shows on the server's own answer (`fresh`), never on a saved copy, and never offline, so expenses can still be logged. Archiving or deleting the last account brings it back.
+  - `entryAccount` (new entries, imports, recurring, planned) falls back to the first active account; edits still use `ownAccount`, so an old entry without an account stays without one.
+  - Income: `ensureMonth` puts a NEW month's income in the previous month's account if active, else the first bank, else the first account. Months that already started are untouched on purpose: linking them would make today's balances jump.
+  - Fixed with it: in Arabic the water slid away from the right edge as the waves drifted (live in 5.7.0). `.tide-water` and `.goal-water` need `will-change: transform`: keep it.
+  - Left out: group shares added to the budget and loans created by a friend's entry name no account (who really paid isn't known).

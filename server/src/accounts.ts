@@ -4,7 +4,8 @@
  * expenses and saving deposits take money out, extra income and the month's fixed income (on the first day of the
  * budget month, when the budget names an account) bring it in, loans move it both ways, transfers move it between
  * accounts and "Fix balance" stores a correction. Older entries never count (owner: "start from today").
- * Accounts are optional: with none, nothing in the app changes. The budget maths ignores accounts entirely.
+ * 5.7.1 (owner): accounts are required. The app asks for the first one before anything else, and a new entry that names
+ * none (an older app, the offline queue) goes to the first account. The budget maths still ignores accounts entirely.
  */
 import { Router } from 'express';
 import type { Db, Queryable, Row } from './db.js';
@@ -124,6 +125,13 @@ export async function ownAccount(q: Queryable, u: number, accountId: number | nu
   return accountId;
 }
 
+/** 5.7.1: the account a NEW entry uses: the one it names, else the first active one (none only before the setup). */
+export async function entryAccount(q: Queryable, u: number, accountId: number | null | undefined): Promise<number | null> {
+  if (accountId != null) return ownAccount(q, u, accountId);
+  const r = await q.query('SELECT id FROM accounts WHERE user_id = $1 AND NOT archived ORDER BY sort, id LIMIT 1', [u]);
+  return (r.rows[0]?.id as number | undefined) ?? null;
+}
+
 /** Whether anything still points at the account (then it can only be archived, never deleted). */
 async function inUse(q: Queryable, u: number, accountId: number) {
   const r = await q.query(
@@ -161,24 +169,42 @@ export function accountRoutes(db: Db): Router {
     }),
   );
 
+  const add = async (q: Queryable, u: number, b: { name: string; kind: string; balance: number }, today: string) => {
+    await underLimit(q, 'accounts', u);
+    const sort = (await q.query('SELECT COALESCE(MAX(sort), 0) + 1 AS s FROM accounts WHERE user_id = $1', [u])).rows[0].s;
+    const row = await q.query(
+      `INSERT INTO accounts(user_id, name, kind, start_balance, start_date, sort) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      [u, b.name, b.kind, b.balance, today, sort],
+    );
+    return row.rows[0].id as number;
+  };
+
   r.post(
     '/accounts',
     ah(async (req, res) => {
       const b = schemas.account.parse(req.body);
       const u = uid(req);
       const today = localToday(req);
-      const a = await db.tx(async (q) => {
-        await underLimit(q, 'accounts', u);
-        const sort = (await q.query('SELECT COALESCE(MAX(sort), 0) + 1 AS s FROM accounts WHERE user_id = $1', [u])).rows[0].s;
-        const row = (
-          await q.query(
-            `INSERT INTO accounts(user_id, name, kind, start_balance, start_date, sort) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-            [u, b.name, b.kind, b.balance, today, sort],
-          )
-        ).rows[0];
-        return one(q, u, row.id, today);
-      });
+      const a = await db.tx(async (q) => one(q, u, await add(q, u, b, today), today));
       res.status(201).json(a);
+    }),
+  );
+
+  // 5.7.1: the required first step: the accounts someone starts with, all or none. Sent twice (a double tap, a second
+  // phone), it adds nothing the second time.
+  r.post(
+    '/accounts/setup',
+    ah(async (req, res) => {
+      const b = schemas.accountSetup.parse(req.body);
+      const u = uid(req);
+      const today = localToday(req);
+      const accounts = await db.tx(async (q) => {
+        await q.query('SELECT 1 FROM users WHERE id = $1 FOR UPDATE', [u]);
+        const have = await q.query('SELECT 1 FROM accounts WHERE user_id = $1 AND NOT archived LIMIT 1', [u]);
+        if (!have.rows.length) for (const x of b.accounts) await add(q, u, x, today);
+        return accountBalances(q, u, today);
+      });
+      res.status(201).json({ accounts });
     }),
   );
 

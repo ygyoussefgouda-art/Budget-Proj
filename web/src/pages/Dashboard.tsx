@@ -84,6 +84,9 @@ export default function Dashboard() {
   const monthDays = Math.round((Date.parse(`${range.last}T00:00:00Z`) - Date.parse(`${range.from}T00:00:00Z`)) / 86_400_000) + 1;
   // 5.5.4: money left vs month left after today (spending within today's share is on track)
   const pace = allowance && s.income > 0 ? (allowance.calendarDays - 1) / monthDays : null;
+  // 5.7.1 (owner): the money in the accounts is the main number. It is today's, so another month shows its own budget left.
+  const active = (data.accounts ?? []).filter((a) => !a.archived);
+  const total = active.length && month === thisMonth(startDay) ? active.reduce((sum, a) => sum + a.balance, 0) : null;
   const recentMonths = manyMonths(data.recent);
   // A month with no income and nothing logged: show the first step instead of a wall of zeros.
   const fresh = s.income === 0 && s.actualTotal === 0 && s.plannedTotal === 0;
@@ -98,7 +101,21 @@ export default function Dashboard() {
         <IconButton icon={LineChart} label={t('Reports')} onClick={() => nav('/reports')} />
       </header>
 
-      {fresh ? (
+      {(!fresh || total !== null) && (
+        <section className="tide" aria-label={total === null ? t('Your budget left') : t('Total money')}>
+          <Tide left={left} income={s.income} pace={pace} total={total} label={left < 0 ? t('over this month') : t('Your budget left')}>
+            {allowance && left >= 0 && !fresh && (
+              <div className="tide-perday">
+                {allowance.dayOff
+                  ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
+                  : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
+              </div>
+            )}
+          </Tide>
+        </section>
+      )}
+
+      {fresh && (
         <Card className="first-step">
           <Illustration name="wallet" />
           <h2 className="first-step-title">{t("Start with this month's income")}</h2>
@@ -109,18 +126,6 @@ export default function Dashboard() {
             {t('Set your income')}
           </button>
         </Card>
-      ) : (
-        <section className="tide" aria-label={t('Your budget left')}>
-          <Tide left={left} income={s.income} pace={pace} label={left < 0 ? t('over this month') : t('Your budget left')}>
-            {allowance && left >= 0 && (
-              <div className="tide-perday">
-                {allowance.dayOff
-                  ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
-                  : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
-              </div>
-            )}
-          </Tide>
-        </section>
       )}
 
       {/* The three everyday entries besides an expense (that one is the + in the bar), as one plain strip */}
@@ -364,26 +369,23 @@ function Upcoming() {
 }
 
 /**
- * 4.0.0: all the money in the user's accounts (only once they have one). 4.2.0 rework: the total line heads a short
- * list of the accounts themselves (up to four), each opening its own page.
+ * 4.0.0: the user's accounts. 4.2.0 rework: a short list of them (up to four), each opening its own page. 5.7.1: the
+ * total itself moved to the top of Home.
  */
 function AccountsLine() {
   const { data, fmt } = useApp();
   const accounts = (data?.accounts ?? []).filter((a) => !a.archived);
   if (!accounts.length) return null;
-  const total = accounts.reduce((sum, a) => sum + a.balance, 0);
   return (
     <section className="card accounts-card" aria-label={t('Accounts')}>
       <Link to="/accounts" className="accounts-line">
         <span className="grow">
-          <strong className="accounts-title">{t('Total money')}</strong>
+          <strong className="accounts-title">{t('Your accounts')}</strong>
           <span className="tiny mute"> · {accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length })}</span>
         </span>
-        <strong className={total < 0 ? 'is-over' : undefined}>{fmt(total)}</strong>
         <ChevronRight size={16} className="flip-rtl mute" aria-hidden="true" />
       </Link>
-      {accounts.length > 1 &&
-        accounts.slice(0, 4).map((a) => {
+      {accounts.slice(0, 4).map((a) => {
           const Icon = ACCOUNT_ICONS[a.kind] ?? Landmark;
           return (
             <Link key={a.id} to={`/accounts/${a.id}`} className="txn account-row">

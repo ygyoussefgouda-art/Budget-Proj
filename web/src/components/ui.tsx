@@ -216,6 +216,7 @@ export function MoneyInput({
   autoFocus,
   calc = false,
   label,
+  placeholder = '0',
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -223,6 +224,8 @@ export function MoneyInput({
   autoFocus?: boolean;
   calc?: boolean;
   label?: string;
+  /** Empty where leaving it empty means something else than 0 (AccountSetup). */
+  placeholder?: string;
 }) {
   const [focused, setFocused] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -323,7 +326,7 @@ export function MoneyInput({
               if (maths && result !== null) onChange(plain(result)); // "45+30" becomes "75"
             }, 250);
           }}
-          placeholder="0"
+          placeholder={placeholder}
         />
         <span className="input-suffix">{curLabel(suffix)}</span>
       </div>

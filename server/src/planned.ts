@@ -9,7 +9,7 @@ import { addDays, localToday } from './dates.js';
 import { ah, HttpError } from './http.js';
 import { underLimit } from './limits.js';
 import { mapExpense } from './repo.js';
-import { ownAccount } from './accounts.js';
+import { entryAccount, ownAccount } from './accounts.js';
 import { id as idSchema, schemas } from './validation.js';
 
 /** How far back an unanswered plan still asks (older ones stay listed as planned, without the prompt). */
@@ -73,7 +73,7 @@ export function plannedRoutes(db: Db): Router {
       const row = await db.tx(async (q) => {
         await checkCategory(q, u, b.categoryId);
         await underLimit(q, 'planned_expenses', u);
-        const acc = await ownAccount(q, u, b.accountId);
+        const acc = await entryAccount(q, u, b.accountId);
         return (
           await q.query(
             `INSERT INTO planned_expenses(user_id, category_id, due_date, amount, description, account_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
@@ -142,7 +142,7 @@ export function plannedRoutes(db: Db): Router {
         await checkCategory(q, u, categoryId);
         await underLimit(q, 'expenses', u);
         // 4.0.0: the account named when answering, else the plan's own.
-        const acc = b.accountId !== undefined ? await ownAccount(q, u, b.accountId) : (plan.account_id ?? null);
+        const acc = await entryAccount(q, u, b.accountId ?? plan.account_id);
         const exp = (
           await q.query(
             `INSERT INTO expenses(user_id, date, category_id, description, amount, account_id) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,

@@ -607,6 +607,12 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* ---------- login / splash ---------- */
 .login, .splash { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
 .splash { gap: 12px; text-align: center; align-content: center; }
+.account-setup { min-height: 100dvh; max-width: 440px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  display: grid; align-content: center; gap: 24px; }
+.account-setup .brand-line { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 22px; }
+.account-setup h1 { font-family: var(--font-head, inherit); font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+.account-setup p { margin: 0; }
+.account-setup > .btn.text { justify-self: center; min-height: 44px; }
 .login-card { width: 100%; max-width: 380px; display: grid; gap: 14px; background: var(--card); border: 0.6px solid var(--line); border-radius: 28px; padding: 28px 22px; }
 .login-card h1 { font-size: 24px; }
 .login-logo { width: 60px; height: 60px; border-radius: 18px; background: var(--accent); display: grid; place-items: center; }
@@ -2181,6 +2187,9 @@ form.numpad-open > .form-error { bottom: 360px; }
 .page-header.home-head .icon-btn { background: none; border: 0; }
 .home-head + .tide { margin: -64px -16px 0; }
 .tide-sea { position: relative; overflow: hidden; }
+/* 5.7.1: its own layer. Without it, right to left, Chromium painted the water into a drifting line's layer and it slid
+   away from the edge with the wave. The same for the goal tanks. */
+.tide-water, .goal-water { will-change: transform; }
 .tide-water { position: absolute; inset: 0; background-color: var(--band); background-image: var(--water); }
 .tide-waves { position: absolute; top: -1px; left: -60px; }
 /* A steady drift by exactly one swell (420px, SWELL in domain/tide.ts), so the loop has no seam */
@@ -2196,6 +2205,8 @@ body:has([aria-modal='true']) .tide .tide-drift { animation-play-state: paused; 
 .tide-n .hero-cur { margin-inline: 2px 0; font-size: 17px; font-weight: 700; letter-spacing: 0; color: var(--text2); }
 .tide-n.is-over, .tide-n.is-over .hero-cur { color: var(--red); }
 .tide-label { font-size: 16px; font-weight: 700; line-height: 1.35; }
+/* 5.7.1: under all the money, this month's budget left */
+.tide-left { margin-top: 10px; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
 .tide-perday { margin-top: 2px; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
 .tide-say.in-water, .tide-say.in-water .hero-cur { color: var(--on-band); }
 /* The marks on the shore: the income at the top, and where an even pace would be today */

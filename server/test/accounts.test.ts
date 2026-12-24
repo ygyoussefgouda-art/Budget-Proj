@@ -53,7 +53,7 @@ describe('accounts', () => {
 
     await a.post('/api/expenses?force=1').send({ date: today, categoryId: cat, amount: 25_000, accountId: bank.id }).expect(201);
     await a.post('/api/expenses?force=1').send({ date: yesterday, categoryId: cat, amount: 99_000, accountId: bank.id }).expect(201); // before the account: ignored
-    await a.post('/api/expenses?force=1').send({ date: today, categoryId: cat, amount: 7_000 }).expect(201); // no account: ignored
+    await a.post('/api/expenses?force=1').send({ date: today, categoryId: cat, amount: 7_000 }).expect(201); // 5.7.1: names none, so the first account pays
     await a.post('/api/incomes?force=1').send({ date: today, amount: 50_000, accountId: bank.id }).expect(201);
     const goal = (await a.post('/api/goals').send({ name: 'Trip', target: 500_000 }).expect(201)).body.id;
     await a.post(`/api/goals/${goal}/entries?force=1`).send({ date: today, deposit: true, amount: 100_000, accountId: bank.id }).expect(201);
@@ -63,7 +63,7 @@ describe('accounts', () => {
     await a.post('/api/loans?force=1').send({ date: today, person: 'Sara', borrowed: false, repayment: false, amount: 40_000, accountId: bank.id }).expect(201);
     await a.post('/api/loans?force=1').send({ date: today, person: 'Sara', borrowed: false, repayment: true, amount: 10_000, accountId: bank.id }).expect(201);
     // 1,000,000 âˆ’ 25,000 + 50,000 âˆ’ 100,000 + 30,000 + 200,000 âˆ’ 50,000 âˆ’ 40,000 + 10,000
-    expect(await balanceOf(a, bank.id)).toBe(1_075_000);
+    expect(await balanceOf(a, bank.id)).toBe(1_068_000);
 
     // The expense carries its account, and an edit that leaves the account out keeps it.
     const st = (await a.get(`/api/state?month=${month}`).expect(200)).body;
@@ -71,9 +71,37 @@ describe('accounts', () => {
     expect(e.accountId).toBe(bank.id);
     expect(st.accounts.map((x: { id: number }) => x.id)).toEqual([bank.id]);
     await a.put(`/api/expenses/${e.id}?force=1`).send({ date: today, categoryId: cat, amount: 20_000 }).expect(200);
-    expect(await balanceOf(a, bank.id)).toBe(1_080_000);
+    expect(await balanceOf(a, bank.id)).toBe(1_073_000);
     await a.put(`/api/expenses/${e.id}?force=1`).send({ date: today, categoryId: cat, amount: 20_000, accountId: null }).expect(200);
-    expect(await balanceOf(a, bank.id)).toBe(1_100_000);
+    expect(await balanceOf(a, bank.id)).toBe(1_093_000);
+  });
+
+  it('5.7.1: the setup makes all accounts at once and only once; every new entry and the next income use an account', async () => {
+    const { a, cat } = await user('acc.setup');
+    const mine = [
+      { name: 'Cash', kind: 'cash', balance: 30_000 },
+      { name: 'Bank', kind: 'bank', balance: 0 },
+    ];
+    await a.post('/api/accounts/setup').send({ accounts: [] }).expect(400);
+    await a.post('/api/accounts/setup').send({ accounts: [mine[0], { name: '', kind: 'bank', balance: 0 }] }).expect(400);
+    expect((await balances(a)).accounts).toEqual([]);
+    const made = (await a.post('/api/accounts/setup').send({ accounts: mine }).expect(201)).body.accounts as { id: number; name: string }[];
+    expect(made.map((x) => x.name)).toEqual(['Cash', 'Bank']);
+    const again = (await a.post('/api/accounts/setup').send({ accounts: mine }).expect(201)).body.accounts as { id: number }[];
+    expect(again.map((x) => x.id)).toEqual(made.map((x) => x.id));
+
+    // An older app says "no account": the first one pays, for every kind of entry.
+    await a.post('/api/expenses?force=1').send({ date: today, categoryId: cat, amount: 1_000, accountId: null }).expect(201);
+    await a.post('/api/incomes?force=1').send({ date: today, amount: 500 }).expect(201);
+    await a.post('/api/loans?force=1').send({ date: today, person: 'Omar', borrowed: true, repayment: false, amount: 300 }).expect(201);
+    await a.post('/api/recurring').send({ categoryId: cat, amount: 200, description: 'Rent', day: Number(today.slice(8)), autoAdd: true, paused: false }).expect(201);
+    await a.get(`/api/state?month=${month}`).expect(200);
+    expect(await balanceOf(a, made[0].id)).toBe(30_000 - 1_000 + 500 + 300 - 200);
+
+    // The month already running is left alone; the next one pays its income into the bank account.
+    const next = month.endsWith('-12') ? `${Number(month.slice(0, 4)) + 1}-01` : `${month.slice(0, 5)}${String(Number(month.slice(5)) + 1).padStart(2, '0')}`;
+    expect((await a.get(`/api/state?month=${month}`).expect(200)).body.budget.incomeAccountId).toBeNull();
+    expect((await a.get(`/api/state?month=${next}`).expect(200)).body.budget.incomeAccountId).toBe(made[1].id);
   });
 
   it('a split takes the whole bill from the account; transfers move money; Fix balance corrects it', async () => {
