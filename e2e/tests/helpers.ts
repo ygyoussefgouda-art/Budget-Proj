@@ -24,7 +24,7 @@ export async function setUpAccounts(page: Page, amounts: Amounts = { Cash: '0' }
 /** Creates a brand-new account through the UI. Leaves the first-run tutorial open. */
 export async function signUp(page: Page, username = newUsername(), amounts?: Amounts) {
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Email').fill(emailFor(username));
   await page.getByLabel('Username').fill(username);
   await page.getByLabel(/^Password/).fill(PASSWORD);

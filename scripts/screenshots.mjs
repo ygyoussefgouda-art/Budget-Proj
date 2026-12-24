@@ -75,6 +75,8 @@ async function seedAccount(user, N) {
     return r.status() === 204 ? null : r.json();
   };
   const me = await ok(api.post('/api/auth/signup', { data: user }));
+  // 5.7.1: nobody gets in without an account to keep the money in
+  await ok(api.post('/api/accounts/setup', { data: { accounts: [{ name: 'Bank', kind: 'bank', balance: EGP(12000) }] } }));
   await ok(api.put(`/api/budget/${M}`, { data: { income: EGP(18000), uniDays: 0, uniWeeks: 0, uniCost: 0, savePlan: EGP(2500), loanPlan: EGP(500) } }));
   // New accounts start with default categories: clear them so the demo's own set (and plans) go in cleanly.
   for (const c of (await ok(api.get(`/api/state?month=${M}`))).categories) await ok(api.delete(`/api/categories/${c.id}`));
@@ -213,7 +215,7 @@ for (const theme of ['dark', 'light']) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
   await shot(page, 'dark-00-sign-in');
-  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Email').fill('mona@example.com');
   await page.getByLabel('Username').fill('mona');
   await page.getByLabel(/^Password/).fill('Budget-2026');
@@ -221,7 +223,7 @@ for (const theme of ['dark', 'light']) {
   await ctx.close();
 }
 // ---------- Home in every other theme (the theme is saved on the account), for the README ----------
-for (const look of ['saffron', 'crimson', 'denim', 'sea-glass']) {
+for (const look of ['crimson', 'sea-glass', 'silver']) {
   const { ctx, page } = await phone({ theme: 'dark' });
   await page.goto('/');
   await page.getByText('Your budget left').first().waitFor();

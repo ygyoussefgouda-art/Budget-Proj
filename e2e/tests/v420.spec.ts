@@ -34,22 +34,19 @@ test.describe('4.2.0: reworked screens', () => {
     await setUpBudget(page); // income 5,000; saving plan 1,000; Food 1,500
   });
 
-  test('Home shows the day of the month; Budget shows where the income goes', async ({ page }) => {
+  test('Home shows the day of the month; Budget shows what is planned of the income', async ({ page }) => {
     await tab(page, 'Home').click();
     const band = page.getByText('Your budget left').locator('..');
     await expect(page.locator('.month-facts').getByText(/^Day \d+ of \d+( · (On track|Spending fast))?$/)).toBeVisible();
     await expect(band.getByText(/You can spend [\d,.]+\sEGP a day until/)).toBeVisible();
 
     await tab(page, 'Budget').click();
-    const split = page.locator('.budget-split');
-    await expect(split).toContainText(/Where your 5,000\sEGP goes/);
-    await expect(split.locator('.split-legend li')).toHaveCount(3);
-    await expect(split).toContainText('Category budgets');
-    await expect(split).toContainText('Savings & loans');
-    await expect(split).toContainText('Not planned yet');
+    await expect(page.locator('.budget-left')).toContainText(/Left of your 5,000\sEGP income/);
+    await expect(page.locator('.tank', { hasText: 'Savings' })).toContainText(/1,000\sEGP to save/);
+    await expect(page.locator('.kv', { hasText: 'Not planned yet' })).toContainText('800 EGP');
   });
 
-  test('Savings shows a bar per month; More has tiles for accounts and savings', async ({ page }) => {
+  test('Savings shows a bar per month; More has tanks for accounts and savings', async ({ page }) => {
     const goal = await call(page, 'POST', '/goals', { name: 'Bike', target: 500_000 });
     expect(goal.status).toBeLessThan(300);
     const goalId = goal.json?.id ?? goal.json?.goal?.id;
@@ -76,7 +73,7 @@ test.describe('4.2.0: reworked screens', () => {
     const tiles = page.locator('.more-tiles');
     await expect(tiles.locator('.more-tile')).toHaveCount(2);
     await expect(tiles).toContainText('1 account');
-    await expect(tiles).toContainText('1 goal');
+    await expect(tiles).toContainText('4% of Bike');
 
     await page.locator('.more-list').getByRole('link', { name: /^Savings/ }).click();
     const months = page.locator('.saved-months');

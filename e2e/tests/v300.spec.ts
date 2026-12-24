@@ -74,7 +74,7 @@ test.describe('3.0.0: smart forecast', () => {
     await page.evaluate(() => indexedDB.deleteDatabase('budget-me-cache'));
     await page.reload();
     await tab(page, 'Budget').click();
-    const row = page.locator('.cat-row', { hasText: 'Food' });
+    const row = page.locator('.tank', { hasText: 'Food' });
     await expect(row.locator('.pace-mark')).toBeVisible();
     await expect(row.locator('.pace-note')).toContainText(/On pace to go over by about/);
   });

@@ -14,8 +14,8 @@ test.describe('budget, expenses and receipts', () => {
   test('budget numbers add up on Budget and Home', async ({ page }) => {
     // Planned: Food 1,500 + Uni 1,200 + savings 1,000 + loans 500 = 4,200 of 5,000
     await expect(page.locator('.kv', { hasText: 'Planned total' })).toContainText('4,200 EGP');
-    await expect(page.locator('.kv', { hasText: 'Unallocated income' })).toContainText('800 EGP');
-    await expect(page.locator('.kv', { hasText: 'Money left' })).toContainText('5,000 EGP');
+    await expect(page.locator('.kv', { hasText: 'Not planned yet' })).toContainText('800 EGP');
+    await expect(page.locator('.budget-left')).toContainText('5,000 EGP');
 
     await tab(page, 'Home').click();
     await expect(page.getByText('Your budget left').locator('..')).toContainText('5,000 EGP');
@@ -49,7 +49,7 @@ test.describe('budget, expenses and receipts', () => {
 
     // Budget usage reflects it (the full list is on the Budget tab; Home shows the sum behind "budget left")
     await tab(page, 'Budget').click();
-    await expect(page.locator('.budget-row', { hasText: 'Food' })).toContainText('55 EGP of 1,500 EGP');
+    await expect(page.locator('.tank', { hasText: 'Food' })).toContainText(/1,445\sEGP left/);
     await tab(page, 'Home').click();
     await expect(page.getByText('Your budget left').locator('..')).toContainText('4,945 EGP');
     await expect(page.locator('.hero-sum')).toContainText('Spent');
@@ -113,10 +113,12 @@ test.describe('budget, expenses and receipts', () => {
       await f.getByRole('button', { name: 'Add expense' }).click();
       await expect(f).toHaveCount(0);
     }
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByLabel('Search expenses').fill('train');
     await expect(page.locator('.list-item')).toHaveCount(1);
     await expect(page.locator('.list-item')).toContainText('Train');
     await page.getByLabel('Clear search').click();
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.locator('.chips').getByRole('button', { name: 'Food' }).click();
     await expect(page.locator('.list-item')).toHaveCount(1);
     await expect(page.locator('.list-item')).toContainText('Lunch');
@@ -130,7 +132,8 @@ test.describe('budget, expenses and receipts', () => {
     await f.getByRole('button', { name: 'Add expense' }).click();
     await expect(f).toHaveCount(0);
     await tab(page, 'Budget').click();
-    await page.getByRole('button', { name: 'Remove Food' }).click();
+    await page.locator('.tank', { hasText: 'Food' }).click();
+    await sheet(page, 'Edit category').getByRole('button', { name: 'Remove category' }).click();
     await confirmDialog(page, 'Remove');
     await expect(page.getByText(/has 1 expense/)).toBeVisible();
   });

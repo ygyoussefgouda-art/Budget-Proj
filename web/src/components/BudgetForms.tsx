@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { uniMonthly, type Category, type MonthBudget } from '../domain/calc';
 import { num2, parseMoneyOrZero, parseNumOrZero, plainOrEmpty } from '../domain/money';
@@ -10,22 +11,6 @@ import { useOverlay } from './Overlays';
 import { Field, FormError, MoneyInput, SaveButton } from './ui';
 
 /** Confirm, then remove a spending category (refused by the server if it still has expenses). */
-export function useRemoveCategory() {
-  const { refresh } = useApp();
-  const { confirm, toast } = useOverlay();
-  return async (c: Category) => {
-    const ok = await confirm(t('Remove category?'), t('Remove "{name}"? Its budget for every month is removed.', { name: c.name }), t('Remove'));
-    if (!ok) return;
-    try {
-      await api(`/categories/${c.id}`, 'DELETE');
-      await refresh();
-      toast(t('"{name}" removed.', { name: c.name }));
-    } catch (e) {
-      toast((e as Error).message); // e.g. it still has expenses
-    }
-  };
-}
-
 /** Monthly income and the savings / loan-repayment plans for the selected month. */
 export function SettingsForm({ onDone }: { onDone: () => void }) {
   const { data, month, refresh, user } = useApp();
@@ -97,6 +82,7 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
   const { data, month, refresh, fmt, user } = useApp();
   const { confirm } = useOverlay();
   const b = data!.budget;
+  const nav = useNavigate();
   const otherPerDay = data!.categories.find((c) => c.isUni && c.id !== edit?.id);
   const [name, setName] = useState(edit?.name ?? '');
   const [perDay, setPerDay] = useState(edit?.isUni ?? false);
@@ -160,6 +146,19 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
       <Field label={t('Name')}>
         <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} />
       </Field>
+      {edit && (
+        <button
+          type="button"
+          className="link-btn small"
+          style={{ justifySelf: 'start' }}
+          onClick={() => {
+            onDone();
+            nav(`/expenses?cat=${edit.id}`);
+          }}
+        >
+          {t('See its expenses')}
+        </button>
+      )}
       <CategoryLookPicker icon={icon} color={color} onIcon={setIcon} onColor={setColor} name={name} id={edit?.id} />
 
       <label className="check">

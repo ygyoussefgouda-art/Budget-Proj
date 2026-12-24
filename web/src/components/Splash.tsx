@@ -16,7 +16,7 @@ function BootMark() {
   const since = typeof performance !== 'undefined' ? Math.round(performance.now()) : 0;
   return (
     <svg className="boot-logo" viewBox="0 0 512 512" width={80} height={80} aria-hidden="true" focusable="false">
-      <rect className="boot-tile" width="512" height="512" rx="112" fill="#004225" />
+      <rect className="boot-tile" width="512" height="512" rx="112" fill="#0a4a2a" />
       <svg x="97" y="105.56" width="318" height="300.87" viewBox="285.83 0 360.85 341.41">
         <defs>
           {/* The arrow's outline plus the wallet itself: the cover only paints inside the mark, and its edges fall
@@ -27,7 +27,7 @@ function BootMark() {
             <path d={BOOT_MARK[1]} fill="#fff" />
           </mask>
         </defs>
-        <g className="boot-art" fill="#8FB59C">
+        <g className="boot-art" fill="#dc9a62">
           {BOOT_MARK.map((d) => (
             <path key={d.slice(0, 12)} d={d} />
           ))}

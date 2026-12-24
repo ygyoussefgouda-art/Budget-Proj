@@ -64,6 +64,12 @@ export function useOpenFromRow(ref: RefObject<HTMLElement | null>, open: boolean
     const from = rowOnScreen(key.current);
     if (!from) return;
     panel.style.animation = 'none'; // not the slide up as well
+    // Only the dim fades in: with the whole layer fading, the page would show through the sheet as it opens
+    const dim = panel.parentElement;
+    if (dim) {
+      dim.style.animation = 'none';
+      dim.animate([{ backgroundColor: 'rgba(0, 0, 0, 0)' }, { backgroundColor: getComputedStyle(dim).backgroundColor }], { duration: 200, easing: 'ease-out' });
+    }
     const at = panel.getBoundingClientRect();
     const opts: KeyframeAnimationOptions = { duration: 380, easing: EASE_OUT };
     panel.animate([asRow(at, from.r), AS_SHEET], opts);
@@ -206,7 +212,8 @@ export function useSlideOnChange(ref: RefObject<HTMLElement | null>, key: string
     const prev = last.current;
     last.current = key;
     if (prev === undefined || prev === key) return;
-    const anchor = ref.current;
+    // The month stands in the page's header (Home, Expenses, Budget): then it is what comes after the header that moves
+    const anchor = ref.current?.closest<HTMLElement>('.page-header') ?? ref.current;
     const page = anchor?.parentElement;
     if (!anchor || !page) return;
     const reduced = reducedMotion();
@@ -218,13 +225,29 @@ export function useSlideOnChange(ref: RefObject<HTMLElement | null>, key: string
         after = true;
         continue;
       }
-      if (!after || !canAnimate(el)) continue;
+      if (!after || !canAnimate(el) || el.classList.contains('tide')) continue; // Home's water has its own way to change
       const fadeOnly = reduced || !!el.querySelector('.fab') || el.classList.contains('fab');
       el.animate(
         fadeOnly ? [{ opacity: 0.5 }, { opacity: 1 }] : [{ opacity: 0.3, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'none' }],
         { duration: reduced ? 140 : 260, easing: EASE_OUT },
       );
     }
+  }, [key, ref]);
+}
+
+/** 6.0.0: what is in `ref` settles in when `key` changes (one day of the week picked). Undefined while it is still loading. */
+export function useSettle(ref: RefObject<HTMLElement | null>, key: string | undefined) {
+  const last = useRef(key);
+  useLayoutEffect(() => {
+    if (key === undefined || last.current === key) return;
+    const first = last.current === undefined;
+    last.current = key;
+    if (first || !canAnimate(ref.current)) return;
+    const reduced = reducedMotion();
+    ref.current.animate(
+      reduced ? [{ opacity: 0.5 }, { opacity: 1 }] : [{ opacity: 0.2, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+      { duration: reduced ? 140 : 260, easing: EASE_OUT },
+    );
   }, [key, ref]);
 }
 

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Download, FileText, FolderInput, Image as ImageIcon, ListChecks, Paperclip, Repeat, Search, Trash2, X } from 'lucide-react';
+import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Download, FileText, FolderInput, Image as ImageIcon, ListChecks, Paperclip, Repeat, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, receiptUrl, saveWithConfirm, uploadReceipt } from '../api';
@@ -10,7 +10,7 @@ import { QueuedList, useOffline } from '../components/OfflineQueue';
 import { DueList, RecurringManager, useRepeatSuggestions } from '../components/Recurring';
 import { dayAfter, PlannedDue, plannedKey, planToCalendar } from '../components/Planned';
 import { useUndoDelete } from '../components/useUndoDelete';
-import { noteSpend, useListMotion } from '../motion';
+import { noteSpend, useListMotion, useSettle } from '../motion';
 import { MonthBar } from '../components/rows';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccountName, useAccounts } from '../components/AccountPicker';
 import {
@@ -20,9 +20,8 @@ import {
   Empty,
   Field,
   FormError,
-  HeroAmount,
+  HeroMoney,
   MoneyInput,
-  PageHeader,
   SaveButton,
   SectionTitle,
   Segmented,
@@ -32,12 +31,14 @@ import { canAddToCalendar, haptic, hapticPattern, isNative, nativeReceiptPhoto }
 import { CatMark, CategoryIcon } from '../components/CategoryIcon';
 import { DayMark, dayLabel, groupByDay, manyMonths, yesterdayIso } from '../components/Ledger';
 import { Tide } from '../components/Tide';
+import { Unfold } from '../components/Unfold';
+import { WeekGlasses } from '../components/WeekGlasses';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
 import { parseQuickEntry } from '../domain/quickEntry';
 import { t } from '../i18n';
 import { isNetworkError } from '../offline';
 import { prepareReceipt, RECEIPT_ACCEPT } from '../receipt';
-import { CURRENCIES, defaultDate, fmtTime, monthLabel, nowTime, shortDate, todayIso, useApp, type User } from '../state';
+import { CURRENCIES, defaultDate, fmtTime, monthLabel, nowTime, shortDate, thisMonth, todayIso, useApp, type User } from '../state';
 import { useFriends } from '../social';
 
 type Scope = 'month' | 'all' | 'range';
@@ -111,6 +112,9 @@ export default function Expenses() {
   const [q, setQ] = useState(urlCat ? '' : (saved?.search ?? '').trim());
   const [catId, setCatId] = useState<number | null>(urlCat ?? saved?.catId ?? null);
   const [tag, setTag] = useState<string | null>(urlCat ? null : (saved?.tag ?? null));
+  // 6.0.0: the search field and the filters wait behind their icons, so the list starts high. Open when they are in use.
+  const [searchOpen, setSearchOpen] = useState<'saved' | 'tapped' | null>(search ? 'saved' : null);
+  const [filtersOpen, setFiltersOpen] = useState(scope !== 'month' || catId !== null || tag !== null);
   // Also when the page is already open (the links work from anywhere), then the address is tidied up.
   useEffect(() => {
     if (urlParams.get('recurring') === '1') setRecurringOpen(true);
@@ -123,10 +127,15 @@ export default function Expenses() {
       setQ('');
       setTag(null);
       setCatId(c);
+      setDay(null);
+      setFiltersOpen(true);
     }
     if (urlParams.has('recurring') || urlParams.has('cat')) setUrlParams({}, { replace: true });
   }, [urlParams, setUrlParams]);
   const [exportOpen, setExportOpen] = useState(false);
+  // 6.0.0: one day of the seven glasses, tapped. Another month or scope starts without it.
+  const [day, setDay] = useState<string | null>(null);
+  useEffect(() => setDay(null), [month, scope]);
   const tags = useQuery({ queryKey: ['tags'], queryFn: () => api<{ tag: string; count: number }[]>('/tags'), staleTime: 60_000 });
   const [form, setForm] = useState<{ edit?: Expense; copy?: Expense } | null>(null);
   const [viewing, setViewing] = useState<Expense | null>(null);
@@ -146,6 +155,8 @@ export default function Expenses() {
     setSearch('');
     setCatId(null);
     setTag(null);
+    setDay(null);
+    setSearchOpen(null);
   };
 
   useEffect(() => {
@@ -154,10 +165,14 @@ export default function Expenses() {
   }, [search]);
 
   const params = new URLSearchParams({ limit: '300' });
-  if (scope === 'month') {
-    const r = periodRange(month, startDay);
-    params.set('from', r.from);
-    params.set('to', r.last);
+  const period = periodRange(month, startDay);
+  const today = todayIso();
+  if (day) {
+    params.set('from', day);
+    params.set('to', day);
+  } else if (scope === 'month') {
+    params.set('from', period.from);
+    params.set('to', period.last);
   } else if (scope === 'range') {
     if (from) params.set('from', from);
     if (to) params.set('to', to);
@@ -165,6 +180,11 @@ export default function Expenses() {
   if (q) params.set('q', q);
   if (catId) params.set('categoryId', String(catId));
   if (tag) params.set('tag', tag);
+  const what = new URLSearchParams();
+  for (const k of ['q', 'categoryId', 'tag']) if (params.has(k)) what.set(k, params.get(k)!);
+  // The week the glasses show: up to today, or the end of an earlier month. A month to come has none.
+  const weekEnd = scope !== 'month' || today < period.from ? null : today < period.last ? today : period.last;
+  const heading = day ? t('Spent on {date}', { date: shortDate(day) }) : scope === 'month' ? t('Spent in {month}', { month: monthLabel(month) }) : t('Total for this filter');
 
   const list = useQuery({
     queryKey: ['expenses', params.toString()],
@@ -202,43 +222,65 @@ export default function Expenses() {
   // while the new one loads) is a different list, so it just appears.
   const listRef = useRef<HTMLDivElement>(null);
   useListMotion(listRef, `${params}${list.isPlaceholderData ? '~' : ''}`);
+  useSettle(listRef, list.data && !list.isPlaceholderData ? (day ?? 'month') : undefined);
 
   return (
     <div className="page">
-      <PageHeader
-        title={t('Expenses')}
-        // 3.6.9 (critique: an unlabelled ⇄ icon): the button says what it opens
-        right={
+      <header className="page-header home-head">
+        {scope === 'month' ? (
+          <>
+            <h1 className="sr-only">{t('Expenses')}</h1>
+            <MonthBar />
+          </>
+        ) : (
+          <h1>{t('Expenses')}</h1>
+        )}
+        <div className="head-icons">
           <button
             type="button"
-            className="head-chip"
-            aria-label={t('Recurring expenses')}
-            onClick={() => setRecurringOpen(true)}
+            className="icon-btn"
+            aria-label={t('Search')}
+            title={t('Search')}
+            aria-expanded={searchOpen !== null}
+            onClick={() => {
+              setSearch('');
+              setSearchOpen(searchOpen ? null : 'tapped');
+            }}
           >
-            <Repeat size={17} aria-hidden="true" />
-            <span>{t('Recurring')}</span>
+            <Search size={21} aria-hidden="true" />
+          </button>
+          <button type="button" className="icon-btn" aria-label={t('Filters')} title={t('Filters')} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+            <SlidersHorizontal size={21} aria-hidden="true" />
+            {(scope !== 'month' || catId !== null || tag !== null) && <span className="head-dot" aria-hidden="true" />}
+          </button>
+          <button type="button" className="icon-btn" aria-label={t('Recurring expenses')} title={t('Recurring expenses')} onClick={() => setRecurringOpen(true)}>
+            <Repeat size={21} aria-hidden="true" />
             {repeats > 0 && <span className="head-dot" aria-hidden="true" />}
           </button>
-        }
-      />
-      {scope === 'month' && <MonthBar />}
+        </div>
+      </header>
 
-      <div className="search">
-        <Search size={18} className="mute" />
-        <input
-          className="input bare"
-          placeholder={t('Search description, category or tag')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          aria-label={t('Search expenses')}
-        />
-        {search && (
-          <button className="icon-btn small" aria-label={t('Clear search')} onClick={() => setSearch('')}>
-            <X size={16} />
-          </button>
-        )}
-      </div>
+      <Unfold open={searchOpen !== null}>
+        <div className="search">
+          <Search size={18} className="mute" aria-hidden="true" />
+          <input
+            className="input bare"
+            placeholder={t('Search description, category or tag')}
+            value={search}
+            autoFocus={searchOpen === 'tapped'}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label={t('Search expenses')}
+          />
+          {search && (
+            <button className="icon-btn small" aria-label={t('Clear search')} onClick={() => setSearch('')}>
+              <X size={16} />
+            </button>
+          )}
+        </div>
+      </Unfold>
 
+      <Unfold open={filtersOpen}>
+      <div className="filters">
       <div className="chips">
         {filtered && (
           <button type="button" className="chip clear-chip" onClick={clearFilters}>
@@ -277,23 +319,31 @@ export default function Expenses() {
           ))}
         </div>
       )}
+      </div>
+      </Unfold>
 
       {/* 4.2.0 rework: the total sits on the page like Home's number, not in a box */}
-      <section className="exp-sum" aria-label={scope === 'month' ? t('Spent in {month}', { month: monthLabel(month) }) : t('Total for this filter')}>
+      <section className="exp-sum" aria-label={heading}>
         <div className="grow">
-          <div className="tiny mute">
-            {scope === 'month' ? t('Spent in {month}', { month: monthLabel(month) }) : t('Total for this filter')}
-          </div>
           <div className="exp-sum-value">
-            <HeroAmount text={fmt(list.data?.total ?? 0)} />
+            {/* a new key once it is loaded, so it doesn't roll up from 0 */}
+            <HeroMoney key={list.data ? 'total' : 'loading'} value={list.data?.total ?? 0} format={fmt} />
           </div>
+          <div key={heading} className="exp-sum-label">{heading}</div>
           <div className="small mute">{count === 1 ? t('1 expense') : t('{n} expenses', { n: count })}</div>
         </div>
+        {day && (
+          <button type="button" className="btn text small" onClick={() => setDay(null)}>
+            {t('Whole month')}
+          </button>
+        )}
         {/* 5.5.1 (owner: the greyed-out Export was hard to see): shown only when there is something to export */}
-        {count > 0 && <button type="button" className="btn text small" onClick={() => setExportOpen(true)}>
+        {count > 0 && !day && <button type="button" className="btn text small" onClick={() => setExportOpen(true)}>
           <Download size={15} /> {t('Export')}
         </button>}
       </section>
+
+      {weekEnd && <WeekGlasses end={weekEnd} filter={what.toString()} day={day} onDay={setDay} />}
 
       {/* 4.2.0: a payment that looks monthly is offered here too (it used to wait behind the dot on Recurring) */}
       {repeatList.length > 0 && !selecting && (
@@ -325,15 +375,15 @@ export default function Expenses() {
           </span>
         }
       >
-        {scope === 'month' ? t('This month') : t('Results')}
+        {day ? dayLabel(day) : scope !== 'month' ? t('Results') : month === thisMonth(startDay) ? t('This month') : monthLabel(month)}
       </SectionTitle>
       {list.isLoading && <div className="spinner small" role="status" aria-label={t('Loading')} />}
       {list.isError && <p className="form-error">{(list.error as Error).message}</p>}
       {!list.isLoading && items.length === 0 && (
-        <Empty text={filtered || q ? t('No expenses match. Tap "+ Add" to log one.') : t('No expenses yet. Tap "+ Add" to log your first one.')} />
+        <Empty text={day ? t('Nothing spent on this day.') : filtered || q ? t('No expenses match. Tap "+ Add" to log one.') : t('No expenses yet. Tap "+ Add" to log your first one.')} />
       )}
       {/* 2.1.0: these used to be tutorial tips; they now sit where they apply */}
-      {items.length > 0 && items.length <= 5 && !filtered && (
+      {items.length > 0 && items.length <= 5 && !filtered && !day && (
         <p className="tiny mute">{t('Tip: swipe a row left to delete it or right to edit it. Open one to log it again today.')}</p>
       )}
       {/* A ledger, newest first: the day stands in the margin, its total and its expenses beside it */}

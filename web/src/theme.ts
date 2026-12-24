@@ -15,7 +15,7 @@ export function getThemePref(): ThemePref {
 }
 
 /**
- * Themes, saved on the account. Racing Green is the default (its colours, light mode, icon and splash never change).
+ * Themes, saved on the account. Racing Green is the default (recoloured in 6.0.0).
  * 3.4.0 (owner: "remove accent colours and make them all stand-alone themes, with unique names"): the four accents
  * became themes with their own palette and surface style, each with light and dark versions: Midnight Ink (was blue),
  * Velvet (mauve), Crimson (slate), Espresso (coffee). Server migration 021 moved saved accents to their theme.
@@ -29,62 +29,52 @@ export function getThemePref(): ThemePref {
 // After 3.9.10 (owner: "remove velvet and make it a dark purple"): Velvet is gone, Aubergine Ink takes its place (migration 027)
 // 5.0.7 (owner: "remove espresso from everywhere"): Espresso is gone; its accounts moved to Denim, now khaki (migration 034)
 // 5.4.0 (owner picked it from ten ideas): Saffron replaces Aubergine Ink (migration 036)
-export const THEMES = ['racing-green', 'saffron', 'crimson', 'denim', 'sea-glass'] as const;
+// 6.0.0 (owner): four themes, each with a primary and a secondary colour. Denim's accounts moved to Silver and Saffron's to Racing Green (migration 038)
+export const THEMES = ['racing-green', 'crimson', 'sea-glass', 'silver'] as const;
 /** Removed themes and their replacement, for this device's saved copy before /auth/me answers. */
 const RETIRED_THEMES: Record<string, AppTheme> = {
-  'midnight-ink': 'denim', velvet: 'saffron', aubergine: 'saffron', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green', espresso: 'denim',
+  'midnight-ink': 'silver', espresso: 'silver', denim: 'silver', velvet: 'racing-green', aubergine: 'racing-green', saffron: 'racing-green', 'dark-aero': 'racing-green', 'frutiger-aero': 'racing-green',
 };
 export type AppTheme = (typeof THEMES)[number];
 export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
 
 /**
- * For the picker (labels are translated where shown) and the phone's status bar. The swatch shows the theme's deep
- * colour with its highlight as the lower-right half. `dark` / `light` = the status-bar colour in each mode.
+ * For the picker (labels are translated where shown) and the phone's status bar. The swatch shows the theme's
+ * primary colour with its secondary as the lower-right half. `dark` / `light` = the status-bar colour in each mode.
  */
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
-  'racing-green': { label: 'Racing Green', band: '#004225', soft: '#8fb59c', dark: '#09110d', light: '#eef2ef' },
-  saffron: { label: 'Saffron', band: '#7f4405', soft: '#ffcf5c', dark: '#120b04', light: '#faf5ec' }, // 5.4.0 the spice
-  crimson: { label: 'Crimson', band: '#7a0f24', soft: '#f4a6b8', dark: '#12070a', light: '#f9f2f3' }, // 5.2.2 deep-red roses
-  denim: { label: 'Denim', band: '#11141a', soft: '#c4ad7f', dark: '#090b0f', light: '#f1f0ec' }, // 5.0.7 khaki band on black denim
-  'sea-glass': { label: 'Cobalt', band: '#062a7a', soft: '#e3a07a', dark: '#05091a', light: '#f3f5fb' }, // 5.1.1 ink with a copper sheen (was Sea Glass; the id stays)
+  'racing-green': { label: 'Racing Green', band: '#0a4a2a', soft: '#dc9a62', dark: '#0d1511', light: '#f6f2e8' }, // lacquer and tan leather
+  crimson: { label: 'Crimson', band: '#7f0f2b', soft: '#e6b85c', dark: '#210f1a', light: '#f7f1f0' }, // a rose and its gold centre
+  'sea-glass': { label: 'Cobalt', band: '#134bc4', soft: '#ff9f4a', dark: '#0e1116', light: '#f2f5f9' }, // blue glass and flame (was Sea Glass; the id stays)
+  silver: { label: 'Silver', band: '#c3c9ce', soft: '#e79b32', dark: '#0e1011', light: '#eef0f2' }, // silver set with amber
 };
 export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
 
 /**
  * 3.5.0: the tones of category badges (categories without a colour of their own), in list order, per theme, each with
- * its ink (>= 4.5:1). Racing Green keeps its 2.8.1 tones. The quick-action and More tiles use the matching CSS tokens.
+ * its ink (>= 4.5:1). 6.0.0: the first tone is the theme's secondary colour. The quick-action and More tiles use the matching CSS tokens.
  */
 export const THEME_TONES: Record<AppTheme, { hex: string; ink: string }[]> = {
   'racing-green': [
-    { hex: '#8fb59c', ink: '#06231a' }, { hex: '#c9a7c0', ink: '#2a1226' }, { hex: '#d2be9a', ink: '#2a1e12' }, { hex: '#aab8bf', ink: '#142026' },
-    { hex: '#9db4cf', ink: '#0c1a2c' }, { hex: '#c49a7f', ink: '#2b160b' },
-    // 3.6.9 (critique: sand and olive read as one colour in the Reports ring): the seventh tone is a muted teal
-    { hex: '#8fbfba', ink: '#06231f' },
+    { hex: '#dc9a62', ink: '#2a1405' }, { hex: '#c9a7c0', ink: '#2a1226' }, { hex: '#d2be9a', ink: '#2a1e12' }, { hex: '#aab8bf', ink: '#142026' },
+    { hex: '#9db4cf', ink: '#0c1a2c' }, { hex: '#8fb59c', ink: '#06231a' }, { hex: '#b3a9d6', ink: '#1c1430' },
   ],
-  saffron: [
-    // 5.4.0 the spice: saffron gold first, then warm and cool garden tones
-    { hex: '#ffcf5c', ink: '#2a1a00' }, { hex: '#b9d49a', ink: '#16220e' }, { hex: '#c9b8e8', ink: '#1c1430' }, { hex: '#e8c49a', ink: '#2a1a0a' },
-    { hex: '#a9c8e0', ink: '#0f1a26' }, { hex: '#f2b8a8', ink: '#2a1008' }, { hex: '#e6d2b0', ink: '#241a08' },
-  ],
-
   crimson: [
-    // 5.2.2 roses: rose pink first, a leaf green, then soft garden tones
-    { hex: '#f4a6b8', ink: '#2a0610' }, { hex: '#b9cdb0', ink: '#16220e' }, { hex: '#c9b2d9', ink: '#1c1430' }, { hex: '#e3c6a8', ink: '#2a1a0a' },
-    { hex: '#b3c4d6', ink: '#101a26' }, { hex: '#e8a890', ink: '#2a1006' }, { hex: '#e6c3c9', ink: '#2a1018' },
-  ],
-  denim: [
-    { hex: '#e6d3ad', ink: '#2a1f08' }, { hex: '#8fa8d6', ink: '#0a1630' }, { hex: '#c9a98f', ink: '#2a160a' }, { hex: '#a9c4cf', ink: '#0e2028' },
-    { hex: '#c7b8d9', ink: '#1c1430' }, { hex: '#b7c9a8', ink: '#16220e' }, { hex: '#d9b3a8', ink: '#2c140e' },
+    { hex: '#e6b85c', ink: '#2d1c00' }, { hex: '#b9cdb0', ink: '#16220e' }, { hex: '#c9b2d9', ink: '#1c1430' }, { hex: '#f4a6b8', ink: '#2a0610' },
+    { hex: '#b3c4d6', ink: '#101a26' }, { hex: '#d8cdbf', ink: '#221e16' }, { hex: '#9cc7c0', ink: '#06302c' },
   ],
   'sea-glass': [
-    { hex: '#eeb08c', ink: '#2a1206' }, { hex: '#9db8ef', ink: '#0a1a3d' }, { hex: '#a9bfe0', ink: '#0c1a30' }, { hex: '#e0b4a8', ink: '#2c140e' },
-    // the seventh is a warm grey (5.1.1: first tone copper, second cobalt)
+    { hex: '#ffab5e', ink: '#2e1400' }, { hex: '#9db8ef', ink: '#0a1a3d' }, { hex: '#9fd0cb', ink: '#06302c' }, { hex: '#e0b4a8', ink: '#2c140e' },
     { hex: '#c3d4a6', ink: '#16220e' }, { hex: '#c9b6d9', ink: '#1c1430' }, { hex: '#cfc6b8', ink: '#221e16' },
+  ],
+  silver: [
+    { hex: '#f0ae52', ink: '#251200' }, { hex: '#b4c2cc', ink: '#142026' }, { hex: '#d2b4de', ink: '#2b0d38' }, { hex: '#9fd0cb', ink: '#06302c' },
+    { hex: '#e0b4a8', ink: '#2c140e' }, { hex: '#b7c9a8', ink: '#16220e' }, { hex: '#d6ccb8', ink: '#221e16' },
   ],
 };
 const LOOK_KEY = 'sb-look';
 /** Before 3.4.0 this device kept the accent; its theme is the best first paint until /auth/me answers. */
-const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'denim', mauve: 'saffron', slate: 'crimson', coffee: 'denim' };
+const OLD_ACCENT_THEME: Record<string, AppTheme> = { blue: 'silver', mauve: 'racing-green', slate: 'crimson', coffee: 'silver' };
 function savedLook(): AppTheme {
   try {
     const v = localStorage.getItem(LOOK_KEY);

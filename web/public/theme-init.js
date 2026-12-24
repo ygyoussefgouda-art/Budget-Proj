@@ -21,10 +21,8 @@
   // The theme too (theme.ts keeps this copy), so the loading screen opens in its colours. Removed themes map to their replacement.
   try {
     var look = localStorage.getItem('sb-look');
-    if (look === 'midnight-ink') look = 'denim';
-    if (look === 'velvet' || look === 'aubergine') look = 'saffron'; // 5.4.0
-if (look === 'espresso') look = 'denim'; // 5.0.7
-    if (look === 'saffron' || look === 'crimson' || look === 'denim' || look === 'sea-glass') root.setAttribute('data-look', look);
+    if (look === 'midnight-ink' || look === 'espresso' || look === 'denim') look = 'silver'; // 6.0.0; the other old ones open in Racing Green
+    if (look === 'crimson' || look === 'sea-glass' || look === 'silver') root.setAttribute('data-look', look);
   } catch (e) {}
   root.setAttribute('lang', lang);
   root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');

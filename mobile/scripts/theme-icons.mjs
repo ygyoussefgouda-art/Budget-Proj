@@ -34,17 +34,12 @@ const tide = (id, stops, line) => (s, adaptive) => {
 
 /** Each theme: background and wallet fill. 5.5.0 (owner): the stripes are in each theme's second colour, drawn thicker (visible, not huge).
  *  `default` is Racing Green, written to the app's own ic_launcher files (also shown by retired launcher entries). */
+// 6.0.0: every icon is its theme's pair, a wallet in the secondary on the primary (Saffron's and Denim's aliases are retired, see AppIcon.RETIRED)
 const THEMES = {
-  default: { bg: tide('green', ['#0d5c34', '#004225', '#02331c'], '#8fd8e6'), fill: '#8fb59c' }, // sage wallet, aqua mint lines (5.6.0; were steel)
-  // 5.2.0 Cobalt ink: a copper wallet on a pool of cobalt ink (Midnight Ink's alias is retired, see AppIcon.RETIRED)
-  sea_glass: { bg: tide('ink', ['#0a3a9e', '#062a7a', '#041d5a'], '#d9a046'), fill: '#e3a07a' }, // 5.5.0 copper-gold lines
-  // 5.1.0 khaki on black denim; 5.5.0 indigo lines (the dye)
-  denim: { bg: tide('denimbg', ['#1c212b', '#11141a', '#0a0c10'], '#6f86ff'), fill: '#c4ad7f' },
-  // 5.4.0 Saffron: a golden wallet on deep saffron; 5.5.0 thread-red lines
-  saffron: { bg: tide('spice', ['#9a5308', '#7f4405', '#552d03'], '#ff6a3d'), fill: '#ffcf5c' },
-  // 5.2.2 Crimson (deep-red roses): a rose-pink wallet; 5.5.0 rose-leaf lines
-  crimson: { bg: tide('rose', ['#a3183a', '#7a0f24', '#4f0816'], '#8ae69b'), fill: '#f4a6b8' },
-  // 5.1.0: Espresso is gone; 5.4.0: Aubergine Ink is gone (their aliases are retired, see AppIcon.RETIRED)
+  default: { bg: tide('green', ['#14693f', '#0a4a2a', '#06351d'], '#dc9a62'), fill: '#dc9a62' }, // tan leather on green
+  crimson: { bg: tide('rose', ['#a81c3c', '#7f0f2b', '#5a0a24'], '#e6b85c'), fill: '#e6b85c' }, // gold on a rose
+  sea_glass: { bg: tide('glass', ['#205bd8', '#134bc4', '#0b3596'], '#ff9f4a'), fill: '#ff9f4a' }, // flame on cobalt
+  silver: { bg: tide('silver', ['#dde1e4', '#c3c9ce', '#a7afb6'], '#8f4d04'), fill: '#8f4d04' }, // deep amber on silver
 };
 /** The wallet, `w` wide, centred in a square of side `s`. */
 function wallet(t, s, w) {

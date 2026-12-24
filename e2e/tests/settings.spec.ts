@@ -29,56 +29,54 @@ test.describe('settings, language and navigation', () => {
     await expect(page.getByRole('heading', { name: 'Look and language' })).toBeVisible();
   });
 
-  test('3.4.0: a theme (Saffron since 5.5.0) changes the app at once, has a light version, and is saved on the account', async ({ page }) => {
+  test('3.4.0: a theme (Silver since 6.0.0) changes the app at once, has a light version, and is saved on the account', async ({ page }) => {
     await setUpBudget(page); // Home shows the coloured band once there is an income
     await tab(page, 'Home').click();
-    // The band is British racing green by default
-    await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(0, 66, 37)');
+    // The water is racing green by default
+    await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(10, 74, 42)');
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Look and language');
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
-    await expect(picker.getByRole('button')).toHaveCount(5); // 3.9.11: Denim replaced Midnight Ink, Aubergine Ink replaced Velvet, Sea Glass added (Aero gone in 3.6.9); 5.0.7 Espresso removed; 5.5.0 Saffron replaced Aubergine Ink
-    await expect(picker.getByRole('button', { name: /Aero|Midnight|Velvet|Espresso|Aubergine/ })).toHaveCount(0);
+    await expect(picker.getByRole('button')).toHaveCount(4); // 6.0.0: Racing Green, Crimson, Cobalt, Silver
+    await expect(picker.getByRole('button', { name: /Aero|Midnight|Velvet|Espresso|Aubergine|Saffron|Denim/ })).toHaveCount(0);
     await picker.getByRole('button', { name: 'Cobalt' }).click(); // 5.0.8: Sea Glass renamed Cobalt
     await expect(html).toHaveAttribute('data-look', 'sea-glass');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#05091a'); // 5.0.8 Cobalt and cadmium
-    await picker.getByRole('button', { name: 'Denim' }).click();
-    await expect(html).toHaveAttribute('data-look', 'denim');
-    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(236, 227, 207)'); // 5.0.7 Denim's ecru buttons
-    // A device that still remembers Midnight Ink or Espresso (both removed) opens in Denim, loading screen included
-    for (const gone of ['midnight-ink', 'espresso']) {
-      await page.evaluate((v) => localStorage.setItem('sb-look', v), gone);
-      await page.reload();
-      await expect(html).toHaveAttribute('data-look', 'denim');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0e1116');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(255, 168, 88)'); // the + is the secondary: flame
+    // A signed-out phone that still remembers a removed theme opens in the one that took its place
+    for (const [gone, now] of [['midnight-ink', 'silver'], ['espresso', 'silver'], ['denim', 'silver'], ['saffron', null], ['aubergine', null]] as const) {
+      const ctx = await page.context().browser()!.newContext();
+      await ctx.addInitScript((v) => localStorage.setItem('sb-look', v), gone);
+      const phone = await ctx.newPage();
+      await phone.goto(new URL('/', page.url()).href);
+      await expect(phone.getByRole('button', { name: 'Create an account' })).toBeVisible();
+      expect(await phone.locator('html').getAttribute('data-look'), gone).toBe(now);
+      await ctx.close();
     }
     await picker.getByRole('button', { name: 'Racing Green' }).click();
     await expect(picker.getByRole('button', { name: 'Racing Green' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Accent colour', { exact: true })).toHaveCount(0); // accents are gone
     await expect(html).not.toHaveAttribute('data-look', /./);
 
-    await picker.getByRole('button', { name: 'Saffron' }).click();
-    await expect(html).toHaveAttribute('data-look', 'saffron');
-    await expect(picker.getByRole('button', { name: 'Saffron' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('.tab-add')).toHaveCSS('background-image', /linear-gradient\(135deg, rgb\(255, 217, 120\)/); // 5.5.0 Saffron's golden +
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#120b04');
+    await picker.getByRole('button', { name: 'Silver' }).click();
+    await expect(html).toHaveAttribute('data-look', 'silver');
+    await expect(picker.getByRole('button', { name: 'Silver' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.tab-add')).toHaveCSS('background-color', 'rgb(235, 161, 58)'); // Silver's amber +
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0e1011');
 
-    // A device that still remembers Aubergine Ink (gone in 5.5.0) paints Saffron first
-    await page.evaluate(() => localStorage.setItem('sb-look', 'aubergine'));
-    await page.reload();
-    await expect(html).toHaveAttribute('data-look', 'saffron');
     // It lives on the account, not only on this device: forget the device copy and it comes back
     await page.evaluate(() => localStorage.removeItem('sb-look'));
     await page.reload();
-    await expect(html).toHaveAttribute('data-look', 'saffron');
+    await expect(html).toHaveAttribute('data-look', 'silver');
 
-    // Saffron has a light version: same band colour, its own light page
+    // Silver has a light version: slightly deeper water, its own light page
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(html).toHaveAttribute('data-theme', 'light');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#faf5ec');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#eef0f2');
     await tab(page, 'Home').click();
-    await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(127, 68, 5)');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(250, 245, 236)');
+    await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(166, 176, 185)');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(238, 240, 242)');
 
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Look and language');
@@ -116,10 +114,10 @@ test.describe('settings, language and navigation', () => {
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(238, 242, 239)'); // #eef2ef (2.8.1 Racing Green light page)
+    expect(bg).toBe('rgb(246, 242, 232)'); // #f6f2e8 (6.0.0 Racing Green light page)
     await page.getByRole('tab', { name: 'Dark', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(9, 17, 13)'); // #09110d (2.8.1 deep night green)
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(13, 21, 17)'); // #0d1511 (6.0.0 Racing Green dark page)
   });
 
   test('month start day changes the budget month range', async ({ page }) => {
@@ -179,7 +177,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 5.7.1');
+    await expect(footer).toContainText('Masrofy MK1 · Version 6.0.0');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

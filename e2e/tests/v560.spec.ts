@@ -138,16 +138,16 @@ test('Android: widgets get the theme colours, the tile and the Add expense notif
   await page.goto('/');
 
   // The widgets get ten colours for dark and for light: Racing Green's dark card first.
-  await expect.poll(async () => (await lastWidget(page))?.wDark).toMatch(/^#121c17(,#[0-9a-f]{6}){9}$/);
+  await expect.poll(async () => (await lastWidget(page))?.wDark).toMatch(/^#171f1b(,#[0-9a-f]{6}){9}$/);
   const first = await lastWidget(page);
   expect(first?.wLight).toMatch(/^#ffffff(,#[0-9a-f]{6}){9}$/);
   expect(first?.wMode).toBe('system');
   await expect(page.locator('html')).toHaveAttribute('data-theme', /dark|light/); // reading both palettes put it back
 
-  // A new theme repaints them (Saffron's dark card).
-  await call(page, 'PUT', '/settings', { theme: 'saffron' });
+  // A new theme repaints them (Silver's dark card).
+  await call(page, 'PUT', '/settings', { theme: 'silver' });
   await page.reload();
-  await expect.poll(async () => (await lastWidget(page))?.wDark).toMatch(/^#1c1208,/);
+  await expect.poll(async () => (await lastWidget(page))?.wDark).toMatch(/^#181a1b,/);
 
   // Settings → Reminders: the notification and the tile.
   await page.goto('/settings/reminders');

@@ -2,9 +2,9 @@
  * 2.0.0: small line illustrations (Coinpay-style, drawn as inline SVG: no image files, no glow).
  * Strokes use the text colour, accents the brand colour, so they follow light/dark mode. Decorative only.
  * 4.1.4 (owner picked "empty lists in each theme's world"): the receipt (empty expense lists) is drawn in each theme's
- * own world. All five scenes are in the SVG; styles.css shows the one for the theme in use, so a theme switch needs no
- * re-render. Racing Green: a finish flag · Saffron: a saffron crocus · Crimson: a rose ·
- * Denim: a back pocket · Cobalt: a bottle on waves. (Espresso's cup went with the theme in 5.0.7.)
+ * own world. All four scenes are in the SVG; styles.css shows the one for the theme in use, so a theme switch needs no
+ * re-render. Racing Green: a finish flag · Crimson: a rose · Cobalt: a bottle on waves · Silver: a ring with an
+ * amber stone (6.0.0; Saffron's crocus and Denim's pocket went with their themes).
  */
 type Scene = 'wallet' | 'receipt' | 'goal';
 
@@ -35,17 +35,6 @@ function ThemedReceipts() {
           )}
         </g>
       </g>
-      <g className="scene scene-saffron">
-        <g {...STROKE}>
-          <Receipt dx={-22} />
-          {/* a saffron crocus: its stem and two grass-thin leaves next to the receipt */}
-          <path d="M126 104V64M126 104c-3-14-9-22-17-27M126 104c3-12 8-19 15-23M14 104h132" />
-        </g>
-        {/* the three threads the spice comes from, rising out of the bloom (drawn first, so the cup covers their base) */}
-        <path d="M126 52l-9-30M126 52V17M126 52l9-30" {...STROKE} strokeWidth="2.5" />
-        {/* the bloom: a saffron-coloured cup */}
-        <path d="M126 68c-10 0-15-10-15-22 0-6 2-11 5-14 3 5 6 8 10 9 4-1 7-4 10-9 3 3 5 8 5 14 0 12-5 22-15 22z" fill="var(--accent-text)" />
-      </g>
       <g className="scene scene-crimson">
         <g {...STROKE}>
           <Receipt dx={-22} />
@@ -56,14 +45,17 @@ function ThemedReceipts() {
         <circle cx="126" cy="40" r="15" fill="var(--accent-text)" />
         <path d="M126 40c0-4 5-5 6-1s-4 9-9 7-6-10 1-13 14 2 13 10" fill="none" stroke="var(--empty-bg, var(--bg))" strokeWidth="2.5" strokeLinecap="round" />
       </g>
-      <g className="scene scene-denim">
+      <g className="scene scene-silver">
         <g {...STROKE}>
-          <path d="M66 6h40v40H66zM74 18h24M74 28h16" />
+          <Receipt dx={-22} />
+          {/* a ring standing next to the receipt, with its setting */}
+          <circle cx="126" cy="84" r="19" />
+          <circle cx="126" cy="84" r="13" />
+          <path d="M14 104h132M116 63l3 5M136 63l-3 5" />
         </g>
-        {/* the pocket covers the receipt's lower half, so it is filled with the surface behind it */}
-        <path d="M30 36h100v40c0 16-22 30-50 34-28-4-50-18-50-34z" fill="var(--empty-bg, var(--bg))" stroke="var(--mute)" strokeWidth="3" strokeLinejoin="round" />
-        <path {...INK} strokeWidth="2.5" strokeDasharray="5 6" d="M38 44h84v30c0 12-18 24-42 28-24-4-42-16-42-28z" />
-        <circle cx="80" cy="36" r="5" fill="var(--accent-text)" />
+        {/* the amber stone */}
+        <ellipse cx="126" cy="53" rx="13" ry="11" fill="var(--accent-text)" />
+        <path d="M119 50c1.5-3 4-4.5 7-4.500" fill="none" stroke="var(--empty-bg, var(--bg))" strokeWidth="2.5" strokeLinecap="round" />
       </g>
       <g className="scene scene-sea-glass">
         <g {...STROKE}>

@@ -7,6 +7,21 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.0.0',
+    date: '2026-12-24',
+    items: [
+      'Expenses starts with the last seven days as glasses, filled by what you spent. Tap one to see only that day.',
+      'Search and filters are now behind the icons at the top of Expenses.',
+      'Every category in Budget is now a tank of water: it drops as you spend, and an empty one says how much you went over.',
+      'More fits on one screen: your accounts and savings as two tanks, and everything else a tap away.',
+      'The sign-in screen has the water too. It rises as you type.',
+      'It all moves: water pours into the glasses, tanks drain to what is left, and a tank opens into its own page.',
+      'New colours for every theme, each with a main colour and a second one: green with tan leather, crimson with gold, cobalt with flame orange.',
+      'New theme: Silver, with amber. Saffron and Denim are gone. If you used Denim you are on Silver now, and if you used Saffron, on Racing Green.',
+      'The app icon has the new colours too. Update the Android app to get it.',
+    ],
+  },
+  {
     version: '5.7.1',
     date: '2026-12-24',
     items: [

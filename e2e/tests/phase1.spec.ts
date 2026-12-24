@@ -45,8 +45,7 @@ test.describe('phase 1: quick add, daily allowance, undo, recurring, same as las
     await s.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Your budget left').locator('..')).toContainText('3,000 EGP');
     await tab(page, 'Budget').click();
-    await expect(page.getByText('Goal met')).toHaveCount(0); // Savings / Loan rows with no plan say "No plan"
-    await expect(page.getByText('No plan').first()).toBeVisible();
+    await expect(page.getByText('Goal met')).toHaveCount(0); // no saving plan yet, so no tank for it either
   });
 
   test('Home shows how much can be spent per day', async ({ page }) => {
@@ -113,7 +112,7 @@ test.describe('phase 1: quick add, daily allowance, undo, recurring, same as las
     await page.getByRole('button', { name: 'Same as last month' }).click();
     await expect(page.getByText('Budget copied.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Same as last month' })).toHaveCount(0);
-    await expect(page.getByText('Monthly income').locator('..')).toContainText('5,000 EGP');
-    await expect(page.locator('.cat-row', { hasText: 'Food' })).toContainText('1,500 EGP');
+    await expect(page.getByRole('button', { name: /Income & plans/ })).toContainText('5,000 EGP');
+    await expect(page.locator('.tank', { hasText: 'Food' })).toContainText('1,500 EGP');
   });
 });

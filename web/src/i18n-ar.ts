@@ -364,6 +364,12 @@ export const AR: Record<string, string> = {
   'New theme: Aubergine Ink, nearly black with a deep purple. It replaces Velvet; if you used Velvet, you are on Aubergine Ink now.':
     'ثيم جديد: حبر باذنجاني، أسود تقريبًا ببنفسجي غامق. بيحل محل "قطيفة"، ولو كنت مستخدمها هتلاقي نفسك عليه.',
   'Crimson': 'قرمزي',
+  'Silver': 'فضي',
+  'New colours for every theme, each with a main colour and a second one: green with tan leather, crimson with gold, cobalt with flame orange.':
+    'ألوان جديدة لكل ثيم، وكل واحد ليه لون أساسي ولون تاني: أخضر مع جلد بني فاتح، وقرمزي مع دهبي، وكوبالت مع برتقاني.',
+  'The app icon has the new colours too. Update the Android app to get it.': 'أيقونة التطبيق كمان بالألوان الجديدة. حدّث تطبيق الأندرويد عشان توصلك.',
+  'New theme: Silver, with amber. Saffron and Denim are gone. If you used Denim you are on Silver now, and if you used Saffron, on Racing Green.':
+    'ثيم جديد: فضي مع لون الكهرمان. ثيم زعفران وثيم جينز اتشالوا. لو كنت على جينز، إنت دلوقتي على فضي، ولو كنت على زعفران، إنت على أخضر السباق.',
   // 3.4.1 What's new
   // 3.0.0: smart forecast
   'At this pace the money runs out around {date}.': 'بالمعدل ده الفلوس هتخلص حوالي يوم {date}.',
@@ -2239,4 +2245,28 @@ export const AR: Record<string, string> = {
   'Everyone now keeps their money in accounts. If you have none yet, Masrofy asks what you have today in the bank, in cash and in your phone wallet.': 'دلوقتي كل الناس فلوسها في حسابات. لو لسه معندكش، مصروفي هيسألك معاك كام النهارده في البنك وكاش وفي محفظة الموبايل.',
   'Every new expense and income now belongs to an account, so the total stays right.': 'كل مصروف أو دخل جديد بقى تبع حساب، علشان المجموع يفضل مظبوط.',
   'From next month, your monthly income goes into your bank account, or your first account. Change it in Budget.': 'من الشهر الجاي، دخلك الشهري هينزل في حساب البنك، أو أول حساب عندك. تقدر تغيّره من الميزانية.',
+  'Search': 'دوّر',
+  'Filters': 'الفلاتر',
+  'Whole month': 'الشهر كله',
+  'Spent on {date}': 'اللي اتصرف يوم {date}',
+  'Nothing spent on this day.': 'مصرفتش حاجة في اليوم ده.',
+  'The last seven days': 'آخر سبع أيام',
+  'Seven days to {date}': 'سبع أيام لحد {date}',
+  '{amount} done': 'اتعمل {amount}',
+  'Set a plan': 'حط خطة',
+  '{amount} to save': 'فاضل تحوّش {amount}',
+  '{amount} to pay back': 'فاضل تسدّد {amount}',
+  'Left of your {amount} income': 'فاضل من دخلك {amount}',
+  'Over your {amount} income': 'زيادة عن دخلك {amount}',
+  'Planned over your income': 'الخطة زيادة عن دخلك',
+  'Tap a tank to change its budget.': 'دوس على أي خزان عشان تغيّر ميزانيته.',
+  'The dashed line is where an even pace would be today.': 'الخط المتقطع هو المفروض تكون فين النهارده بمعدّل عادي.',
+  'Give each category the most you want to spend on it this month. Its tank starts full and drops as you spend.': 'حدد لكل فئة أقصى مبلغ عايز تصرفه عليها الشهر ده. خزانها بيبدأ مليان وبيقل كل ما تصرف.',
+  '{pct}% of {name}': '{pct}% من {name}',
+  'Expenses starts with the last seven days as glasses, filled by what you spent. Tap one to see only that day.': 'المصاريف بتبدأ بآخر سبع أيام ككوبايات، مليانة على قد ما صرفت. دوس على واحدة تشوف اليوم ده بس.',
+  'Search and filters are now behind the icons at the top of Expenses.': 'البحث والفلاتر بقوا في الأيقونات اللي فوق في المصاريف.',
+  'Every category in Budget is now a tank of water: it drops as you spend, and an empty one says how much you went over.': 'كل فئة في الميزانية بقت خزان ميّه: بيقل كل ما تصرف، ولو فضي بيقولك عدّيت بكام.',
+  'More fits on one screen: your accounts and savings as two tanks, and everything else a tap away.': 'المزيد بقى في شاشة واحدة: حساباتك وتحويشك خزانين، وكل حاجة تانية بدوسة.',
+  'The sign-in screen has the water too. It rises as you type.': 'وشاشة الدخول بقى فيها الميّه كمان، وبتعلى وإنت بتكتب.',
+  'It all moves: water pours into the glasses, tanks drain to what is left, and a tank opens into its own page.': 'وكله بيتحرك: المية بتتصب في الكوبايات، والخزان بينزل لحد اللي فاضل، ولما تدوس عليه بيفتح صفحته.',
 };

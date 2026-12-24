@@ -79,6 +79,12 @@ export function HeroMoney({ value, format }: { value: number; format: (minor: nu
   return <HeroAmount roll text={format(useUncovered(value))} />;
 }
 
+/** 6.0.0: an amount in a line of the page, with digits that roll like the hero's. */
+export function RollMoney({ value, format }: { value: number; format: (minor: number) => string }) {
+  const [, digits, currency] = /^(.*?)(\s\S*)?$/.exec(format(useUncovered(value))) ?? [];
+  return <><RollingNumber text={digits} />{currency}</>;
+}
+
 /**
  * 4.1.2: a list whose rows (`data-motion-key`) slide in, fold away and glide to their new places on an add,
  * delete or undo, like the Expenses list. A new `resetKey` (another month, another filter) just shows the new list.

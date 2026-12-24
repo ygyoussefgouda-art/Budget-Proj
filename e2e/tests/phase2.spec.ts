@@ -28,13 +28,13 @@ test.describe('phase 2: budget alerts, reports, savings forecast', () => {
     await expect(page.getByRole('link', { name: 'Budget, 1 budget alert' })).toBeVisible();
 
     await tab(page, 'Budget').click();
-    await expect(page.locator('.cat-row', { hasText: 'Food' })).toContainText('Almost used up');
+    await expect(page.locator('.tank', { hasText: 'Food' })).toContainText('Almost used up');
 
     await quickAdd(page, '300', 'Dinner out', 'Food');
     await expect(banner).toContainText('Food: over budget by 50 EGP');
     await expect(banner).toHaveClass(/is-red/);
     await tab(page, 'Budget').click();
-    await expect(page.locator('.cat-row', { hasText: 'Food' })).toContainText('Over budget');
+    await expect(page.locator('.tank', { hasText: 'Food' })).toContainText(/50\sEGP over/);
   });
 
   test('Reports compare this month with last month and show spending by weekday', async ({ page }) => {

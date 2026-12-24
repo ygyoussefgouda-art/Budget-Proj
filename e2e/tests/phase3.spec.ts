@@ -35,9 +35,11 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
 
     const pizza = page.locator('.list-item', { hasText: 'Pizza' });
     await expect(pizza.locator('.tag')).toHaveText(['#trip', '#friends']);
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByRole('group', { name: 'Tags' }).getByRole('button', { name: '#trip' }).click();
     await expect(page.locator('.list-item')).toHaveCount(1);
     await page.getByRole('group', { name: 'Tags' }).getByRole('button', { name: 'All tags' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByLabel('Search expenses').fill('friends');
     await expect(page.locator('.list-item')).toHaveCount(1);
     await expect(page.locator('.list-item')).toContainText('Pizza');

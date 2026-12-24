@@ -4,7 +4,7 @@ import { newPhonePage, newUsername, PASSWORD, signIn, signUp, signUpAndSkipTutor
 test.describe('accounts', () => {
   test('sign-up validates input before sending anything', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('tab', { name: 'Create account' }).click();
+    await page.getByRole('button', { name: 'Create an account' }).click();
     const create = () => page.getByRole('button', { name: 'Create account', exact: true }).click();
     await page.getByLabel('Username').fill(newUsername());
     await page.getByLabel(/^Password/).fill(PASSWORD);
@@ -106,7 +106,7 @@ test.describe('accounts', () => {
     const user = await signUpAndSkipTutorial(page);
     const { ctx, page: other } = await newPhonePage(browser);
     await other.goto('/');
-    await other.getByRole('tab', { name: 'Create account' }).click();
+    await other.getByRole('button', { name: 'Create an account' }).click();
     await other.getByLabel('Email').fill('another.person@example.com');
     await other.getByLabel('Username').fill(user.toUpperCase());
     await other.getByLabel(/^Password/).fill(PASSWORD);

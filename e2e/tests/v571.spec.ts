@@ -6,7 +6,7 @@ test('accounts come first: setup, all your money as the big number, entries alwa
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
   const user = newUsername();
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Create an account' }).click();
   await page.getByLabel('Email').fill(emailFor(user));
   await page.getByLabel('Username').fill(user);
   await page.getByLabel(/^Password/).fill(PASSWORD);

@@ -3,18 +3,16 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  TrendingUp,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSeenAlerts } from '../alertsSeen';
-import { alertLevel, budgetAlerts, rowBar, rowLeft, rowMet, rowNoPlan, rowStatus, rowUnplanned, type BudgetAlert, type BudgetRow, type Txn } from '../domain/calc';
-import { wholeUnits } from '../domain/money';
+import { budgetAlerts, type BudgetAlert, type BudgetRow, type Txn } from '../domain/calc';
 import { t } from '../i18n';
 import { useSlideOnChange } from '../motion';
 import { fmtTime, monthLabel, periodLabel, shiftMonth, useApp } from '../state';
-import { CatMark, CategoryIcon } from './CategoryIcon';
-import { Bar, COLORS, Pill } from './ui';
+import { CatMark } from './CategoryIcon';
+import { COLORS } from './ui';
 
 export function MonthBar() {
   const { month, setMonth, startDay, dataMonth } = useApp();
@@ -46,119 +44,20 @@ export function MonthBar() {
   );
 }
 
-export function BudgetRowTile({
-  r,
-  onClick,
-  pace,
-}: {
-  r: BudgetRow;
-  onClick?: () => void;
-  /** 3.0.0 Phase B: where spending "should" be by today (marker) and how far over it's heading (0 = on track). */
-  pace?: { expectedShare: number; overBy: number } | null;
-}) {
-  const { fmt, data } = useApp();
-  const cat = r.catId === null ? undefined : data?.categories.find((c) => c.id === r.catId);
-  // Spending rows: amber from 80% of the budget, red over it (same colours as the alert banner). A budget used
-  // exactly (a bill paid in full) keeps the normal colour: nothing went wrong.
-  const alert = alertLevel(r);
-  const color =
-    alert === 'over'
-      ? COLORS.red
-      : alert === 'warn'
-        ? COLORS.amber
-        : rowUnplanned(r) || rowNoPlan(r)
-          ? COLORS.mute
-          : r.isGoal && r.planned > 0 && !rowMet(r)
-            ? COLORS.amber
-            : COLORS.accent;
-  const left = rowLeft(r);
-  const body = (
-    <>
-      <div className="row between">
-        <span className="row-name">
-          {cat && (cat.icon || cat.color) && <CategoryIcon cat={cat} fallbackColor={COLORS.accent} size={15} />}
-          {/* "Savings" / "Loan repayments" are built-in rows: translate; category names are the user's own */}
-          <strong>{r.catId === null ? t(r.name) : r.name}</strong>
-        </span>
-        {/* 2.5.0 polish: a healthy row says so quietly; only the states that need attention get a pill */}
-        {/* 3.0.0 Phase E (critique): "OK" next to "on pace to go over" said two opposite things; it now says the one that matters */}
-        {rowStatus(r) === 'OK' && pace && pace.overBy > 0 ? (
-          <Pill color={COLORS.amber}>{t('Heading over')}</Pill>
-        ) : rowStatus(r) === 'OK' ? (
-          <span className="status-quiet">{t('OK')}</span>
-        ) : (
-          <Pill color={color}>{t(rowStatus(r))}</Pill>
-        )}
-      </div>
-      {pace ? (
-        <div
-          className="pace-bar"
-          role="img"
-          aria-label={t('{used}% used; by today an even pace would be {expected}%', {
-            used: Math.round(rowBar(r) * 100),
-            expected: Math.round(pace.expectedShare * 100),
-          })}
-          title={t('The line marks where you’d be today if you spent evenly through the month.')}
-        >
-          <Bar value={rowBar(r)} color={color} />
-          <span className="pace-mark" style={{ insetInlineStart: `${Math.round(pace.expectedShare * 100)}%` }} aria-hidden="true" />
-        </div>
-      ) : (
-        <Bar value={rowBar(r)} color={color} />
-      )}
-      {pace && pace.overBy > 0 && (
-        <div className="pace-note tiny">
-          <TrendingUp size={13} aria-hidden="true" /> {t('On pace to go over by about {amount}', { amount: fmt(wholeUnits(pace.overBy)) })}
-        </div>
-      )}
-      {rowNoPlan(r) ? (
-        // 3.6.9 (critique): spending without a budget is information, not "X over": say what was spent, offer a budget
-        <div className="row between tiny">
-          <span className="mute">{t('{amount} spent', { amount: fmt(r.actual) })}</span>
-          {onClick && <span className="set-budget">{t('Set a budget')}</span>}
-        </div>
-      ) : (
-        <div className="row between tiny">
-          <span className="mute">
-            {t('{a} of {b}', { a: fmt(r.actual), b: fmt(r.planned) })}
-            {r.carried ? ` · ${t('{amount} carried over', { amount: fmt(r.carried) })}` : ''}
-          </span>
-          <span style={{ color: left >= 0 ? 'var(--mute)' : COLORS.red }}>
-            {left >= 0 ? t('{amount} left', { amount: fmt(left) }) : t('{amount} over', { amount: fmt(-left) })}
-          </span>
-        </div>
-      )}
-    </>
-  );
-  return onClick ? (
-    <button type="button" className="budget-row clickable" onClick={onClick}>
-      {body}
-    </button>
-  ) : (
-    <div className="budget-row">{body}</div>
-  );
-}
-
 /**
- * Banner on Home and Budget: categories that used 80% of their budget or more (red at 100%).
+ * Banner on Home (Budget had it too until 6.0.0; its tanks say the same): categories that used 80% of their budget or more (red at 100%).
  * Hidden when everything is fine. 2.2.0: each line is a button that opens what caused it: that
  * category's expenses this month. "And N more" opens Budget, where every category is listed.
  * 2.2.1: alerts already read (tapped, "Mark as read", or seen on Budget) stop counting on the Budget tab and lose
  * their dot. 2.4.0 (owner, after the critique): reading never hides how serious it is: amber/red stay while the
- * category is close to or over its budget. `readOnView` (Budget): opening the page reads them all, but this
- * visit still shows which ones were new.
+ * category is close to or over its budget.
  */
-export function BudgetAlerts({ rows, readOnView = false }: { rows: BudgetRow[]; readOnView?: boolean }) {
+export function BudgetAlerts({ rows }: { rows: BudgetRow[] }) {
   const { fmt, user, month } = useApp();
   const nav = useNavigate();
   const { isSeen, markRead } = useSeenAlerts(user.id, month);
   const alerts = budgetAlerts(rows);
-  const [newOnArrival] = useState(() => new Set(alerts.filter((a) => !isSeen(a)).map((a) => a.catId)));
-  // On Budget: new = not read when the page opened (they are all read now). Elsewhere: not read yet.
-  const isNew = (a: BudgetAlert) => (readOnView ? newOnArrival.has(a.catId) : !isSeen(a));
-  useEffect(() => {
-    if (readOnView && alerts.length) markRead(alerts);
-  }, [readOnView, alerts, markRead]);
+  const isNew = (a: BudgetAlert) => !isSeen(a);
   if (!alerts.length) return null;
   const fresh = alerts.filter(isNew);
   // Worst first (budgetAlerts' order). The colour says how serious; the dot says what is new.
@@ -174,7 +73,7 @@ export function BudgetAlerts({ rows, readOnView = false }: { rows: BudgetRow[]; 
           <strong className="small">
             {alerts.length === 1 ? t('1 category needs a look') : t('{n} categories need a look', { n: alerts.length })}
           </strong>
-          {fresh.length > 0 && !readOnView && (
+          {fresh.length > 0 && (
             <button type="button" className="link-btn alert-read" onClick={() => markRead(alerts)}>
               {t('Mark as read')}
             </button>

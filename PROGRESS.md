@@ -5,6 +5,17 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.0.0: Home's water on four more pages, and four new themes (owner picked each one, 2026-12-24; APK versionCode 33)
+- [x] Expenses: seven glasses (`WeekGlasses.tsx`, `domain/week.ts` + unit tests); search and filters behind icons
+- [x] Budget: a tank per category (`BudgetTank.tsx`); More: two tanks and an icon grid; sign in, create account, reset and two-step: `LoginSea.tsx`
+- [x] English + Arabic, E2E `v600.spec.ts`
+- [x] Animated (owner: "animate all of the things that have been added"): filling and draining water, rolling digits, folding search and filters, a tank opening into its sheet, the sign-in water drawing back
+- [x] Fixed on the way: goal tanks jumped to a new level since 5.7.0; the page no longer slid with the month since the arrows moved into the header
+- [x] Four themes, each a primary and a secondary colour (owner picked every pair): Racing Green + tan leather, Crimson + gold, Cobalt + flame, Silver + amber. Saffron and Denim are gone (migration 038 moves their accounts). Launcher icons redrawn; they come with this APK
+- [x] Owner: "remove the texture in crimson, and give them all a gradient like racing green"
+- [x] Owner: "release 6.0.0" (2026-12-24)
+- [ ] Owner: try it on the phone
+
 ## 5.7.1: all your money first, accounts required (web-only, owner asked, 2026-12-24)
 - [x] Home's big number is the total of the active accounts (this month); budget left and per-day go under it; the accounts card is a plain list
 - [x] `AccountSetup.tsx` before the app until there is an active account; "No account" gone from new entries; `POST /accounts/setup`

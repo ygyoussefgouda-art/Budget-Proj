@@ -58,14 +58,14 @@ test.describe('1.2.0 quality of life', () => {
   });
 
   test('category icon and colour show in the lists', async ({ page }) => {
-    await page.locator('.cat-row', { hasText: 'Food' }).locator('.budget-row').click();
+    await page.locator('.tank', { hasText: 'Food' }).click();
     const c = sheet(page, 'Edit category');
     await c.getByRole('radio', { name: 'Food' }).click();
     await c.getByRole('radio', { name: 'Colour 2' }).click(); // 4.1.4: colours are the theme's tones
     await expect(c.getByRole('radio', { name: 'Food' })).toHaveAttribute('aria-checked', 'true');
     await c.getByRole('button', { name: 'Save' }).click();
     await expect(c).toHaveCount(0);
-    await expect(page.locator('.cat-row', { hasText: 'Food' }).locator('.row-name .avatar svg')).toBeVisible();
+    await expect(page.locator('.tank', { hasText: 'Food' }).locator('.row-name .avatar svg')).toBeVisible();
 
     await tab(page, 'Expenses').click();
     await addExpense(page, '30', 'Falafel');
@@ -76,7 +76,9 @@ test.describe('1.2.0 quality of life', () => {
 
   test('Expenses filters are still there after visiting another tab, and can be cleared', async ({ page }) => {
     await tab(page, 'Expenses').click();
+    await page.getByRole('button', { name: 'Filters' }).click();
     await page.getByRole('button', { name: 'All time' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await page.getByLabel('Search expenses').fill('bus');
     await tab(page, 'Home').click();
     await tab(page, 'Expenses').click();
@@ -84,7 +86,7 @@ test.describe('1.2.0 quality of life', () => {
     await expect(page.getByLabel('Search expenses')).toHaveValue('bus');
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(page.getByRole('button', { name: 'This month' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByLabel('Search expenses')).toHaveValue('');
+    await expect(page.getByLabel('Search expenses')).toHaveCount(0);
   });
 
   test('pull down at the top of a page reloads the data', async ({ page }) => {

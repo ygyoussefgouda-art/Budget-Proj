@@ -8,6 +8,7 @@ import { setSharedImage } from '../shareTarget';
 import { cancelUpdate, checkForUpdate, continueAfterPermission, startUpdate, useUpdateState, type AndroidRelease } from '../update';
 import { APP_VERSION } from '../version';
 import { Card, SectionTitle } from './ui';
+import { LoginSea } from './LoginSea';
 
 const mb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1);
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -289,6 +290,7 @@ export function AppOffer({ release, onContinue }: { release: AndroidRelease; onC
           {t('Continue on the website')}
         </button>
       </section>
+      <LoginSea filled={0.5} />
     </main>
   );
 }
@@ -298,7 +300,7 @@ export function GetAndroidAppLink() {
   const q = useAndroidRelease();
   if (isNative() || !q.data) return null;
   return (
-    <a className="link-btn tiny center-self" href={q.data.downloadUrl} download>
+    <a className="link-btn" href={q.data.downloadUrl} download>
       {t('Get the Android app')}
     </a>
   );

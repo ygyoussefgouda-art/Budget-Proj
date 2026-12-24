@@ -6,8 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { AppOffer, GetAndroidAppLink, useAppOffer } from '../components/AndroidApp';
 import Splash from '../components/Splash';
+import { LoginSea } from '../components/LoginSea';
 import { newPasswordError, PasswordRules } from '../components/PasswordRules';
-import { FormError, Segmented } from '../components/ui';
+import { FormError } from '../components/ui';
 import { getLang, langOptions, t, useI18n, type LangPref } from '../i18n';
 import { APP_VERSION, MARK, VERSION_KEY } from '../version';
 
@@ -175,6 +176,7 @@ export default function Login() {
             setErr(null);
           }}
         />
+        <LoginSea filled={0.8} />
       </main>
     );
   }
@@ -196,9 +198,14 @@ export default function Login() {
             setNotice(t('Password changed. Sign in with your new password.'));
           }}
         />
+        <LoginSea filled={0.5} />
       </main>
     );
   }
+
+  // 6.0.0 (owner's pick): the water rises a step with each field that is filled in
+  const fields = signup ? [email, username, password, password2] : [username, password];
+  const filled = fields.filter((v) => v.trim()).length / fields.length;
 
   return (
     <main className="login">
@@ -224,19 +231,7 @@ export default function Login() {
         </div>
         <p className="login-tagline">{t('See where every pound goes')}</p>
 
-        {signupEnabled && (
-          <Segmented
-            value={mode}
-            onChange={switchMode}
-            options={[
-              { value: 'signin', label: t('Sign in') },
-              { value: 'signup', label: t('Create account') },
-            ]}
-          />
-        )}
-        <p className="mute small">
-          {signup ? t('Create your own account. Your budget starts empty and only you can see it.') : t('Sign in to see your budget.')}
-        </p>
+        {signup && <p className="mute small">{t('Create your own account. Your budget starts empty and only you can see it.')}</p>}
 
         {signup && (
           <label className="field">
@@ -297,16 +292,18 @@ export default function Login() {
             {t('Forgot password?')}
           </button>
         )}
-        <GetAndroidAppLink />
+      </form>
+      <LoginSea filled={filled}>
         {signupEnabled && (
-          <p className="tiny mute center">
+          <p key={mode}>
             {signup ? t('Already have an account?') : t('New here?')}{' '}
             <button type="button" className="link-btn" onClick={() => switchMode(signup ? 'signin' : 'signup')}>
               {signup ? t('Sign in') : t('Create an account')}
             </button>
           </p>
         )}
-      </form>
+        <GetAndroidAppLink />
+      </LoginSea>
     </main>
   );
 }

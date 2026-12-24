@@ -408,22 +408,24 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     expect(sql).toMatch(/SET theme = 'racing-green' WHERE theme IN \('dark-aero', 'frutiger-aero'\)/);
   });
 
-  it('Denim replaced Midnight Ink: midnight-ink is refused and migration 025 moves its accounts to Denim', async () => {
-    expect((await agent.put('/api/settings').send({ theme: 'denim' })).body.user.theme).toBe('denim');
-    expect((await agent.put('/api/settings').send({ theme: 'sea-glass' })).body.user.theme).toBe('sea-glass'); // 3.9.10, migration 026
-    expect((await agent.put('/api/settings').send({ theme: 'midnight-ink' })).status).toBe(400);
-    await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
-    const sql = readFileSync(new URL('../migrations/025_remove_midnight.sql', import.meta.url), 'utf8');
-    expect(sql).toMatch(/SET theme = 'denim' WHERE theme = 'midnight-ink'/);
+  it('6.0.0: four themes; Denim and Saffron are refused and migration 038 moves their accounts', async () => {
+    for (const theme of ['crimson', 'sea-glass', 'silver', 'racing-green']) {
+      expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
+    }
+    for (const theme of ['denim', 'saffron', 'midnight-ink', 'aubergine']) {
+      expect((await agent.put('/api/settings').send({ theme })).status).toBe(400);
+    }
+    const sql = readFileSync(new URL('../migrations/038_four_themes.sql', import.meta.url), 'utf8');
+    expect(sql).toMatch(/SET theme = 'silver' WHERE theme = 'denim'/);
+    expect(sql).toMatch(/SET theme = 'racing-green' WHERE theme NOT IN \('racing-green', 'crimson', 'sea-glass', 'silver'\)/);
+    expect(sql).toMatch(/CHECK \(theme IN \('racing-green', 'crimson', 'sea-glass', 'silver'\)\)/);
+    // Older steps stay as they were applied
+    expect(readFileSync(new URL('../migrations/025_remove_midnight.sql', import.meta.url), 'utf8')).toMatch(/SET theme = 'denim' WHERE theme = 'midnight-ink'/);
   });
 
-  it('5.4.0: Saffron replaces Aubergine Ink; aubergine is refused and migration 036 moves its accounts to Saffron', async () => {
-    expect((await agent.put('/api/settings').send({ theme: 'saffron' })).body.user.theme).toBe('saffron');
-    expect((await agent.put('/api/settings').send({ theme: 'aubergine' })).status).toBe(400);
-    await agent.put('/api/settings').send({ theme: 'racing-green' }).expect(200);
+  it('5.4.0: migration 036 moved Aubergine Ink accounts to Saffron (which went in 6.0.0)', async () => {
     const sql = readFileSync(new URL('../migrations/036_saffron.sql', import.meta.url), 'utf8');
     expect(sql).toMatch(/SET theme = 'saffron' WHERE theme NOT IN \('racing-green', 'crimson', 'denim', 'sea-glass'\)/);
-    expect(sql).toMatch(/CHECK \(theme IN \('racing-green', 'saffron', 'crimson', 'denim', 'sea-glass'\)\)/);
   });
 
   it('Velvet was replaced by Aubergine Ink (now Saffron): velvet is refused and migration 027 moved its accounts', async () => {
@@ -433,8 +435,8 @@ describe('accent colour (2.6.0; 2.8.0 tonal pairs)', () => {
     expect(sql).toMatch(/SET theme = 'aubergine' WHERE theme = 'velvet'/);
   });
 
-  it('3.4.0: the accents are themes now (Midnight Ink is now Denim, Velvet Aubergine Ink); old accents map to them', async () => {
-    for (const theme of ['crimson', 'denim']) {
+  it('3.4.0: the accents are themes now (Midnight Ink is now Silver, Velvet Racing Green); old accents map to them', async () => {
+    for (const theme of ['crimson', 'silver']) {
       expect((await agent.put('/api/settings').send({ theme })).body.user.theme).toBe(theme);
     }
     expect((await agent.put('/api/settings').send({ theme: 'mauve' })).status).toBe(400);
