@@ -1,9 +1,9 @@
-import { Bug, Lightbulb, Mail } from 'lucide-react';
+import { Bug, Lightbulb } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { t, useI18n } from '../i18n';
 import { APP_NAME, APP_VERSION } from '../version';
-import { Card, SectionTitle } from './ui';
+import { SetGroup, SetRow } from './SettingRows';
 
 /** Default; the server can set another one with CONTACT_EMAIL (GET /api/auth/config). */
 export const CONTACT_EMAIL = 'youssefgoudawork@gmail.com';
@@ -28,23 +28,16 @@ export default function ContactCard() {
   const cfg = useQuery({ queryKey: ['auth-config'], queryFn: () => api<{ contactEmail?: string | null }>('/auth/config'), staleTime: Infinity });
   const to = cfg.data?.contactEmail || CONTACT_EMAIL;
   return (
-    <Card>
-      <SectionTitle trailing={<Mail size={18} className="mute" />}>{t('Contact us')}</SectionTitle>
-      <p className="small mute">{t('Found a bug or have an idea for a feature? Send us an email, we read every one.')}</p>
-      <div className="stack" style={{ marginTop: 10 }}>
-        <a className="btn tonal block" href={contactLink('bug', lang, to)}>
-          <Bug size={18} /> {t('Report a bug')}
-        </a>
-        <a className="btn tonal block" href={contactLink('idea', lang, to)}>
-          <Lightbulb size={18} /> {t('Suggest a feature')}
-        </a>
-      </div>
-      <p className="tiny mute" style={{ marginTop: 8 }}>
+    <SetGroup title={t('Contact us')}>
+      <p className="set-note">{t('Found a bug or have an idea for a feature? Send us an email, we read every one.')}</p>
+      <SetRow icon={Bug} label={t('Report a bug')} href={contactLink('bug', lang, to)} />
+      <SetRow icon={Lightbulb} label={t('Suggest a feature')} href={contactLink('idea', lang, to)} />
+      <p className="set-note">
         {t('Or write to')}{' '}
         <a className="link" href={`mailto:${to}`} dir="ltr">
           {to}
         </a>
       </p>
-    </Card>
+    </SetGroup>
   );
 }

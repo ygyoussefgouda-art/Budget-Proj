@@ -28,7 +28,7 @@ test('two-step sign-in: turn it on, sign in with a code, use a backup code', asy
   await tab(page, 'Home').click();
   await tab(page, 'Settings').click();
   await settingsArea(page, 'Account and security');
-  await page.getByRole('button', { name: 'Turn on two-step sign-in' }).click();
+  await page.getByRole('switch', { name: /^Two-step sign-in/ }).click();
   const s = page.getByRole('dialog', { name: 'Two-step sign-in' });
   await s.getByLabel('Your password').fill(PASSWORD);
   await s.getByRole('button', { name: 'Continue' }).click();
@@ -39,7 +39,7 @@ test('two-step sign-in: turn it on, sign in with a code, use a backup code', asy
   const codes = (await s.getByLabel('Backup codes').innerText()).split(/\s+/).filter(Boolean);
   expect(codes).toHaveLength(8);
   await s.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByText('On: signing in needs your password and a code from your authenticator app.')).toBeVisible();
+  await expect(page.getByRole('switch', { name: /^Two-step sign-in/ })).toBeChecked();
 
   // Sign out, sign in: the password alone is not enough
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();

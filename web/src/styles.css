@@ -228,15 +228,6 @@ input[type='date'].input { min-width: 0; padding-inline: 10px; }
 .spend-days { display: grid; gap: 8px; }
 .spend-days-head { display: flex; align-items: center; gap: 8px; }
 .spend-days-head .saved-tick { margin-inline-start: auto; }
-.spend-days-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.spend-day {
-  min-height: 44px; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: none;
-  color: var(--mute); font: inherit; font-size: clamp(11px, 3.3vw, 12.5px); font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden;
-}
-.spend-day.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.spend-day.saving { outline: 2px dashed var(--accent-text); outline-offset: -2px; }
-.spend-day:disabled { cursor: progress; }
-.spend-day:focus-visible { outline: 2px solid var(--highlight); outline-offset: 1px; }
 
 /* "+ Add" and bin buttons: coloured so they stand out from the content */
 .add-btn {
@@ -671,10 +662,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .attach-row .attach-btn { flex-direction: column; gap: 4px; font-size: 12.5px; padding: 10px 6px; text-align: center; }
 /* Toggle rows and switches (app lock fingerprint, reminders, permissions) */
 .toggle-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-/* Settings → Budget options: one sliding switch per option, with room between them */
-.setting-switch { display: flex; align-items: center; gap: 14px; padding: 14px 0; cursor: pointer; }
-.setting-switch + .setting-switch { border-top: 1px solid var(--divider); margin-top: 4px; padding-top: 18px; }
-.setting-switch-label { display: block; font-weight: 700; margin-bottom: 4px; }
 .toggle-row + .toggle-row { border-top: 1px solid var(--divider); }
 .switch { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 26px; border-radius: 99px; background: var(--card2);
   position: relative; cursor: pointer; transition: background .15s; border: 1px solid var(--line); margin: 0; }
@@ -931,7 +918,6 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .more-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; border-radius: 20px; }
 .more-row-icon { flex: none; color: var(--text2); }
 button.more-row { width: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
-.settings-menu { margin-top: 16px; }
 .more-row-text { min-width: 0; }
 .more-row-label { display: block; font-weight: 600; }
 .more-row-value { flex: none; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -1215,26 +1201,9 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 }
 /* 3.4.0: the accent pairs (2.8.0) became themes of their own; their colours are in the theme blocks at the end. */
 
-/* The theme picker (was the accent picker): round swatches with their names, 44px+ targets, a check on the chosen one */
-.accent-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.theme-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } /* 6.0.0: four themes on one line */
-.accent-swatch { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; padding: 8px 4px; border: 0;
-  border-radius: 16px; background: none; color: var(--text2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-  transition: transform var(--d-fast) var(--ease-out), background-color var(--d-base) var(--ease-out); }
-.accent-swatch:hover { background: var(--hover); }
-.accent-swatch:active { transform: scale(0.97); }
-.accent-swatch:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.accent-dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--on-band);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
-.accent-swatch.on .accent-dot { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--text); }
-.accent-swatch.on .accent-name { color: var(--text); }
-.accent-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .accent-swatch:active { transform: none; } }
 /* ───────────── 2.6.0 Settings structure (Impeccable critique of Settings, 26/40) ─────────────
    Who you are first, then four labelled groups, the Danger zone last. Group headings are real headings
    (bigger than the card titles under them), with more space above than below. */
-.settings-group { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; margin: 24px 2px 12px; text-wrap: balance; }
-[dir='rtl'] .settings-group { letter-spacing: 0; }
 .identity { display: flex; align-items: center; gap: 12px; padding: 16px; }
 .identity-avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
   background: var(--band); color: var(--on-band); font-size: 20px; font-weight: 800; }
@@ -1263,26 +1232,11 @@ html { scrollbar-color: var(--field-line) transparent; scrollbar-width: thin; }
 [dir='rtl'] .identity-name, [dir='rtl'] .identity-email[dir='ltr'] { text-align: end; }
 .identity-btn { flex: none; min-height: 44px; padding-inline: 12px; gap: 6px; }
 
-/* One row that opens a sheet (month start) */
-.settings-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 4px 0 14px; border: 0;
-  background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 12px;
-  transition: transform var(--d-fast) var(--ease-out); }
-.settings-row:active { transform: scale(0.98); }
-.settings-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
-.settings-row-label { display: block; font-weight: 700; margin-bottom: 4px; }
-.settings-row-label strong { color: var(--accent-text); }
-.settings-row + .setting-switch { border-top: 1px solid var(--divider); padding-top: 18px; }
-.settings-block { border-top: 1px solid var(--divider); margin-top: 16px; padding-top: 16px; }
-.settings-block .field { margin-bottom: 0; }
 
-/* Danger zone: each action says what it removes; deleting the account is the heavier (filled) one */
-.danger-item + .danger-item { margin-top: 16px; }
-.danger-item p { margin: 8px 2px 0; }
 .dialog-extra { margin-top: 12px; }
 
 /* Adapt: a longer label (Arabic) wraps inside its segment instead of spilling out of a fixed height */
 .segmented button { height: auto; min-height: 44px; padding: 6px 8px; line-height: 1.25; }
-@media (prefers-reduced-motion: reduce) { .settings-row:active { transform: none; } }
 /* ───────────── 2.7.0 moments (owner's picks: count + toast, goal sheet, settled list, month sheet, haptics, splash) ───────────── */
 /* Splash: the arrow draws itself up (the one brand moment). A strip in the wallet's ink covers the cut-out
    arrow and retracts from the tail to the tip. */
@@ -1927,8 +1881,6 @@ form.numpad-open > .form-error { bottom: 360px; }
 /* 5.0.7 visual fixes (audit of every screen in six setups, owner: "fix all eight") */
 /* The bottom bar is fully solid in every theme: the page no longer shows faintly through it */
 .bottom-nav { background-image: linear-gradient(var(--nav-bg), var(--nav-bg)); background-color: var(--bg); }
-/* Theme names wrap onto two lines instead of being cut ("Racing Gre…") */
-.accent-name { white-space: normal; text-align: center; line-height: 1.2; text-wrap: balance; }
 /* Long expense titles break a word that cannot fit, never "Novemb…" with the rest below */
 .list-item .txn-title { overflow-wrap: break-word; }
 /* A long search hint ends in "…" rather than a cut-off letter */
@@ -1950,6 +1902,7 @@ form.numpad-open > .form-error { bottom: 360px; }
    --sec-band is the wave line on the water. --sec colours the quick-action icons, the past days in the week chart and the
    active-tab pill: a pale tint of the primary in dark mode, a deep version of the secondary in light mode. */
 :root { --sec: #7fc09a; --sec-band: #dc9a62; }
+.look-racing-green { --sec-band: #dc9a62; } .look-crimson { --sec-band: #e6b85c; } .look-sea-glass { --sec-band: #ff9f4a; } .look-silver { --sec-band: #b0640a; } /* the theme picker's jars */
 :root[data-theme='light'] { --sec: #8f4a1a; }
 :root[data-look='crimson'] { --sec: #e58aa0; --sec-band: #e6b85c; }
 :root[data-look='crimson'][data-theme='light'] { --sec: #7d5600; }
@@ -1964,7 +1917,6 @@ form.numpad-open > .form-error { bottom: 360px; }
    Denim, now #d6e4da and #33322c (4.8:1 and 5:1 on the band's lightest corner). */
 :root { --bar-quiet: color-mix(in srgb, var(--text) 40%, transparent); }
 :root[data-theme='light'] { --bar-quiet: color-mix(in srgb, var(--text) 50%, transparent); }
-.accent-dot svg { filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.75)); }
 /* 5.5.3 "in the red" (owner asked to check it): one fixed salmon was the over-budget colour on every band. It vanished
    on Denim's khaki (1:1) and was under 4.5:1 on Saffron, Crimson and Racing Green, where it also read as one more pink.
    Each band now has its own warning colour, picked for contrast on its lightest corner: a lighter coral on the dark
@@ -1986,11 +1938,11 @@ form.numpad-open > .form-error { bottom: 360px; }
    income that is left (domain/tide.ts), drawn by components/Tide.tsx with the theme's tide lines on its edge. Lists are
    a ledger: the day stands in the margin, its spending beside it, with no boxes. --water is each theme's primary.
    ========================================================================== */
-:root { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #14693f 0%, #0a4a2a 55%, #06351d 100%); }
-:root[data-look='crimson'] { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #ab1c42 0%, #7f0f2b 55%, #58081b 100%); }
-:root[data-look='sea-glass'] { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #2a66e2 0%, #134bc4 55%, #0a2f8a 100%); }
-:root[data-look='silver'] { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #e4e8ea 0%, #c3c9ce 55%, #98a2aa 100%); }
-:root[data-look='silver'][data-theme='light'] { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #c6cdd3 0%, #a6b0b9 55%, #85919b 100%); }
+:root, .look-racing-green { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #14693f 0%, #0a4a2a 55%, #06351d 100%); }
+:root[data-look='crimson'], .look-crimson { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #ab1c42 0%, #7f0f2b 55%, #58081b 100%); }
+:root[data-look='sea-glass'], .look-sea-glass { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #2a66e2 0%, #134bc4 55%, #0a2f8a 100%); }
+:root[data-look='silver'], .look-silver { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #e4e8ea 0%, #c3c9ce 55%, #98a2aa 100%); }
+:root[data-look='silver'][data-theme='light'], :root[data-theme='light'] .look-silver { --water: radial-gradient(75% 45% at 78% 4%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 100%), linear-gradient(165deg, #c6cdd3 0%, #a6b0b9 55%, #85919b 100%); }
 
 /* The header floats on the picture, in the air above a full month's water */
 .home-head { position: relative; z-index: 2; }
@@ -2380,3 +2332,76 @@ button.jar:active .goal-tank { transform: scale(.97); }
   .jars .goal-water, .thin-line i, .balance-bar i, .jar-more > *, .river svg, .river li, .face { animation: none; }
   button.jar:active .goal-tank, .face:active .avatar { transform: none; }
 }
+
+/* 6.1.3 Settings (owner: match the new look; picked "everyday things first"). No cards: the themes as jars of their own
+   water, then plain rows with a thin line between them, the same on every page inside. */
+.settings-page .identity { padding: 4px 2px 18px; }
+.set-group { margin: 0 2px 26px; }
+.settings-page > .card { margin: 0 2px 26px; padding: 0; border: 0; background: none; box-shadow: none; }
+.set-title, .settings-page > .card > .section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.set-title h2, .settings-page > .card > .section-title h2, .spend-days-title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+[dir='rtl'] :is(.set-title h2, .settings-page > .card > .section-title h2, .spend-days-title) { letter-spacing: 0; }
+.set-note { margin: 0 2px 12px; font-size: 13px; line-height: 1.5; color: var(--mute); }
+.set-group > .set-note { margin-inline: 0; }
+.set-look .segmented { margin-bottom: 10px; }
+.set-look + .set-note { margin-top: 2px; }
+
+.set-row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 11px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
+.set-row + .set-row { border-top: 1px solid var(--divider); }
+.set-row:active:not(.set-field) { background: var(--press); }
+.set-row:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 10px; }
+.set-icon { flex: none; color: var(--sec); }
+.set-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.set-label { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.set-sub { font-size: 13px; line-height: 1.45; color: var(--mute); overflow-wrap: anywhere; }
+.set-value { flex: none; font-size: 14px; font-weight: 700; color: var(--accent-text); }
+.set-arrow { flex: none; color: var(--mute); }
+.set-row.is-danger :is(.set-label, .set-icon) { color: var(--red); }
+.set-field { cursor: default; }
+.set-field .input { flex: none; width: auto; max-width: 46%; }
+.set-row .switch:disabled { opacity: .5; cursor: default; }
+.set-group .toggle-row { gap: 14px; min-height: 60px; border-top: 1px solid var(--divider); }
+.set-group .toggle-row + .set-row { border-top: 1px solid var(--divider); }
+
+.theme-jars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.theme-jar { display: grid; align-content: start; gap: 8px; padding: 0; border: 0; background: none; color: var(--mute); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer; }
+.theme-jar-glass { position: relative; display: block; }
+.theme-jar .goal-tank { height: 92px; border-radius: 8px 8px 18px 18px; box-shadow: inset 0 0 0 1px var(--line); outline: 2px solid transparent; outline-offset: 5px; transition: outline-color var(--d-base) var(--ease-out), outline-offset var(--d-base) var(--ease-out), transform var(--d-fast) var(--ease-out); }
+.theme-jar[aria-pressed='true'] { color: var(--text); font-weight: 700; }
+.theme-jar[aria-pressed='true'] .goal-tank { outline-color: var(--accent-text); outline-offset: 2px; }
+.theme-jar:active .goal-tank { transform: scale(.96); }
+.theme-jar:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 6px; border-radius: 10px; }
+.theme-jar-on { position: absolute; inset-inline-start: calc(50% - 12px); bottom: 14px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--card); color: var(--text); animation: dot-in .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.theme-jar-name { text-wrap: balance; }
+.theme-jars .goal-water { animation: water-in .8s cubic-bezier(.3, 1.2, .5, 1) calc(var(--i) * 60ms) backwards; }
+.theme-jar:nth-child(1) { --i: 0; } .theme-jar:nth-child(2) { --i: 1; } .theme-jar:nth-child(3) { --i: 2; } .theme-jar:nth-child(4) { --i: 3; }
+.theme-jar:nth-child(2n) .tide-drift:first-child { animation-delay: -5s; }
+.theme-jar:nth-child(3n) .tide-drift:first-child { animation-delay: -9s; }
+
+.month-day { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.month-day:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 6px; border-radius: 8px; }
+.month-day > span { display: block; }
+.month-day > .month-day-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.spend-days { margin: 0 2px 14px; }
+.off-days { margin: 6px 0 4px; }
+.off-days .goal-tank { height: 72px; }
+.off-days .glass { min-height: 44px; color: var(--text); cursor: pointer; }
+.off-days .glass[aria-pressed='true'] { color: var(--mute); font-weight: 600; }
+.off-days .glass[aria-pressed='true'] .goal-tank { outline-color: transparent; }
+.off-days .glass:disabled { cursor: progress; }
+.off-days .glass.is-saving .goal-tank { outline: 2px dashed var(--accent-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .theme-jar .goal-tank { transition: none; }
+  .theme-jars .goal-water, .theme-jar-on { animation: none; }
+  .theme-jar:active .goal-tank { transform: none; }
+}
+/* The jar's edge is drawn outside it: inside, the air above the water covers it */
+.theme-jar .goal-tank, .off-days .goal-tank { box-shadow: 0 0 0 1px var(--line); }
+:root:root:root .settings-page > .card { width: auto; box-shadow: none; } /* over the dark cards' top light */
+.settings-page > .card .btn { margin: 14px 0 10px; }
+:root .settings-page .page-sum { margin-inline: 2px; }
+:root .settings-page .page-sum .hero-value { font-variant-numeric: normal; }
+.settings-page .month-day { width: calc(100% - 4px); }
+.set-group .toggle-row label { gap: 14px; }
+.set-group .toggle-row label svg { flex: none; width: 20px; height: 20px; color: var(--sec); }
+.set-group .toggle-row label .small { font-size: 15.5px; font-weight: 600; }

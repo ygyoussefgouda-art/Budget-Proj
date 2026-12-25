@@ -1,4 +1,4 @@
-import { Fingerprint, LayoutGrid, Lock } from 'lucide-react';
+import { Fingerprint, KeyRound, LayoutGrid, Lock, Timer } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { t } from '../i18n';
 import { BudgetNative, isNative } from '../native';
@@ -6,13 +6,14 @@ import { bioEnabled, makeLock, PIN_RE, pinMatches, readLock, removeLock, saveLoc
 import { useApp } from '../state';
 import { setWidgetAmounts, useWidgetAmounts, widgetPrefChanged } from '../widget';
 import { Sheet, useOverlay } from './Overlays';
-import { Card, Field, FormError, SaveButton, SectionTitle } from './ui';
+import { SetField, SetRow, SetSwitch } from './SettingRows';
+import { Field, FormError, SaveButton } from './ui';
 
 const MINUTES = [0, 1, 5, 15];
 const minutesLabel = (m: number) => (m === 0 ? t('Right away') : m === 1 ? t('After 1 minute') : t('After {n} minutes', { n: m }));
 
 /** Settings → App lock: a PIN for this phone only. */
-export default function AppLockSettings() {
+export default function AppLockSettings({ onChange }: { onChange?: (on: boolean) => void }) {
   const { user } = useApp();
   const { toast } = useOverlay();
   const [cfg, setCfg] = useState<LockConfig | null>(() => readLock(user.id));
@@ -26,14 +27,17 @@ export default function AppLockSettings() {
   };
 
   return (
-    <Card>
-      <SectionTitle trailing={<Lock size={18} className="mute" />}>{t('App lock')}</SectionTitle>
-      <p className="small mute">
-        {t('Ask for a PIN when the app is opened again. The PIN stays on this phone and is separate from your password.')}
-      </p>
-      {cfg ? (
-        <div className="stack" style={{ marginTop: 10 }}>
-          <Field label={t('Lock the app')}>
+    <>
+      <SetSwitch
+        icon={Lock}
+        label={t('App lock')}
+        sub={t('Ask for a PIN when the app is opened again. The PIN stays on this phone and is separate from your password.')}
+        checked={!!cfg}
+        onChange={() => setSheet(cfg ? 'off' : 'set')}
+      />
+      {cfg && (
+        <>
+          <SetField icon={Timer} label={t('Lock the app')}>
             <select className="input" value={cfg.minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
               {MINUTES.map((m) => (
                 <option key={m} value={m}>
@@ -41,21 +45,10 @@ export default function AppLockSettings() {
                 </option>
               ))}
             </select>
-          </Field>
+          </SetField>
           <BiometricToggle />
-          <button className="btn tonal block" onClick={() => setSheet('change')}>
-            {t('Change PIN')}
-          </button>
-          <button className="btn outline block" onClick={() => setSheet('off')}>
-            {t('Turn off app lock')}
-          </button>
-        </div>
-      ) : (
-        <div className="stack" style={{ marginTop: 10 }}>
-          <button className="btn tonal block" onClick={() => setSheet('set')}>
-            <Lock size={18} /> {t('Set a PIN')}
-          </button>
-        </div>
+          <SetRow icon={KeyRound} label={t('Change PIN')} onClick={() => setSheet('change')} />
+        </>
       )}
 
       <WidgetAmountsToggle locked={!!cfg} />
@@ -67,6 +60,7 @@ export default function AppLockSettings() {
             current={cfg}
             onDone={(next, message) => {
               setCfg(next);
+              onChange?.(!!next);
               widgetPrefChanged(); // the widgets hide (or show again) their amounts at once
               setSheet(null);
               toast(message);
@@ -74,7 +68,7 @@ export default function AppLockSettings() {
           />
         )}
       </Sheet>
-    </Card>
+    </>
   );
 }
 
@@ -117,18 +111,15 @@ export function BiometricToggle() {
 function WidgetAmountsToggle({ locked }: { locked: boolean }) {
   const { user } = useApp();
   const on = useWidgetAmounts(user.id);
-  if (!isNative()) return null;
+  if (!isNative() || locked) return null; // with the lock on, widgets never show amounts: nothing to switch
   return (
-    <div className="stack" style={{ marginTop: 12 }}>
-      <div className="toggle-row">
-        <label className="row gap grow" htmlFor="widget-amounts">
-          <LayoutGrid size={18} aria-hidden="true" />
-          <span className="small">{t('Show amounts on home-screen widgets')}</span>
-        </label>
-        <input id="widget-amounts" type="checkbox" className="switch" checked={on} disabled={locked} onChange={(e) => setWidgetAmounts(user.id, e.target.checked)} />
-      </div>
-      {locked && <p className="tiny mute">{t('With app lock on, widgets never show amounts.')}</p>}
-    </div>
+    <SetSwitch
+      id="widget-amounts"
+      icon={LayoutGrid}
+      label={t('Show amounts on home-screen widgets')}
+      checked={on}
+      onChange={(v) => setWidgetAmounts(user.id, v)}
+    />
   );
 }
 

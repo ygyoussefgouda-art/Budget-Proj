@@ -130,7 +130,7 @@ test.describe('phase 3: tags, split, foreign currency, export', () => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Your data');
-    await expect(page.getByRole('heading', { name: 'Export to a spreadsheet' })).toBeVisible();
+    await page.getByRole('button', { name: 'Export to a spreadsheet' }).click();
     const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download CSV' }).click()]);
     const text = readFileSync((await csv.path())!, 'utf8');
     expect(text.charCodeAt(0)).toBe(0xfeff); // BOM so Excel reads Arabic correctly

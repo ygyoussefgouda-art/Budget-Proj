@@ -5,7 +5,8 @@ import { api } from '../api';
 import { t } from '../i18n';
 import { useApp } from '../state';
 import { Sheet, useOverlay } from './Overlays';
-import { Card, Field, FormError, SaveButton, SectionTitle } from './ui';
+import { SetSwitch } from './SettingRows';
+import { Field, FormError, SaveButton } from './ui';
 
 /** Settings → Two-step sign-in: password + a code from an authenticator app. Recommended for admins. */
 export default function TwoFactorCard() {
@@ -13,23 +14,19 @@ export default function TwoFactorCard() {
   const [sheet, setSheet] = useState<'on' | 'off' | null>(null);
   const on = !!user.twoFactor;
   return (
-    <Card>
-      <SectionTitle trailing={<ShieldCheck size={18} className="mute" />}>{t('Two-step sign-in')}</SectionTitle>
-      <p className="small mute">
-        {on
-          ? t('On: signing in needs your password and a code from your authenticator app.')
-          : t('Off. Turn it on so a stolen password alone is not enough to sign in (recommended for admins).')}
-      </p>
-      <div className="stack" style={{ marginTop: 10 }}>
-        <button className={`btn ${on ? 'outline' : 'tonal'} block`} onClick={() => setSheet(on ? 'off' : 'on')}>
-          <KeyRound size={18} /> {on ? t('Turn off two-step sign-in') : t('Turn on two-step sign-in')}
-        </button>
-      </div>
+    <>
+      <SetSwitch
+        icon={ShieldCheck}
+        label={t('Two-step sign-in')}
+        sub={t('Your password and a code from an authenticator app, so a stolen password alone is not enough.')}
+        checked={on}
+        onChange={() => setSheet(on ? 'off' : 'on')}
+      />
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={t('Two-step sign-in')}>
         {sheet === 'on' && <TurnOn onDone={() => setSheet(null)} />}
         {sheet === 'off' && <TurnOff onDone={() => setSheet(null)} />}
       </Sheet>
-    </Card>
+    </>
   );
 }
 

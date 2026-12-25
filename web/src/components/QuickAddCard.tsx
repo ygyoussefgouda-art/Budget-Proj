@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { canQuickAdd } from '../native';
 import { addQuickTile, setQuickNote, useQuickNote } from '../quickAdd';
 import { useOverlay } from './Overlays';
-import { Card, SectionTitle } from './ui';
+import { SetGroup, SetRow, SetSwitch } from './SettingRows';
 
 /**
  * 5.6.0 Settings → Reminders (Android app 5.6.0+): add an expense from anywhere. The Quick Settings tile
@@ -35,26 +35,16 @@ export default function QuickAddCard() {
   };
 
   return (
-    <Card>
-      <SectionTitle trailing={<PanelTopOpen size={18} className="mute" />}>{t('Add from anywhere')}</SectionTitle>
+    <SetGroup title={t('Add from anywhere')}>
       {!ok ? (
-        <p className="small mute">{t('Update the app to add expenses from the notification shade.')}</p>
+        <p className="set-note">{t('Update the app to add expenses from the notification shade.')}</p>
       ) : (
         <>
-          <p className="small mute">{t('Add an expense without opening the app first. Nothing here shows amounts.')}</p>
-          <div className="toggle-row">
-            <label className="grow small" htmlFor="quick-note">
-              {t('Keep an Add expense button in your notifications')}
-            </label>
-            <input id="quick-note" type="checkbox" className="switch" checked={on} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />
-          </div>
-          <div className="stack" style={{ marginTop: 10 }}>
-            <button type="button" className="btn tonal block" onClick={() => void tile()}>
-              <PanelTopOpen size={18} aria-hidden="true" /> {t('Add a Quick Settings tile')}
-            </button>
-          </div>
+          <p className="set-note">{t('Add an expense without opening the app first. Nothing here shows amounts.')}</p>
+          <SetSwitch id="quick-note" label={t('Keep an Add expense button in your notifications')} checked={on} disabled={busy} onChange={(v) => void toggle(v)} />
+          <SetRow icon={PanelTopOpen} label={t('Add a Quick Settings tile')} opens={false} onClick={() => void tile()} />
         </>
       )}
-    </Card>
+    </SetGroup>
   );
 }

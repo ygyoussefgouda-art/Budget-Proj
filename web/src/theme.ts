@@ -39,8 +39,8 @@ export type AppTheme = (typeof THEMES)[number];
 export const isAppTheme = (v: unknown): v is AppTheme => typeof v === 'string' && (THEMES as readonly string[]).includes(v);
 
 /**
- * For the picker (labels are translated where shown) and the phone's status bar. The swatch shows the theme's
- * primary colour with its secondary as the lower-right half. `dark` / `light` = the status-bar colour in each mode.
+ * For the picker (labels are translated where shown; its jars take their water from `.look-*` in styles.css) and the
+ * phone's status bar. `dark` / `light` = the status-bar colour in each mode.
  */
 export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: string; dark: string; light: string }> = {
   'racing-green': { label: 'Racing Green', band: '#0a4a2a', soft: '#dc9a62', dark: '#0d1511', light: '#f6f2e8' }, // lacquer and tan leather
@@ -48,7 +48,6 @@ export const THEME_INFO: Record<AppTheme, { label: string; band: string; soft: s
   'sea-glass': { label: 'Cobalt', band: '#134bc4', soft: '#ff9f4a', dark: '#0e1116', light: '#f2f5f9' }, // blue glass and flame (was Sea Glass; the id stays)
   silver: { label: 'Silver', band: '#c3c9ce', soft: '#e79b32', dark: '#0e1011', light: '#eef0f2' }, // silver set with amber
 };
-export const themeSwatch = (v: AppTheme) => `linear-gradient(135deg, ${THEME_INFO[v].band} 0 55%, ${THEME_INFO[v].soft} 55% 100%)`;
 
 /**
  * 3.5.0: the tones of category badges (categories without a colour of their own), in list order, per theme, each with

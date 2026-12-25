@@ -106,7 +106,7 @@ test.describe('phase 4: offline, shortcut, swipe, app lock', () => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Account and security');
-    await page.getByRole('button', { name: 'Set a PIN' }).click();
+    await page.getByRole('switch', { name: /^App lock/ }).click();
     const s = sheet(page, 'Set a PIN');
     await s.getByLabel('New PIN (4–6 digits)').fill('1234');
     await s.getByLabel('Repeat the PIN').fill('1234');

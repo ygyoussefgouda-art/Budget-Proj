@@ -10,23 +10,22 @@ test.describe('settings, language and navigation', () => {
   test('Arabic (Egyptian) switches the whole app to right-to-left and back', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
-    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'عربي' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.getByRole('heading', { name: 'الشكل واللغة' })).toBeVisible(); // 3.6.0: the area's own title
+    await expect(page.getByRole('heading', { name: 'الإعدادات' })).toBeVisible();
 
     // Survives a reload (saved on the device) and the tabs are Egyptian Arabic
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    const nav = page.getByRole('navigation');
+    const nav = page.locator('.bottom-nav'); // Settings has a menu of its own
     await expect(nav).toContainText('المصاريف');
     await expect(nav).toContainText('الميزانية');
     await expect(nav).toContainText('المزيد'); // 2.0.0: Savings and Loans are under More
 
     await page.getByRole('tab', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByRole('heading', { name: 'Look and language' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   });
 
   test('3.4.0: a theme (Silver since 6.0.0) changes the app at once, has a light version, and is saved on the account', async ({ page }) => {
@@ -35,7 +34,6 @@ test.describe('settings, language and navigation', () => {
     // The water is racing green by default
     await expect(page.locator('.tide-water')).toHaveCSS('background-color', 'rgb(10, 74, 42)');
     await tab(page, 'Settings').click();
-    await settingsArea(page, 'Look and language');
     const html = page.locator('html');
     const picker = page.getByRole('group', { name: 'Theme' });
     await expect(picker.getByRole('button')).toHaveCount(4); // 6.0.0: Racing Green, Crimson, Cobalt, Silver
@@ -79,7 +77,6 @@ test.describe('settings, language and navigation', () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(238, 240, 242)');
 
     await tab(page, 'Settings').click();
-    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'Dark', exact: true }).click();
     await page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: 'Racing Green' }).click();
     await expect(html).not.toHaveAttribute('data-look', /./);
@@ -110,7 +107,6 @@ test.describe('settings, language and navigation', () => {
   test('light / dark theme', async ({ page }) => {
     await tab(page, 'Home').click();
     await tab(page, 'Settings').click();
-    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -177,8 +173,34 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 6.1.2');
+    await expect(footer).toContainText('Masrofy MK1 · Version 6.1.3');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
+  });
+
+  test('6.1.3: the look is on the first page, an old link to its page opens Settings, and Reminders stays out of a browser', async ({ page }) => {
+    await page.goto('/settings/look');
+    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page.getByRole('group', { name: 'Theme' }).getByRole('button')).toHaveCount(4);
+    await expect(page.locator('.settings-menu').getByRole('link')).toHaveCount(4);
+    await expect(page.locator('.settings-menu').getByRole('link', { name: /^Reminders/ })).toHaveCount(0);
+  });
+
+  test('6.1.3: the protection count follows the app lock', async ({ page }) => {
+    await page.goto('/settings/account');
+    await expect(page.locator('.page-sum .hero-value')).toHaveText('1 of 3 on'); // the email from signing up
+    const lock = page.getByRole('switch', { name: /^App lock/ });
+    await lock.click();
+    const s = page.getByRole('dialog', { name: 'Set a PIN' });
+    await page.keyboard.press('Escape'); // nothing set: the switch has not moved
+    await expect(s).toHaveCount(0);
+    await expect(lock).not.toBeChecked();
+    await lock.click();
+    await s.getByLabel('New PIN (4–6 digits)').fill('1234');
+    await s.getByLabel('Repeat the PIN').fill('1234');
+    await s.getByRole('button', { name: 'Turn on app lock' }).click();
+    await expect(lock).toBeChecked();
+    await expect(page.locator('.page-sum .hero-value')).toHaveText('2 of 3 on');
+    await expect(page.getByRole('button', { name: 'Change PIN' })).toBeVisible();
   });
 
   test('backup downloads a JSON file', async ({ page }) => {

@@ -226,7 +226,7 @@ test.describe('accounts', () => {
     // The lock is on; turn it off in Settings, then replay the tour: the lock step asks for a PIN again
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Account and security');
-    await page.getByRole('button', { name: 'Turn off app lock' }).click();
+    await page.getByRole('switch', { name: /^App lock/ }).click();
     const off = page.getByRole('dialog', { name: 'Turn off app lock' });
     await off.getByLabel('Current PIN').fill('1357');
     await off.getByRole('button', { name: 'Turn off' }).click();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { setUpBudget, sheet, signUpAndSkipTutorial, tab, settingsArea } from './helpers';
+import { setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
 
 test.describe('2.4.0: critique fixes', () => {
   test.beforeEach(async ({ page }) => {
@@ -87,9 +87,8 @@ test.describe('2.4.0: critique fixes', () => {
 
   test('Arabic writes the currency as ج.م', async ({ page }) => {
     await tab(page, 'Settings').click();
-    await settingsArea(page, 'Look and language');
     await page.getByRole('tab', { name: 'عربي' }).click();
-    await page.getByRole('navigation').getByRole('link').first().click(); // Home (الرئيسية)
+    await page.locator('.bottom-nav').getByRole('link').first().click(); // Home (الرئيسية)
     await expect(page.locator('.hero-value')).toContainText('ج.م');
     await expect(page.locator('.hero-value')).not.toContainText('EGP');
   });

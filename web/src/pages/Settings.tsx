@@ -1,25 +1,27 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { crossfade } from '../motion';
-import { ArrowLeft, Bell, FileUp, CalendarDays, Camera, Check, ChevronRight, CircleHelp, Database, Palette, Shield, Download, FileSpreadsheet, GraduationCap, ShieldCheck, KeyRound, Languages, LogOut, Mail, MonitorSmartphone, Trash2, Upload, UserX } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Bell, CalendarDays, Camera, Check, CircleHelp, Coins, Database, Download, FileSpreadsheet, FileUp, GraduationCap, KeyRound, Layers, LogOut, Mail, MonitorSmartphone, Shield, ShieldCheck, Trash2, Upload, UserX, Vibrate, WalletCards } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 
-/** 3.6.0: the areas of Settings, each its own page (/settings/<area>). */
-type SettingsArea = 'account' | 'month' | 'reminders' | 'look' | 'data' | 'help';
+/** 3.6.0: the areas of Settings, each its own page (/settings/<area>). 6.1.3: the look has no page, it is on the first screen. */
+type SettingsArea = 'account' | 'month' | 'reminders' | 'data' | 'help';
 import { api } from '../api';
 import { ExportCardBody } from '../components/ExportLinks';
 import MonthStartPicker from '../components/MonthStartPicker';
 import SpendDaysPicker from '../components/SpendDaysPicker';
 import { Avatar } from '../components/Avatar';
+import { GoalTank } from '../components/GoalTank';
+import { SetField, SetGroup, SetRow, SetSwitch } from '../components/SettingRows';
 import { ProfilePhoto } from '../components/ProfilePhoto';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { newPasswordError, PasswordRules } from '../components/PasswordRules';
 import { restartTutorial } from '../components/Tutorial';
-import { Card, Field, FormError, IconButton, PageHeader, SaveButton, SectionTitle, Segmented } from '../components/ui';
+import { Field, FormError, IconButton, PageHeader, SaveButton, Segmented } from '../components/ui';
 import { langOptions, t, useI18n, type LangPref } from '../i18n';
 import { clearKit, clearQueue } from '../offline';
 import { haptic, hapticsOn, isNative, saveFile, setHapticsOn } from '../native';
-import { removeLock } from '../pin';
+import { readLock, removeLock } from '../pin';
 import AppLockSettings from '../components/AppLockSettings';
 import { GetAndroidAppCard, UpdateCard } from '../components/AndroidApp';
 import RemindersCard from '../components/RemindersCard';
@@ -27,7 +29,7 @@ import QuickAddCard from '../components/QuickAddCard';
 import TwoFactorCard from '../components/TwoFactorCard';
 import ContactCard from '../components/ContactCard';
 import { CURRENCIES, ordinal, periodLabel, thisMonth, useApp } from '../state';
-import { applyLook, getThemePref, isAppTheme, setThemePref, THEME_INFO, THEMES, themeSwatch, type AppTheme, type ThemePref } from '../theme';
+import { applyLook, getThemePref, isAppTheme, setThemePref, THEME_INFO, THEMES, type AppTheme, type ThemePref } from '../theme';
 import { APP_NAME, APP_VERSION, DEVELOPER, MARK, VERSION_KEY } from '../version';
 
 export default function Settings() {
@@ -39,7 +41,8 @@ export default function Settings() {
   const nav = useNavigate();
   const { section } = useParams<{ section?: string }>();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [sheet, setSheet] = useState<'password' | 'email' | 'delete' | 'month' | 'photo' | null>(null);
+  const [sheet, setSheet] = useState<'password' | 'email' | 'delete' | 'month' | 'photo' | 'export' | null>(null);
+  const [locked, setLocked] = useState(() => !!readLock(user.id));
 
   /** Saves one setting; false when it failed (the message is shown). */
   const saveSetting = async (change: { currency?: string; rollover?: boolean; mergeRepeats?: boolean; theme?: AppTheme }) => {
@@ -141,19 +144,21 @@ export default function Settings() {
 
   const range = periodLabel(thisMonth(startDay), startDay);
 
+  // What stands between a stranger and this account; the third is on this phone only.
+  const guards = [!!user.email, !!user.twoFactor, locked];
+  const guardsOn = guards.filter(Boolean).length;
+
   /**
-   * 3.6.0 (owner: "declutter the settings tab, it has way too much"; picked "Menu" of three rendered options):
-   * /settings is who you are plus a short menu of six areas; each area is its own page (/settings/<area>) with the
-   * same controls as before. Nothing was removed.
+   * 3.6.0 (owner: "declutter the settings tab, it has way too much"): who you are plus a short menu of areas, each its own page.
+   * 6.1.3 (owner: match the new look; picked "everyday things first" of three): the theme, dark or light and the language
+   * are right here, the rest are plain rows below. An area with nothing in it (Reminders in a browser) is left out.
    */
-  const langName = langPref === 'ar' ? 'عربي' : langPref === 'en' ? 'English' : t('System');
-  const areas: { key: SettingsArea; icon: typeof Shield; label: string; sub: string; tone: string }[] = [
-    { key: 'account', icon: Shield, label: t('Account and security'), sub: t('Password, two-step sign-in, App lock, sign out'), tone: 'sky' },
-    { key: 'month', icon: CalendarDays, label: t('Your month'), sub: t('Payday on the {day}, days off, carry over, currency', { day: ordinal(startDay) }), tone: 'mint' },
-    { key: 'reminders', icon: Bell, label: t('Reminders'), sub: t('A daily nudge to add expenses, and the forecast check'), tone: 'sand' },
-    { key: 'look', icon: Palette, label: t('Look and language'), sub: `${langName} · ${t(THEME_INFO[look].label)}`, tone: 'lavender' },
-    { key: 'data', icon: Database, label: t('Your data'), sub: t('Import a bank statement, export, backup and restore'), tone: 'coral' },
-    { key: 'help', icon: CircleHelp, label: t('Help and about'), sub: t('Updates, Android app, contact us, tutorial'), tone: 'pink' },
+  const areas: { key: SettingsArea; icon: typeof Shield; label: string; sub: string }[] = [
+    { key: 'account', icon: Shield, label: t('Account and security'), sub: t('{n} of {total} protections on', { n: guardsOn, total: guards.length }) },
+    { key: 'month', icon: CalendarDays, label: t('Your month'), sub: t('Payday on the {day}', { day: ordinal(startDay) }) },
+    ...(isNative() ? [{ key: 'reminders' as const, icon: Bell, label: t('Reminders'), sub: t('What this phone tells you about') }] : []),
+    { key: 'data', icon: Database, label: t('Your data'), sub: t('Import, export and backup') },
+    { key: 'help', icon: CircleHelp, label: t('Help and about'), sub: t('Updates, contact us, tutorial') },
   ];
   const area = areas.find((a) => a.key === section);
   if (section && !area) return <Navigate to="/settings" replace />;
@@ -167,255 +172,206 @@ export default function Settings() {
 
       {!area && (
         <>
-      {/* 2.6.0 (critique): who you are opens the page; the email is changed right here */}
-      <section className="card identity" aria-label={t('Account')}>
-        {/* 3.11: tap your circle to add, change or remove your profile picture */}
-        <button
-          type="button"
-          className="identity-photo-btn"
-          aria-label={user.avatarUrl ? t('Change profile picture') : t('Add a profile picture')}
-          onClick={() => setSheet('photo')}
-        >
-          <Avatar name={user.username} url={user.avatarUrl} className="identity-avatar" />
-          <span className="identity-photo-badge" aria-hidden="true">
-            <Camera size={13} />
-          </span>
-        </button>
-        <span className="identity-text">
-          <strong className="identity-name" dir="ltr">
-            {user.username}
-          </strong>
-          {user.email ? (
-            <span className="identity-email" dir="ltr">
-              {user.email}
+          {/* 2.6.0 (critique): who you are opens the page; the email is changed right here */}
+          <section className="identity" aria-label={t('Account')}>
+            {/* 3.11: tap your circle to add, change or remove your profile picture */}
+            <button
+              type="button"
+              className="identity-photo-btn"
+              aria-label={user.avatarUrl ? t('Change profile picture') : t('Add a profile picture')}
+              onClick={() => setSheet('photo')}
+            >
+              <Avatar name={user.username} url={user.avatarUrl} className="identity-avatar" />
+              <span className="identity-photo-badge" aria-hidden="true">
+                <Camera size={13} />
+              </span>
+            </button>
+            <span className="identity-text">
+              <strong className="identity-name" dir="ltr">
+                {user.username}
+              </strong>
+              {user.email ? (
+                <span className="identity-email" dir="ltr">
+                  {user.email}
+                </span>
+              ) : (
+                <span className="identity-email">{t('No email yet: add one so you can reset your password yourself.')}</span>
+              )}
             </span>
-          ) : (
-            <span className="identity-email">{t('No email yet: add one so you can reset your password yourself.')}</span>
-          )}
-        </span>
-        <button type="button" className="btn tonal small identity-btn" onClick={() => setSheet('email')}>
-          <Mail size={16} aria-hidden="true" /> {user.email ? t('Change email') : t('Add email')}
-        </button>
-      </section>
-      {/* 4.0.1 (Impeccable distill): one quiet group of plain rows, like the More tab */}
-      <nav className="more-rows settings-menu" aria-label={t('Settings')}>
-        {areas.map(({ key, icon: Icon, label, sub }) => (
-          <Link key={key} to={`/settings/${key}`} className="more-row">
-            <Icon size={20} className="more-row-icon" aria-hidden="true" />
-            <span className="grow more-row-text">
-              <span className="more-row-label">{label}</span>
-              <span className="small mute block">{sub}</span>
-            </span>
-            <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
-          </Link>
-        ))}
-      </nav>
+            <button type="button" className="btn tonal small identity-btn" onClick={() => setSheet('email')}>
+              <Mail size={16} aria-hidden="true" /> {user.email ? t('Change email') : t('Add email')}
+            </button>
+          </section>
+
+          {/* Each theme is a jar of its own water (`look-*` in styles.css); the chosen one fills up */}
+          <SetGroup title={t('Theme')}>
+            <div className="theme-jars" role="group" aria-label={t('Theme')}>
+              {THEMES.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={`theme-jar look-${v}`}
+                  style={{ '--band': THEME_INFO[v].band } as CSSProperties}
+                  aria-pressed={look === v}
+                  onClick={() => void pickLook(v)}
+                >
+                  <span className="theme-jar-glass">
+                    <GoalTank progress={look === v ? 0.78 : 0.5} />
+                    {look === v && (
+                      <span className="theme-jar-on" aria-hidden="true">
+                        <Check size={14} strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="theme-jar-name">{t(THEME_INFO[v].label)}</span>
+                </button>
+              ))}
+            </div>
+          </SetGroup>
+          <section className="set-look">
+            <h2 className="sr-only">{t('Appearance')}</h2>
+            <Segmented
+              value={themePref}
+              onChange={(v) =>
+                crossfade(() => {
+                  setThemePrefState(v);
+                  setThemePref(v);
+                })
+              }
+              options={[
+                { value: 'dark', label: t('Dark') },
+                { value: 'light', label: t('Light') },
+                { value: 'system', label: t('System') },
+              ]}
+            />
+          </section>
+          <section className="set-look">
+            <h2 className="sr-only">{t('Language')}</h2>
+            <Segmented value={langPref} onChange={(v: LangPref) => setLangPref(v)} options={langOptions()} />
+          </section>
+          <p className="set-note">{t('The theme follows your account. Dark or light and the language stay on this device; System means the same as your phone.')}</p>
+
+          <nav className="settings-menu" aria-label={t('Settings')}>
+            {areas.map(({ key, icon, label, sub }) => (
+              <SetRow key={key} icon={icon} label={label} sub={sub} to={`/settings/${key}`} />
+            ))}
+            {/* 2.7.0: haptics are Android-app only and on by default (owner); saved on this phone */}
+            {isNative() && <VibrationSwitch />}
+          </nav>
         </>
       )}
 
       {section === 'account' && (
         <>
-      <Card>
-        <div className="stack" style={{ marginTop: 0 }}>
-          <button className="btn tonal block" onClick={() => setSheet('password')}>
-            <KeyRound size={18} /> {t('Change password')}
-          </button>
-          <button className="btn tonal block" onClick={logout}>
-            <LogOut size={18} className="flip-rtl" /> {t('Sign out')}
-          </button>
-          <button className="btn outline block" onClick={logoutAll}>
-            <MonitorSmartphone size={18} /> {t('Sign out everywhere')}
-          </button>
-        </div>
-      </Card>
-      <TwoFactorCard />
-      <AppLockSettings />
-
-      {/* Last in this area (2.6.0 critique): nothing everyday sits below it. Both can't be undone, so each says
-          what it removes, offers the backup first, and asks for the password. */}
-      <Card className="danger-card">
-        <SectionTitle>{t('Danger zone')}</SectionTitle>
-        <div className="danger-item">
-          <button className="btn outline danger-text block" onClick={erase}>
-            <Trash2 size={18} /> {t('Erase all data')}
-          </button>
-          <p className="tiny mute">{t('Keeps your account and settings. Removes every expense, budget, saving and loan.')}</p>
-        </div>
-        <div className="danger-item">
-          <button className="btn danger block" onClick={() => setSheet('delete')}>
-            <UserX size={18} /> {t('Delete my account')}
-          </button>
-          <p className="tiny mute">{t('Removes your account and everything in it, then signs you out.')}</p>
-        </div>
-      </Card>
+          <div className="page-sum">
+            <div className="page-sum-label">{t('What protects your account')}</div>
+            <div className="hero-value">{t('{n} of {total} on', { n: guardsOn, total: guards.length })}</div>
+            <GoalTank className="is-wide" progress={guardsOn / guards.length} />
+          </div>
+          <SetGroup>
+            <SetRow
+              icon={Mail}
+              label={t('Email for a forgotten password')}
+              sub={user.email || t('None yet, so only the person who runs the app can reset your password.')}
+              subLtr={!!user.email}
+              value={user.email ? t('Change') : t('Add')}
+              onClick={() => setSheet('email')}
+            />
+            <TwoFactorCard />
+            <AppLockSettings onChange={setLocked} />
+          </SetGroup>
+          <SetGroup title={t('Signing in')}>
+            <SetRow icon={KeyRound} label={t('Change password')} onClick={() => setSheet('password')} />
+            <SetRow icon={LogOut} flip label={t('Sign out')} opens={false} onClick={() => void logout()} />
+            <SetRow icon={MonitorSmartphone} label={t('Sign out everywhere')} opens={false} onClick={() => void logoutAll()} />
+          </SetGroup>
+          {/* Last in this area (2.6.0 critique): nothing everyday sits below it. Both can't be undone, so each says
+              what it removes, offers the backup first, and asks for the password. */}
+          <SetGroup title={t('Danger zone')}>
+            <SetRow danger icon={Trash2} label={t('Erase all data')} sub={t('Keeps your account and settings. Removes every expense, budget, saving and loan.')} onClick={() => void erase()} />
+            <SetRow danger icon={UserX} label={t('Delete my account')} sub={t('Removes your account and everything in it, then signs you out.')} onClick={() => setSheet('delete')} />
+          </SetGroup>
         </>
       )}
 
       {section === 'month' && (
-      <Card>
-        {/* 2.6.0 (critique): changed about once a year, so one row that opens the calendar */}
-        <button type="button" className="settings-row" onClick={() => setSheet('month')}>
-          <CalendarDays size={18} className="mute" aria-hidden="true" />
-          <span className="grow">
-            <span className="settings-row-label">
-              {t('I get my money on day')} <strong>{ordinal(startDay)}</strong>
-            </span>
-            <span className="tiny mute block">
+        <>
+          {/* 2.6.0 (critique): changed about once a year, so the day itself opens the calendar */}
+          <button type="button" className="page-sum month-day" onClick={() => setSheet('month')}>
+            <span className="page-sum-label">{t('I get my money on day')}</span>{' '}
+            <span className="month-day-row">
+              <strong className="hero-value">{ordinal(startDay)}</strong>{' '}
+              <span className="set-value">{t('Change')}</span>
+            </span>{' '}
+            <span className="page-sum-note">
               {startDay === 1 ? t('Months run from the 1st to the last day of the month.') : t('Each month starts on the {day}. Right now that is {range}.', { day: ordinal(startDay), range })}
             </span>
-          </span>
-          <ChevronRight size={18} className="flip-rtl mute" aria-hidden="true" />
-        </button>
-        <div className="settings-block">
+          </button>
           <SpendDaysPicker />
-        </div>
-        <SettingSwitch
-          value={!!user.rollover}
-          save={(v) => saveSetting({ rollover: v })}
-          label={t('Carry over unspent budget')}
-          hint={t('What a category does not spend is added to its budget next month. Going over does not lower next month.')}
-        />
-        <SettingSwitch
-          value={!!user.mergeRepeats}
-          save={(v) => saveSetting({ mergeRepeats: v })}
-          label={t('Add quick repeats together')}
-          hint={t('The same expense (category, date and description) added again within 5 minutes goes into the last one: Transport 10 + Transport 10 = Transport 20.')}
-        />
-        <div className="settings-block">
-          <Field label={t('Displayed currency')} hint={t('Only the label changes. Amounts are not converted.')}>
-            <select className="input" value={user.currency} onChange={(e) => setCurrency(e.target.value)}>
-              {CURRENCIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </Card>
+          <SetGroup>
+            <SettingSwitch
+              icon={WalletCards}
+              value={!!user.rollover}
+              save={(v) => saveSetting({ rollover: v })}
+              label={t('Carry over unspent budget')}
+              hint={t('What a category does not spend is added to its budget next month. Going over does not lower next month.')}
+            />
+            <SettingSwitch
+              icon={Layers}
+              value={!!user.mergeRepeats}
+              save={(v) => saveSetting({ mergeRepeats: v })}
+              label={t('Add quick repeats together')}
+              hint={t('The same expense (category, date and description) added again within 5 minutes goes into the last one: Transport 10 + Transport 10 = Transport 20.')}
+            />
+            <SetField icon={Coins} label={t('Displayed currency')} sub={t('Only the label changes. Amounts are not converted.')}>
+              <select className="input" value={user.currency} onChange={(e) => void setCurrency(e.target.value)}>
+                {CURRENCIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </SetField>
+          </SetGroup>
+        </>
       )}
 
-      {section === 'reminders' && <RemindersCard />}
-      {section === 'reminders' && isNative() && <QuickAddCard />}
-
-
-      {section === 'look' && (
-      <Card>
-        <SectionTitle trailing={<Languages size={18} className="mute" />}>{t('Language')}</SectionTitle>
-        <Segmented value={langPref} onChange={(v: LangPref) => setLangPref(v)} options={langOptions()} />
-        <p className="tiny mute">
-          {t("System uses your phone's language. Arabic shows the app right-to-left. Saved on this device.")}
-        </p>
-        {/* 3.4.0: the themes, each its own palette and surfaces (the accents became themes); four since 6.0.0 */}
-        <div className="settings-block">
-          <SectionTitle>{t('Theme')}</SectionTitle>
-          <div className="accent-picker theme-picker" role="group" aria-label={t('Theme')}>
-            {THEMES.map((v) => (
-              <button key={v} type="button" className={`accent-swatch ${look === v ? 'on' : ''}`} aria-pressed={look === v} onClick={() => void pickLook(v)}>
-                <span className="accent-dot" style={{ background: themeSwatch(v) }} aria-hidden="true">
-                  {look === v && <Check size={18} strokeWidth={3} />}
-                </span>
-                <span className="accent-name">{t(THEME_INFO[v].label)}</span>
-              </button>
-            ))}
-          </div>
-          <p className="tiny mute">{t('Saved on your account, so every phone and computer you sign in on uses it.')}</p>
-        </div>
-        <div className="settings-block">
-          <SectionTitle>{t('Appearance')}</SectionTitle>
-          <Segmented
-            value={themePref}
-            onChange={(v) =>
-              crossfade(() => {
-                setThemePrefState(v);
-                setThemePref(v);
-              })
-            }
-            options={[
-              { value: 'dark', label: t('Dark') },
-              { value: 'light', label: t('Light') },
-              { value: 'system', label: t('System') },
-            ]}
-          />
-          <p className="tiny mute">{t("System follows your phone's light or dark setting. Saved on this device.")}</p>
-        </div>
-        {/* 2.7.0: haptics are Android-app only and on by default (owner); saved on this phone */}
-        {isNative() && (
-          <div className="settings-block">
-            <SettingSwitch
-              value={hapticsOn()}
-              save={async (v) => {
-                setHapticsOn(v);
-                if (v) haptic();
-                return true;
-              }}
-              label={t('Vibration')}
-              hint={t('A light tap when something is saved, and a pattern when you reach a goal or go over a budget. Saved on this phone.')}
-            />
-          </div>
-        )}
-      </Card>
+      {section === 'reminders' && (
+        <>
+          <RemindersCard />
+          <QuickAddCard />
+        </>
       )}
 
       {section === 'data' && (
         <>
-      <Card>
-        <SectionTitle trailing={<FileUp size={18} className="mute" />}>{t('Import a bank statement')}</SectionTitle>
-        <p className="small mute">{t('Add many expenses at once from a CSV or Excel statement. You check every row first, and the same file never adds anything twice.')}</p>
-        <button className="btn tonal block" onClick={() => nav('/import')}>
-          <FileUp size={18} /> {t('Import a statement')}
-        </button>
-      </Card>
-      <Card>
-        <SectionTitle trailing={<FileSpreadsheet size={18} className="mute" />}>{t('Export to a spreadsheet')}</SectionTitle>
-        <ExportCardBody />
-      </Card>
-      <Card>
-        <SectionTitle>{t('Backup & restore')}</SectionTitle>
-        <p className="small mute">{t("Your data is kept on Masrofy's server. Download a backup now and then to keep your own copy.")}</p>
-        <p className="tiny mute" style={{ marginTop: 6 }}>
-          {t('Receipt photos are not included in the downloaded file; they stay on the server.')}
-        </p>
-        <div className="stack">
-          <button className="btn tonal block" onClick={exportBackup}>
-            <Download size={18} /> {t('Download backup')}
-          </button>
-          <button className="btn tonal block" onClick={() => fileRef.current?.click()}>
-            <Upload size={18} /> {t('Restore from backup')}
-          </button>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} />
-        </div>
-      </Card>
+          <SetGroup title={t('Your expenses')}>
+            <SetRow icon={FileUp} label={t('Import a bank statement')} sub={t('A CSV or Excel file. You check every row first, and nothing is added twice.')} to="/import" />
+            <SetRow icon={FileSpreadsheet} label={t('Export to a spreadsheet')} sub={t('Expenses, loans or savings, for the dates you pick.')} onClick={() => setSheet('export')} />
+          </SetGroup>
+          <SetGroup title={t('Backup & restore')}>
+            <SetRow icon={Download} label={t('Download backup')} sub={t('Your own copy of everything except receipt photos, which stay on the server.')} opens={false} onClick={() => void exportBackup()} />
+            <SetRow icon={Upload} label={t('Restore from backup')} sub={t('Replaces what is here now. Asks for your password first.')} onClick={() => fileRef.current?.click()} />
+            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => restore(e.target.files?.[0])} />
+          </SetGroup>
         </>
       )}
 
       {section === 'help' && (
         <>
-      {user.isAdmin && (
-        <Card>
-          <SectionTitle trailing={<ShieldCheck size={18} className="mute" />}>{t('Admin')}</SectionTitle>
-          <p className="small mute">{t('Manage accounts, sign-ups and password resets.')}</p>
-          <div className="stack" style={{ marginTop: 10 }}>
-            <button className="btn tonal block" onClick={() => nav('/admin')}>
-              <ShieldCheck size={18} /> {t('Open the admin page')}
-            </button>
-          </div>
-        </Card>
-      )}
-      <UpdateCard />
-      <GetAndroidAppCard />
-      <ContactCard />
-      <Card>
-        <SectionTitle trailing={<span className="stage-badge">{MARK}</span>}>{t('About')}</SectionTitle>
-        <div className="stack" style={{ marginTop: 0 }}>
-          <button className="btn tonal block" onClick={() => restartTutorial()}>
-            <GraduationCap size={18} /> {t('Show the tutorial again')}
-          </button>
-        </div>
-      </Card>
+          <UpdateCard />
+          <GetAndroidAppCard />
+          <ContactCard />
+          <SetGroup title={t('About')} trailing={<span className="stage-badge">{MARK}</span>}>
+            <SetRow icon={GraduationCap} label={t('Show the tutorial again')} onClick={() => restartTutorial()} />
+            {user.isAdmin && <SetRow icon={ShieldCheck} label={t('Open the admin page')} sub={t('Manage accounts, sign-ups and password resets.')} onClick={() => nav('/admin')} />}
+          </SetGroup>
         </>
       )}
 
       <Sheet open={sheet === 'month'} onClose={() => setSheet(null)} title={t('Month start')}>
         {sheet === 'month' && <MonthStartPicker />}
+      </Sheet>
+      <Sheet open={sheet === 'export'} onClose={() => setSheet(null)} title={t('Export to a spreadsheet')}>
+        {sheet === 'export' && <ExportCardBody />}
       </Sheet>
       <Sheet open={sheet === 'password'} onClose={() => setSheet(null)} title={t('Change password')}>
         {sheet === 'password' && (
@@ -580,26 +536,36 @@ function DeleteAccountForm({ onDeleted, downloadBackup }: { onDeleted: () => voi
 }
 
 /** An account setting as a sliding switch: flips at once, and flips back if saving fails. */
-function SettingSwitch({ value, save, label, hint }: { value: boolean; save: (v: boolean) => Promise<boolean>; label: string; hint: string }) {
+function SettingSwitch({ icon, value, save, label, hint }: { icon: typeof Shield; value: boolean; save: (v: boolean) => Promise<boolean>; label: string; hint: string }) {
   const [on, setOn] = useState(value);
   useEffect(() => setOn(value), [value]);
   return (
-    <label className="setting-switch">
-      <span className="grow">
-        <span className="setting-switch-label">{label}</span>
-        <span className="tiny mute block">{hint}</span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="switch"
-        checked={on}
-        onChange={async (e) => {
-          const v = e.target.checked;
-          setOn(v);
-          if (!(await save(v))) setOn(!v);
-        }}
-      />
-    </label>
+    <SetSwitch
+      icon={icon}
+      label={label}
+      sub={hint}
+      checked={on}
+      onChange={async (v) => {
+        setOn(v);
+        if (!(await save(v))) setOn(!v);
+      }}
+    />
+  );
+}
+
+function VibrationSwitch() {
+  const [on, setOn] = useState(hapticsOn);
+  return (
+    <SetSwitch
+      icon={Vibrate}
+      label={t('Vibration')}
+      sub={t('A light tap when something is saved, and a pattern when you reach a goal or go over a budget. Saved on this phone.')}
+      checked={on}
+      onChange={(v) => {
+        setHapticsOn(v);
+        setOn(v);
+        if (v) haptic();
+      }}
+    />
   );
 }

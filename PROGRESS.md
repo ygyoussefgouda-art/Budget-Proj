@@ -5,6 +5,11 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.3: Settings in the new look (website only, no new APK)
+- [x] First page (owner picked "everyday things first" of three): the four themes as jars of their own water, dark or light, language, then plain rows for the other areas
+- [x] Account and security (protection tank, switches), Your month (payday as the big number, days off as glasses), Reminders, Your data, Help: rows instead of cards
+- [x] Release approved by the owner, 2026-12-25
+
 ## 6.1.2: save on payday (website and server, no new APK)
 - [x] A goal with a monthly amount can ask on payday: "Put 500 into Laptop?" on Home and Savings, with Save or Not this month (owner picked)
 - [x] A notification on the Android app at 09:00 that day (Settings → Reminders can turn it off)
