@@ -2262,6 +2262,7 @@ export const AR: Record<string, string> = {
   'Keep for later': 'احفظها لبعدين',
   'Saved for later': 'محفوظة لبعدين',
   'It comes off your saved list.': 'هتتشال من القايمة المحفوظة.',
+  'Type here': 'اكتب هنا',
   'What is it?': 'إيه هي؟',
   'It becomes a savings goal of {amount}.': 'هتبقى هدف تحويش بـ{amount}.',
   '1 thing saved for later': 'حاجة واحدة محفوظة لبعدين',
@@ -2291,6 +2292,8 @@ export const AR: Record<string, string> = {
     'حوّش يوم القبض: شغّل "اسألني يوم القبض" في هدف التحويش، وكل قبض مصروفي هيسألك تحوّش ولا لأ. دوسة واحدة وتتسجّل.',
   'Forgot your password? The page now tells you if no account matches, and where to look for the email.':
     'نسيت الباسورد؟ الصفحة بقت تقولك لو مفيش حساب بالبيانات دي، وتدوّر على الإيميل فين.',
+  // 6.1.4: pop-up forms, a big number and plain rows
+  'The forms that slide up have the new look: the amount is one big number, and everything else is a plain row.': 'الفورمات اللي بتطلع من تحت شكلها جديد: المبلغ رقم كبير واحد، وكل حاجة تانية سطر بسيط.',
   // 6.1.3: Settings in the new look
   '{n} of {total} protections on': '{n} من {total} حمايات شغالة',
   'Payday on the {day}': 'القبض يوم {day}',

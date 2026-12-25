@@ -111,10 +111,10 @@ export function IncomeForm({ edit, onDone }: { edit?: Income; onDone: () => void
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit} calc />
       </Field>
-      <Field label={t('What was it? (optional)')}>
+      <Field icon="note" label={t('What was it? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} placeholder={t('Freelance, gift, bonus…')} />
       </Field>
       <AccountPicker value={account} onChange={setAccount} incoming />

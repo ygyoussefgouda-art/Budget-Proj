@@ -43,14 +43,14 @@ export function SettingsForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Income for {month}', { month: monthLabel(month) })}>
+      <Field big label={t('Income for {month}', { month: monthLabel(month) })}>
         <MoneyInput value={income} onChange={setIncome} suffix={user.currency} autoFocus />
       </Field>
       <AccountPicker value={incomeAccount} onChange={setIncomeAccount} label={t('Income lands in')} />
-      <Field label={t('Monthly saving plan')}>
+      <Field icon="saving" label={t('Monthly saving plan')}>
         <MoneyInput value={save} onChange={setSave} suffix={user.currency} />
       </Field>
-      <Field label={t('Monthly loan repayment plan')}>
+      <Field icon="loan" label={t('Monthly loan repayment plan')}>
         <MoneyInput value={loan} onChange={setLoan} suffix={user.currency} />
       </Field>
       <p className="tiny mute">
@@ -143,7 +143,7 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Name')}>
+      <Field icon="note" label={t('Name')}>
         <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} />
       </Field>
       {edit && (
@@ -162,7 +162,7 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
       <CategoryLookPicker icon={icon} color={color} onIcon={setIcon} onColor={setColor} name={name} id={edit?.id} />
 
       <label className="check">
-        <input type="checkbox" checked={perDay} onChange={(e) => setPerDay(e.target.checked)} />
+        <input type="checkbox" className="switch" checked={perDay} onChange={(e) => setPerDay(e.target.checked)} />
         <span>
           {t('Budget per day')}
           <span className="tiny mute block">{t('Days per week × weeks per month × cost per day (e.g. uni, work, gym).')}</span>
@@ -175,13 +175,13 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
       {perDay ? (
         <>
           <div className="grid3">
-            <Field label={t('Days / week')}>
+            <Field icon="calendar" label={t('Days / week')}>
               <input className="input" inputMode="decimal" placeholder="0" value={days} onChange={(e) => setDays(e.target.value)} />
             </Field>
-            <Field label={t('Weeks / month')}>
+            <Field icon="calendar" label={t('Weeks / month')}>
               <input className="input" inputMode="decimal" placeholder="4" value={weeks} onChange={(e) => setWeeks(e.target.value)} />
             </Field>
-            <Field label={t('Cost / day')}>
+            <Field icon="currency" label={t('Cost / day')}>
               <input className="input" inputMode="decimal" placeholder="0" value={cost} onChange={(e) => setCost(e.target.value)} />
             </Field>
           </div>
@@ -190,7 +190,7 @@ export function CategoryForm({ edit, onDone }: { edit?: Category; onDone: () => 
           </p>
         </>
       ) : (
-        <Field label={t('Monthly budget for {month}', { month: monthLabel(month) })}>
+        <Field icon="currency" label={t('Monthly budget for {month}', { month: monthLabel(month) })}>
           <MoneyInput value={plan} onChange={setPlan} suffix={user.currency} />
         </Field>
       )}

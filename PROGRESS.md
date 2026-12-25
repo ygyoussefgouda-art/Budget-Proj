@@ -5,6 +5,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.4: pop-up forms in the new look (website only, no new APK)
+- [x] Every form in a pop-up: its main amount as one big number at the top, every other field a plain row with an icon and a thin line (owner picked "A" of three)
+- [x] Questions ("Sign out everywhere?") have two equal buttons
+- [x] Fixed: the Export buttons (and the button columns in the permissions page, import, tutorial and "goal reached") were squashed side by side since 6.1.0
+- [x] Release approved by the owner, 2026-12-25
+
 ## 6.1.3: Settings in the new look (website only, no new APK)
 - [x] First page (owner picked "everyday things first" of three): the four themes as jars of their own water, dark or light, language, then plain rows for the other areas
 - [x] Account and security (protection tank, switches), Your month (payday as the big number, days off as glasses), Reminders, Your data, Help: rows instead of cards

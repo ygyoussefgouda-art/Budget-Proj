@@ -97,7 +97,7 @@ export default function Groups() {
           <Link key={g.id} data-motion-key={g.id} to={`/groups/${g.id}`} className="group-card">
             <span className="group-top">
               <strong><bdi>{g.name}</bdi></strong>
-              <span className="stack" aria-hidden="true">
+              <span className="faces" aria-hidden="true">
                 {(g.people ?? []).map((p) => (
                   <Avatar key={p.id} name={p.name} url={p.avatarUrl} className={`avatar is-pastel tone-${toneFor(p.id)}`} />
                 ))}
@@ -153,7 +153,7 @@ function NewGroupForm({ onDone }: { onDone: (id?: number) => void }) {
   };
   return (
     <form className="form" onSubmit={submit}>
-      <Field label={t('Group name')} hint={t('For example: Flat 4B, Dahab trip, Study snacks.')}>
+      <Field icon="note" label={t('Group name')} hint={t('For example: Flat 4B, Dahab trip, Study snacks.')}>
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoFocus />
       </Field>
       <FormError text={err} />
@@ -227,7 +227,7 @@ function JoinForm({ onDone, initial = '' }: { onDone: (id?: number) => void; ini
   }
   return (
     <form className="form" onSubmit={look}>
-      <Field label={t('Invite code')} hint={t('Ask the group owner for the code, like ABCDE-23456.')}>
+      <Field icon="key" label={t('Invite code')} hint={t('Ask the group owner for the code, like ABCDE-23456.')}>
         <input className="input code-input" value={code} onChange={(e) => setCode(e.target.value)} maxLength={20} autoCapitalize="characters" autoComplete="off" autoFocus />
       </Field>
       <FormError text={err} />

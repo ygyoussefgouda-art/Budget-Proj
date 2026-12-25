@@ -253,10 +253,10 @@ function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: Rul
         <ArrowLeft size={16} className="flip-rtl" /> {t('All recurring expenses')}
       </button>
       <h3>{edit ? t('Edit recurring expense') : t('New recurring expense')}</h3>
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit} />
       </Field>
-      <Field label={t('Category')}>
+      <Field icon="category" label={t('Category')}>
         <select className="input" value={catId} onChange={(e) => setCatId(Number(e.target.value))}>
           {cats.map((c) => (
             <option key={c.id} value={c.id}>
@@ -265,11 +265,11 @@ function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: Rul
           ))}
         </select>
       </Field>
-      <Field label={t('What for? (optional)')}>
+      <Field icon="note" label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} placeholder={t('e.g. Rent, Internet')} />
       </Field>
       <AccountPicker value={account} onChange={setAccount} />
-      <Field label={t('Every month on day')} hint={t('29, 30 or 31: in shorter months it uses the last day.')}>
+      <Field icon="calendar" label={t('Every month on day')} hint={t('29, 30 or 31: in shorter months it uses the last day.')}>
         <select className="input" value={day} onChange={(e) => setDay(Number(e.target.value))}>
           {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
             <option key={d} value={d}>
@@ -278,7 +278,7 @@ function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: Rul
           ))}
         </select>
       </Field>
-      <Field label={t('Ends on (optional)')} hint={t('Leave empty to keep it going.')}>
+      <Field icon="calendar" label={t('Ends on (optional)')} hint={t('Leave empty to keep it going.')}>
         <div className="row gap">
           <input type="date" className="input grow" value={end} onChange={(e) => setEnd(e.target.value)} />
           {end && (
@@ -289,7 +289,7 @@ function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: Rul
         </div>
       </Field>
       <label className="check">
-        <input type="checkbox" checked={autoAdd} onChange={(e) => setAutoAdd(e.target.checked)} />
+        <input type="checkbox" className="switch" checked={autoAdd} onChange={(e) => setAutoAdd(e.target.checked)} />
         <span>
           {t('Add it automatically')}
           <span className="tiny mute block">{t('Otherwise it shows as Due, and you tap Add or Skip.')}</span>
@@ -297,7 +297,7 @@ function RuleForm({ edit, preset, onDone }: { edit?: RecurringRule; preset?: Rul
       </label>
       {edit && (
         <label className="check">
-          <input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} />
+          <input type="checkbox" className="switch" checked={paused} onChange={(e) => setPaused(e.target.checked)} />
           <span>
             {t('Paused')}
             <span className="tiny mute block">{t('Nothing comes due while paused. When you resume, it continues from today.')}</span>

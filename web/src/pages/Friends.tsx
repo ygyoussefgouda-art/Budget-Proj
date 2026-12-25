@@ -202,7 +202,7 @@ export default function Friends() {
       <Sheet open={adding} onClose={() => (setAdding(false), setErr(null))} title={t('Add a friend')}>
         {adding && (
           <form className="form" onSubmit={add}>
-            <Field label={t('Username')} hint={t('Their exact username. They get a request in the app and choose to accept.')}>
+            <Field icon="person" label={t('Username')} hint={t('Their exact username. They get a request in the app and choose to accept.')}>
               <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={60} autoCapitalize="none" autoComplete="off" autoFocus dir="ltr" />
             </Field>
             <FormError text={err} />
@@ -385,10 +385,10 @@ function AskForm({ friend, onDone }: { friend: Friend; onDone: (sent: boolean) =
   };
   return (
     <form className="form" onSubmit={submit}>
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus />
       </Field>
-      <Field label={t('What for (optional)')}>
+      <Field icon="note" label={t('What for (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       </Field>
       <p className="tiny mute">{t('{name} gets a notification and chooses to approve or decline. Nothing is added to Loans until they send it.', { name: friend.username })}</p>

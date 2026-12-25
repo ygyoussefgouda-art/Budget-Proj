@@ -6,7 +6,7 @@ import { api, ApiError } from '../api';
 import { ACCOUNT_ICONS } from '../components/AccountPicker';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { TankAdd, TankFace } from '../components/Tank';
-import { Card, COLORS, Empty, Field, FormError, HeroMoney, IconButton, MoneyInput, MotionList, PageHeader, PageSum, SaveButton, SectionTitle, Segmented, tint } from '../components/ui';
+import { Card, COLORS, Empty, Field, FieldIcon, FormError, HeroMoney, IconButton, MoneyInput, MotionList, PageHeader, PageSum, SaveButton, SectionTitle, Segmented, tint } from '../components/ui';
 import type { Account } from '../domain/calc';
 import { parseMoney, parseSignedMoney, plain } from '../domain/money';
 import { t } from '../i18n';
@@ -169,11 +169,16 @@ function AccountForm({ edit, onDone }: { edit?: Account; onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Name')}>
+      {!edit && (
+        <Field big label={t('How much is in it today?')} hint={t('Older entries are not counted. Only what you add from today on moves this balance.')}>
+          <MoneyInput value={balance} onChange={setBalance} suffix={user.currency} />
+        </Field>
+      )}
+      <Field icon="note" label={t('Name')}>
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('e.g. Bank, Cash, Wallet')} autoFocus={!edit} />
       </Field>
       <div className="field" role="group" aria-label={t('Kind')}>
-        <span className="field-label">{t('Kind')}</span>
+        <span className="field-label"><FieldIcon name="account" /><span>{t('Kind')}</span></span>
         <div className="chips wrap account-chips">
           {KINDS.map((k) => {
             const Icon = ACCOUNT_ICONS[k.value];
@@ -186,11 +191,6 @@ function AccountForm({ edit, onDone }: { edit?: Account; onDone: () => void }) {
           })}
         </div>
       </div>
-      {!edit && (
-        <Field label={t('How much is in it today?')} hint={t('Older entries are not counted. Only what you add from today on moves this balance.')}>
-          <MoneyInput value={balance} onChange={setBalance} suffix={user.currency} />
-        </Field>
-      )}
       <FormError text={err} />
       <SaveButton label={edit ? t('Save changes') : t('Add account')} busy={busy} />
     </form>
@@ -458,8 +458,11 @@ function TransferForm({ from, others, onDone }: { from: Account; others: Account
           { value: 'in', label: t('Into {name}', { name: from.name }) },
         ]}
       />
+      <Field big label={t('Amount')}>
+        <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus calc />
+      </Field>
       <div className="field" role="group" aria-label={dir === 'out' ? t('To') : t('From')}>
-        <span className="field-label">{dir === 'out' ? t('To') : t('From')}</span>
+        <span className="field-label"><FieldIcon name="account" /><span>{dir === 'out' ? t('To') : t('From')}</span></span>
         <div className="chips wrap account-chips">
           {others.map((o) => {
             const Icon = ACCOUNT_ICONS[o.kind];
@@ -473,10 +476,7 @@ function TransferForm({ from, others, onDone }: { from: Account; others: Account
           })}
         </div>
       </div>
-      <Field label={t('Amount')}>
-        <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus calc />
-      </Field>
-      <Field label={t('Note (optional)')}>
+      <Field icon="note" label={t('Note (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={100} placeholder={t('e.g. ATM withdrawal')} />
       </Field>
       <DateChips value={date} onChange={setDate} />
@@ -516,7 +516,7 @@ function FixForm({ account, onDone }: { account: Account; onDone: () => void }) 
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('What does it really have now?')} hint={t('Masrofy shows {amount}.', { amount: fmt(account.balance) })}>
+      <Field big label={t('What does it really have now?')} hint={t('Masrofy shows {amount}.', { amount: fmt(account.balance) })}>
         <MoneyInput value={actual} onChange={setActual} suffix={user.currency} autoFocus />
       </Field>
       <p className="small" aria-live="polite">

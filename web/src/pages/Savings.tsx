@@ -403,16 +403,16 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Saving for')}>
-        <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} />
-      </Field>
-      <Field label={t('Target amount')}>
+      <Field big label={t('Target amount')}>
         <MoneyInput value={target} onChange={setTarget} suffix={user.currency} />
       </Field>
-      <Field label={t('Already saved at the start')}>
+      <Field icon="saving" label={t('Saving for')}>
+        <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} />
+      </Field>
+      <Field icon="saving" label={t('Already saved at the start')}>
         <MoneyInput value={start} onChange={setStart} suffix={user.currency} />
       </Field>
-      <Field label={t('Reach it by (optional)')} hint={t('Masrofy works out how much to put in each month.')}>
+      <Field icon="calendar" label={t('Reach it by (optional)')} hint={t('Masrofy works out how much to put in each month.')}>
         <div className="row gap">
           <input type="date" className="input grow" value={by} min={edit?.targetDate && edit.targetDate < todayIso() ? undefined : todayIso()} onChange={(e) => setBy(e.target.value)} aria-label={t('Reach it by (optional)')} />
           {by && (
@@ -422,7 +422,7 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
           )}
         </div>
       </Field>
-      <Field label={t('Planned per month (optional)')} hint={t('If empty, the goal gets an even share of your monthly saving plan.')}>
+      <Field icon="saving" label={t('Planned per month (optional)')} hint={t('If empty, the goal gets an even share of your monthly saving plan.')}>
         <MoneyInput value={monthly} onChange={setMonthly} suffix={user.currency} />
       </Field>
       {canAsk && (
@@ -481,14 +481,14 @@ function GoalEntryForm({ goalId, deposit: dep, edit, onDone }: { goalId: number;
           { value: 'out', label: t('Withdrawal') },
         ]}
       />
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit} />
       </Field>
-      <Field label={t('Note (optional)')}>
+      <Field icon="note" label={t('Note (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       </Field>
       <AccountPicker value={account} onChange={setAccount} incoming={!deposit} />
-      <Field label={t('Date')}>
+      <Field icon="calendar" label={t('Date')}>
         <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <FormError text={err} />

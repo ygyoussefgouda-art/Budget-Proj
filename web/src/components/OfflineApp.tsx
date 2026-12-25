@@ -84,7 +84,7 @@ function OfflineExpenseForm({ kit }: { kit: OfflineKit }) {
       <Field label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={kit.user.currency} autoFocus />
       </Field>
-      <Field label={t('Category')}>
+      <Field icon="category" label={t('Category')}>
         <select className="input" value={catId} onChange={(e) => setCatId(Number(e.target.value))}>
           {kit.categories.map((c) => (
             <option key={c.id} value={c.id}>
@@ -93,10 +93,10 @@ function OfflineExpenseForm({ kit }: { kit: OfflineKit }) {
           ))}
         </select>
       </Field>
-      <Field label={t('What for? (optional)')}>
+      <Field icon="note" label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
       </Field>
-      <Field label={t('Date')}>
+      <Field icon="calendar" label={t('Date')}>
         <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <FormError text={err} />

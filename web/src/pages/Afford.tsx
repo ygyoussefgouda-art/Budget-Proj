@@ -223,7 +223,7 @@ function GoalName({ price, onSave }: { price: number; onSave: (name: string) => 
   };
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('What is it?')} hint={t('It becomes a savings goal of {amount}.', { amount: fmt(price) })}>
+      <Field icon="note" label={t('What is it?')} hint={t('It becomes a savings goal of {amount}.', { amount: fmt(price) })}>
         <input className="input" value={name} autoFocus onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('e.g. Headphones')} />
       </Field>
       <FormError text={err} />
@@ -266,13 +266,13 @@ function WishForm({ edit, startPrice, onDone }: { edit?: Wish; startPrice?: numb
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('What is it?')}>
-        <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('e.g. Headphones')} />
-      </Field>
-      <Field label={t('Price')}>
+      <Field big label={t('Price')}>
         <MoneyInput value={price} onChange={setPrice} suffix={user.currency} calc />
       </Field>
-      <Field label={t('Note (optional)')}>
+      <Field icon="note" label={t('What is it?')}>
+        <input className="input" value={name} autoFocus={!edit} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t('e.g. Headphones')} />
+      </Field>
+      <Field icon="note" label={t('Note (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       </Field>
       <div className="field">

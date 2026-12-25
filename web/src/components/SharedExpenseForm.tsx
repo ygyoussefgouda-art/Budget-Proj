@@ -156,10 +156,10 @@ export function SharedExpenseForm({
           {t('Due {date}. Change the amount if it’s different this time.', { date: shortDate(due.date) })}
         </p>
       )}
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={cur} autoFocus={!edit && !due && !bill} />
       </Field>
-      <Field label={isBill ? t('Name') : t('What for')}>
+      <Field icon="note" label={isBill ? t('Name') : t('What for')}>
         <input
           className="input"
           value={description}
@@ -170,7 +170,7 @@ export function SharedExpenseForm({
       </Field>
       {/* 3.0.0 Phase E (critique): most bills are "paid by me, today": one line until you need to change it */}
       {isBill ? (
-        <Field label={t('Paid by')}>
+        <Field icon="person" label={t('Paid by')}>
           <select className="input" value={paidBy} onChange={(e) => setPaidBy(Number(e.target.value))}>
             {people.map((m) => (
               <option key={m.id} value={m.id}>
@@ -188,7 +188,7 @@ export function SharedExpenseForm({
         </button>
       ) : (
       <div className="row gap split-meta">
-        <Field label={t('Paid by')}>
+        <Field icon="person" label={t('Paid by')}>
           <select className="input" value={paidBy} onChange={(e) => setPaidBy(Number(e.target.value))}>
             {people.map((m) => (
               <option key={m.id} value={m.id}>
@@ -197,7 +197,7 @@ export function SharedExpenseForm({
             ))}
           </select>
         </Field>
-        <Field label={t('Date')}>
+        <Field icon="calendar" label={t('Date')}>
           <input className="input" type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
         </Field>
       </div>
@@ -265,7 +265,7 @@ export function SharedExpenseForm({
             />
           </div>
           {every === 'month' ? (
-            <Field label={t('On day')}>
+            <Field icon="calendar" label={t('On day')}>
               <select className="input" value={monthDay} onChange={(e) => setMonthDay(Number(e.target.value))}>
                 {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
                   <option key={d} value={d}>
@@ -275,7 +275,7 @@ export function SharedExpenseForm({
               </select>
             </Field>
           ) : (
-            <Field label={t('On')}>
+            <Field icon="calendar" label={t('On')}>
               <select className="input" value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>
                 {WEEKDAYS.map((d, i) => (
                   <option key={d} value={i}>

@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.1.4',
+    date: '2026-12-25',
+    items: ['The forms that slide up have the new look: the amount is one big number, and everything else is a plain row.'],
+  },
+  {
     version: '6.1.3',
     date: '2026-12-25',
     items: [

@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, ChevronDown, Delete, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, cloneElement, isValidElement, type InputHTMLAttributes } from 'react';
+import { Check, ChevronDown, Delete, Plus, Trash2, type LucideIcon, Wallet, CalendarDays, Tag, Clock, Coins, KeyRound, Lock, HandCoins, Mail, PencilLine, UserRound, Repeat, PiggyBank, Hash } from 'lucide-react';
 import { haptic } from '../native';
 import { curLabel, evalMoney, fmtMoney, groupThousands, hasMaths, plain, ungroupThousands } from '../domain/money';
 import Illustration from './Illustration';
@@ -226,11 +226,33 @@ export function StatTile({
 
 // ---------- form controls ----------
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+/** 6.1.4: the icons at the start of a row in a pop-up form (styles.css hides them outside pop-ups). */
+const FIELD_ICONS = {
+  account: Wallet, calendar: CalendarDays, category: Tag, clock: Clock, currency: Coins, key: KeyRound, lock: Lock,
+  loan: HandCoins, mail: Mail, note: PencilLine, person: UserRound, repeat: Repeat, saving: PiggyBank, tags: Hash,
+} satisfies Record<string, LucideIcon>;
+export type FieldIconName = keyof typeof FIELD_ICONS;
+
+export function FieldIcon({ name }: { name: FieldIconName }) {
+  const Icon = FIELD_ICONS[name];
+  return <Icon size={20} className="field-icon" aria-hidden="true" />;
+}
+
+/**
+ * A label with its control. In a pop-up it is a plain row (icon, label, value at the end) like Settings;
+ * `big` is the form's one main amount: a large number under a small label.
+ */
+export function Field({ label, children, hint, icon, big = false }: { label: string; children: ReactNode; hint?: string; icon?: FieldIconName; big?: boolean }) {
+  // A row has no box around it, so an empty text field has to say it can be typed in.
+  const el = isValidElement<InputHTMLAttributes<HTMLInputElement>>(children) && children.type === 'input' ? children : null;
+  const typed = el && !el.props.placeholder && !['date', 'time'].includes(el.props.type ?? 'text');
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      {children}
+    <label className={`field ${big ? 'is-big' : 'is-row'}`}>
+      <span className="field-label">
+        {icon && <FieldIcon name={icon} />}
+        <span>{label}</span>
+      </span>
+      {typed ? cloneElement(el, { placeholder: t('Type here') }) : children}
       {hint && <span className="field-hint">{hint}</span>}
     </label>
   );

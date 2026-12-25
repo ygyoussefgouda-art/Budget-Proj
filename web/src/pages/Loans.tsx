@@ -320,7 +320,11 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
           { value: 'back', label: borrowed ? t('I paid back') : t('They paid me') },
         ]}
       />
+      <Field big label={t('Amount')}>
+        <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} />
+      </Field>
       <Field
+        icon="person"
         label={borrowed ? t('Lender') : t('Borrower')}
         hint={linkedTo ? t('Linked to {name} on Masrofy: they see this loan too.', { name: linkedTo }) : undefined}
       >
@@ -351,15 +355,12 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
           ))}
         </div>
       )}
-      <Field label={t('Amount')}>
-        <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} />
-      </Field>
-      <Field label={t('Note (optional)')}>
+      <Field icon="note" label={t('Note (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
       </Field>
       {/* Money comes in when I borrow or they pay me back; it goes out when I lend or pay back */}
       <AccountPicker value={account} onChange={setAccount} incoming={borrowed !== repayment} />
-      <Field label={t('Date')}>
+      <Field icon="calendar" label={t('Date')}>
         <input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <FormError text={err} />

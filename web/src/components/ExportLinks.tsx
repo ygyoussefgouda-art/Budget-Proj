@@ -56,7 +56,7 @@ export function ExportCardBody() {
   const [from, setFrom] = useState(r.from);
   const [to, setTo] = useState(r.last);
   return (
-    <>
+    <div className="form">
       <Segmented
         value={kind}
         onChange={setKind}
@@ -66,18 +66,18 @@ export function ExportCardBody() {
           { value: 'savings', label: t('Savings') },
         ]}
       />
-      <div className="grid2" style={{ marginTop: 10 }}>
-        <Field label={t('From')}>
+      <div className="grid2">
+        <Field icon="calendar" label={t('From')}>
           <input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
-        <Field label={t('To')}>
+        <Field icon="calendar" label={t('To')}>
           <input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
       </div>
-      <p className="tiny mute" style={{ margin: '0 0 10px' }}>
+      <p className="tiny mute">
         {t('Clear both dates to export everything.')}
       </p>
       <ExportLinks kind={kind} filters={{ from, to }} />
-    </>
+    </div>
   );
 }

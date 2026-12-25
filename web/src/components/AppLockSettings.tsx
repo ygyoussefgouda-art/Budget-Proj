@@ -151,7 +151,7 @@ function PinForm({ mode, current, onDone }: { mode: 'set' | 'change' | 'off'; cu
   };
 
   const pinInput = (label: string, value: string, set: (v: string) => void, autoFocus = false) => (
-    <Field label={label}>
+    <Field icon="lock" label={label}>
       <input
         className="input pin-input"
         type="password"
@@ -176,7 +176,7 @@ function PinForm({ mode, current, onDone }: { mode: 'set' | 'change' | 'off'; cu
         </>
       )}
       {mode === 'set' && (
-        <Field label={t('Lock the app')}>
+        <Field icon="clock" label={t('Lock the app')}>
           <select className="input" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
             {MINUTES.map((m) => (
               <option key={m} value={m}>

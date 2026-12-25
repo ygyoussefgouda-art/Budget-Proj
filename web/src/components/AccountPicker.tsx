@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Account } from '../domain/calc';
 import { t } from '../i18n';
 import { useApp, type User } from '../state';
+import { FieldIcon } from './ui';
 
 /**
  * 4.0.0 Accounts: "Paid from" / "Goes into" on the entry forms. A new entry starts on the account used last on this
@@ -64,7 +65,7 @@ export function AccountPicker({
   const title = label ?? (incoming ? t('Goes into') : t('Paid from'));
   return (
     <div className="field" role="group" aria-label={title}>
-      <span className="field-label">{title}</span>
+      <span className="field-label"><FieldIcon name="account" /><span>{title}</span></span>
       <div className="chips wrap account-chips">
         {accounts.map((a) => {
           const Icon = ACCOUNT_ICONS[a.kind] ?? Wallet;

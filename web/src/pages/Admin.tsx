@@ -155,10 +155,10 @@ function UnlockForm() {
           <strong>{t('Unlock the admin area')}</strong>
         </div>
         <p className="small mute">{t('Type your password and the code from your authenticator app. It stays open for 15 minutes on this device.')}</p>
-        <Field label={t('Your password')}>
+        <Field icon="key" label={t('Your password')}>
           <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Field label={t('6-digit code')}>
+        <Field icon="key" label={t('6-digit code')}>
           <input className="input" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
         <FormError text={err} />
@@ -418,7 +418,7 @@ function ResetCodeForm({ u, onDone }: { u: AdminUser; onDone: (r: ResetCode) => 
   return (
     <form onSubmit={submit} className="form">
       <p className="small">{t('Make a one-time code so "{name}" can choose a new password.', { name: u.username })}</p>
-      <Field label={t('Your password')}>
+      <Field icon="key" label={t('Your password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <FormError text={err} />
@@ -473,7 +473,7 @@ function PasswordAction({ text, action, run, onDone }: { text: string; action: s
   return (
     <form onSubmit={submit} className="form">
       <p className="small">{text}</p>
-      <Field label={t('Your password')}>
+      <Field icon="key" label={t('Your password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <FormError text={err} />
@@ -511,7 +511,7 @@ function RemoveUserForm({ u, onDone }: { u: AdminUser; onDone: () => void }) {
       <Field label={t('Type "{name}" to confirm', { name: u.username })}>
         <input className="input" dir="ltr" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="none" />
       </Field>
-      <Field label={t('Your password')}>
+      <Field icon="key" label={t('Your password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <FormError text={err} />

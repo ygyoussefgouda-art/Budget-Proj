@@ -13,9 +13,9 @@ test.describe('0.6.0: crash screen, version and update prompt', () => {
 
     const alert = page.getByRole('alert');
     await expect(alert.getByRole('heading', { name: 'Something went wrong' })).toBeVisible();
-    await expect(alert).toContainText('Masrofy MK1 · Version 6.1.3');
+    await expect(alert).toContainText('Masrofy MK1 · Version 6.1.4');
     const body = (await report).postDataJSON();
-    expect(body).toMatchObject({ kind: 'render', version: '6.1.3' });
+    expect(body).toMatchObject({ kind: 'render', version: '6.1.4' });
     expect(body.message).toBeTruthy();
 
     // Fixed data + Reload = the app is back.
@@ -27,7 +27,7 @@ test.describe('0.6.0: crash screen, version and update prompt', () => {
   test('GET /api/version is public', async ({ request }) => {
     const r = await request.get('/api/version');
     expect(r.ok()).toBe(true);
-    expect(await r.json()).toEqual({ web: '6.1.3', api: '6.1.3', minNativeVersionCode: 0 });
+    expect(await r.json()).toEqual({ web: '6.1.4', api: '6.1.4', minNativeVersionCode: 0 });
   });
 
   test('when the server has a newer version, the app switches by itself, with no bar and no reload loop', async ({ page }) => {

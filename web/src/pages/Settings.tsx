@@ -435,10 +435,10 @@ function EmailForm({ current, onDone }: { current: string; onDone: (r: { user: u
   };
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Email')} hint={t('Used only to send you a code if you forget your password.')}>
+      <Field icon="mail" label={t('Email')} hint={t('Used only to send you a code if you forget your password.')}>
         <input className="input" dir="ltr" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
       </Field>
-      <Field label={t('Your password')}>
+      <Field icon="key" label={t('Your password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <FormError text={err} />
@@ -474,14 +474,14 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Current password')}>
+      <Field icon="key" label={t('Current password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
       </Field>
-      <Field label={t('New password')} hint={strong ? undefined : t('At least 10 characters.')}>
+      <Field icon="lock" label={t('New password')} hint={strong ? undefined : t('At least 10 characters.')}>
         <input className="input" dir="ltr" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} aria-describedby="change-pw-rules" />
       </Field>
       {strong && <PasswordRules password={next} id="change-pw-rules" />}
-      <Field label={t('Repeat new password')}>
+      <Field icon="lock" label={t('Repeat new password')}>
         <input className="input" dir="ltr" type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} />
       </Field>
       <p className="tiny mute">{t('Other phones and computers signed in to this account will be signed out.')}</p>
@@ -524,7 +524,7 @@ function DeleteAccountForm({ onDeleted, downloadBackup }: { onDeleted: () => voi
       <button type="button" className="btn tonal block" onClick={() => void downloadBackup()}>
         <Download size={18} /> {t('Download backup first')}
       </button>
-      <Field label={t('Your password')}>
+      <Field icon="key" label={t('Your password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <FormError text={err} />

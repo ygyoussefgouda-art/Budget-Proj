@@ -299,10 +299,10 @@ function PlannedForm({ plan, onDone }: { plan: PlannedItem; onDone: () => void }
 
   return (
     <form className="form" onSubmit={submit}>
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} calc />
       </Field>
-      <Field label={t('Category')}>
+      <Field icon="category" label={t('Category')}>
         <select className="input" value={catId} onChange={(e) => setCatId(Number(e.target.value))}>
           {cats.map((c) => (
             <option key={c.id} value={c.id}>
@@ -311,11 +311,11 @@ function PlannedForm({ plan, onDone }: { plan: PlannedItem; onDone: () => void }
           ))}
         </select>
       </Field>
-      <Field label={t('What for? (optional)')}>
+      <Field icon="note" label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
       </Field>
       <AccountPicker value={account} onChange={setAccount} />
-      <Field label={t('Day')} hint={t('If you put it in your phone calendar, move it there too.')}>
+      <Field icon="calendar" label={t('Day')} hint={t('If you put it in your phone calendar, move it there too.')}>
         <input type="date" className="input" min={min} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <FormError text={err} />

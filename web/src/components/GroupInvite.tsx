@@ -138,7 +138,7 @@ export function GroupInvite({ groupId, groupName, inGroup = [] }: { groupId: num
 
       <SectionTitle>{t('Invite by username')}</SectionTitle>
       <form className="form" onSubmit={invite}>
-        <Field label={t('Their exact username')} hint={t('They get an invitation in the app and choose to join.')}>
+        <Field icon="person" label={t('Their exact username')} hint={t('They get an invitation in the app and choose to join.')}>
           <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} maxLength={60} autoCapitalize="none" autoComplete="off" dir="ltr" />
         </Field>
         <button type="submit" className="btn primary block" disabled={busy}>

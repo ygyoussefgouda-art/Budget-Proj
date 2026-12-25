@@ -291,7 +291,7 @@ function Dialog({ d, close }: { d: DialogState; close: (v: string | false) => vo
           </button>
         )}
         {d.password && (
-          <label className="field">
+          <label className="field is-row">
             <span className="field-label">{t('Your password')}</span>
             <input
               className="input"

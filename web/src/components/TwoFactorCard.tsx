@@ -81,7 +81,7 @@ function TurnOn({ onDone }: { onDone: () => void }) {
     return (
       <form onSubmit={start} className="form">
         <p className="small">{t('You need an authenticator app on your phone, for example Google Authenticator, Microsoft Authenticator, Aegis or 2FAS (all free).')}</p>
-        <Field label={t('Your password')}>
+        <Field icon="key" label={t('Your password')}>
           <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <FormError text={err} />
@@ -102,7 +102,7 @@ function TurnOn({ onDone }: { onDone: () => void }) {
         <button type="button" className="btn text small" onClick={() => void copy(setup.secret)}>
           <Copy size={16} /> {t('Copy key')}
         </button>
-        <Field label={t('2. Enter the 6-digit code it shows')}>
+        <Field icon="key" label={t('2. Enter the 6-digit code it shows')}>
           <input className="input" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
         <FormError text={err} />
@@ -153,10 +153,10 @@ function TurnOff({ onDone }: { onDone: () => void }) {
   };
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Your password')}>
+      <Field icon="key" label={t('Your password')}>
         <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Field label={t('Code from your app (or a backup code)')}>
+      <Field icon="key" label={t('Code from your app (or a backup code)')}>
         <input className="input" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} />
       </Field>
       <FormError text={err} />

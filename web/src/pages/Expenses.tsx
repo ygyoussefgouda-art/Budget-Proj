@@ -18,7 +18,7 @@ import {
   COLORS,
   DeleteButton,
   Empty,
-  Field,
+  Field, FieldIcon,
   FormError,
   HeroMoney,
   MoneyInput,
@@ -60,7 +60,7 @@ export function DateChips({ value, onChange }: { value: string; onChange: (v: st
   const other = value !== today && value !== yd;
   return (
     <div className="field">
-      <span className="field-label">{t('Date')}</span>
+      <span className="field-label"><FieldIcon name="calendar" /><span>{t('Date')}</span></span>
       <div className="chips wrap date-chips">
         <button type="button" className={`chip ${value === today ? 'on' : ''}`} aria-pressed={value === today} onClick={() => onChange(today)}>
           {t('Today')}
@@ -293,10 +293,10 @@ export default function Expenses() {
       </div>
       {scope === 'range' && (
         <div className="grid2">
-          <Field label={t('From')}>
+          <Field icon="calendar" label={t('From')}>
             <input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} />
           </Field>
-          <Field label={t('To')}>
+          <Field icon="calendar" label={t('To')}>
             <input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} />
           </Field>
         </div>
@@ -708,7 +708,7 @@ function NewCategory({ month, open: startOpen = false, onCreated }: { month: str
   };
   return (
     <div className="new-cat">
-      <Field label={t('New category name')}>
+      <Field icon="category" label={t('New category name')}>
         <div className="row">
           <input
             className="input grow"
@@ -1130,10 +1130,10 @@ export function ExpenseForm({
       {fxOn && !planning ? (
         <div className="fx-box">
           <div className="grid2">
-            <Field label={t('Amount in {currency}', { currency: fxCurrency })}>
+            <Field big label={t('Amount in {currency}', { currency: fxCurrency })}>
               <MoneyInput value={fxAmount} onChange={setFxAmount} suffix={fxCurrency} autoFocus={!edit && !copy && !typeIt} calc />
             </Field>
-            <Field label={t('Currency')}>
+            <Field icon="currency" label={t('Currency')}>
               <select className="input" value={fxCurrency} onChange={(e) => setFxCurrency(e.target.value)}>
                 {CURRENCIES.filter((c) => c !== user.currency).map((c) => (
                   <option key={c}>{c}</option>
@@ -1141,7 +1141,7 @@ export function ExpenseForm({
               </select>
             </Field>
           </div>
-          <Field label={t('Rate: 1 {from} = ? {to}', { from: fxCurrency, to: user.currency })}>
+          <Field icon="currency" label={t('Rate: 1 {from} = ? {to}', { from: fxCurrency, to: user.currency })}>
             <input className="input" dir="ltr" inputMode="decimal" value={fxRate} onChange={(e) => setFxRate(e.target.value)} placeholder="49.50" />
           </Field>
           <p className="small" aria-live="polite">
@@ -1149,11 +1149,11 @@ export function ExpenseForm({
           </p>
         </div>
       ) : (
-        <Field label={splitOn && !planning ? t('Total paid') : t('Amount')}>
+        <Field big label={splitOn && !planning ? t('Total paid') : t('Amount')}>
           <MoneyInput value={amount} onChange={setAmount} suffix={user.currency} autoFocus={!edit && !copy && !typeIt} calc />
         </Field>
       )}
-      <Field label={t('Category')}>
+      <Field icon="category" label={t('Category')}>
         <select className="input" value={catId} onChange={(e) => setCatId(Number(e.target.value))}>
           {cats.map((c) => (
             <option key={c.id} value={c.id}>
@@ -1164,7 +1164,7 @@ export function ExpenseForm({
       </Field>
       {!planning && <ImpactLine catId={catId} amount={shares ? shares.mine : total} date={date} edit={edit} tide={tide} />}
       <NewCategory month={month} onCreated={setCatId} />
-      <Field label={t('What for? (optional)')}>
+      <Field icon="note" label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
       </Field>
       {chips.length > 0 && (
@@ -1187,7 +1187,7 @@ export function ExpenseForm({
       <AccountPicker value={account} onChange={setAccount} />
       {planning ? (
         <>
-          <Field label={t('Day')}>
+          <Field icon="calendar" label={t('Day')}>
             <input type="date" className="input" min={dayAfter(todayIso())} value={planDate} onChange={(e) => setPlanDate(e.target.value)} required />
           </Field>
           <p className="plan-note small" aria-live="polite">
@@ -1206,7 +1206,7 @@ export function ExpenseForm({
       ) : (
         <>
           <DateChips value={date} onChange={pickDate} />
-          <Field label={t('Time')} hint={edit && !edit.time ? t('Older expenses have no time. Add one if you like.') : undefined}>
+          <Field icon="clock" label={t('Time')} hint={edit && !edit.time ? t('Older expenses have no time. Add one if you like.') : undefined}>
             <input type="time" className="input time-input" dir="ltr" value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
         </>
@@ -1223,14 +1223,14 @@ export function ExpenseForm({
         </button>
       ) : (
         <label className="check">
-          <input type="checkbox" checked={fxOn} onChange={(e) => setFxOn(e.target.checked)} />
+          <input type="checkbox" className="switch" checked={fxOn} onChange={(e) => setFxOn(e.target.checked)} />
           <span>{t('Paid in another currency')}</span>
         </label>
       )}
 
       {more && !planning && (
         <>
-          <Field label={t('Tags (optional)')} hint={t('Up to 5, like #trip #friends. Tap one below to add it.')}>
+          <Field icon="tags" label={t('Tags (optional)')} hint={t('Up to 5, like #trip #friends. Tap one below to add it.')}>
             <input className="input" dir="auto" value={tagText} onChange={(e) => setTagText(e.target.value)} placeholder={t('#trip #friends')} autoCapitalize="none" />
           </Field>
           {tagChips.length > 0 && (
@@ -1244,7 +1244,7 @@ export function ExpenseForm({
           )}
 
           <label className="check">
-            <input type="checkbox" checked={splitOn} onChange={(e) => setSplitOn(e.target.checked)} />
+            <input type="checkbox" className="switch" checked={splitOn} onChange={(e) => setSplitOn(e.target.checked)} />
             <span>
               {t('Split with someone')}
               <span className="tiny mute block">{t('You record your share; their share goes to "Owed to me" in Loans.')}</span>
@@ -1252,8 +1252,8 @@ export function ExpenseForm({
           </label>
           {splitOn && (
             <div className="split-box">
-              <Field label={t('Split with')}>
-                <input className="input" value={person} onChange={(e) => (setPerson(e.target.value), setSplitFriend(null))} maxLength={60} list="split-people" />
+              <Field icon="person" label={t('Split with')}>
+                <input className="input" value={person} onChange={(e) => (setPerson(e.target.value), setSplitFriend(null))} maxLength={60} list="split-people" placeholder={t('Type here')} />
                 <datalist id="split-people">
                   {people.map((p) => (
                     <option key={p} value={p} />
@@ -1286,7 +1286,7 @@ export function ExpenseForm({
                 ]}
               />
               {splitMode === 'share' && (
-                <Field label={t('Their share')}>
+                <Field icon="currency" label={t('Their share')}>
                   <MoneyInput value={theirShare} onChange={setTheirShare} suffix={user.currency} calc />
                 </Field>
               )}

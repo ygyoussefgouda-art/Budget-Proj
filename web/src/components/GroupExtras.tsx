@@ -94,10 +94,10 @@ function PaymentForm({ g, pay, onDone, onBack, name }: { g: GroupDetail; pay: { 
   return (
     <form className="form" onSubmit={submit}>
       <p className="small">{t('{from} paid {to}', { from: name(pay.from), to: name(pay.to) })}</p>
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={g.group.currency} />
       </Field>
-      <Field label={t('How (optional)')}>
+      <Field icon="note" label={t('How (optional)')}>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} maxLength={100} />
       </Field>
       <div className="chips wrap wallet-chips">
@@ -143,7 +143,7 @@ export function AddShareToBudget({ groupId, expenseId, share, currency, onDone }
   return (
     <div className="form">
       <p>{t('Add your {amount} share to your budget? Only your part counts, never the whole bill.', { amount: fmtMoney(share, currency) })}</p>
-      <Field label={t('Category')}>
+      <Field icon="category" label={t('Category')}>
         <select className="input" value={catId} onChange={(e) => setCatId(Number(e.target.value))}>
           {!sharedCat && <option value={-1}>{t('New category: {name}', { name: t('Shared') })}</option>}
           {cats.map((c) => (
