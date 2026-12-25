@@ -28,6 +28,7 @@ import { applyAutoAdd, pendingDue } from './recurring.js';
 import { plannedDue } from './planned.js';
 import { friendName, linkFor, loansFor } from './friends.js';
 import { carryover } from './rollover.js';
+import { paydayDoneOnSwitch, paydayDue } from './payday.js';
 import { moveToTrash, purgeTrash, trashGoal, trashLoanPerson } from './undo.js';
 import { convert, id as idSchema, monthStr, schemas } from './validation.js';
 
@@ -157,6 +158,8 @@ export function apiRoutes(db: Db): Router {
         recurringDue: due,
         /** 3.11.0: planned expenses whose day has come, waiting for "how did it go?". */
         plannedDue: planned,
+        /** 6.1.2: goals asking for this month's saving since payday. */
+        paydayDue: paydayDue(goals, today, req.user!.monthStartDay),
         carry,
         accounts,
       });
@@ -629,9 +632,9 @@ export function apiRoutes(db: Db): Router {
       await underLimit(db, 'goals', u);
       const row = (
         await db.query(
-          `INSERT INTO goals(user_id, name, target, start_balance, monthly, target_date, sort)
-           VALUES ($1, $2, $3, $4, $5, $6, (SELECT COALESCE(MAX(sort), -1) + 1 FROM goals WHERE user_id = $1)) RETURNING id`,
-          [u, g.name, g.target, g.start, g.monthly, g.targetDate],
+          `INSERT INTO goals(user_id, name, target, start_balance, monthly, target_date, ask_payday, payday_done, sort)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, (SELECT COALESCE(MAX(sort), -1) + 1 FROM goals WHERE user_id = $1)) RETURNING id`,
+          [u, g.name, g.target, g.start, g.monthly, g.targetDate, !!g.askPayday, g.askPayday ? paydayDoneOnSwitch(localToday(req), req.user!.monthStartDay) : null],
         )
       ).rows[0];
       res.status(201).json({ id: row.id });
@@ -647,11 +650,14 @@ export function apiRoutes(db: Db): Router {
       await db.tx(async (q) => {
         // Lowering the starting amount must not push the balance below zero.
         const bal = await goalBalanceExcept(q, u, goalId, 0);
-        const cur = (await q.query('SELECT start_balance FROM goals WHERE id = $1', [goalId])).rows[0];
+        const cur = (await q.query('SELECT start_balance, ask_payday, payday_done FROM goals WHERE id = $1', [goalId])).rows[0];
         if (bal - (cur.start_balance as number) + g.start < 0) {
           throw new HttpError(400, 'This change would make the balance negative. Remove later withdrawals first.');
         }
-        await q.query('UPDATE goals SET name = $3, target = $4, start_balance = $5, monthly = $6, target_date = $7 WHERE id = $1 AND user_id = $2', [
+        // 6.1.2: left out (older app versions) keeps the payday switch; turning it on asks from the next payday.
+        const ask = g.askPayday ?? !!cur.ask_payday;
+        const done = ask && !cur.ask_payday ? paydayDoneOnSwitch(localToday(req), req.user!.monthStartDay) : cur.payday_done;
+        await q.query('UPDATE goals SET name = $3, target = $4, start_balance = $5, monthly = $6, target_date = $7, ask_payday = $8, payday_done = $9 WHERE id = $1 AND user_id = $2', [
           goalId,
           u,
           g.name,
@@ -659,6 +665,8 @@ export function apiRoutes(db: Db): Router {
           g.start,
           g.monthly,
           g.targetDate,
+          ask,
+          done,
         ]);
       });
       res.json({ ok: true });

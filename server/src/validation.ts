@@ -214,7 +214,9 @@ export const schemas = {
   }),
   /** 2.2.0: extra income on top of the month's fixed income. */
   income: z.object({ date: isoDate, amount: positiveMoney, description: text(200).default(''), accountId: accountRef }),
-  goal: z.object({ name: name(60), target: positiveMoney, start: money.default(0), monthly: money.default(0), targetDate: isoDate.nullable().default(null) }),
+  goal: z.object({ name: name(60), target: positiveMoney, start: money.default(0), monthly: money.default(0), targetDate: isoDate.nullable().default(null), askPayday: z.boolean().optional() }),
+  /** 6.1.2 "Save on payday": the amount shown on the button, and the account it comes from. */
+  paydaySave: z.object({ amount: positiveMoney, accountId: accountRef }),
   /** 4.1.5 wishlist: something wanted, its price, and an optional think-it-over date. */
   wish: z.object({ name: name(60), price: positiveMoney, note: text(200).default(''), waitUntil: isoDate.nullable().default(null) }),
   /** 4.1.5: "Not recurring" on a suggested repeating payment. */

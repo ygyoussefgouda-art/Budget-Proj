@@ -1,9 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import type { BudgetAlert, DueItem } from './domain/calc';
-import { forecastNoteStep, fortnightNote, monthEndNote, plannedNotes, remindersToSend, type MonthEndInput, type ReminderPrefs } from './notify';
+import { forecastNoteStep, fortnightNote, monthEndNote, paydayNote, plannedNotes, remindersToSend, type MonthEndInput, type ReminderPrefs } from './notify';
 import { widgetText } from './widget';
 
-const prefs: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true, planned: true };
+const prefs: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true, planned: true, payday: true };
+
+describe('save on payday note (6.1.2)', () => {
+  const goal = { id: 1, name: 'Laptop', target: 100_000, start: 0, monthly: 50_000, sort: 0, balance: 0, askPayday: true };
+  const o = { fmt: (m: number) => `${m / 100} EGP`, locked: false };
+  const now = new Date(2026, 11, 26, 12, 0);
+
+  it('09:00 on the next payday, with the amount and the goal', () => {
+    const n = paydayNote([goal], 25, o, now)!;
+    expect(n.at).toEqual(new Date(2027, 0, 25, 9, 0, 0));
+    expect(n.body).toBe('Put 500 EGP into Laptop?');
+    expect(paydayNote([goal], 1, o, now)!.at).toEqual(new Date(2027, 0, 1, 9, 0, 0));
+    expect(paydayNote([{ ...goal, balance: 80_000 }], 1, o, now)!.body).toContain('200 EGP'); // only what is missing
+  });
+
+  it('nothing for goals that are off, reached or have no amount; no names or amounts with App lock on', () => {
+    expect(paydayNote([{ ...goal, askPayday: false }, { ...goal, balance: 100_000 }, { ...goal, monthly: 0 }], 1, o, now)).toBeNull();
+    expect(paydayNote([goal, { ...goal, id: 2 }], 1, o, now)!.body).toBe('2 goals are waiting for their monthly saving.');
+    const locked = paydayNote([goal], 1, { ...o, locked: true }, now)!;
+    expect(locked.title + locked.body).not.toMatch(/EGP|Laptop/);
+  });
+});
 
 describe('planned expense notes (3.11.0)', () => {
   const o = { fmt: (m: number) => `${m / 100} EGP`, catName: () => 'Health', locked: false };

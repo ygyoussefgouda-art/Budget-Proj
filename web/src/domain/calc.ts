@@ -55,7 +55,11 @@ export interface Goal {
   balance?: number;
   /** 4.1.5: reach it by this day (optional). */
   targetDate?: string | null;
+  /** 6.1.2: asks on payday whether to put `monthly` in. */
+  askPayday?: boolean;
 }
+/** 6.1.2: a goal asking for this month's saving since payday (`date`). */
+export interface PaydayItem { goalId: number; name: string; date: string; amount: number }
 export interface GoalEntry { id: number; goalId: number; date: string; deposit: boolean; amount: number; note: string; accountId?: number | null }
 export interface LoanEntry {
   id: number;

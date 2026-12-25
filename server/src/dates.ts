@@ -19,6 +19,13 @@ export function firstOfNextMonth(iso: string) {
   return m === 12 ? isoOf(y + 1, 1, 1) : isoOf(y, m + 1, 1);
 }
 
+/** First day of the budget month `today` is in (budget months start on day `startDay`, 1–28). */
+export function periodStart(today: string, startDay: number) {
+  const [y, m, d] = parts(today);
+  if (d >= startDay) return isoOf(y, m, startDay);
+  return m === 1 ? isoOf(y - 1, 12, startDay) : isoOf(y, m - 1, startDay);
+}
+
 export const serverToday = () => new Date().toISOString().slice(0, 10);
 
 /**

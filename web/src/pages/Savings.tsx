@@ -7,6 +7,7 @@ import { LineArea } from '../components/charts';
 import { GoalTank } from '../components/GoalTank';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
+import { PaydayDue } from '../components/Payday';
 import { AddRow } from '../components/Tank';
 import { useUndoDelete } from '../components/useUndoDelete';
 import {
@@ -31,7 +32,7 @@ import {
 import { goalByDate, goalForecast, goalMonthly, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
 import { parseMoney, plain, plainOrEmpty, wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
-import { defaultDate, monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
+import { defaultDate, monthLabel, ordinal, shortDate, thisMonth, todayIso, useApp } from '../state';
 
 function monthsText(m: number, monthly: string) {
   if (m === 0) return t('Goal reached');
@@ -177,6 +178,7 @@ export default function Savings() {
         format={fmt}
         note={t('{amount} net saved in {month}', { amount: fmt(summary.netSaved), month: monthLabel(month) })}
       />
+      <PaydayDue />
       {data.goals.length === 0 && <Empty text={t('No savings goals yet. Add one to start filling its jar.')} art="goal" />}
       {data.goals.length > 0 && (
         <MotionList className={`jars ${data.goals.length > 3 ? 'is-many' : ''}`}>
@@ -366,12 +368,14 @@ export function GoalDetail() {
 }
 
 function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
-  const { refresh, user } = useApp();
+  const { refresh, user, startDay } = useApp();
   const [name, setName] = useState(edit?.name ?? '');
   const [target, setTarget] = useState(edit ? plain(edit.target) : '');
   const [start, setStart] = useState(edit ? plainOrEmpty(edit.start) : '');
   const [monthly, setMonthly] = useState(edit && edit.monthly > 0 ? plain(edit.monthly) : '');
   const [by, setBy] = useState(edit?.targetDate ?? '');
+  const [ask, setAsk] = useState(!!edit?.askPayday);
+  const canAsk = (parseMoney(monthly) ?? 0) > 0; // nothing to ask for without an amount
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -387,7 +391,7 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
     if (s === null || m === null) return setErr(t('Check the amounts you entered.'));
     setBusy(true);
     try {
-      const body = { name: n, target: tg, start: s, monthly: m, targetDate: by || null };
+      const body = { name: n, target: tg, start: s, monthly: m, targetDate: by || null, askPayday: ask && m > 0 };
       await api(edit ? `/goals/${edit.id}` : '/goals', edit ? 'PUT' : 'POST', body);
       await refresh();
       onDone();
@@ -421,6 +425,15 @@ function GoalForm({ edit, onDone }: { edit?: Goal; onDone: () => void }) {
       <Field label={t('Planned per month (optional)')} hint={t('If empty, the goal gets an even share of your monthly saving plan.')}>
         <MoneyInput value={monthly} onChange={setMonthly} suffix={user.currency} />
       </Field>
+      {canAsk && (
+        <div className="toggle-row">
+          <label className="grow" htmlFor="goal-payday">
+            {t('Ask me on payday')}
+            <span className="tiny mute block">{t('On the {day} of each month, Masrofy asks whether to put it in. One tap saves it.', { day: ordinal(startDay) })}</span>
+          </label>
+          <input id="goal-payday" type="checkbox" className="switch" checked={ask} onChange={(e) => setAsk(e.target.checked)} />
+        </div>
+      )}
       <FormError text={err} />
       <SaveButton label={t('Save')} busy={busy} />
     </form>

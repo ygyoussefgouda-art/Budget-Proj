@@ -2269,4 +2269,26 @@ export const AR: Record<string, string> = {
   'Friends are faces now, with what is between you under each. Groups show who owes whom at a glance.': 'أصحابك بقوا بصورهم، وتحت كل واحد اللي بينكم. والمجموعات بتوريك مين عليه لمين من أول نظرة.',
   'Reports opens with a river: what came in, splitting into where it went.': 'التقارير بتبدأ بنهر: اللي دخل، وبيتفرع على اللي راح فيه.',
   'The website icon has the new colours too.': 'وأيقونة الموقع بقت بالألوان الجديدة كمان.',
+  // 6.1.2: save on payday
+  'Save on payday': 'حوّش يوم القبض',
+  'Put {amount} into {name}?': 'تحط {amount} في {name}؟',
+  'Payday is today': 'القبض النهارده',
+  'Payday was {date}': 'القبض كان {date}',
+  'Not this month': 'مش الشهر ده',
+  'Not this month: {name}': 'مش الشهر ده: {name}',
+  'Save {amount} for {name}': 'حوّش {amount} لـ{name}',
+  '{amount} saved for {name}.': 'اتحوّش {amount} لـ{name}.',
+  'Okay. Masrofy asks again next payday.': 'تمام. مصروفي هيسألك تاني القبض الجاي.',
+  'Put it in': 'حوّشها',
+  'Take it from': 'خدها من',
+  'Ask me on payday': 'اسألني يوم القبض',
+  'On the {day} of each month, Masrofy asks whether to put it in. One tap saves it.': 'يوم {day} في كل شهر، مصروفي هيسألك تحوّشها ولا لأ. دوسة واحدة وتتسجّل.',
+  'On payday: put the monthly saving into your goals': 'يوم القبض: حط تحويشة الشهر في أهدافك',
+  'Open Masrofy to put your monthly savings in.': 'افتح مصروفي عشان تسجّل تحويشة الشهر.',
+  '{n} goals are waiting for their monthly saving.': '{n} أهداف مستنية تحويشة الشهر.',
+  'This goal is no longer waiting for an answer.': 'الهدف ده مبقاش مستني رد.',
+  'Save on payday: turn on "Ask me on payday" in a savings goal, and each payday Masrofy asks whether to put the money in. One tap saves it.':
+    'حوّش يوم القبض: شغّل "اسألني يوم القبض" في هدف التحويش، وكل قبض مصروفي هيسألك تحوّش ولا لأ. دوسة واحدة وتتسجّل.',
+  'Forgot your password? The page now tells you if no account matches, and where to look for the email.':
+    'نسيت الباسورد؟ الصفحة بقت تقولك لو مفيش حساب بالبيانات دي، وتدوّر على الإيميل فين.',
 };

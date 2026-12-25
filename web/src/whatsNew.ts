@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.1.2',
+    date: '2026-12-25',
+    items: [
+      'Save on payday: turn on "Ask me on payday" in a savings goal, and each payday Masrofy asks whether to put the money in. One tap saves it.',
+      'Forgot your password? The page now tells you if no account matches, and where to look for the email.',
+    ],
+  },
+  {
     version: '6.1.0',
     date: '2026-12-24',
     items: [

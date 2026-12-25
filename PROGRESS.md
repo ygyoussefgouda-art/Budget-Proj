@@ -5,6 +5,11 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.2: save on payday (website and server, no new APK)
+- [x] A goal with a monthly amount can ask on payday: "Put 500 into Laptop?" on Home and Savings, with Save or Not this month (owner picked)
+- [x] A notification on the Android app at 09:00 that day (Settings → Reminders can turn it off)
+- [x] Released with the owner's OK (2026-12-25)
+
 ## 6.1.1: clearer password recovery, and no more drop falling into the water (website and server, no new APK)
 - [x] "Forgot password?" says when no account has that username or email, and points at the spam folder once a code is sent (owner: people got no recovery email)
 - [x] Asking for an email no longer cancels a code an admin made; the app's log survives updates (`logs/`)

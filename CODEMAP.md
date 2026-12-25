@@ -46,6 +46,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | `repeats.ts` | 4.1.5: "Looks like it repeats" (`GET /recurring/suggestions`, `POST /recurring/suggestions/dismiss`); table `recurring_dismissals` (migration 031) |
 | `wishes.ts` | 4.1.5: wishlist CRUD (`/wishes`, `/wishes/:id`); table `wishes` (migration 031) |
 | `planned.ts` | 3.11.0: planned expenses (`/planned` list/create/edit/cancel, `/planned/:id/add` with the real amount, `/planned/:id/skip`), `plannedDue` for `/state`; table `planned_expenses` (migration 029) |
+| `payday.ts` | 6.1.2: "Save on payday": `paydayDue` for `/state`, `/goals/:id/payday/save` and `/skip`; columns `goals.ask_payday`, `payday_done` (migration 039); web `components/Payday.tsx`; test `server/test/payday.test.ts`, E2E `payday.spec.ts` |
 | `forecast.ts` | 3.0.0: `GET /forecast` (this month + history + bills) and `GET /patterns` (Reports → Patterns) |
 | `groups.ts` | 3.0.0: shared budgets: `member()` check on every route, groups, invites (code + username), shared expenses, balances, activity |
 | `groupBills.ts` | 3.2.0: repeating shared bills (monthly/weekly, ask first: due dates with Add/Skip, `claimBillDate` used by adding a shared expense, `billsDueFor` for the inbox) |

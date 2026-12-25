@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { BudgetAlert, DueItem, PlannedItem } from './domain/calc';
+import { monthOf, periodRange, type BudgetAlert, type DueItem, type Goal, type PlannedItem } from './domain/calc';
 import { locale, t } from './i18n';
 import { isNative, LocalNotifications, type LocalNotification } from './native';
 
@@ -16,8 +16,9 @@ export interface ReminderPrefs {
   fortnight: boolean; // every 2 weeks: how much money is left
   forecast: boolean; // 3.0.0: at most once a week, when the forecast turns short
   planned: boolean; // 3.11.0: on a planned expense's day, ask how it went
+  payday: boolean; // 6.1.2: on payday, the goals that ask for their saving
 }
-const DEFAULTS: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true, planned: true };
+const DEFAULTS: ReminderPrefs = { budget: true, recurring: true, daily: false, dailyTime: '20:00', monthEnd: true, fortnight: true, forecast: true, planned: true, payday: true };
 const prefsKey = (uid: number) => `bm-reminders:${uid}`;
 const sentKey = (uid: number) => `bm-notified:${uid}`;
 const forecastKey = (uid: number) => `bm-forecast-note:${uid}`;
@@ -25,6 +26,7 @@ const DAILY_ID = 1_000_000;
 const MONTH_END_ID = 1_000_001;
 const FORTNIGHT_ID = 1_000_002;
 const FORECAST_ID = 1_000_003;
+const PAYDAY_ID = 1_000_004;
 
 /** This budget month's numbers for the money notifications (minor units; `fmt` formats them). */
 export interface MonthEndInput {
@@ -164,6 +166,28 @@ export async function syncPlannedNotes(uid: number, plans: PlannedItem[], o: Par
     }
   }
   write(plannedNotesKey(uid), { ids: notes.map((n) => n.id) });
+}
+
+/**
+ * 6.1.2 "Save on payday" (pure, unit-tested): one note at 09:00 on the next payday for all the goals that ask, or null.
+ * With App lock on it names no goal and no amount.
+ */
+export function paydayNote(goals: Goal[], startDay: number, o: { fmt: (minor: number) => string; locked: boolean }, now = new Date()): Note | null {
+  const asking = goals.filter((g) => g.askPayday && g.monthly > 0 && (g.balance ?? 0) < g.target);
+  if (!asking.length) return null;
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const at = atTime(periodRange(monthOf(today, startDay), startDay).to, 9);
+  const title = t('Save on payday');
+  if (o.locked) return { at, title, body: t('Open Masrofy to put your monthly savings in.') };
+  const [g] = asking;
+  if (asking.length === 1) return { at, title, body: t('Put {amount} into {name}?', { amount: o.fmt(Math.min(g.monthly, g.target - (g.balance ?? 0))), name: g.name }) };
+  return { at, title, body: t('{n} goals are waiting for their monthly saving.', { n: asking.length }) };
+}
+
+export async function syncPaydayNote(uid: number, goals: Goal[], startDay: number, o: Parameters<typeof paydayNote>[2]) {
+  if (!isNative()) return;
+  const perm = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' as const }));
+  if (perm.display === 'granted') await keepOne(PAYDAY_ID, readReminderPrefs(uid).payday ? paydayNote(goals, startDay, o) : null);
 }
 
 /** Keeps exactly one of `id` scheduled with today's numbers, or none. */
@@ -306,7 +330,7 @@ export function useReminderPrefs(uid: number) {
     const next = { ...prefs, ...p };
     setPrefs(next);
     write(prefsKey(uid), next);
-    if (next.budget || next.recurring || next.daily || next.monthEnd || next.fortnight || next.forecast || next.planned) {
+    if (next.budget || next.recurring || next.daily || next.monthEnd || next.fortnight || next.forecast || next.planned || next.payday) {
       const perm = await LocalNotifications.checkPermissions().catch(() => ({ display: 'denied' as const }));
       if (perm.display !== 'granted') await LocalNotifications.requestPermissions().catch(() => undefined);
     }
@@ -315,6 +339,7 @@ export function useReminderPrefs(uid: number) {
     if (isNative() && !next.monthEnd) await keepOne(MONTH_END_ID, null);
     if (isNative() && !next.fortnight) await keepOne(FORTNIGHT_ID, null);
     if (isNative() && !next.forecast) await keepOne(FORECAST_ID, null);
+    if (isNative() && !next.payday) await keepOne(PAYDAY_ID, null);
     if (isNative() && !next.planned) await syncPlannedNotes(uid, [], { fmt: String, catName: String, locked: true });
   };
   return [prefs, update] as const;

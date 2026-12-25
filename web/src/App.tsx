@@ -14,6 +14,7 @@ import { Moments } from './components/Moments';
 import { AddExpenseProvider, useAddExpense } from './components/AddExpense';
 import { useReminders } from './notify';
 import { usePageEnter } from './motion';
+import { usePaydayNote } from './components/Payday';
 import { usePlannedNotes } from './components/Planned';
 import { useForecast } from './components/Forecast';
 import { useInboxNotices } from './inboxNotify';
@@ -183,6 +184,7 @@ function Shell() {
   useReminders(user.id, alerts, data?.recurringDue ?? NO_DUE, month, catName, monthEnd);
   // 3.11.0: a note on the morning of each planned expense (Android app).
   usePlannedNotes();
+  usePaydayNote();
   // 5.6.0: the optional "Add expense" notification comes back on each start, in the app's language.
   useQuickNoteSync(useI18n().lang);
   // 3.1.0: Settings → "Show amounts on widgets" (off = the widgets look as they do with App lock on).

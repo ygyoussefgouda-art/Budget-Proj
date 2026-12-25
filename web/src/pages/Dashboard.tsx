@@ -24,6 +24,7 @@ import { DayMark, dayLabel, groupByDay, manyMonths } from '../components/Ledger'
 import { Sheet } from '../components/Overlays';
 import { QueuedList } from '../components/OfflineQueue';
 import { DueList } from '../components/Recurring';
+import { PaydayDue } from '../components/Payday';
 import { PlannedDue } from '../components/Planned';
 import { dailyAllowance, goalProgress, periodRange, type Expense, type RecurringRule } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
@@ -116,6 +117,7 @@ export default function Dashboard() {
       {/* What needs doing comes first, then what you just did */}
 
       <BudgetAlerts rows={s.rows} />
+      <PaydayDue />
       <DueList />
       <PlannedDue />
       <QueuedList categories={data.categories} currency={user.currency} />

@@ -17,7 +17,7 @@ import {
   type LoanEntry,
   type MonthBudget,
   type MonthSummary,
-  type PlannedItem,
+  type PaydayItem, PlannedItem,
   type Txn,
 } from './domain/calc';
 import { fmtMoney } from './domain/money';
@@ -65,6 +65,8 @@ export interface ServerState {
   recurringDue: DueItem[];
   /** 3.11.0: planned expenses whose day has come (missing from an older server). */
   plannedDue?: PlannedItem[];
+  /** 6.1.2: goals asking for this month's saving since payday (missing from an older server). */
+  paydayDue?: PaydayItem[];
   /** Budget rollover on: unspent budget per category carried in from earlier months. */
   carry?: Record<string, number>;
   /** 4.0.0: active accounts with today's balance (missing from an older server). */

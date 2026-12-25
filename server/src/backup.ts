@@ -29,7 +29,7 @@ export async function exportBackup(db: Db, userId: number) {
          FROM month_budgets WHERE user_id = $1 ORDER BY month`,
       ),
       category_plans: await q('SELECT month, category_id, planned FROM category_plans WHERE user_id = $1 ORDER BY month'),
-      goals: await q('SELECT id, name, target, start_balance, monthly, sort, target_date FROM goals WHERE user_id = $1 ORDER BY sort, id'),
+      goals: await q('SELECT id, name, target, start_balance, monthly, sort, target_date, ask_payday, payday_done FROM goals WHERE user_id = $1 ORDER BY sort, id'),
       goal_entries: await q(
         'SELECT id, goal_id, date, type, amount, note, account_id FROM goal_entries WHERE user_id = $1 ORDER BY date, id',
       ),
@@ -136,7 +136,7 @@ const backupSchema = z.object({
       .max(1300),
     category_plans: z.array(z.object({ month: monthStr, category_id: int, planned: amount })).max(50_000),
     goals: z
-      .array(z.object({ id: int, name: name(60), target: amount, start_balance: amount, monthly: amount, sort: int.default(0), target_date: isoDate.nullish().catch(null) }))
+      .array(z.object({ id: int, name: name(60), target: amount, start_balance: amount, monthly: amount, sort: int.default(0), target_date: isoDate.nullish().catch(null), ask_payday: z.boolean().default(false).catch(false), payday_done: isoDate.nullish().catch(null) }))
       .max(200),
     goal_entries: z
       .array(z.object({ id: int.optional(), goal_id: int, date: isoDate, type: z.enum(['deposit', 'withdrawal']), amount, note: str(200), account_id: accRef }))
@@ -301,8 +301,8 @@ export async function restoreBackup(db: Db, userId: number, body: unknown) {
     const goalMap = new Map<number, number>();
     for (const g of t.goals) {
       const r = await q.query(
-        'INSERT INTO goals(user_id, name, target, start_balance, monthly, sort, target_date) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
-        [userId, g.name, g.target, g.start_balance, g.monthly, g.sort, g.target_date ?? null],
+        'INSERT INTO goals(user_id, name, target, start_balance, monthly, sort, target_date, ask_payday, payday_done) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id',
+        [userId, g.name, g.target, g.start_balance, g.monthly, g.sort, g.target_date ?? null, g.ask_payday, g.payday_done ?? null],
       );
       goalMap.set(g.id, r.rows[0].id);
     }
