@@ -5,6 +5,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.5: sign-in and the offline page in the new look (website only, no new APK)
+- [x] Sign in, Create account, Reset password: rows with an icon and a thin line; the label stands above the text so a long email fits; Show/Hide at the row's end; the two-step code is one big number
+- [x] Offline page: one message instead of two, the amount as the big number, rows without cards
+- [x] Fixed: a faint line beside the big amount while typing (also in the pop-ups, since 6.1.4)
+- [x] Release approved by the owner, 2026-12-25
+
 ## 6.1.4: pop-up forms in the new look (website only, no new APK)
 - [x] Every form in a pop-up: its main amount as one big number at the top, every other field a plain row with an icon and a thin line (owner picked "A" of three)
 - [x] Questions ("Sign out everywhere?") have two equal buttons

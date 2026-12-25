@@ -45,6 +45,9 @@ test('two-step sign-in: turn it on, sign in with a code, use a backup code', asy
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await signIn(page, name);
   await expect(page.getByRole('heading', { name: 'Two-step sign-in' })).toBeVisible();
+  // 6.1.5: the code is one big number under its label, not over it
+  const [label, code] = [await page.locator('.is-code .field-label').boundingBox(), await page.locator('.is-code .input').boundingBox()];
+  expect(label!.y + label!.height).toBeLessThanOrEqual(code!.y + 1);
   await page.getByLabel('Code').fill('000000');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByText('That code is not right. Try the newest code from your app.')).toBeVisible();

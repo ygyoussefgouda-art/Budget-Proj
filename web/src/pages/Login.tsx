@@ -8,7 +8,7 @@ import { AppOffer, GetAndroidAppLink, useAppOffer } from '../components/AndroidA
 import Splash from '../components/Splash';
 import { LoginSea } from '../components/LoginSea';
 import { newPasswordError, PasswordRules } from '../components/PasswordRules';
-import { FormError } from '../components/ui';
+import { FieldIcon, FormError } from '../components/ui';
 import { getLang, langOptions, t, useI18n, type LangPref } from '../i18n';
 import { APP_VERSION, MARK, VERSION_KEY } from '../version';
 
@@ -24,7 +24,7 @@ interface AuthConfig {
   emailReset?: boolean;
 }
 
-/** Password input with a "Show" button in the label row (like the sign-up design). */
+/** Password input with a "Show" button at the end of its row. */
 function PasswordField({
   label,
   value,
@@ -44,6 +44,7 @@ function PasswordField({
   const id = `pw-${label.replace(/\W+/g, '-').toLowerCase()}`;
   return (
     <div className="field">
+      <FieldIcon name="lock" />
       <div className="field-label-row">
         <label className="field-label" htmlFor={id}>
           {label}
@@ -60,6 +61,7 @@ function PasswordField({
         type={show ? 'text' : 'password'}
         autoComplete={autoComplete}
         value={value}
+        placeholder={t('Type here')}
         aria-describedby={describedBy}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -235,9 +237,11 @@ export default function Login() {
 
         {signup && (
           <label className="field">
+            <FieldIcon name="mail" />
             <span className="field-label">{t('Email')}</span>
             <input
               className="input"
+              placeholder={t('Type here')}
               dir="ltr"
               type="email"
               inputMode="email"
@@ -255,9 +259,11 @@ export default function Login() {
         )}
 
         <label className="field">
+          <FieldIcon name="person" />
           <span className="field-label">{signup ? t('Username') : t('Username or email')}</span>
           <input
             className="input"
+            placeholder={t('Type here')}
             dir="ltr"
             autoComplete="username"
             autoCapitalize="none"
@@ -378,9 +384,11 @@ function ResetPassword({
         <h1>{t('Reset your password')}</h1>
         <p className="small mute">{t("Enter your username or email. We email a code to the address on your account. It works once, for 30 minutes.")}</p>
         <label className="field">
+          <FieldIcon name="person" />
           <span className="field-label">{t('Username or email')}</span>
           <input
             className="input"
+            placeholder={t('Type here')}
             dir="ltr"
             type="text"
             inputMode="email"
@@ -427,10 +435,12 @@ function ResetPassword({
         </p>
       )}
       <label className="field">
+        <FieldIcon name="person" />
         <span className="field-label">{byEmail ? t('Username or email') : t('Username')}</span>
-        <input className="input" dir="ltr" autoComplete="username" autoCapitalize="none" value={login} onChange={(e) => setLogin(e.target.value)} maxLength={254} />
+        <input className="input" placeholder={t('Type here')} dir="ltr" autoComplete="username" autoCapitalize="none" value={login} onChange={(e) => setLogin(e.target.value)} maxLength={254} />
       </label>
       <label className="field">
+        <FieldIcon name="key" />
         <span className="field-label">{t('Reset code')}</span>
         <input className="input" dir="ltr" autoComplete="one-time-code" autoCapitalize="characters" value={code} onChange={(e) => setCode(e.target.value)} placeholder="XXXXX-XXXXX" maxLength={40} />
       </label>
@@ -477,7 +487,7 @@ function SecondStep({ ticket, onDone, onCancel }: { ticket: string; onDone: (r: 
     <form className="login-card" onSubmit={submit} noValidate>
       <h1>{t('Two-step sign-in')}</h1>
       <p className="small mute">{t('Open your authenticator app and enter the 6-digit code for Masrofy. Lost your phone? Use one of your backup codes.')}</p>
-      <label className="field">
+      <label className="field is-code">
         <span className="field-label">{t('Code')}</span>
         <input
           className="input"
@@ -485,6 +495,7 @@ function SecondStep({ ticket, onDone, onCancel }: { ticket: string; onDone: (r: 
           inputMode="numeric"
           autoComplete="one-time-code"
           autoFocus
+          placeholder="000000"
           maxLength={20}
           value={code}
           onChange={(e) => setCode(e.target.value)}

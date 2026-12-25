@@ -226,7 +226,7 @@ export function StatTile({
 
 // ---------- form controls ----------
 
-/** 6.1.4: the icons at the start of a row in a pop-up form (styles.css hides them outside pop-ups). */
+/** 6.1.4: the icons at the start of a row in a pop-up form (also sign-in and the offline page; styles.css hides them elsewhere). */
 const FIELD_ICONS = {
   account: Wallet, calendar: CalendarDays, category: Tag, clock: Clock, currency: Coins, key: KeyRound, lock: Lock,
   loan: HandCoins, mail: Mail, note: PencilLine, person: UserRound, repeat: Repeat, saving: PiggyBank, tags: Hash,

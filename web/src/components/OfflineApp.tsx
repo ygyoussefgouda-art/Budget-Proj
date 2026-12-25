@@ -5,9 +5,9 @@ import { parseMoney } from '../domain/money';
 import { t } from '../i18n';
 import type { OfflineKit } from '../offline';
 import { todayIso } from '../state';
-import { OfflineBar, OfflineProvider, QueuedList, useOffline } from './OfflineQueue';
+import { OfflineProvider, QueuedList, useOffline } from './OfflineQueue';
 import { useOverlay } from './Overlays';
-import { Card, COLORS, Field, FormError, MoneyInput, PageHeader, SaveButton, SectionTitle } from './ui';
+import { Field, FormError, MoneyInput, PageHeader, SaveButton, SectionTitle } from './ui';
 
 /**
  * Shown when the app is opened with no connection: log expenses now, they sync later.
@@ -23,24 +23,19 @@ export default function OfflineApp({ kit, retry }: { kit: OfflineKit; retry: () 
     <OfflineProvider userId={kit.user.id} onSynced={retry}>
       <div className="shell">
         <main className="content">
-          <div className="page">
-            <PageHeader
-              title={<Brand />}
-            />
-            <OfflineBar />
-            <Card>
-              <div className="row gap">
-                <CloudOff size={22} style={{ color: COLORS.amber, flex: 'none' }} aria-hidden="true" />
-                <p className="small">{t("You're offline. You can still log expenses; they are sent as soon as you're back online.")}</p>
+          <div className="page offline-page">
+            <PageHeader title={<Brand />} />
+            <div className="offline-note">
+              <CloudOff size={20} aria-hidden="true" />
+              <div>
+                <p>{t("You're offline. You can still log expenses; they are sent as soon as you're back online.")}</p>
+                <button type="button" className="link-btn" onClick={retry}>
+                  {t('Try again')}
+                </button>
               </div>
-              <button type="button" className="btn tonal block" style={{ marginTop: 12 }} onClick={retry}>
-                {t('Try again')}
-              </button>
-            </Card>
-            <Card>
-              <SectionTitle>{t('Add expense')}</SectionTitle>
-              <OfflineExpenseForm kit={kit} />
-            </Card>
+            </div>
+            <SectionTitle>{t('Add expense')}</SectionTitle>
+            <OfflineExpenseForm kit={kit} />
             <QueuedList categories={kit.categories} currency={kit.user.currency} />
           </div>
         </main>
@@ -81,7 +76,7 @@ function OfflineExpenseForm({ kit }: { kit: OfflineKit }) {
 
   return (
     <form onSubmit={submit} className="form">
-      <Field label={t('Amount')}>
+      <Field big label={t('Amount')}>
         <MoneyInput value={amount} onChange={setAmount} suffix={kit.user.currency} autoFocus />
       </Field>
       <Field icon="category" label={t('Category')}>

@@ -2410,39 +2410,39 @@ button.jar:active .goal-tank { transform: scale(.97); }
    One rule set for every form in a sheet or dialog: Field gives .is-row (icon, label, value at the end, thin line)
    or .is-big (the form's main amount). The line sits in the middle of the form's 12px gap. */
 .field-icon { display: none; }
-.sheet .field-icon { display: block; flex: none; color: var(--sec); }
-.sheet .form { gap: 12px; }
-.sheet .field-label { display: flex; align-items: center; gap: 12px; }
-.sheet .field:not(.is-big) > .field-label { color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.3; }
-.sheet .field.is-row, .dialog .field.is-row { position: relative; display: grid; grid-template-columns: minmax(0, auto) minmax(46%, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; }
-.sheet .field.is-row > :nth-child(n + 3), .dialog .field.is-row > :nth-child(n + 3) { grid-column: 1 / -1; }
-.sheet .field.is-row > .field-hint { padding-bottom: 4px; }
-.sheet .field:not(.is-big)::after, .dialog .field.is-row::after, .sheet :is(.check, .form > .toggle-row)::after { content: ''; position: absolute; inset-inline: 0; bottom: -6px; height: 1px; background: var(--divider); pointer-events: none; }
-.sheet .field:not(.is-big) { position: relative; }
+:is(.sheet, .offline-page) .field-icon { display: block; flex: none; color: var(--sec); }
+:is(.sheet, .offline-page) .form { gap: 12px; }
+:is(.sheet, .offline-page) .field-label { display: flex; align-items: center; gap: 12px; }
+:is(.sheet, .offline-page) .field:not(.is-big) > .field-label { color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.3; }
+:is(.sheet, .offline-page) .field.is-row, .dialog .field.is-row { position: relative; display: grid; grid-template-columns: minmax(0, auto) minmax(46%, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; }
+:is(.sheet, .offline-page) .field.is-row > :nth-child(n + 3), .dialog .field.is-row > :nth-child(n + 3) { grid-column: 1 / -1; }
+:is(.sheet, .offline-page) .field.is-row > .field-hint { padding-bottom: 4px; }
+:is(.sheet, .offline-page) .field:not(.is-big)::after, .dialog .field.is-row::after, :is(.sheet, .offline-page) :is(.check, .form > .toggle-row)::after { content: ''; position: absolute; inset-inline: 0; bottom: -6px; height: 1px; background: var(--divider); pointer-events: none; }
+:is(.sheet, .offline-page) .field:not(.is-big) { position: relative; }
 
-.sheet .field.is-row .input, .dialog .field.is-row .input { height: 44px; min-width: 0; padding-inline: 0; border-color: transparent; border-radius: 0; background-color: transparent; font-weight: 600; text-align: right; }
-[dir='rtl'] :is(.sheet, .dialog) .field.is-row .input { text-align: left; }
-.sheet .field.is-row .input::placeholder { font-weight: 500; letter-spacing: normal; }
-.sheet .field.is-row :is(input[type='date'], input[type='time']) { width: auto; max-width: 100%; justify-self: end; margin-inline-start: auto; }
-.sheet .field.is-row .row { justify-content: flex-end; min-width: 0; }
-.sheet .field.is-row select.input { text-align-last: right; padding-inline-end: 20px; background-position: calc(100% - 6px) 19px, calc(100% - 1px) 19px; text-overflow: ellipsis; }
-[dir='rtl'] .sheet .field.is-row select.input { text-align-last: left; background-position: 1px 19px, 6px 19px; }
-.sheet .field.is-row .input-wrap { display: flex; align-items: baseline; gap: 6px; }
-.sheet .field.is-row .input-wrap .input { flex: 1; }
-.sheet .field:is(.is-row, .is-big) .input-suffix { position: static; transform: none; flex: none; }
+:is(.sheet, .offline-page) .field.is-row .input, .dialog .field.is-row .input { height: 44px; min-width: 0; padding-inline: 0; border-color: transparent; border-radius: 0; background-color: transparent; font-weight: 600; text-align: right; }
+[dir='rtl'] :is(.sheet, .dialog, .offline-page) .field.is-row .input { text-align: left; }
+:is(.sheet, .offline-page) .field.is-row .input::placeholder { font-weight: 500; letter-spacing: normal; }
+:is(.sheet, .offline-page) .field.is-row :is(input[type='date'], input[type='time']) { width: auto; max-width: 100%; justify-self: end; margin-inline-start: auto; }
+:is(.sheet, .offline-page) .field.is-row .row { justify-content: flex-end; min-width: 0; }
+:is(.sheet, .offline-page) .field.is-row select.input { text-align-last: right; padding-inline-end: 20px; background-position: calc(100% - 6px) 19px, calc(100% - 1px) 19px; text-overflow: ellipsis; }
+[dir='rtl'] :is(.sheet, .offline-page) .field.is-row select.input { text-align-last: left; background-position: 1px 19px, 6px 19px; }
+:is(.sheet, .offline-page) .field.is-row .input-wrap { display: flex; align-items: baseline; gap: 6px; }
+:is(.sheet, .offline-page) .field.is-row .input-wrap .input { flex: 1; }
+:is(.sheet, .offline-page) .field:is(.is-row, .is-big) .input-suffix { position: static; transform: none; flex: none; }
 
 /* No box to outline, so the row's own line turns thick in the accent while it is being typed in */
-:is(.sheet, .dialog) .field:is(.is-row, .is-big) .input:is(:focus, :focus-visible) { outline: 0; border-color: transparent; }
-:is(.sheet, .dialog) .field.is-row:has(.input:focus)::after { height: 2px; background: var(--accent-text); }
-.sheet .field.is-big:has(.input:focus) .input-wrap { box-shadow: 0 2px 0 var(--accent-text); }
-@supports not selector(:has(*)) { :is(.sheet, .dialog) .field:is(.is-row, .is-big) .input:focus { box-shadow: 0 2px 0 var(--accent-text); } }
+:is(.sheet, .dialog, .offline-page) .field:is(.is-row, .is-big) .input:is(:focus, :focus-visible) { outline: 0; border-color: transparent; }
+:is(.sheet, .dialog, .offline-page) .field.is-row:has(.input:focus)::after { height: 2px; background: var(--accent-text); }
+:is(.sheet, .offline-page) .field.is-big:has(.input:focus) .input-wrap::after { content: ''; position: absolute; inset: 100% 0 auto; height: 2px; background: var(--accent-text); } /* not a box-shadow: that left a hairline down the side */
+@supports not selector(:has(*)) { :is(.sheet, .dialog, .offline-page) .field:is(.is-row, .is-big) .input:focus { box-shadow: 0 2px 0 var(--accent-text); } }
 
-.sheet .field.is-big { gap: 0; padding-bottom: 4px; }
-.sheet .field.is-big > .field-label { color: var(--text2); font-size: 14px; }
-.sheet .field.is-big .input-wrap { display: flex; align-items: baseline; gap: 8px; }
-.sheet .field.is-big .input { flex: 0 1 auto; field-sizing: content; width: auto; min-width: 1ch; max-width: 100%; height: 60px; padding: 0; border-color: transparent; border-radius: 0; background-color: transparent; font-family: var(--font-head); font-size: 46px; font-weight: 800; letter-spacing: -0.03em; }
-.sheet .field.is-big .input-suffix { font-size: 17px; font-weight: 700; }
-.sheet .field.is-big > .field-hint { margin-top: 6px; }
+:is(.sheet, .offline-page) .field.is-big { gap: 0; padding-bottom: 4px; }
+:is(.sheet, .offline-page) .field.is-big > .field-label { color: var(--text2); font-size: 14px; }
+:is(.sheet, .offline-page) .field.is-big .input-wrap { display: flex; align-items: baseline; gap: 8px; }
+:is(.sheet, .offline-page) .field.is-big .input { flex: 0 1 auto; field-sizing: content; width: auto; min-width: 1ch; max-width: 100%; height: 60px; padding: 0; border-color: transparent; border-radius: 0; background-color: transparent; font-family: var(--font-head); font-size: 46px; font-weight: 800; letter-spacing: -0.03em; }
+:is(.sheet, .offline-page) .field.is-big .input-suffix { font-size: 17px; font-weight: 700; }
+:is(.sheet, .offline-page) .field.is-big > .field-hint { margin-top: 6px; }
 
 /* Choices: on the label's line when they fit, under it when they don't. The chosen one has a ring, not a filled pill:
    the save button stays the only solid block of accent. */
@@ -2465,8 +2465,8 @@ button.jar:active .goal-tank { transform: scale(.97); }
 .dialog-actions .btn { height: auto; min-height: 50px; padding-block: 8px; }
 .dialog .field { margin-top: 14px; text-align: start; }
 .dialog .field-label { color: var(--text); font-size: 15px; font-weight: 600; }
-[dir='rtl'] .sheet .field.is-row :is(input[type='date'], input[type='time']) { margin-left: 0; margin-right: auto; } /* these inputs are ltr themselves, so inline-start would be the wrong side */
-.sheet .field.is-row .input:placeholder-shown { text-overflow: ellipsis; }
+[dir='rtl'] :is(.sheet, .offline-page) .field.is-row :is(input[type='date'], input[type='time']) { margin-left: 0; margin-right: auto; } /* these inputs are ltr themselves, so inline-start would be the wrong side */
+:is(.sheet, .offline-page) .field.is-row .input:placeholder-shown { text-overflow: ellipsis; }
 [dir='rtl'] .sheet .input[dir='auto']:placeholder-shown { direction: rtl; } /* an empty dir=auto input is ltr, which put the # of "#سفر" on the wrong side */
 .sheet .quick-type .input-wrap .input { height: 48px; border: 0; font-size: 19px; }
 .sheet .quick-type .input-icon-btn { position: static; transform: none; flex: none; align-self: center; margin-inline-end: -10px; }
@@ -2480,3 +2480,34 @@ button.jar:active .goal-tank { transform: scale(.97); }
 .attach-btn:active { background: var(--press); }
 .attach-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .attach-row .attach-btn { flex-direction: column; gap: 4px; padding: 10px 6px; font-size: 12.5px; }
+
+/* ---------- 6.1.5: sign-in and the offline page, the same rows ----------
+   Sign-in: the label stands above what is typed, because an email address doesn't fit beside it. */
+.login-card .field { position: relative; grid-template-columns: 20px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 0; padding-bottom: 8px; }
+.login-card .field::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--divider); pointer-events: none; }
+.login-card .field:has(.input:focus)::after { height: 2px; background: var(--accent-text); }
+.login-card .field-icon { display: block; grid-row: 1 / 3; align-self: center; color: var(--sec); }
+.login-card .field-label-row { display: contents; }
+.login-card .field-label { grid-column: 2; font-size: 13.5px; color: var(--text2); }
+.login-card .field .input { grid-column: 2; height: 38px; min-width: 0; padding: 0; border-color: transparent; border-radius: 0; background-color: transparent; font-size: 17px; font-weight: 600; }
+.login-card .field .input:is(:focus, :focus-visible) { outline: 0; border-color: transparent; }
+@supports not selector(:has(*)) { .login-card .field .input:focus { box-shadow: 0 2px 0 var(--accent-text); } }
+.login-card .field .input::placeholder { font-weight: 500; }
+[dir='rtl'] .login-card .field .input { text-align: right; } /* these inputs are ltr, but stand under a label on the right */
+.login-card .show-btn { grid-column: 3; grid-row: 1 / 3; align-self: center; min-height: 44px; margin: 0; padding: 0 2px; }
+.login-card .field > :is(.field-hint, .pw-rules) { grid-column: 2 / -1; margin-top: 4px; }
+/* A saved password filled in by the phone paints its own box; keep the row plain */
+.login-card .input:-webkit-autofill { -webkit-text-fill-color: var(--text); caret-color: var(--text); transition: background-color 99999s 99999s; }
+/* Two-step sign-in: the code is the one big number */
+.login-card .field.is-code { grid-template-columns: minmax(0, 1fr); }
+.login-card .field.is-code > * { grid-column: 1; }
+.login-card .is-code .input { height: 60px; font-family: var(--font-head); font-size: 40px; font-weight: 800; letter-spacing: .04em; }
+
+.offline-note { display: flex; gap: 14px; margin: 4px 2px 22px; font-size: 15px; line-height: 1.5; }
+.offline-note svg { flex: none; margin-top: 2px; color: var(--amber); }
+.offline-note p { margin: 0 0 8px; }
+.offline-page .form { margin: 0 2px 28px; }
+.offline-page > .section-title { margin-inline: 2px; }
+.offline-page .queued-item .list-main { padding-inline: 0; }
+.offline-page .form .btn { margin-top: 8px; }
+:root:root:root .offline-page .queued-card { padding: 0 2px; border: 0; background: none; box-shadow: none; }

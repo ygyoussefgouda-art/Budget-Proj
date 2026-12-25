@@ -2292,6 +2292,8 @@ export const AR: Record<string, string> = {
     'حوّش يوم القبض: شغّل "اسألني يوم القبض" في هدف التحويش، وكل قبض مصروفي هيسألك تحوّش ولا لأ. دوسة واحدة وتتسجّل.',
   'Forgot your password? The page now tells you if no account matches, and where to look for the email.':
     'نسيت الباسورد؟ الصفحة بقت تقولك لو مفيش حساب بالبيانات دي، وتدوّر على الإيميل فين.',
+  // 6.1.5: sign-in and the offline page
+  'Signing in, resetting your password and adding an expense with no internet have the new look too: plain rows instead of boxes.': 'تسجيل الدخول وتغيير الباسورد وإضافة مصروف من غير نت شكلهم جديد كمان: سطور بسيطة بدل المربعات.',
   // 6.1.4: pop-up forms, a big number and plain rows
   'The forms that slide up have the new look: the amount is one big number, and everything else is a plain row.': 'الفورمات اللي بتطلع من تحت شكلها جديد: المبلغ رقم كبير واحد، وكل حاجة تانية سطر بسيط.',
   // 6.1.3: Settings in the new look
