@@ -25,7 +25,8 @@ test.describe('phase 5: admin page and password reset', () => {
     const name = await signUpAndSkipTutorial(phone);
 
     await openAdminAsOwner(page);
-    await page.getByRole('button', { name: `Password reset code for ${name}` }).click();
+    await page.locator('.admin-user', { hasText: name }).click(); // 6.1.6: a person's row opens what can be done
+    await sheet(page, name).getByRole('button', { name: 'Password reset code' }).click();
     const codeSheet = sheet(page, 'Password reset code');
     // A reset code lets someone into that account, so the admin confirms with their own password (0.6.1).
     await codeSheet.getByLabel('Your password').fill(OWNER_PASSWORD);
@@ -71,8 +72,9 @@ test.describe('phase 5: admin page and password reset', () => {
 
     await openAdminAsOwner(page);
     const row = page.locator('.admin-user', { hasText: name });
-    await expect(row).toContainText('Joined');
-    await row.getByRole('button', { name: `Remove ${name}` }).click();
+    await row.click();
+    await expect(sheet(page, name)).toContainText('Joined');
+    await sheet(page, name).getByRole('button', { name: 'Remove account' }).click();
     const s = sheet(page, 'Remove an account');
     await s.getByLabel(`Type "${name}" to confirm`).fill('not-the-name');
     await s.getByLabel('Your password').fill(OWNER_PASSWORD);
@@ -84,6 +86,23 @@ test.describe('phase 5: admin page and password reset', () => {
     await expect(page.locator('.admin-user', { hasText: name })).toHaveCount(0);
     await expect(page.locator('.audit-row').first()).toContainText(`owner removed the account "${name}"`);
     await expect(page.getByRole('heading', { name: 'Sign-ups' })).toBeVisible();
+  });
+
+  test('sign-ups: the switch saves at once', async ({ page }) => {
+    await openAdminAsOwner(page);
+    const open = page.getByRole('switch', { name: /New people can sign up/ });
+    await expect(open).toBeChecked();
+    try {
+      await open.click();
+      await expect(open).not.toBeChecked();
+      await expect(page.locator('.audit-row').first()).toContainText('sign-ups closed');
+      expect((await (await page.request.get('/api/admin/settings')).json()).allowSignup).toBe(false);
+    } finally {
+      // The other tests make accounts
+      await page.request.put('/api/admin/settings', { data: { allowSignup: true }, headers: { 'X-Requested-With': 'budget-me' } });
+    }
+    await page.reload();
+    await expect(open).toBeChecked();
   });
 
   test('a normal account sees no admin page', async ({ page }) => {

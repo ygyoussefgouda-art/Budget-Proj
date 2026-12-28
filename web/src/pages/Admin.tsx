@@ -1,11 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Copy, KeyRound, Lock, Shield, ShieldOff } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Copy, KeyRound, Lock, Shield, ShieldOff, UserPlus, UserX } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { Avatar } from '../components/Avatar';
 import { Bars } from '../components/charts';
+import { GoalTank } from '../components/GoalTank';
 import { Sheet, useOverlay } from '../components/Overlays';
-import { Card, COLORS, DeleteButton, Empty, Field, FormError, IconButton, PageHeader, Pill, SaveButton, SectionTitle, Segmented } from '../components/ui';
+import { SetGroup, SetRow, SetSwitch } from '../components/SettingRows';
+import { COLORS, Empty, Field, FormError, IconButton, PageHeader, SaveButton } from '../components/ui';
 import { locale, t } from '../i18n';
 import { useApp } from '../state';
 
@@ -33,6 +36,18 @@ function auditText(e: AuditEntry) {
       const open = e.details.allowSignup ? t('sign-ups open') : t('sign-ups closed');
       return t('{actor} changed sign-up settings: {what}', { actor: e.actor, what: open });
     }
+    case 'reset_code_emailed':
+      return t('"{target}" was emailed a password reset code', { target: e.target ?? '' });
+    case 'admin_unlocked':
+      return t('{actor} unlocked the admin area', { actor: e.actor });
+    case 'admin_unlock_failed':
+      return t('Wrong password or code for the admin area ({actor})', { actor: e.actor });
+    case 'two_factor_on':
+      return t('"{target}" turned on two-step sign-in', { target: e.target ?? '' });
+    case 'two_factor_off':
+      return t('"{target}" turned off two-step sign-in', { target: e.target ?? '' });
+    case 'two_factor_reset':
+      return t('{actor} turned off two-step sign-in for "{target}"', { actor: e.actor, target: e.target ?? '' });
     default:
       return `${e.actor}: ${e.action}`;
   }
@@ -54,7 +69,7 @@ export default function Admin() {
   // Only the admin account ever sees this page; for everyone else it doesn't exist (the server says 404 too).
   if (!user.isAdmin) return <Navigate to="/" replace />;
   return (
-    <div className="page">
+    <div className="page admin-page">
       <PageHeader title={t('Admin')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/more')} flip />} />
       <AdminGate />
     </div>
@@ -87,12 +102,15 @@ function AdminGate() {
   const s = status.data!;
   if (s.gated && !s.twoFactor) {
     return (
-      <Card className="warn-card">
-        <p className="small">{t('The admin area needs two-step sign-in. Turn it on in Settings, then come back.')}</p>
-        <button type="button" className="btn tonal block" style={{ marginTop: 10 }} onClick={() => nav('/settings')}>
-          {t('Open Settings')}
-        </button>
-      </Card>
+      <div className="offline-note">
+        <Shield size={20} aria-hidden="true" />
+        <div>
+          <p>{t('The admin area needs two-step sign-in. Turn it on in Settings, then come back.')}</p>
+          <button type="button" className="link-btn" onClick={() => nav('/settings/account')}>
+            {t('Open Settings')}
+          </button>
+        </div>
+      </div>
     );
   }
   if (!open) return <UnlockForm />;
@@ -148,23 +166,19 @@ function UnlockForm() {
     }
   };
   return (
-    <Card>
+    <SetGroup title={t('Unlock the admin area')} className="admin-unlock">
       <form onSubmit={submit} className="form">
-        <div className="row gap">
-          <Lock size={20} aria-hidden="true" />
-          <strong>{t('Unlock the admin area')}</strong>
-        </div>
-        <p className="small mute">{t('Type your password and the code from your authenticator app. It stays open for 15 minutes on this device.')}</p>
+        <p className="set-note">{t('Type your password and the code from your authenticator app. It stays open for 15 minutes on this device.')}</p>
         <Field icon="key" label={t('Your password')}>
           <input className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
-        <Field icon="key" label={t('6-digit code')}>
+        <Field icon="lock" label={t('6-digit code')}>
           <input className="input" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={20} value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
         <FormError text={err} />
         <SaveButton label={t('Unlock')} busy={busy} />
       </form>
-    </Card>
+    </SetGroup>
   );
 }
 
@@ -180,27 +194,43 @@ function StatsCard() {
   const monthLabel = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString(locale(), { month: 'short', timeZone: 'UTC' });
   const c = s.clients30d;
   const clientTotal = c.androidOnly + c.webOnly + c.both;
+  const total = s.accounts.total;
+  const active = [
+    { label: t('Today'), count: s.active.today },
+    { label: t('Last 7 days'), count: s.active.d7 },
+    { label: t('Last 30 days'), count: s.active.d30 },
+  ];
+  const clients = [
+    { label: t('Android app'), count: c.androidOnly },
+    { label: t('Browser'), count: c.webOnly },
+    { label: t('Both'), count: c.both },
+  ];
   return (
     <>
-      <Card>
-        <SectionTitle>{t('People using Masrofy')}</SectionTitle>
-        <div className="stat-grid">
-          <Stat label={t('Active today')} value={n(s.active.today)} />
-          <Stat label={t('Last 7 days')} value={n(s.active.d7)} />
-          <Stat label={t('Last 30 days')} value={n(s.active.d30)} />
-        </div>
-        <div className="stat-grid">
-          <Stat label={t('Accounts')} value={n(s.accounts.total)} />
-          <Stat label={t('New this week')} value={n(s.accounts.new7)} />
-          <Stat label={t('New this month')} value={n(s.accounts.new30)} />
-        </div>
-        <p className="tiny mute">
+      <section className="page-sum" aria-label={t('People using Masrofy')}>
+        <div className="page-sum-label">{t('People using Masrofy')}</div>
+        <div className="hero-value">{n(total)}</div>
+        <p className="page-sum-note">
+          {t('New: {a} this week, {b} this month.', { a: n(s.accounts.new7), b: n(s.accounts.new30) })}{' '}
           {s.accounts.twoFactor === 1 ? t('1 account uses two-step sign-in.') : t('{n} accounts use two-step sign-in.', { n: n(s.accounts.twoFactor) })}
         </p>
-      </Card>
+      </section>
 
-      <Card>
-        <SectionTitle>{t('Active people per day')}</SectionTitle>
+      {/* 6.1.6: the glasses of Expenses; a full one would be every account */}
+      <SetGroup title={t('How many opened it')}>
+        <div className="glasses is-three">
+          {active.map((a) => (
+            <div key={a.label} className="glass">
+              <span className="glass-n">{n(a.count)}</span>
+              <GoalTank progress={total ? a.count / total : 0} />
+              <span>{a.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="set-note">{t('A full glass would be every account.')}</p>
+      </SetGroup>
+
+      <SetGroup title={t('Active people per day')}>
         <Bars
           values={days.map((d) => d.users)}
           // A date every 7 days, ending on today (labels at the very edge would be cut off or overlap)
@@ -208,193 +238,176 @@ function StatsCard() {
           color={COLORS.accent}
           ariaLabel={t('Active people per day, last 30 days')}
         />
-        <p className="tiny mute">
+        <p className="set-note">
           {s.trackedSince
             ? t('Last 30 days. Daily numbers start on {date}.', { date: day(`${s.trackedSince}T00:00:00Z`) })
             : t('Daily numbers start from today.')}
         </p>
-      </Card>
+      </SetGroup>
 
-      <Card>
-        <SectionTitle>{t('Android app or browser (last 30 days)')}</SectionTitle>
+      <SetGroup title={t('Android app or browser (last 30 days)')}>
         {clientTotal === 0 ? (
-          <p className="small mute">{t('No numbers yet.')}</p>
+          <p className="set-note">{t('No numbers yet.')}</p>
         ) : (
-          <div className="stat-grid">
-            <Stat label={t('Android app')} value={n(c.androidOnly)} />
-            <Stat label={t('Browser')} value={n(c.webOnly)} />
-            <Stat label={t('Both')} value={n(c.both)} />
-          </div>
+          clients.map((x) => (
+            <div key={x.label} className="admin-share">
+              <span>{x.label}</span>
+              <strong>{n(x.count)}</strong>
+              <span className="thin-line" aria-hidden="true">
+                <i style={{ width: `${(x.count / clientTotal) * 100}%` }} />
+              </span>
+            </div>
+          ))
         )}
-      </Card>
+      </SetGroup>
 
-      <Card>
-        <SectionTitle>{t('New accounts per month')}</SectionTitle>
+      <SetGroup title={t('New accounts per month')}>
         <Bars
           values={s.signupsByMonth.map((m) => m.count)}
-          labels={s.signupsByMonth.map((m) => monthLabel(m.month))}
-          color={COLORS.blue}
+          // Every other month, ending on this one: twelve Arabic names run into each other on a small phone
+          labels={s.signupsByMonth.map((m, i, all) => ((all.length - 1 - i) % 2 === 0 ? monthLabel(m.month) : ''))}
+          color={COLORS.accent}
           ariaLabel={t('New accounts per month, last 12 months')}
         />
-      </Card>
+      </SetGroup>
     </>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="stat">
-      <strong className="stat-value">{value}</strong>
-      <span className="tiny mute">{label}</span>
-    </div>
-  );
-}
-
+/** 6.1.6: a switch that saves at once, like the ones in Settings. */
 function SignupCard() {
   const { toast } = useOverlay();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin-settings'], queryFn: () => api<{ allowSignup: boolean }>('/admin/settings') });
-  const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  useEffect(() => {
-    if (q.data) setOpen(q.data.allowSignup);
-  }, [q.data]);
 
-  const save = async (e: FormEvent) => {
-    e.preventDefault();
+  const save = async (allowSignup: boolean) => {
     setBusy(true);
-    setErr(null);
     try {
-      await api('/admin/settings', 'PUT', { allowSignup: open });
-      await qc.invalidateQueries({ queryKey: ['admin-settings'] });
+      qc.setQueryData(['admin-settings'], await api<{ allowSignup: boolean }>('/admin/settings', 'PUT', { allowSignup }));
       await qc.invalidateQueries({ queryKey: ['admin-audit'] });
       toast(t('Sign-up settings saved.'));
     } catch (x) {
-      setErr((x as Error).message);
+      toast((x as Error).message);
     }
     setBusy(false);
   };
 
   return (
-    <Card>
-      <SectionTitle>{t('Sign-ups')}</SectionTitle>
-      {/* No form until the real settings are loaded: saving the default would open sign-ups. */}
+    <SetGroup title={t('Sign-ups')}>
+      {/* No switch until the real setting is loaded: a guess could open sign-ups. */}
       {q.isLoading && <p className="tiny mute">{t('Loading')}…</p>}
       {q.isError && <FormError text={(q.error as Error).message} />}
       {q.data && (
-      <form onSubmit={save} className="form">
-        <Segmented
-          value={open}
-          onChange={setOpen}
-          options={[
-            { value: true, label: t('Open') },
-            { value: false, label: t('Closed') },
-          ]}
+        <SetSwitch
+          icon={UserPlus}
+          label={t('New people can sign up')}
+          sub={q.data.allowSignup ? t('Anyone who can open the app can create an account.') : t('Nobody can create a new account. Existing accounts still sign in.')}
+          checked={q.data.allowSignup}
+          disabled={busy}
+          onChange={(v) => void save(v)}
         />
-        <p className="tiny mute">{open ? t('Anyone who can open the app can create an account.') : t('Nobody can create a new account. Existing accounts still sign in.')}</p>
-        <FormError text={err} />
-        <SaveButton label={t('Save')} busy={busy} />
-      </form>
       )}
-    </Card>
+    </SetGroup>
   );
 }
 
+/** 6.1.6: one row per person; tapping it opens what is known about the account and what can be done with it. */
 function UsersCard() {
   const { user } = useApp();
   const { toast } = useOverlay();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin-users'], queryFn: () => api<AdminUser[]>('/admin/users') });
-  const [asking, setAsking] = useState<AdminUser | null>(null);
+  const [picked, setPicked] = useState<AdminUser | null>(null);
+  const [step, setStep] = useState<'about' | 'code' | 'twoFactor' | 'remove'>('about');
   const [reset, setReset] = useState<ResetCode | null>(null);
-  const [removing, setRemoving] = useState<AdminUser | null>(null);
-  const [twoFactorOff, setTwoFactorOff] = useState<AdminUser | null>(null);
-  const closeReset = () => {
-    setAsking(null);
+  const open = (u: AdminUser) => {
+    setPicked(u);
+    setStep('about');
     setReset(null);
+  };
+  const close = () => {
+    setPicked(null);
+    setReset(null);
+  };
+  /** After an action: the sheet closes, the list and the log are read again. */
+  const done = async (text: string) => {
+    close();
+    await qc.invalidateQueries({ queryKey: ['admin-users'] });
+    await qc.invalidateQueries({ queryKey: ['admin-audit'] });
+    toast(text);
   };
 
   const users = q.data ?? [];
   // Only the built-in owner may act on another admin; nobody resets the owner (its password is APP_PASSWORD).
   const canTouch = (u: AdminUser) => u.id !== user.id && (!u.isAdmin || user.username === 'owner');
+  const lastActive = (u: AdminUser) => (u.lastActiveAt ? t('Last active {date}', { date: day(u.lastActiveAt) }) : t('Never active'));
+  const titles = {
+    about: picked?.username ?? '',
+    code: t('Password reset code'),
+    twoFactor: t('Turn off two-step sign-in'),
+    remove: t('Remove an account'),
+  };
   return (
-    <Card>
-      <SectionTitle trailing={<Pill color={COLORS.blue}>{users.length}</Pill>}>{t('Users')}</SectionTitle>
+    <SetGroup title={t('Users')} trailing={<span className="settled-count">{users.length.toLocaleString(locale())}</span>}>
       {q.isLoading && <p className="tiny mute">{t('Loading')}…</p>}
-      {q.isError && <p className="form-error">{(q.error as Error).message}</p>}
+      {q.isError && <FormError text={(q.error as Error).message} />}
       {users.map((u) => (
-        <div key={u.id} className="admin-user">
-          <div className="grow">
-            <div className="row gap">
-              <strong dir="ltr">{u.username}</strong>
-              {u.isAdmin && <Pill color={COLORS.accent}>{t('admin')}</Pill>}
-              {u.twoFactor && <Pill color={COLORS.blue}>{t('2-step')}</Pill>}
-              {u.id === user.id && <span className="tiny mute">{t('(you)')}</span>}
-            </div>
-            <div className="tiny mute">
-              {t('Joined {date}', { date: day(u.createdAt) })} · {u.lastActiveAt ? t('Last active {date}', { date: day(u.lastActiveAt) }) : t('Never active')}
-            </div>
-            <div className="tiny mute">{t('{n} items · receipts {size}', { n: u.items.toLocaleString(locale()), size: size(u.receiptBytes) })}</div>
-          </div>
-          {canTouch(u) && (
-            <div className="admin-actions">
-              {u.username !== 'owner' && (
-                <IconButton icon={KeyRound} label={t('Password reset code for {name}', { name: u.username })} onClick={() => setAsking(u)} />
-              )}
-              {u.twoFactor && (
-                <IconButton icon={ShieldOff} label={t('Turn off two-step sign-in for {name}', { name: u.username })} onClick={() => setTwoFactorOff(u)} />
-              )}
-              {u.username !== 'owner' && <DeleteButton label={t('Remove {name}', { name: u.username })} onClick={() => setRemoving(u)} />}
-            </div>
-          )}
-        </div>
+        <button key={u.id} type="button" className="set-row admin-user" onClick={() => open(u)}>
+          <Avatar name={u.username} />
+          <span className="set-text">
+            <span className="set-label">
+              <bdi dir="ltr">{u.username}</bdi> {u.id === user.id && <span className="set-sub">{t('(you)')}</span>}
+            </span>
+            <span className="set-sub">{[u.isAdmin && t('admin'), u.twoFactor && t('2-step'), lastActive(u)].filter(Boolean).join(' · ')}</span>
+          </span>
+          <ChevronRight size={18} className="set-arrow flip-rtl" aria-hidden="true" />
+        </button>
       ))}
 
-      <Sheet open={!!asking} onClose={closeReset} title={t('Password reset code')}>
-        {reset ? (
+      <Sheet open={!!picked} onClose={close} title={titles[step]}>
+        {picked && step === 'about' && (
+          <>
+            <p className="set-note">
+              {t('Joined {date}', { date: day(picked.createdAt) })} · {lastActive(picked)}
+              <br />
+              {t('{n} items · receipts {size}', { n: picked.items.toLocaleString(locale()), size: size(picked.receiptBytes) })}
+            </p>
+            {canTouch(picked) && picked.username !== 'owner' && (
+              <SetRow icon={KeyRound} label={t('Password reset code')} sub={t('A one-time code to choose a new password with.')} onClick={() => setStep('code')} />
+            )}
+            {canTouch(picked) && picked.twoFactor && (
+              <SetRow icon={ShieldOff} label={t('Turn off two-step sign-in')} sub={t('For someone who lost their phone.')} onClick={() => setStep('twoFactor')} />
+            )}
+            {canTouch(picked) && picked.username !== 'owner' && (
+              <SetRow danger icon={UserX} label={t('Remove account')} sub={t('Deletes everything in it, for good.')} onClick={() => setStep('remove')} />
+            )}
+          </>
+        )}
+        {picked && step === 'code' && (reset ? (
           <ResetCodeView r={reset} />
         ) : (
-          asking && (
-            <ResetCodeForm
-              u={asking}
-              onDone={async (r) => {
-                setReset(r);
-                await qc.invalidateQueries({ queryKey: ['admin-audit'] });
-              }}
-            />
-          )
-        )}
-      </Sheet>
-      <Sheet open={!!twoFactorOff} onClose={() => setTwoFactorOff(null)} title={t('Turn off two-step sign-in')}>
-        {twoFactorOff && (
+          <ResetCodeForm
+            u={picked}
+            onDone={async (r) => {
+              setReset(r);
+              await qc.invalidateQueries({ queryKey: ['admin-audit'] });
+            }}
+          />
+        ))}
+        {picked && step === 'twoFactor' && (
           <PasswordAction
-            text={t('For a lost phone: "{name}" can then sign in with the password only (and is signed out everywhere now).', { name: twoFactorOff.username })}
+            text={t('For a lost phone: "{name}" can then sign in with the password only (and is signed out everywhere now).', { name: picked.username })}
             action={t('Turn off')}
-            run={(password) => api(`/admin/users/${twoFactorOff.id}/disable-2fa`, 'POST', { password })}
-            onDone={async () => {
-              setTwoFactorOff(null);
-              await qc.invalidateQueries({ queryKey: ['admin-users'] });
-              await qc.invalidateQueries({ queryKey: ['admin-audit'] });
-              toast(t('Two-step sign-in is off for "{name}".', { name: twoFactorOff.username }));
-            }}
+            run={(password) => api(`/admin/users/${picked.id}/disable-2fa`, 'POST', { password })}
+            onDone={() => done(t('Two-step sign-in is off for "{name}".', { name: picked.username }))}
           />
         )}
-      </Sheet>
-      <Sheet open={!!removing} onClose={() => setRemoving(null)} title={t('Remove an account')}>
-        {removing && (
-          <RemoveUserForm
-            u={removing}
-            onDone={async () => {
-              setRemoving(null);
-              await qc.invalidateQueries({ queryKey: ['admin-users'] });
-              await qc.invalidateQueries({ queryKey: ['admin-audit'] });
-              toast(t('"{name}" was removed.', { name: removing.username }));
-            }}
-          />
+        {picked && step === 'remove' && (
+          <RemoveUserForm u={picked} onDone={() => done(t('"{name}" was removed.', { name: picked.username }))} />
         )}
       </Sheet>
-    </Card>
+    </SetGroup>
   );
 }
 
@@ -526,10 +539,9 @@ function AuditCard() {
   const q = useQuery({ queryKey: ['admin-audit'], queryFn: () => api<AuditEntry[]>('/admin/audit?limit=50') });
   const rows = q.data ?? [];
   return (
-    <Card>
-      <SectionTitle>{t('Activity log')}</SectionTitle>
+    <SetGroup title={t('Activity log')}>
       {q.isLoading && <p className="tiny mute">{t('Loading')}…</p>}
-      {q.isError && <p className="form-error">{(q.error as Error).message}</p>}
+      {q.isError && <FormError text={(q.error as Error).message} />}
       {q.data && rows.length === 0 && <Empty text={t('No admin actions yet.')} />}
       {rows.map((e) => (
         <div key={e.id} className="audit-row">
@@ -537,6 +549,6 @@ function AuditCard() {
           <span className="tiny mute">{when(e.at)}</span>
         </div>
       ))}
-    </Card>
+    </SetGroup>
   );
 }

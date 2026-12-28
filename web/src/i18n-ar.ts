@@ -2292,6 +2292,20 @@ export const AR: Record<string, string> = {
     'حوّش يوم القبض: شغّل "اسألني يوم القبض" في هدف التحويش، وكل قبض مصروفي هيسألك تحوّش ولا لأ. دوسة واحدة وتتسجّل.',
   'Forgot your password? The page now tells you if no account matches, and where to look for the email.':
     'نسيت الباسورد؟ الصفحة بقت تقولك لو مفيش حساب بالبيانات دي، وتدوّر على الإيميل فين.',
+  // 6.1.6: the admin page
+  'New: {a} this week, {b} this month.': 'جداد: {a} الأسبوع ده، {b} الشهر ده.',
+  'How many opened it': 'كام واحد فتحه',
+  'A full glass would be every account.': 'الكوباية المليانة معناها كل الحسابات.',
+  'New people can sign up': 'ناس جديدة تقدر تسجّل',
+  'A one-time code to choose a new password with.': 'كود لمرة واحدة عشان يختار باسورد جديد.',
+  'For someone who lost their phone.': 'لو حد ضاع موبايله.',
+  'Deletes everything in it, for good.': 'بيمسح كل حاجة فيه، ومفيش رجوع.',
+  '"{target}" was emailed a password reset code': '"{target}" اتبعتله كود إعادة تعيين الباسورد بالإيميل',
+  '{actor} unlocked the admin area': '{actor} فتح صفحة الأدمن',
+  'Wrong password or code for the admin area ({actor})': 'باسورد أو كود غلط لصفحة الأدمن ({actor})',
+  '"{target}" turned on two-step sign-in': '"{target}" شغّل الدخول بخطوتين',
+  '"{target}" turned off two-step sign-in': '"{target}" قفل الدخول بخطوتين',
+  '{actor} turned off two-step sign-in for "{target}"': '{actor} قفل الدخول بخطوتين لـ "{target}"',
   // 6.1.5: sign-in and the offline page
   'Signing in, resetting your password and adding an expense with no internet have the new look too: plain rows instead of boxes.': 'تسجيل الدخول وتغيير الباسورد وإضافة مصروف من غير نت شكلهم جديد كمان: سطور بسيطة بدل المربعات.',
   // 6.1.4: pop-up forms, a big number and plain rows

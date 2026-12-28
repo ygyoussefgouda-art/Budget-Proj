@@ -41,7 +41,9 @@ test('asks on payday; one tap saves it, "Not this month" does not', async ({ pag
   await tab(page, 'Savings').click();
   await expect(page.getByText('500 EGP of 10,000 EGP')).toBeVisible();
   await expect(page.locator('.due-card')).toHaveCount(0);
-  const state = await (await page.request.get(`/api/state?month=${await page.evaluate(() => new Date().toISOString().slice(0, 7))}`)).json();
+  // The phone's date, as the app sends it: just after midnight in Cairo the server's own is still yesterday
+  const today = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+  const state = await (await page.request.get(`/api/state?month=${today.slice(0, 7)}`, { headers: { 'X-Local-Date': today } })).json();
   expect(state.goalEntries).toHaveLength(1);
   expect(state.accounts.find((a: { name: string }) => a.name === 'Cash').balance).toBe(-40_000);
 });
