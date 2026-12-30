@@ -43,7 +43,7 @@ function useAccountsRefresh() {
   };
 }
 
-function KindIcon({ kind, size = 19 }: { kind: Account['kind']; size?: number }) {
+function KindIcon({ kind, size = 18 }: { kind: Account['kind']; size?: number }) {
   const Icon = ACCOUNT_ICONS[kind];
   return (
     <span className="avatar" style={{ background: tint(COLORS.accent, 14), color: COLORS.accent }} aria-hidden="true">
@@ -184,7 +184,7 @@ function AccountForm({ edit, onDone }: { edit?: Account; onDone: () => void }) {
             const Icon = ACCOUNT_ICONS[k.value];
             return (
               <button key={k.value} type="button" className={`chip ${kind === k.value ? 'on' : ''}`} aria-pressed={kind === k.value} onClick={() => setKind(k.value)}>
-                <Icon size={15} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span>{k.label()}</span>
               </button>
             );
@@ -380,7 +380,7 @@ function moveTitle(m: Move): string {
     case 'deposit':
       return t('Saved');
     case 'withdrawal':
-      return t('Withdrawn');
+      return t('Taken out of savings');
     case 'borrow':
       return t('Borrowed from {name}', { name: m.title });
     case 'repay':
@@ -468,7 +468,7 @@ function TransferForm({ from, others, onDone }: { from: Account; others: Account
             const Icon = ACCOUNT_ICONS[o.kind];
             return (
               <button key={o.id} type="button" className={`chip ${other === o.id ? 'on' : ''}`} aria-pressed={other === o.id} onClick={() => setOther(o.id)}>
-                <Icon size={15} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span>{o.name}</span>
                 <span className="mute">{fmt(o.balance)}</span>
               </button>

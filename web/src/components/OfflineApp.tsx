@@ -26,7 +26,7 @@ export default function OfflineApp({ kit, retry }: { kit: OfflineKit; retry: () 
           <div className="page offline-page">
             <PageHeader title={<Brand />} />
             <div className="offline-note">
-              <CloudOff size={20} aria-hidden="true" />
+              <CloudOff size={22} aria-hidden="true" />
               <div>
                 <p>{t("You're offline. You can still log expenses; they are sent as soon as you're back online.")}</p>
                 <button type="button" className="link-btn" onClick={retry}>

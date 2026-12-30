@@ -3,9 +3,10 @@
  * owner, inviting people. Settle up and "add your share to your budget" come in Phase D (docs/PLAN-3.0.md).
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, HandCoins, History, Plus, Receipt, Repeat, UserMinus, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Check, HandCoins, History, Plus, Repeat, UserMinus, UserPlus, X } from 'lucide-react';
 import { hapticPattern } from '../native';
 import { AddShareToBudget, GroupActivity, SettleUp } from '../components/GroupExtras';
+import { DayMark, groupByDay } from '../components/Ledger';
 import { useOverlay } from '../components/Overlays';
 import { Avatar } from '../components/Avatar';
 import { useState } from 'react';
@@ -159,6 +160,44 @@ export default function GroupDetail() {
     }
   };
 
+  const expenseRow = (e: GroupExpense) => {
+    const mine = myShare(e, g.me.memberId);
+    const open = () => setForm({ edit: e });
+    // Someone else's expense is read, not "disabled": a plain row for screen readers too.
+    const body = (
+      <>
+        <span className="grow">
+          <span className="txn-title">{e.description || t('Shared expense')}</span>
+          <span className="tiny mute block">
+            {t('{name} paid {amount}', { name: name(e.paidBy), amount: money(e.amount) })}
+            {e.edited ? ` · ${t('edited')}` : ''}
+          </span>
+        </span>
+        <span className="group-share">
+          <span className="tiny mute block">{mine > 0 ? t('Your share') : t('Not in it')}</span>
+          {mine > 0 && <span className="txn-amount">{money(mine)}</span>}
+          {mine > 0 && e.inMyBudget && <span className="tiny owed-text block">{t('In your budget')}</span>}
+        </span>
+      </>
+    );
+    return (
+      <div key={e.id} className={`list-item ${mine > 0 && !e.inMyBudget && g.sameCurrency ? 'has-share' : ''}`}>
+        {e.canEdit ? (
+          <button type="button" className="list-main" onClick={open}>
+            {body}
+          </button>
+        ) : (
+          <div className="list-main is-static">{body}</div>
+        )}
+        {mine > 0 && !e.inMyBudget && g.sameCurrency && (
+          <button type="button" className="btn text small add-share" onClick={() => setToBudget({ id: e.id, share: mine })}>
+            {t('Add to my budget')}
+          </button>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="page">
       <PageHeader
@@ -233,7 +272,7 @@ export default function GroupDetail() {
         })}
 
       <SectionTitle>{t('Members')}</SectionTitle>
-      <Card className="group-members">
+      <section className="part group-members">
         {shown.map((m) => (
           <div key={m.id} className="member-row">
             <Avatar name={m.name} url={m.avatarUrl} className={`avatar is-pastel tone-${toneFor(m.id)}`} />
@@ -248,22 +287,22 @@ export default function GroupDetail() {
             </span>
             {owner && !m.isMe && !m.former && m.balance === 0 && (
               <button type="button" className="icon-btn small" aria-label={t('Remove {name} from the group', { name: m.name })} onClick={() => removeMember(m.id, m.name)}>
-                <UserMinus size={17} />
+                <UserMinus size={18} />
               </button>
             )}
           </div>
         ))}
         {unsettled && (
-          <button type="button" className="btn tonal block" style={{ marginTop: 10 }} onClick={() => setSettling(true)}>
+          <button type="button" className="btn tonal block" onClick={() => setSettling(true)}>
             <HandCoins size={18} /> {t('Settle up')}
           </button>
         )}
         {shown.length === 1 && owner && (
-          <button type="button" className="btn tonal block" style={{ marginTop: 10 }} onClick={() => setInviting(true)}>
+          <button type="button" className="btn tonal block" onClick={() => setInviting(true)}>
             <UserPlus size={18} /> {t('Invite people')}
           </button>
         )}
-      </Card>
+      </section>
 
       {active && (
         <button type="button" className="btn primary block" onClick={() => setForm({})}>
@@ -276,13 +315,10 @@ export default function GroupDetail() {
         <>
           <SectionTitle>{t('Repeating bills')}</SectionTitle>
           {bills.length === 0 && <p className="small mute">{t('Rent, internet or a weekly cleaner: set it up once, and Masrofy asks when it’s due.')}</p>}
-          <div className="list">
+          <div className="list is-open">
             {bills.map((b) => {
               const body = (
                 <>
-                  <span className="avatar" aria-hidden="true">
-                    <Repeat size={19} />
-                  </span>
                   <span className="grow">
                     <span className="txn-title">{b.description}</span>
                     <span className="tiny mute block">
@@ -323,54 +359,22 @@ export default function GroupDetail() {
 
       <SectionTitle>{t('Shared expenses')}</SectionTitle>
       {g.expenses.length === 0 && <Empty text={t('Nothing shared yet. Add the first bill, and everyone sees who owes what.')} />}
-      <div className="list">
-        {g.expenses.map((e) => {
-          const mine = myShare(e, g.me.memberId);
-          const open = () => setForm({ edit: e });
-          // Someone else's expense is read, not "disabled": a plain row for screen readers too.
-          const body = (
-            <>
-              <span className="avatar" aria-hidden="true">
-                <Receipt size={19} />
-              </span>
-              <span className="grow">
-                <span className="txn-title">{e.description || t('Shared expense')}</span>
-                <span className="tiny mute block">
-                  {t('{name} paid {amount}', { name: name(e.paidBy), amount: money(e.amount) })} · {shortDate(e.date)}
-                  {e.edited ? ` · ${t('edited')}` : ''}
-                </span>
-              </span>
-              <span className="group-share">
-                <span className="tiny mute block">{mine > 0 ? t('Your share') : t('Not in it')}</span>
-                {mine > 0 && <span className="txn-amount">{money(mine)}</span>}
-                {mine > 0 && e.inMyBudget && <span className="tiny owed-text block">{t('In your budget')}</span>}
-              </span>
-            </>
-          );
-          return (
-            <div key={e.id} className={`list-item ${mine > 0 && !e.inMyBudget && g.sameCurrency ? 'has-share' : ''}`}>
-              {e.canEdit ? (
-                <button type="button" className="list-main" onClick={open}>
-                  {body}
-                </button>
-              ) : (
-                <div className="list-main is-static">{body}</div>
-              )}
-              {mine > 0 && !e.inMyBudget && g.sameCurrency && (
-                <button type="button" className="btn text small add-share" onClick={() => setToBudget({ id: e.id, share: mine })}>
-                  {t('Add to my budget')}
-                </button>
-              )}
-            </div>
-          );
-        })}
+      <div className="ledger">
+        {groupByDay(g.expenses).map(([day, rows]) => (
+          <section key={day} className="ledger-day" aria-label={shortDate(day)}>
+            <h3 className="day-mark">
+              <DayMark iso={day} withMonth />
+            </h3>
+            <div className="list">{rows.map(expenseRow)}</div>
+          </section>
+        ))}
       </div>
       {g.expenses.some((e) => e.canEdit) && <p className="tiny mute">{t('Tap an expense you added or paid to change it.')}</p>}
 
       {g.settlements.length > 0 && (
         <>
           <SectionTitle>{t('Payments')}</SectionTitle>
-          <div className="list">
+          <div className="list is-open">
             {g.settlements.map((s) => (
               <div key={s.id} className={`list-item payment-row ${s.confirmed ? '' : 'is-waiting'}`}>
                 <span className="grow small">

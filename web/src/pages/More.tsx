@@ -1,4 +1,4 @@
-import { CalendarClock, ShoppingBag, LineChart, Scale, Settings, ShieldCheck, Sparkles, UserPlus, Users, type LucideIcon } from 'lucide-react';
+import { CalendarClock, ShoppingBag, LineChart, Scale, Settings, ShieldCheck, Megaphone, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../i18n';
 import { useApp } from '../state';
@@ -81,7 +81,7 @@ export default function More() {
     { to: '/friends', icon: UserPlus, label: t('Friends'), count: waitingFriends, countLabel: waitingText(waitingFriends), waiting: true },
     { to: '/groups', icon: Users, label: t('Groups'), count: waitingGroups, countLabel: waitingText(waitingGroups), waiting: true },
     { to: '/settings', icon: Settings, label: t('Settings') },
-    { to: '/whats-new', icon: Sparkles, label: t("What's new") },
+    { to: '/whats-new', icon: Megaphone, label: t("What's new") },
   ];
   if (user.isAdmin) places.push({ to: '/admin', icon: ShieldCheck, label: t('Admin') });
 
@@ -112,7 +112,7 @@ export default function More() {
           {places.map(({ to, icon: Icon, label, sub, count, countLabel, waiting }) => (
             <Link key={to} to={to} className="place">
               <span className="place-label">{label}</span>
-              <Icon size={25} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={26} aria-hidden="true" />
               {!!count && (
                 <span className={`place-count ${waiting ? 'is-waiting' : ''}`}>
                   <span aria-hidden="true">{count}</span>

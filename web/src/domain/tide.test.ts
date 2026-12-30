@@ -39,6 +39,7 @@ describe('the tide', () => {
               const { labelY } = g.mark;
               expect(labelY + LABEL <= g.y || labelY >= g.y + 28).toBe(true);
               expect(labelY + LABEL).toBeLessThanOrEqual(g.height + 3);
+    expect(labelY + LABEL <= g.mark.y + 1 || labelY >= g.mark.y).toBe(true); // 6.1.8: its own line doesn't cross it out
             }
           }
         }

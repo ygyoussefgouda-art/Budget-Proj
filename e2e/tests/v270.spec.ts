@@ -53,7 +53,7 @@ test.describe('2.7.0: moments', () => {
     await page.getByRole('button', { name: 'Open Laptop' }).click();
 
     const deposit = async (amount: string) => {
-      await page.getByRole('button', { name: 'Deposit' }).first().click();
+      await page.getByRole('button', { name: 'Put money in' }).first().click();
       const s = sheet(page, 'Add to savings');
       await s.getByLabel('Amount').fill(amount);
       await s.getByRole('button', { name: 'Save' }).click();
@@ -70,7 +70,7 @@ test.describe('2.7.0: moments', () => {
     await expect(moment).toHaveCount(0);
 
     // Below the target and back over it: it was already celebrated
-    await page.getByRole('button', { name: 'Withdraw', exact: true }).click();
+    await page.getByRole('button', { name: 'Take out', exact: true }).click();
     const w = sheet(page, 'Add to savings');
     await w.getByLabel('Amount').fill('10');
     await w.getByRole('button', { name: 'Save' }).click();

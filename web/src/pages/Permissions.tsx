@@ -93,7 +93,7 @@ export function PermissionsScreen({ userId, onClose }: { userId: number; onClose
           return (
             <div key={r.key} className="perm-row">
               <span className="perm-icon" aria-hidden="true">
-                <Icon size={20} />
+                <Icon size={22} />
               </span>
               <div className="grow">
                 <strong className="small">{t(r.title)}</strong>
@@ -111,7 +111,7 @@ export function PermissionsScreen({ userId, onClose }: { userId: number; onClose
         })}
         <div className="perm-row">
           <span className="perm-icon" aria-hidden="true">
-            <ImageIcon size={20} />
+            <ImageIcon size={22} />
           </span>
           <div className="grow">
             <strong className="small">{t('Photos')}</strong>

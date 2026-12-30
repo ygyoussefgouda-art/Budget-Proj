@@ -39,7 +39,7 @@ export function tideAt({ left, income, pace, say, small }: TideInput) {
     // Above its line, or under it on the first days, when the income mark is right there.
     let labelY = at < top + LABEL + 6 ? at + 3 : at - LABEL;
     // Never across the wave: slide it into the water, or above it when the water is too low.
-    if (labelY + LABEL > y && labelY < y + WAVE) labelY = y + WAVE + LABEL <= height ? y + WAVE : y - LABEL - 2;
+    if (labelY + LABEL > y && labelY < y + WAVE) labelY = y + WAVE + LABEL <= height && (at <= y + WAVE || at >= y + WAVE + LABEL) ? y + WAVE : y - LABEL - 2; // 6.1.8: never with its own line through it
     mark = { y: at, labelY, inWater: at > y + WAVE / 2, labelInWater: labelY >= y + WAVE / 2 };
   }
   return { height, top, share, y, inWater, sayY, mark };

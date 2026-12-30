@@ -178,11 +178,15 @@ export function fmtMoney(minor: number, cur: string, sign?: '+' | '\u2212'): str
   // A no-break space: the currency never wraps onto a line of its own (2.1.2).
   const out = `${lead}${s}${label ? `\u00a0${label}` : ''}`;
   if (!rtlPage()) return out;
+  if (lead && label !== cur) return `\u2067${ltr(`${lead}${s}`)}\u00a0${label}\u2069`; // 6.1.8: the sign on the digits' left, or it reads "350\u2212"
   // Right-to-left pages. A Latin code ("6,000 USD") goes in a left-to-right isolate (2.1.0: otherwise the
   // browser sometimes drew "USD 6,000"). An Arabic one reads right to left like the sentence around it,
   // amount first ("6,000 ج.م"), in a right-to-left isolate so neighbouring text can't reorder it.
   return label !== cur ? `\u2067${out}\u2069` : `\u2066${out}\u2069`;
 }
+
+/** A signed number ("\u22122.1k", "+12%") that keeps its sign in front on right-to-left pages. */
+export const ltr = (s: string) => (rtlPage() ? `\u2066${s}\u2069` : s);
 
 const rtlPage = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 

@@ -183,7 +183,7 @@ export default function Settings() {
             >
               <Avatar name={user.username} url={user.avatarUrl} className="identity-avatar" />
               <span className="identity-photo-badge" aria-hidden="true">
-                <Camera size={13} />
+                <Camera size={16} />
               </span>
             </button>
             <span className="identity-text">
@@ -219,7 +219,7 @@ export default function Settings() {
                     <GoalTank progress={look === v ? 0.78 : 0.5} />
                     {look === v && (
                       <span className="theme-jar-on" aria-hidden="true">
-                        <Check size={14} strokeWidth={3} />
+                        <Check size={16} strokeWidth={3} />
                       </span>
                     )}
                   </span>

@@ -1,10 +1,11 @@
-import { ArrowDownLeft, ArrowLeft, ArrowUpRight, CalendarClock, Minus, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { ArrowLeft, CalendarClock, Minus, Pencil, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, saveWithConfirm } from '../api';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from '../components/AccountPicker';
 import { LineArea } from '../components/charts';
 import { GoalTank } from '../components/GoalTank';
+import { DayMark, groupByDay } from '../components/Ledger';
 import { Sheet, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
 import { PaydayDue } from '../components/Payday';
@@ -27,7 +28,6 @@ import {
   SaveButton,
   SectionTitle,
   Segmented,
-  tint,
 } from '../components/ui';
 import { goalByDate, goalForecast, goalMonthly, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
 import { parseMoney, plain, plainOrEmpty, wholeUnits } from '../domain/money';
@@ -60,7 +60,7 @@ function ForecastLines({ g, balance, planned, compact = false }: { g: Goal; bala
   return (
     <div className={`forecast small`}>
       <div className="row gap">
-        <TrendingUp size={15} aria-hidden="true" style={{ color: COLORS.accent, flex: 'none' }} />
+        <TrendingUp size={16} aria-hidden="true" style={{ color: COLORS.accent, flex: 'none' }} />
         <span>
           {fc.reach && compact
             ? t("You'll reach it in {month} at this pace", { month: monthLabel(fc.reach) })
@@ -98,7 +98,7 @@ function ByDateLine({ g, balance }: { g: Goal; balance: number }) {
   if (by.late) {
     return (
       <div className="by-date small" style={{ color: COLORS.highlight }}>
-        <CalendarClock size={15} aria-hidden="true" />
+        <CalendarClock size={16} aria-hidden="true" />
         <span>{t('{date} has passed, {amount} still to go', { date, amount: fmt(by.perMonth) })}</span>
       </div>
     );
@@ -106,7 +106,7 @@ function ByDateLine({ g, balance }: { g: Goal; balance: number }) {
   const fc = goalForecast(g, balance, data.goalEntries, now, by.perMonth, startDay);
   return (
     <div className="by-date small">
-      <CalendarClock size={15} aria-hidden="true" style={{ color: COLORS.accent }} />
+      <CalendarClock size={16} aria-hidden="true" style={{ color: COLORS.accent }} />
       <span>
         {by.months === 1
           ? t('By {date}: put {amount} in this month', { date, amount: fmt(by.perMonth) })
@@ -277,6 +277,22 @@ export function GoalDetail() {
   // Deletes at once, with Undo in the toast.
   const delEntry = (e: GoalEntry) => undoDelete(`/goal-entries/${e.id}`);
 
+  const entryRow = (e: GoalEntry) => (
+    <SwipeRow key={e.id} className="list-item" onDelete={() => delEntry(e)} onEdit={() => setEntryForm({ deposit: e.deposit, edit: e })}>
+      <button className="list-main" onClick={() => setEntryForm({ deposit: e.deposit, edit: e })}>
+        <span className="grow">
+          <span className="txn-title">{e.deposit ? t('Money put in') : t('Money taken out')}</span>
+          {e.note && <span className="tiny mute block">{e.note}</span>}
+        </span>
+        {/* same rule as everywhere: "+" green, "−" ink */}
+        <span className="txn-amount" style={{ color: e.deposit ? COLORS.accent : COLORS.text }}>
+          {fmt(e.amount, e.deposit ? '+' : '−')}
+        </span>
+      </button>
+      <DeleteButton label={t('Delete entry')} onClick={() => delEntry(e)} />
+    </SwipeRow>
+  );
+
   return (
     <div className="page">
       <PageHeader
@@ -306,53 +322,36 @@ export function GoalDetail() {
 
       <div className="grid2">
         <button className="btn primary pill-btn" onClick={() => setEntryForm({ deposit: true })}>
-          <Plus size={18} /> {t('Deposit')}
+          <Plus size={18} /> {t('Put money in')}
         </button>
         <button className="btn outline pill-btn" onClick={() => setEntryForm({ deposit: false })}>
-          <Minus size={18} /> {t('Withdraw')}
+          <Minus size={18} /> {t('Take out')}
         </button>
       </div>
 
       {points.length > 1 && (
-        <Card>
+        <section className="part">
           <SectionTitle>{t('Progress over time')}</SectionTitle>
           <div className="chart-ltr">
             <LineArea points={points} max={Math.max(g.target, ...points)} color={COLORS.accent} />
           </div>
-          <p className="tiny mute">{t('Each point is one deposit or withdrawal. The top of the chart is your target.')}</p>
-        </Card>
+          <p className="tiny mute">{t('Each point is money put in or taken out. The top of the chart is your target.')}</p>
+        </section>
       )}
 
-      <SectionTitle trailing={<AddButton onClick={() => setEntryForm({ deposit: true })} title={t('Add a deposit or withdrawal')} />}>
+      <SectionTitle trailing={<AddButton onClick={() => setEntryForm({ deposit: true })} title={t('Put money in or take it out')} />}>
         {t('History')}
       </SectionTitle>
-      {entries.length === 0 && <Empty text={t('No deposits or withdrawals yet.')} />}
-      <div className="list">
-        {[...entries].reverse().map((e) => {
-          const color = e.deposit ? COLORS.accent : COLORS.text; // same rule as everywhere: "+" green, "−" ink
-          // Same arrows as Loans: money coming in ↙, going out ↗.
-          const Icon = e.deposit ? ArrowDownLeft : ArrowUpRight;
-          return (
-            <SwipeRow key={e.id} className="list-item" onDelete={() => delEntry(e)} onEdit={() => setEntryForm({ deposit: e.deposit, edit: e })}>
-              <button className="list-main" onClick={() => setEntryForm({ deposit: e.deposit, edit: e })}>
-                <span className="avatar" style={{ background: tint(color, 14), color }}>
-                  <Icon size={19} className="flip-rtl" />
-                </span>
-                <span className="grow">
-                  <span className="txn-title">{e.deposit ? t('Deposit') : t('Withdrawal')}</span>
-                  <span className="tiny mute block">
-                    {shortDate(e.date)}
-                    {e.note ? ` · ${e.note}` : ''}
-                  </span>
-                </span>
-                <span className="txn-amount" style={{ color }}>
-                  {fmt(e.amount, e.deposit ? '+' : '−')}
-                </span>
-              </button>
-              <DeleteButton label={t('Delete entry')} onClick={() => delEntry(e)} />
-            </SwipeRow>
-          );
-        })}
+      {entries.length === 0 && <Empty text={t('Nothing put in yet.')} />}
+      <div className="ledger">
+        {groupByDay([...entries].reverse()).map(([day, rows]) => (
+          <section key={day} className="ledger-day" aria-label={shortDate(day)}>
+            <h3 className="day-mark">
+              <DayMark iso={day} withMonth />
+            </h3>
+            <div className="list">{rows.map(entryRow)}</div>
+          </section>
+        ))}
       </div>
 
       <Sheet open={editGoal} onClose={() => setEditGoal(false)} title={t('Edit goal')}>
@@ -477,8 +476,8 @@ function GoalEntryForm({ goalId, deposit: dep, edit, onDone }: { goalId: number;
         value={deposit ? 'in' : 'out'}
         onChange={(v) => setDeposit(v === 'in')}
         options={[
-          { value: 'in', label: t('Deposit') },
-          { value: 'out', label: t('Withdrawal') },
+          { value: 'in', label: t('Put money in') },
+          { value: 'out', label: t('Take out') },
         ]}
       />
       <Field big label={t('Amount')}>

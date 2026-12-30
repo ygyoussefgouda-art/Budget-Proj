@@ -117,7 +117,7 @@ export function QueuedList({ categories, currency }: { categories: { id: number;
         trailing={
           o.online ? (
             <button type="button" className="btn text small" onClick={() => void o.syncNow()}>
-              <RefreshCw size={14} /> {t('Sync now')}
+              <RefreshCw size={16} /> {t('Sync now')}
             </button>
           ) : undefined
         }
@@ -128,7 +128,7 @@ export function QueuedList({ categories, currency }: { categories: { id: number;
         <div key={q.clientId} className="list-item queued-item">
           <div className="list-main" style={{ cursor: 'default' }}>
             <span className="avatar" style={{ color: COLORS.amber, background: tint(COLORS.amber, 14) }} aria-hidden="true">
-              <CloudOff size={17} />
+              <CloudOff size={18} />
             </span>
             <span className="grow">
               <span className="txn-title">{q.body.description || catName(q.body.categoryId)}</span>

@@ -68,7 +68,7 @@ test.describe('phase 2: budget alerts, reports, savings forecast', () => {
     await expect(g).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Open Laptop' }).click();
-    await page.getByRole('button', { name: 'Deposit' }).first().click();
+    await page.getByRole('button', { name: 'Put money in' }).first().click();
     const s = sheet(page, 'Add to savings');
     await s.getByLabel('Amount').fill('500');
     await s.getByRole('button', { name: 'Save' }).click();

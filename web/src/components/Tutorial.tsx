@@ -282,7 +282,7 @@ export default function Tutorial() {
       <div className="tutorial" role="dialog" aria-modal="true" aria-label={t('Welcome to {app}', { app: t(APP_NAME) })} aria-describedby="tut-title" tabIndex={-1} ref={card}>
         <div className="tutorial-head">
           <span className="tutorial-brand" aria-hidden="true">
-            <BrandMark size={24} />
+            <BrandMark size={26} />
             <Brand />
           </span>
           <button type="button" className="btn text small tutorial-skip" onClick={finish}>

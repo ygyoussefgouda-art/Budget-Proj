@@ -46,7 +46,7 @@ export function Bar({ value, color = COLORS.accent }: { value: number; color?: s
   const v = Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
   return (
     <div className="bar" role="progressbar" aria-valuenow={Math.round(v * 100)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="bar-fill" style={{ width: `${v * 100}%`, background: color }} />
+      <div className="bar-fill" style={{ transform: `scaleX(${v})`, background: color }} />
     </div>
   );
 }
@@ -235,7 +235,7 @@ export type FieldIconName = keyof typeof FIELD_ICONS;
 
 export function FieldIcon({ name }: { name: FieldIconName }) {
   const Icon = FIELD_ICONS[name];
-  return <Icon size={20} className="field-icon" aria-hidden="true" />;
+  return <Icon size={22} className="field-icon" aria-hidden="true" />;
 }
 
 /**
@@ -394,7 +394,7 @@ export function MoneyInput({
             <span className="numpad-sum">{maths ? value : ''}</span>
             <span className="numpad-total">{maths && result !== null ? `= ${fmtMoney(result, suffix)}` : ''}</span>
             <button type="button" className="numpad-hide" aria-label={t('Hide number pad')} onMouseDown={keep} onClick={() => input.current?.blur()}>
-              <ChevronDown size={20} />
+              <ChevronDown size={22} />
             </button>
           </div>
           <div className="numpad-keys" dir="ltr">
@@ -486,7 +486,7 @@ export function SaveButton({ label, busy, done }: { label: string; busy: boolean
     <button type="submit" className={`btn primary block ${done ? 'is-done' : ''}`} disabled={busy}>
       {done ? (
         <span className="save-done" role="status">
-          <Check size={20} strokeWidth={3} aria-hidden="true" /> {done}
+          <Check size={22} strokeWidth={3} aria-hidden="true" /> {done}
         </span>
       ) : busy ? (
         t('Saving…')
@@ -510,7 +510,7 @@ export function PageHeader({ title, left, right }: { title: ReactNode; left?: Re
 export function IconButton({ icon: Icon, label, onClick, color, flip }: { icon: LucideIcon; label: string; onClick: () => void; color?: string; flip?: boolean }) {
   return (
     <button type="button" className="icon-btn" aria-label={label} title={label} onClick={onClick} style={{ color }}>
-      <Icon size={21} className={flip ? 'flip-rtl' : undefined} />
+      <Icon size={22} className={flip ? 'flip-rtl' : undefined} />
     </button>
   );
 }
@@ -519,7 +519,7 @@ export function IconButton({ icon: Icon, label, onClick, color, flip }: { icon: 
 export function AddButton({ label = t('Add'), onClick, title }: { label?: string; onClick: () => void; title?: string }) {
   return (
     <button type="button" className="add-btn" onClick={onClick} title={title} aria-label={title}>
-      <Plus size={15} strokeWidth={2.6} />
+      <Plus size={16} />
       <span>{label}</span>
     </button>
   );
@@ -529,7 +529,7 @@ export function AddButton({ label = t('Add'), onClick, title }: { label?: string
 export function DeleteButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="del-btn" aria-label={label} title={label} onClick={onClick}>
-      <Trash2 size={17} />
+      <Trash2 size={18} />
     </button>
   );
 }
@@ -546,7 +546,7 @@ export function Fab({ label, title, onClick, icon: Icon }: { label: string; titl
   }, []);
   return (
     <button type="button" className={`fab ${compact ? 'is-compact' : ''}`} onClick={onClick} aria-label={title} title={title}>
-      <Icon size={20} strokeWidth={2.5} />
+      <Icon size={22} />
       <span>{label}</span>
     </button>
   );

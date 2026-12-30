@@ -221,7 +221,7 @@ export default function Login() {
             </span>
           </h1>
           <label className="lang-switch" title={t('Language')}>
-            <Languages size={15} aria-hidden="true" />
+            <Languages size={16} aria-hidden="true" />
             <select aria-label={t('Language')} value={langPref} onChange={(e) => setLangPref(e.target.value as LangPref)}>
               {langOptions().map((o) => (
                 <option key={o.value} value={o.value}>

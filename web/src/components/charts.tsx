@@ -38,30 +38,30 @@ export function PairBars({
   const max = Math.max(1, ...a, ...b);
   const n = labels.length;
   const w = 320;
-  const slot = w / n;
+  const end = w - 36; // 6.1.8: the amounts of the guide lines have their own strip, no bar runs through them
+  const slot = end / n;
   const bw = Math.min(8, slot / 3);
-  const chartH = height - 18;
+  const chartH = height - 22;
   const peak = b.reduce((best, v, i) => (v > (b[best] ?? 0) ? i : best), 0);
   const showPeak = !!peakText && (b[peak] ?? 0) > 0;
   // 5.0.7: room above the bars for the peak label
-  const top = showPeak ? 16 : 4;
+  const top = showPeak ? 20 : 4;
   const y = (v: number) => chartH - (Math.max(0, v) / max) * (chartH - top);
   const hasData = a.some((v) => v > 0) || b.some((v) => v > 0);
   // 5.0.7: the peak label sits above every bar it spans (it used to sit beside the bar and could land on the
-  // neighbouring month's spending bar). Width is estimated from the text (9px bold ≈ 5.2px a character).
+  // neighbouring month's spending bar). Width is estimated from the text (12px bold ≈ 7px a character).
   let peakX = 0;
   let peakY = 0;
   if (showPeak) {
     const label = peakText!(b[peak]);
-    const half = (label.length * 5.2) / 2 + 2;
-    // keep clear of the guide-line amounts on the right edge
-    peakX = Math.min(w - 34 - half, Math.max(half, peak * slot + slot / 2));
+    const half = (label.length * 7) / 2 + 2;
+    peakX = Math.min(end - half, Math.max(half, peak * slot + slot / 2));
     let topY = chartH;
     for (let i = 0; i < n; i++) {
       const cx = i * slot + slot / 2;
       if (cx + bw + 1 >= peakX - half && cx - bw - 1 <= peakX + half) topY = Math.min(topY, y(a[i]), y(b[i]));
     }
-    peakY = Math.max(10, topY - 4);
+    peakY = Math.max(12, topY - 4);
   }
   return (
     <svg viewBox={`0 0 ${w} ${height}`} width="100%" height={height} role="img" aria-label={t('Monthly spending vs savings')}>
@@ -69,13 +69,13 @@ export function PairBars({
         <g className="chart-grid" aria-hidden="true">
           {[max, max / 2].map((v) => (
             <g key={v}>
-              <line x1={0} x2={w} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeDasharray="2 4" />
-              <text x={w - 2} y={y(v) + 11} textAnchor="end" fontSize="9" style={{ fill: 'var(--mute)' }}>
+              <line x1={0} x2={end} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeDasharray="2 4" />
+              <text x={w} y={y(v) + 4} textAnchor="end" fontSize="12" style={{ fill: 'var(--mute)' }}>
                 {compactMoney(v)}
               </text>
             </g>
           ))}
-          <line x1={0} x2={w} y1={chartH} y2={chartH} stroke="var(--line)" />
+          <line x1={0} x2={end} y1={chartH} y2={chartH} stroke="var(--line)" />
         </g>
       )}
       {labels.map((l, i) => {
@@ -87,8 +87,8 @@ export function PairBars({
           <g key={i}>
             <rect className="chart-bar" x={x - bw - 1} y={ya} width={bw} height={chartH - ya} rx={bw / 2} style={{ fill: colorA }} />
             <rect className="chart-bar" x={x + 1} y={yb} width={bw} height={chartH - yb} rx={bw / 2} style={{ fill: colorB }} />
-            {now && <circle cx={x} cy={height - 14} r={2} style={{ fill: 'var(--accent-text)' }} />}
-            <text x={x} y={height - 2} textAnchor="middle" fontSize="10" fontWeight={now ? 800 : undefined} style={{ fill: now ? 'var(--text)' : 'var(--mute)' }}>
+            {now && <circle cx={x} cy={height - 17} r={2} style={{ fill: 'var(--accent-text)' }} />}
+            <text x={x} y={height - 2} textAnchor="middle" fontSize="12" fontWeight={now ? 800 : undefined} style={{ fill: now ? 'var(--text)' : 'var(--mute)' }}>
               {l}
             </text>
           </g>
@@ -100,7 +100,7 @@ export function PairBars({
           x={peakX}
           y={peakY}
           textAnchor="middle"
-          fontSize="9"
+          fontSize="12"
           fontWeight={700}
           className="chart-peak"
           style={{ fill: 'var(--accent-text)' }}

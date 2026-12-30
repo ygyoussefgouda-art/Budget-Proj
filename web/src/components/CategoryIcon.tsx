@@ -129,7 +129,7 @@ export function CatMark({ cat }: { cat: CategoryLook }) {
   if (!Icon) return <i className="cat-dot" style={{ background: tone }} aria-hidden="true" />;
   return (
     <span className="cat-mark" style={{ color: inkFor(tone), background: tone }} aria-hidden="true">
-      <Icon size={13} />
+      <Icon size={16} />
     </span>
   );
 }

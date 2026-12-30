@@ -156,7 +156,7 @@ describe('workbook formulas', () => {
     const g = globalThis as { document?: unknown };
     g.document = { documentElement: { dir: 'rtl' } };
     try {
-      expect(fmtMoney(16500, 'EGP', '−')).toBe('⁧−165 ج.م⁩');
+      expect(fmtMoney(16500, 'EGP', '−')).toBe('\u2067\u2066−165\u2069\u00a0ج.م\u2069');
       expect(fmtMoney(16500, 'USD', '+')).toBe('⁦+165 USD⁩');
     } finally {
       delete g.document;

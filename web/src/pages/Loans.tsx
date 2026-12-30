@@ -341,7 +341,7 @@ function LoanForm({ borrowedDefault, personDefault, edit, onDone }: { borrowedDe
               aria-pressed={friendId === f.userId}
               onClick={() => (friendId === f.userId ? setFriendId(null) : (setFriendId(f.userId), setPerson(f.username)))}
             >
-              <Users size={14} aria-hidden="true" /> {f.username}
+              <Users size={16} aria-hidden="true" /> {f.username}
             </button>
           ))}
         </div>

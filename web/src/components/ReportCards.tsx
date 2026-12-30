@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { api } from '../api';
 import { changePct, periodRange } from '../domain/calc';
-import { wholeUnits } from '../domain/money';
+import { ltr, wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
 import { monthLabel, shiftMonth, thisMonth, useApp } from '../state';
 import { Bars } from './charts';
@@ -15,7 +15,7 @@ interface Compare { month: string; previous: string; categories: CompareRow[]; t
 export function changeText(current: number, previous: number): string {
   const pct = changePct(current, previous);
   if (pct === null) return t('new');
-  return pct === 0 ? '0%' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`;
+  return pct === 0 ? '0%' : ltr(`${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`);
 }
 
 /**
@@ -176,13 +176,13 @@ export function TagSpending({ year }: { year: number }) {
       {rows.map((r) => (
         <div key={r.tag} className="tag-row">
           <div className="row between small">
-            <span className="tag">#{r.tag}</span>
+            <bdi className="tag">#{r.tag}</bdi>
             <span>
               <strong>{fmt(r.total)}</strong> <span className="tiny mute">· {r.count === 1 ? t('1 expense') : t('{n} expenses', { n: r.count })}</span>
             </span>
           </div>
           <div className="bar thin">
-            <div className="bar-fill" style={{ width: `${(r.total / max) * 100}%`, background: COLORS.accent }} />
+            <div className="bar-fill" style={{ transform: `scaleX(${r.total / max})`, background: COLORS.accent }} />
           </div>
         </div>
       ))}

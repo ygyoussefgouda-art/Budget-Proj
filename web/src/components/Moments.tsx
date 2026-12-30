@@ -194,7 +194,7 @@ function MonthWrapUp() {
   return (
     <Sheet open={open} onClose={() => setOpen(false)} title={t('How {month} went', { month: prevName })}>
       {open && (
-        <div className="moment wrapup">
+        <div className="wrapup">
           <p className={`moment-figure ${left < 0 ? 'is-over' : ''}`}>
             <span className="moment-amount">{fmt(Math.abs(left))}</span>
             {left >= 0 ? t('under budget') : t('over budget')}

@@ -72,7 +72,7 @@ export function AccountPicker({
           const on = value === a.id;
           return (
             <button key={a.id} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onChange(a.id)}>
-              <Icon size={15} aria-hidden="true" />
+              <Icon size={16} aria-hidden="true" />
               <span>{a.name}</span>
             </button>
           );

@@ -49,7 +49,7 @@ function RepeatSuggestions({ onMake }: { onMake: (p: RulePreset) => void }) {
           <div key={s.pattern} className="list-item repeat-item">
             <div className="list-main">
               <span className="avatar" style={{ color: COLORS.mute, background: tint(COLORS.mute, 14) }} aria-hidden="true">
-                <Repeat size={17} />
+                <Repeat size={18} />
               </span>
               <span className="grow">
                 <span className="txn-title">{s.description}</span>
@@ -105,7 +105,7 @@ export function DueList() {
         return (
           <div key={key} className="due-row">
             <span className="avatar" style={{ color: COLORS.highlight, background: tint(COLORS.highlight, 14) }} aria-hidden="true">
-              <Repeat size={17} />
+              <Repeat size={18} />
             </span>
             <span className="grow due-text">
               <span className="txn-title">{name}</span>
@@ -131,7 +131,7 @@ export function DueList() {
                 aria-label={t('Add {name} on {date}', { name, date: shortDate(d.date) })}
                 onClick={() => act(d, 'add')}
               >
-                <Plus size={15} strokeWidth={2.6} />
+                <Plus size={16} />
                 <span>{t('Add')}</span>
               </button>
             </span>
@@ -186,7 +186,7 @@ export function RecurringManager() {
             <div key={r.id} className={`list-item ${r.paused ? 'is-paused' : ''}`}>
               <button type="button" className="list-main" onClick={() => setForm({ edit: r })}>
                 <span className="avatar" style={{ color: COLORS.accent, background: tint(COLORS.accent, 14) }} aria-hidden="true">
-                  <Repeat size={17} />
+                  <Repeat size={18} />
                 </span>
                 <span className="grow">
                   <span className="txn-title">{name}</span>

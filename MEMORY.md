@@ -643,3 +643,9 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
   - Silver's water is the only light one: dark writing on it, and a deeper silver in light mode (`[data-look='silver'][data-theme='light']` has its own `--water`), or a full tank can't be told from an empty one. Its wave and icon use a deep amber (#8f4d04) for the same reason.
   - Contrast measured from pixels, every theme, dark and light, English and Arabic, on nine screens: all text at least 4.5:1 (large text 3:1).
   - Aliases `.IconSaffron` and `.IconDenim` are retired (Racing Green icon, `AppIcon.RETIRED`), `.IconSilver` is new. An app without them ignores the request for Silver's icon and keeps the icon it has. 6.1.0 (owner: "match the new colours"): the website's icon, the installed web app's icons, the store picture and the Android splash tile are tan on racing green too (`scripts/make-icons.mjs`; the launcher icons only come from `mobile/scripts/theme-icons.mjs`).
+- **6.1.8, one look** (owner: "/unslop look at the whole app", then "Yes, all three").
+  - Sizes come from one set: text 12 13 14 16 18 22 28 34 46 (88 only for the year in review), corners 8 12 16 20 or round, icons 16 18 22 26 at the default stroke. `sizes.test.ts` fails on any other.
+  - A section of a page is `.part` (no box); a list without a box is `.list.is-open`; dated rows use `.ledger` + `DayMark`. `Card` is left for tanks, requests and things to answer, and Reports' lower half (not in that plan).
+  - In Arabic a signed amount keeps its sign and digits in an inner left-to-right isolate (`fmtMoney`); signed text outside it goes through `ltr()`. Tags are `<bdi>`.
+  - Savings words are "Put money in" / "Take out" (rows: "Money put in" / "Money taken out"), never Deposit / Withdraw.
+  - Left as they were, the owner's call: a bin on every expense row, and the empty space at the top of Add expense.

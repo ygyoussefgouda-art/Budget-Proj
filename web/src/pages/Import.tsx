@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { AccountPicker, defaultAccountId, rememberAccount, useAccounts } from '../components/AccountPicker';
 import { useOverlay } from '../components/Overlays';
-import { Card, COLORS, Field, FormError, IconButton, PageHeader, SectionTitle } from '../components/ui';
+import { COLORS, Field, FormError, IconButton, PageHeader, SectionTitle } from '../components/ui';
 import { findHeader, guessColumns, importKeys, parseCsv, toRows, type Mapping, type StatementRow, type Table } from '../domain/statement';
 import { readXlsx } from '../domain/xlsxRead';
 import { t } from '../i18n';
@@ -180,7 +180,7 @@ export default function Import() {
       <PageHeader title={t('Import a statement')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/settings/data')} flip />} />
 
       {!rows && !showColumns && (
-        <Card className="stack">
+        <section className="form">
           <p className="small mute">
             {t('Download a statement from your bank’s app or website as CSV or Excel, then pick it here. The file stays on your phone; you check every row before anything is added.')}
           </p>
@@ -190,13 +190,13 @@ export default function Import() {
           </button>
           <input ref={fileRef} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onChange={(e) => void open(e.target.files?.[0])} />
           <FormError text={error || null} />
-        </Card>
+        </section>
       )}
 
       {showColumns && table && mapping && (
-        <Card>
+        <section className="form">
           <SectionTitle>{t('Which column is which?')}</SectionTitle>
-          <p className="tiny mute">{fileName}</p>
+          <p className="small mute import-file">{fileName}</p>
           {colSelect(t('Date'), 'date')}
           {colSelect(t('Description'), 'description')}
           {colSelect(t('Money out'), 'debit')}
@@ -211,19 +211,19 @@ export default function Import() {
               {t('Cancel')}
             </button>
           </div>
-        </Card>
+        </section>
       )}
 
       {rows && (
         <>
-          <Card>
+          <section className="form import-head">
             <div className="row between">
-              <span className="small">{fileName}</span>
+              <strong className="import-file">{fileName}</strong>
               <button type="button" className="btn text small" onClick={() => setShowColumns(true)}>
                 {t('Columns')}
               </button>
             </div>
-            <p className="tiny mute">
+            <p className="small mute">
               {rows.length === 1 ? t('1 row found.') : t('{n} rows found.', { n: rows.length })}
               {skipped > 0 && ` ${skipped === 1 ? t('1 row skipped (a balance, a total or no amount).') : t('{n} rows skipped (balances, totals or no amount).', { n: skipped })}`}
               {cut && ` ${t('Only the first {n} rows are shown; import the rest from a shorter statement.', { n: MAX_ROWS })}`}
@@ -240,8 +240,8 @@ export default function Import() {
                 </select>
               </Field>
             )}
-          </Card>
-          <div className="list import-rows">
+          </section>
+          <div className="list is-open import-rows">
             {rows.map((r) => (
               <div key={r.key} className={`list-item import-row ${r.include ? '' : 'off'}`}>
                 <label className="import-check">
@@ -291,7 +291,7 @@ export default function Import() {
       {!rows && !showColumns && (past.data?.imports.length ?? 0) > 0 && (
         <>
           <SectionTitle>{t('Recent imports')}</SectionTitle>
-          <div className="list">
+          <div className="list is-open">
             {past.data!.imports.map((p) => (
               <div key={p.id} className="list-item">
                 <div className="list-main">

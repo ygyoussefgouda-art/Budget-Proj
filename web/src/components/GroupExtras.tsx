@@ -36,7 +36,7 @@ export function SettleUp({ g, onDone }: { g: GroupDetail; onDone: () => void }) 
         return (
           <div key={`${p.from}-${p.to}`} className="settle-row">
             <span className="grow">
-              <strong>{name(p.from)}</strong> <ArrowRight size={14} className="flip-rtl" aria-label={t('pays')} /> <strong>{name(p.to)}</strong>
+              <strong>{name(p.from)}</strong> <ArrowRight size={16} className="flip-rtl" aria-label={t('pays')} /> <strong>{name(p.to)}</strong>
               <span className="tiny mute block">{p.from === g.me.memberId ? t('You pay this') : p.to === g.me.memberId ? t('You get this') : t('Between them')}</span>
             </span>
             <strong className="txn-amount">{fmtMoney(p.amount, cur)}</strong>

@@ -56,7 +56,7 @@ type RowProps = {
 export function SetRow({ icon: Icon, label, sub, subLtr, value, danger, flip, to, href, onClick, opens = true }: RowProps) {
   const inside = (
     <>
-      <Icon size={20} strokeWidth={1.9} className={`set-icon ${flip ? 'flip-rtl' : ''}`} aria-hidden="true" />
+      <Icon size={22} className={`set-icon ${flip ? 'flip-rtl' : ''}`} aria-hidden="true" />
       <RowText label={label} sub={sub} subLtr={subLtr} />
       {value ? <span className="set-value">{value}</span> : opens && <ChevronRight size={18} className="set-arrow flip-rtl" aria-hidden="true" />}
     </>
@@ -71,7 +71,7 @@ export function SetRow({ icon: Icon, label, sub, subLtr, value, danger, flip, to
 export function SetSwitch({ icon: Icon, label, sub, checked, onChange, disabled, id }: { icon?: LucideIcon; label: string; sub?: ReactNode; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; id?: string }) {
   return (
     <label className="set-row">
-      {Icon && <Icon size={20} strokeWidth={1.9} className="set-icon" aria-hidden="true" />}
+      {Icon && <Icon size={22} className="set-icon" aria-hidden="true" />}
       <RowText label={label} sub={sub} />
       <input id={id} type="checkbox" role="switch" className="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
     </label>
@@ -82,7 +82,7 @@ export function SetSwitch({ icon: Icon, label, sub, checked, onChange, disabled,
 export function SetField({ icon: Icon, label, sub, children }: { icon?: LucideIcon; label: string; sub?: ReactNode; children: ReactNode }) {
   return (
     <label className="set-row set-field">
-      {Icon && <Icon size={20} strokeWidth={1.9} className="set-icon" aria-hidden="true" />}
+      {Icon && <Icon size={22} className="set-icon" aria-hidden="true" />}
       <RowText label={label} sub={sub} />
       {children}
     </label>

@@ -69,7 +69,7 @@ export function DateChips({ value, onChange }: { value: string; onChange: (v: st
           {t('Yesterday')}
         </button>
         <label className={`chip date-pick ${other ? 'on' : ''}`}>
-          <CalendarDays size={15} aria-hidden="true" />
+          <CalendarDays size={16} aria-hidden="true" />
           <span>{other && value ? shortDate(value) : t('Another day')}</span>
           <input
             type="date"
@@ -247,14 +247,14 @@ export default function Expenses() {
               setSearchOpen(searchOpen ? null : 'tapped');
             }}
           >
-            <Search size={21} aria-hidden="true" />
+            <Search size={22} aria-hidden="true" />
           </button>
           <button type="button" className="icon-btn" aria-label={t('Filters')} title={t('Filters')} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
-            <SlidersHorizontal size={21} aria-hidden="true" />
+            <SlidersHorizontal size={22} aria-hidden="true" />
             {(scope !== 'month' || catId !== null || tag !== null) && <span className="head-dot" aria-hidden="true" />}
           </button>
           <button type="button" className="icon-btn" aria-label={t('Recurring expenses')} title={t('Recurring expenses')} onClick={() => setRecurringOpen(true)}>
-            <Repeat size={21} aria-hidden="true" />
+            <Repeat size={22} aria-hidden="true" />
             {repeats > 0 && <span className="head-dot" aria-hidden="true" />}
           </button>
         </div>
@@ -284,7 +284,7 @@ export default function Expenses() {
       <div className="chips">
         {filtered && (
           <button type="button" className="chip clear-chip" onClick={clearFilters}>
-            <X size={13} /> {t('Clear filters')}
+            <X size={16} /> {t('Clear filters')}
           </button>
         )}
         <Chip on={scope === 'month'} onClick={() => setScope('month')}>{t('This month')}</Chip>
@@ -314,7 +314,7 @@ export default function Expenses() {
           <Chip on={tag === null} onClick={() => setTag(null)}>{t('All tags')}</Chip>
           {tags.data!.slice(0, 20).map((x) => (
             <Chip key={x.tag} on={tag === x.tag} onClick={() => setTag(tag === x.tag ? null : x.tag)}>
-              #{x.tag}
+              <bdi>#{x.tag}</bdi>
             </Chip>
           ))}
         </div>
@@ -339,7 +339,7 @@ export default function Expenses() {
         )}
         {/* 5.5.1 (owner: the greyed-out Export was hard to see): shown only when there is something to export */}
         {count > 0 && !day && <button type="button" className="btn text small" onClick={() => setExportOpen(true)}>
-          <Download size={15} /> {t('Export')}
+          <Download size={16} /> {t('Export')}
         </button>}
       </section>
 
@@ -418,7 +418,7 @@ export default function Expenses() {
             >
               {selecting && (
                 <span className="pick-box" aria-hidden="true">
-                  {picked!.has(e.id) && <Check size={15} strokeWidth={3} />}
+                  {picked!.has(e.id) && <Check size={16} strokeWidth={3} />}
                 </span>
               )}
               <span className="grow">
@@ -434,7 +434,7 @@ export default function Expenses() {
                 {(e.tags?.length ?? 0) > 0 && (
                   <span className="row-tags">
                     {e.tags!.map((x) => (
-                      <span key={x} className="tag">#{x}</span>
+                      <bdi key={x} className="tag">#{x}</bdi>
                     ))}
                   </span>
                 )}
@@ -1237,7 +1237,7 @@ export function ExpenseForm({
             <div className="chips wrap suggestion-chips" role="group" aria-label={t('Your tags')}>
               {tagChips.map((x) => (
                 <button key={x.tag} type="button" className="chip" onClick={() => setTagText((s) => `${s.trim()} #${x.tag}`.trim())}>
-                  #{x.tag}
+                  <bdi>#{x.tag}</bdi>
                 </button>
               ))}
             </div>
@@ -1365,7 +1365,7 @@ export function ExpenseForm({
       <SaveButton label={edit ? t('Save changes') : planning ? t('Plan for {date}', { date: shortDate(planDate) }) : t('Add expense')} busy={busy} done={saved ? (edit ? t('Changes saved') : t('Added')) : undefined} />
       {edit && onLogAgain && (
         <button type="button" className="btn ghost block log-again" onClick={() => onLogAgain(edit)}>
-          <CopyPlus size={17} /> {t('Log again today')}
+          <CopyPlus size={18} /> {t('Log again today')}
         </button>
       )}
     </form>

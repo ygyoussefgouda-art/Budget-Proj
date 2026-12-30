@@ -141,7 +141,7 @@ test.describe('the tide', () => {
     await page.getByRole('button', { name: 'Open Laptop' }).click();
     const level = () => page.locator('.goal-tank.is-wide .goal-water').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
     const empty = await level();
-    await page.getByRole('button', { name: 'Deposit' }).first().click();
+    await page.getByRole('button', { name: 'Put money in' }).first().click();
     const d = sheet(page, 'Add to savings');
     await d.getByLabel('Amount').fill('500');
     await d.getByRole('button', { name: 'Save' }).click();

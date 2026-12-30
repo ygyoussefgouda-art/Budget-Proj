@@ -5,6 +5,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.8: the whole app in one look (website only, no new APK)
+- [x] Faults: light-mode badge contrast (2.44, now white), minus and # on the right side in Arabic, Import's spacing, the stray line under a group's "Repeating bills", More's icons on one line, Planned shows the weekday, "Put money in / Take out" everywhere, "Even pace" no longer crossed out
+- [x] Opened up: Import, What's new, a group, a savings goal, the month recap, the lower half of Home
+- [x] One set of sizes (text 9, corners 4 + round, icons 4), kept by `web/src/sizes.test.ts`
+- [x] Release: owner's OK 2026-12-30
+
 ## 6.1.7: "Type it" reads from the left (website only, no new APK)
 - [x] The sentence starts under its label and has the whole width (from the right in Arabic); it was pushed to the end of the row like a short value
 - [x] Release: owner's OK 2026-12-30

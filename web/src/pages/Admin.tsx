@@ -103,7 +103,7 @@ function AdminGate() {
   if (s.gated && !s.twoFactor) {
     return (
       <div className="offline-note">
-        <Shield size={20} aria-hidden="true" />
+        <Shield size={22} aria-hidden="true" />
         <div>
           <p>{t('The admin area needs two-step sign-in. Turn it on in Settings, then come back.')}</p>
           <button type="button" className="link-btn" onClick={() => nav('/settings/account')}>

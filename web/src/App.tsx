@@ -331,7 +331,7 @@ function CenterAdd() {
   const add = useAddExpense();
   return (
     <button type="button" className="tab-add" aria-label={t('New expense')} title={t('New expense')} onClick={add}>
-      <Plus size={26} strokeWidth={2.6} aria-hidden="true" />
+      <Plus size={26} aria-hidden="true" />
     </button>
   );
 }

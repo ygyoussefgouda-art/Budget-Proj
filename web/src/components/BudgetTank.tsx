@@ -52,7 +52,7 @@ export function BudgetTank({
     <button type="button" className={`tank ${over ? 'is-over' : ''}`} onClick={onClick}>
       <span className="tank-text">
         <span className="row-name">
-          {cat && (cat.icon || cat.color) && <CategoryIcon cat={cat} fallbackColor={COLORS.accent} size={15} />}
+          {cat && (cat.icon || cat.color) && <CategoryIcon cat={cat} fallbackColor={COLORS.accent} size={16} />}
           {/* "Savings" / "Loan repayments" are built-in rows: translate; category names are the user's own */}
           <strong>{r.catId === null ? t(r.name) : <bdi>{r.name}</bdi>}</strong>
         </span>

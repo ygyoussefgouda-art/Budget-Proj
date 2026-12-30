@@ -64,7 +64,7 @@ export default function MonthStartPicker({ compact = false }: { compact?: boolea
         <strong>{ordinal(startDay)}</strong>
         {saved && (
           <span className="saved-tick" role="status">
-            <Check size={14} aria-hidden="true" /> {t('Day saved')}
+            <Check size={16} aria-hidden="true" /> {t('Day saved')}
           </span>
         )}
       </div>

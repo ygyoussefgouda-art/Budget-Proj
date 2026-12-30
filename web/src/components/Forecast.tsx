@@ -57,7 +57,7 @@ export function ForecastLine() {
   return (
     <>
       <button type="button" className="allowance small forecast-line" onClick={() => setOpen(true)}>
-        <Icon size={15} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
         <span className="grow">
           {f.runOut
             ? t('At this pace the money runs out around {date}.', { date: dayMonth(f.runOut) })

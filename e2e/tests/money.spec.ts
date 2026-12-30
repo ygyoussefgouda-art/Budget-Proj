@@ -155,7 +155,7 @@ test.describe('savings and loans', () => {
     await expect(page.locator('.jar-more')).toContainText('About 10 months at 1,000 EGP a month');
 
     await page.getByRole('button', { name: 'Open Laptop' }).click();
-    await page.getByRole('button', { name: 'Deposit' }).first().click();
+    await page.getByRole('button', { name: 'Put money in' }).first().click();
     let s = sheet(page, 'Add to savings');
     await s.getByLabel('Amount').fill('2500');
     await s.getByRole('button', { name: 'Save' }).click();
@@ -163,7 +163,7 @@ test.describe('savings and loans', () => {
     await expect(page.locator('.hero')).toContainText('2,500 EGP');
     await expect(page.locator('.hero')).toContainText('25% there');
 
-    await page.getByRole('button', { name: 'Withdraw', exact: true }).click();
+    await page.getByRole('button', { name: 'Take out', exact: true }).click();
     s = sheet(page, 'Add to savings');
     await s.getByLabel('Amount').fill('9999');
     await s.getByRole('button', { name: 'Save' }).click();

@@ -3,7 +3,7 @@ import { CalendarClock, Plus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
 import { monthOf, type PlannedItem } from '../domain/calc';
-import { fmtMoney, parseMoney, plain } from '../domain/money';
+import { fmtMoney, ltr, parseMoney, plain } from '../domain/money';
 import { planSteps } from '../domain/plans';
 import { t } from '../i18n';
 import { addToCalendar, isNative } from '../native';
@@ -109,7 +109,7 @@ export function PlannedDue() {
           <div key={p.id} className="planned-row">
             <div className="due-row">
               <span className="avatar" style={{ color: COLORS.highlight, background: tint(COLORS.highlight, 14) }} aria-hidden="true">
-                <CalendarClock size={17} />
+                <CalendarClock size={18} />
               </span>
               <span className="grow due-text">
                 <span className="txn-title">{name}</span>
@@ -129,7 +129,7 @@ export function PlannedDue() {
                     aria-label={t('Add {name} on {date}', { name, date: shortDate(p.date) })}
                     onClick={() => (setOpen(p.id), setAmount(plain(p.amount)))}
                   >
-                    <Plus size={15} strokeWidth={2.6} />
+                    <Plus size={16} />
                     <span>{t('Add')}</span>
                   </button>
                 </span>
@@ -212,7 +212,7 @@ export function PlannedList({ onPlan }: { onPlan: () => void }) {
           {left! > 0 && <div className={`jars is-low ${steps.length > 5 ? 'is-many' : ''}`} role="list">
             {steps.map((s) => (
               <div key={s.date} className={`jar ${s.left < 0 ? 'is-over' : ''}`} role="listitem">
-                <span className="jar-n">{s.left < 0 ? `−${brief(-s.left)}` : brief(s.left)}</span>
+                <span className="jar-n">{s.left < 0 ? ltr(`−${brief(-s.left)}`) : brief(s.left)}</span>
                 <GoalTank progress={(s.left / left!) * 0.92} />
                 <span className="jar-name">{s.date === today ? t('Today') : dayMonth(s.date)}</span>
               </div>
@@ -231,7 +231,7 @@ export function PlannedList({ onPlan }: { onPlan: () => void }) {
               {groupByDay(upcoming.filter((p) => monthOf(p.date, startDay) === m)).map(([day, plans]) => (
                 <div key={day} className="ledger-day">
                   <h3 className="day-mark">
-                    <DayMark iso={day} withMonth />
+                    <DayMark iso={day} withMonth={startDay !== 1} />
                   </h3>
                   <div className="list">
                     {plans.map((p) => {

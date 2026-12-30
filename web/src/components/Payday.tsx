@@ -47,7 +47,7 @@ export function PaydayDue() {
       {due.map((d) => (
         <div key={d.goalId} className="due-row">
           <span className="avatar" style={{ color: COLORS.accent, background: tint(COLORS.accent, 14) }} aria-hidden="true">
-            <Coins size={17} />
+            <Coins size={18} />
           </span>
           <span className="grow due-text">
             <span className="txn-title">{t('Put {amount} into {name}?', { amount: fmt(d.amount), name: d.name })}</span>
@@ -58,7 +58,7 @@ export function PaydayDue() {
               {t('Not this month')}
             </button>
             <button type="button" className="add-btn" disabled={busy} aria-label={t('Save {amount} for {name}', { amount: fmt(d.amount), name: d.name })} onClick={() => act(d, true)}>
-              <Plus size={15} strokeWidth={2.6} />
+              <Plus size={16} />
               <span>{t('Put it in')}</span>
             </button>
           </span>

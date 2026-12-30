@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.1.8',
+    date: '2026-12-30',
+    items: [
+      'More pages have the new look: a group, a savings goal, importing a statement and the lower half of Home are plain rows now.',
+      'Small writing is easier to read, and in Arabic the minus sits in front of its number.',
+    ],
+  },
+  {
     version: '6.1.5',
     date: '2026-12-25',
     items: ['Signing in, resetting your password and adding an expense with no internet have the new look too: plain rows instead of boxes.'],

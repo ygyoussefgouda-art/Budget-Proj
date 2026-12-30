@@ -148,7 +148,7 @@ export default function Dashboard() {
       </section>
 
       {!fresh && (
-        <Card className="month-facts">
+        <section className="part month-facts">
           {/* 3.6.9 (critique): the line names each part ("11,900 spent · 2,500 saved · 500 repaid") */}
           <div className="facts-line">
             <span>
@@ -173,7 +173,7 @@ export default function Dashboard() {
           <details className="hero-details">
             <summary className="hero-details-toggle">
               {t('How this adds up')}
-              <ChevronDown size={15} className="hero-details-chev" aria-hidden="true" />
+              <ChevronDown size={16} className="hero-details-chev" aria-hidden="true" />
             </summary>
             <div className="hero-sum">
               <SumRow label={t('Income')} value={fmt(s.income)} hint={s.extraIncome > 0 ? t('incl. {amount} extra', { amount: fmt(s.extraIncome) }) : t('Change income')} onClick={() => setIncomeOpen(true)} />
@@ -190,7 +190,7 @@ export default function Dashboard() {
                 : t('{amount} of income is not planned yet.', { amount: fmt(s.unallocated) })}
             </p>
           )}
-        </Card>
+        </section>
       )}
 
       {!fresh && month === thisMonth(startDay) && <WeekChart expenses={data.expenses} />}
@@ -204,7 +204,7 @@ export default function Dashboard() {
       <Upcoming />
 
       {slices.length > 0 && (
-        <Card className="where">
+        <section className="part where">
           <SectionTitle trailing={<Link to="/reports" className="link">{t('See all')}</Link>}>{t('Where it went')}</SectionTitle>
           <ul className="legend">
             {slices.slice(0, 3).map((x) => (
@@ -216,7 +216,7 @@ export default function Dashboard() {
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       )}
 
       <Sheet open={incomeOpen} onClose={() => setIncomeOpen(false)} title={`${t('Income')} · ${monthLabel(month)}`}>
@@ -251,7 +251,7 @@ function WeekChart({ expenses }: { expenses: Expense[] }) {
   const max = Math.max(1, ...sums);
   const label = (iso: string) => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
   return (
-    <Card className="week">
+    <section className="part week">
       <div className="week-head">
         <span>{t('This week')}</span>
         <span className="num">{fmt(total)}</span>
@@ -264,7 +264,7 @@ function WeekChart({ expenses }: { expenses: Expense[] }) {
           </div>
         ))}
       </div>
-    </Card>
+    </section>
   );
 }
 
@@ -275,7 +275,7 @@ function SumRow({ label, value, hint, onClick }: { label: string; value: string;
       <span className="mute">{label}</span>
       {hint && <span className="sum-hint">{hint}</span>}
       <span className="sum-value">{value}</span>
-      <ChevronRight size={15} className="flip-rtl mute" aria-hidden="true" />
+      <ChevronRight size={16} className="flip-rtl mute" aria-hidden="true" />
     </button>
   );
 }
@@ -328,7 +328,7 @@ function Upcoming() {
     .slice(0, 3);
   if (!next.length) return null;
   return (
-    <Card className="upcoming">
+    <section className="part upcoming">
       <SectionTitle trailing={<Link to="/expenses?recurring=1" className="link">{t('See all')}</Link>}>{t('Upcoming payments')}</SectionTitle>
       {next.map((r) => {
         const cat = data?.categories.find((c) => c.id === r.categoryId);
@@ -343,7 +343,7 @@ function Upcoming() {
           </div>
         );
       })}
-    </Card>
+    </section>
   );
 }
 
@@ -356,7 +356,7 @@ function AccountsLine() {
   const accounts = (data?.accounts ?? []).filter((a) => !a.archived);
   if (!accounts.length) return null;
   return (
-    <section className="card accounts-card" aria-label={t('Accounts')}>
+    <section className="part accounts-card" aria-label={t('Accounts')}>
       <Link to="/accounts" className="accounts-line">
         <span className="grow">
           <strong className="accounts-title">{t('Your accounts')}</strong>
@@ -369,7 +369,7 @@ function AccountsLine() {
           return (
             <Link key={a.id} to={`/accounts/${a.id}`} className="txn account-row">
               <span className="account-icon" aria-hidden="true">
-                <Icon size={17} />
+                <Icon size={18} />
               </span>
               <span className="txn-main txn-title">{a.name}</span>
               <span className={`txn-amount ${a.balance < 0 ? 'is-over' : ''}`}>{fmt(a.balance)}</span>

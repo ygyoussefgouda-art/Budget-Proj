@@ -57,7 +57,7 @@ export default function SpendDaysPicker() {
         <span className="spend-days-title">{t('Your days off')}</span>
         {saved && (
           <span className="saved-tick" role="status">
-            <Check size={14} aria-hidden="true" /> {t('Days saved')}
+            <Check size={16} aria-hidden="true" /> {t('Days saved')}
           </span>
         )}
       </div>

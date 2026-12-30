@@ -10,7 +10,7 @@ import { useApp } from '../state';
 import { APP_VERSION } from '../version';
 import { RELEASES, unseen, type Release } from '../whatsNew';
 import { Sheet } from './Overlays';
-import { Card, IconButton, PageHeader } from './ui';
+import { IconButton, PageHeader } from './ui';
 
 const seenKey = (uid: number) => `bm-whatsnew-seen:${uid}`;
 /** The last version before this screen existed: people updating from it see 3.0.0's notes. */
@@ -106,9 +106,7 @@ export default function WhatsNewPage() {
   return (
     <div className="page">
       <PageHeader title={t("What's new")} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/more')} flip />} />
-      <Card>
-        <ReleaseList list={RELEASES} foldOlder />
-      </Card>
+      <ReleaseList list={RELEASES} foldOlder />
     </div>
   );
 }

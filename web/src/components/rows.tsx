@@ -25,7 +25,7 @@ export function MonthBar() {
         <ChevronLeft size={22} className="flip-rtl" />
       </button>
       <label className="month-pick">
-        <CalendarDays size={17} className="mute" />
+        <CalendarDays size={18} className="mute" />
         <span className="month-pick-text">
           <span>{monthLabel(month)}</span>
           {startDay !== 1 && <span className="month-range">{periodLabel(month, startDay)}</span>}
@@ -157,7 +157,7 @@ function txnText(x: Txn) {
     case 'deposit':
       return { title: t('Saved'), sub: x.sub };
     case 'withdrawal':
-      return { title: t('Withdrawn'), sub: x.sub };
+      return { title: t('Taken out of savings'), sub: x.sub };
     case 'borrow':
       return { title: t('Borrowed from {name}', { name: name('Borrowed from ') }), sub: t('Loans') };
     case 'repay':
