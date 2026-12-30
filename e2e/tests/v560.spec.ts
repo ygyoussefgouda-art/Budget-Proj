@@ -34,6 +34,7 @@ test('typed entry fills amount, what for, the day and the category', async ({ pa
   let f = sheet(page, 'Add expense');
   // 5.6.1: Type it gets the focus, not Amount, and shows what it understood.
   await expect(f.getByLabel('Type it')).toBeFocused();
+  await expect(f.getByLabel('Type it')).toHaveCSS('text-align', 'left'); // 6.1.7: a sentence, not a value at the row's end
   await page.keyboard.type('85 Koshary yesterday');
   await expect(f.getByLabel('Amount')).toHaveValue('85');
   await expect(f.getByLabel(/What for/)).toHaveValue('Koshary');

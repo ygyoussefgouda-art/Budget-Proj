@@ -5,6 +5,10 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.7: "Type it" reads from the left (website only, no new APK)
+- [x] The sentence starts under its label and has the whole width (from the right in Arabic); it was pushed to the end of the row like a short value
+- [x] Release: owner's OK 2026-12-30
+
 ## 6.1.6: the admin page in the new look (website only, no new APK)
 - [x] No boxes: the number of accounts as the page's big number, who opened it today / 7 / 30 days as glasses, app or browser as thin lines, sign-ups as a switch that saves at once, the unlock form as rows
 - [x] One row per person; tapping it opens the reset code, two-step and remove actions (they were three small icons in every row)

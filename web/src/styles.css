@@ -2526,3 +2526,9 @@ button.jar:active .goal-tank { transform: scale(.97); }
 .sheet .danger-box + .field.is-row { grid-template-columns: minmax(0, 1fr); }
 .sheet .danger-box + .field.is-row .input { text-align: left; }
 [dir='rtl'] .sheet .danger-box + .field.is-row .input { text-align: right; }
+
+/* 6.1.7 (owner): "Type it" is a sentence, so it gets the whole width under its label and starts where reading does */
+.sheet .quick-type .field.is-row { grid-template-columns: minmax(0, 1fr); }
+.sheet .quick-type .field.is-row .input { text-align: left; }
+[dir='rtl'] .sheet .quick-type .field.is-row .input { text-align: right; }
+.sheet .quick-type .input::placeholder { overflow: visible !important; } /* the tail of an Arabic letter was cut off */
