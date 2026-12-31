@@ -89,6 +89,11 @@ async function syncBudgetShares(q: Queryable, groupId: number, expenseId: number
   }
 }
 
+/** 6.1.9: one colour per person in every group and in Friends (the web's toneFor of their user id). Only the colour's
+ * number is sent, never the id; someone without an account any more gets theirs from the member row. */
+const TONES = 6;
+const toneOf = (m: Row) => Number(m.user_id ?? m.id) % TONES;
+
 const mapMember = (m: Row, me: number, balances: Map<number, number>) => ({
   id: Number(m.id),
   name: m.display_name as string,
@@ -100,6 +105,7 @@ const mapMember = (m: Row, me: number, balances: Map<number, number>) => ({
   balance: balances.get(Number(m.id)) ?? 0,
   /** 3.11: the member's profile picture (null without one, or once they deleted their account). */
   avatarUrl: (m.avatar_url as string | null | undefined) ?? null,
+  tone: toneOf(m),
 });
 
 export function groupRoutes(db: Db): Router {
@@ -126,16 +132,16 @@ export function groupRoutes(db: Db): Router {
       ).rows;
       // 6.1.0: the first few members of the groups you are in, for the pictures on each card (never for an invitation)
       const mine = rows.filter((g) => g.status === 'active').map((g) => Number(g.id));
-      const people = new Map<number, { id: number; name: string; avatarUrl: string | null }[]>(mine.map((id) => [id, []]));
+      const people = new Map<number, { id: number; name: string; avatarUrl: string | null; tone: number }[]>(mine.map((id) => [id, []]));
       if (mine.length) {
         const { rows: faces } = await db.query(
-          `SELECT x.group_id, x.id, x.display_name, ${avatarUrlSql('x.user_id')} AS avatar_url
+          `SELECT x.group_id, x.id, x.user_id, x.display_name, ${avatarUrlSql('x.user_id')} AS avatar_url
            FROM (SELECT gm.*, ROW_NUMBER() OVER (PARTITION BY gm.group_id ORDER BY gm.id) AS n
                  FROM group_members gm WHERE gm.group_id = ANY($1) AND gm.status = 'active' AND gm.user_id IS NOT NULL) x
            WHERE x.n <= 4 ORDER BY x.group_id, x.id`,
           [mine],
         );
-        for (const p of faces) people.get(Number(p.group_id))?.push({ id: Number(p.id), name: p.display_name, avatarUrl: p.avatar_url ?? null });
+        for (const p of faces) people.get(Number(p.group_id))?.push({ id: Number(p.id), name: p.display_name, avatarUrl: p.avatar_url ?? null, tone: toneOf(p) });
       }
       const groups = [];
       const invitations = [];

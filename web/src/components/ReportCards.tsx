@@ -6,7 +6,7 @@ import { ltr, wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
 import { monthLabel, shiftMonth, thisMonth, useApp } from '../state';
 import { Bars } from './charts';
-import { Card, COLORS, Empty, SectionTitle } from './ui';
+import { COLORS, Empty, SectionTitle } from './ui';
 
 interface CompareRow { categoryId: number; name: string; current: number; previous: number }
 interface Compare { month: string; previous: string; categories: CompareRow[]; total: { current: number; previous: number } }
@@ -125,7 +125,7 @@ export function WeekdaySpending({ year }: { year: number }) {
   const topDow = top > 0 ? WEEK_ORDER[values.indexOf(top)] : null;
 
   return (
-    <Card className="weekday-card">
+    <section className="part weekday-card">
       <SectionTitle>{t('Spending by weekday')}</SectionTitle>
       {chips}
       {q.isError && <p className="form-error">{(q.error as Error).message}</p>}
@@ -150,7 +150,7 @@ export function WeekdaySpending({ year }: { year: number }) {
           <p className="tiny mute">{t('Average = everything spent on that weekday ÷ how many of that weekday the range has (up to today).')}</p>
         </>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -168,7 +168,7 @@ export function TagSpending({ year }: { year: number }) {
   const rows = q.data?.tags ?? [];
   const max = Math.max(1, ...rows.map((r) => r.total));
   return (
-    <Card className="tags-card">
+    <section className="part tags-card">
       <SectionTitle>{t('Spending by tag')}</SectionTitle>
       {chips}
       {q.isError && <p className="form-error">{(q.error as Error).message}</p>}
@@ -191,6 +191,6 @@ export function TagSpending({ year }: { year: number }) {
           {t('Without a tag: {amount}. An expense with two tags counts under both.', { amount: fmt(q.data.untagged) })}
         </p>
       )}
-    </Card>
+    </section>
   );
 }

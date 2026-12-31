@@ -275,7 +275,7 @@ export default function GroupDetail() {
       <section className="part group-members">
         {shown.map((m) => (
           <div key={m.id} className="member-row">
-            <Avatar name={m.name} url={m.avatarUrl} className={`avatar is-pastel tone-${toneFor(m.id)}`} />
+            <Avatar name={m.name} url={m.avatarUrl} className={`avatar is-pastel tone-${toneFor(m.tone ?? m.id)}`} />
             <span className="grow">
               <strong className="block">{m.isMe ? t('You') : m.name}</strong>
               <span className="tiny mute">

@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.1.9',
+    date: '2026-12-31',
+    items: [
+      'New waves: three depths of water, and each line moves on its own.',
+      'The lower half of Reports has no boxes now, and the year table has more room on small phones.',
+      'The Planned card is smaller, on the last day of the month Home says “today”, and each person keeps one colour in Friends and in every group.',
+    ],
+  },
+  {
     version: '6.1.8',
     date: '2026-12-30',
     items: [

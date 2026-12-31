@@ -21,7 +21,7 @@ test.describe('2.1.0: a new account can log its first expense', () => {
 
     // Another one from the picker, next to the existing list
     await page.getByRole('button', { name: 'New expense' }).click();
-    await f.getByRole('button', { name: '+ New category' }).click();
+    await f.getByRole('button', { name: 'New category' }).click();
     await f.getByLabel('New category name').fill('Transport');
     await f.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(f.getByLabel('Category').locator('option:checked')).toHaveText('Transport');

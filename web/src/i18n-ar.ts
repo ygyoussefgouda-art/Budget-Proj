@@ -181,7 +181,6 @@ export const AR: Record<string, string> = {
   'Add an expense': 'ضيف مصروف',
   'No expenses match. Tap "+ Add" to log one.': 'مفيش مصاريف بالشكل ده. دوس "+ ضيف" عشان تسجّل.',
   'No expenses yet. Tap "+ Add" to log your first one.': 'لسه مفيش مصاريف. دوس "+ ضيف" وسجّل أول واحدة.',
-  '+ New category': '+ فئة جديدة',
   'New category name': 'اسم الفئة الجديدة',
   'Name your first spending category, like Food or Transport. You can set a budget for it later.': 'سمّي أول فئة صرف، زي أكل أو مواصلات. تقدر تحط لها ميزانية بعدين.',
   'Showing the newest {shown} of {count}. Narrow the filter to see others.': 'بنعرض آخر {shown} من {count}. ضيّق الفلتر عشان تشوف الباقي.',
@@ -389,7 +388,7 @@ export const AR: Record<string, string> = {
   'about {amount} a day': 'حوالي {amount} في اليوم',
   'Keep it to {perDay} a day and you finish with about {left}.': 'لو خليتها {perDay} في اليوم هتخلّص الشهر ومعاك حوالي {left}.',
   'Keep it to {perDay} a day and you finish about {short} short.': 'لو خليتها {perDay} في اليوم هتخلّص الشهر ناقصك حوالي {short}.',
-  "Worked out from this month so far and your last 3 months, at your current pace. It's a projection, not a promise.": 'محسوب من الشهر ده لحد دلوقتي وآخر ٣ شهور، بالمعدل اللي ماشي بيه. ده توقّع، مش وعد.',
+  "Worked out from this month so far and your last 3 months, at your current pace. It's a projection, not a promise.": 'محسوب من الشهر ده لحد دلوقتي وآخر 3 شهور، بالمعدل اللي ماشي بيه. ده توقّع، مش وعد.',
   // 2.7.0: moments (save toast, goal reached, settled loans, month wrap-up, haptics)
   '{name} · {amount} added': '{name} · {amount} اتضافت',
   'Expense removed.': 'المصروف اتشال.',
@@ -688,6 +687,7 @@ export const AR: Record<string, string> = {
   '{month} is empty': '{month} فاضي',
   'Use the same income, plans and category budgets as {from}.': 'استخدم نفس الدخل والخطط وميزانيات الفئات بتاعة {from}.',
   'Same as last month': 'زي الشهر اللي فات',
+  'You can spend {amount} today': 'تقدر تصرف {amount} النهارده',
   'You can spend {amount} a day until {date}': 'تقدر تصرف {amount} في اليوم لحد {date}',
 
   // Server messages (recurring / undo)
@@ -1805,7 +1805,7 @@ export const AR: Record<string, string> = {
   Planned: 'متخطط له',
   Day: 'اليوم',
   'Planned expense': 'مصروف متخطط له',
-  '1 to answer': '١ مستني ردّك',
+  '1 to answer': '1 مستني ردّك',
   '{n} to answer': '{n} مستنيين ردّك',
   'planned {amount}': 'متخطط له {amount}',
   "Didn't happen": 'محصلش',
@@ -2255,6 +2255,7 @@ export const AR: Record<string, string> = {
   'You would be {amount} short for what you planned': 'هينقصك {amount} للي خططت له',
   '{amount} more than you have left this month': 'أكتر بـ{amount} من اللي فاضل معاك الشهر ده',
   'left after what you planned': 'فاضل بعد اللي خططت له',
+  '{a} for today, instead of {b}.': '{a} للنهارده، بدل {b}.',
   '{a} a day until {date}, instead of {b}.': '{a} في اليوم لحد {date}، بدل {b}.',
   'Your accounts have enough, but it would take you over this month’s budget.': 'حساباتك فيها اللي يكفي، بس كده هتعدي ميزانية الشهر ده.',
   'Add your monthly income first, so there is something to compare with.': 'ضيف دخلك الشهري الأول، عشان يبقى فيه حاجة نقارن بيها.',
@@ -2308,6 +2309,11 @@ export const AR: Record<string, string> = {
   // 6.1.5: sign-in and the offline page
   'More pages have the new look: a group, a savings goal, importing a statement and the lower half of Home are plain rows now.': 'صفحات كمان شكلها اتغيّر: الجروب وهدف التحويش واستيراد كشف الحساب والنص التحتاني من الرئيسية بقوا سطور بسيطة.',
   'Small writing is easier to read, and in Arabic the minus sits in front of its number.': 'الكلام الصغير بقى أسهل في القراية، وعلامة الناقص بقت قدام الرقم.',
+  'New waves: three depths of water, and each line moves on its own.': 'أمواج جديدة: المية بقت 3 درجات عمق، وكل خط بيتحرك لوحده.',
+  'Did this happen?': 'ده حصل؟',
+  'Coming up': 'اللي جاي',
+  'The Planned card is smaller, on the last day of the month Home says “today”, and each person keeps one colour in Friends and in every group.': 'كارت المتخطط له بقى أصغر، وفي آخر يوم في الشهر الرئيسية بتقول «النهارده»، وكل شخص ليه لون واحد في الصحاب وفي كل الجروبات.',
+  'The lower half of Reports has no boxes now, and the year table has more room on small phones.': 'النص التحتاني من التقارير بقى من غير مربعات، وجدول السنة بقى واخد مساحة أكبر على الموبايلات الصغيرة.',
   'Signing in, resetting your password and adding an expense with no internet have the new look too: plain rows instead of boxes.': 'تسجيل الدخول وتغيير الباسورد وإضافة مصروف من غير نت شكلهم جديد كمان: سطور بسيطة بدل المربعات.',
   // 6.1.4: pop-up forms, a big number and plain rows
   'The forms that slide up have the new look: the amount is one big number, and everything else is a plain row.': 'الفورمات اللي بتطلع من تحت شكلها جديد: المبلغ رقم كبير واحد، وكل حاجة تانية سطر بسيط.',

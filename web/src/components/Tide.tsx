@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { TIDE_LINES, tideAt, WAVE_WIDTH, wavePath } from '../domain/tide';
+import { SMALL_LINES, TIDE_LINES, tideAt } from '../domain/tide';
 import { t } from '../i18n';
 import { reducedMotion, useAway } from '../motion';
 import { useApp } from '../state';
 import { useUncovered } from './covered';
 import { HeroAmount } from './ui';
-
-const LINES = TIDE_LINES.map((l) => ({ ...l, d: wavePath(l.height) }));
+import { Waves } from './Waves';
 
 /**
  * The owner's pick for the app's own feel: the theme colour is water, standing at the share of the month's income that
@@ -84,12 +83,7 @@ export function Tide({
         style={{ transform: `translateY(${g.y}px)` }}
       >
         <div ref={waves} className="tide-waves" aria-hidden="true">
-          {LINES.map((l, i) => (
-            <svg key={l.y} className="tide-drift" width={WAVE_WIDTH} height={28} fill="none" style={{ top: l.y, opacity: l.opacity, animationDuration: `${l.seconds}s`, animationDelay: `${-i * 7}s` }}>
-              {i === 0 && <path className="tide-air" d={`${l.d}V-6H0z`} />}
-              <path className="tide-line" d={l.d} strokeWidth={l.width} />
-            </svg>
-          ))}
+          <Waves lines={small ? SMALL_LINES : TIDE_LINES} />
         </div>
       </div>
       {!small && income > 0 && (

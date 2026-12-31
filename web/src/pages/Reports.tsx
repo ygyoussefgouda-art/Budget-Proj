@@ -10,7 +10,7 @@ import { YearReview } from '../components/YearReview';
 import { MonthCompare, TagSpending, WeekdaySpending } from '../components/ReportCards';
 import { River } from '../components/River';
 import { MonthBar } from '../components/rows';
-import { Card, COLORS, IconButton, KV, PageHeader, SectionTitle } from '../components/ui';
+import { COLORS, IconButton, KV, PageHeader, SectionTitle } from '../components/ui';
 import { isRtl, locale, t } from '../i18n';
 import { fmtMoney, wholeUnits } from '../domain/money';
 import { thisMonth, tidyDate, useApp } from '../state';
@@ -45,7 +45,7 @@ export default function Reports() {
   const chartLabels = isRtl() ? names.map((_, i) => String(i + 1)) : names.map((s) => s[0]);
 
   return (
-    <div className="page">
+    <div className="page reports-page">
       <PageHeader title={t('Reports')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/')} flip />} />
       {/* 6.1.0: one month switch for the river and the comparison under it (the same month as Home and Budget) */}
       <MonthBar />
@@ -55,6 +55,7 @@ export default function Reports() {
       <WeekdaySpending year={year} />
       <TagSpending year={year} />
 
+      <section className="part year-part">
       <SectionTitle>{t('Year overview')}</SectionTitle>
       {q.isLoading && <p className="tiny mute">{t('Loading')}…</p>}
       {q.isError && (
@@ -75,20 +76,19 @@ export default function Reports() {
         </button>
       </div>
 
-      <Card>
         <KV k={t('Spent on expenses')} v={fmt(spent)} bold />
         <KV k={t('Net saved')} v={fmt(saved)} color={COLORS.accent} bold />
         <KV k={t('Loans repaid')} v={fmt(repaid)} color={repaid > 0 ? COLORS.amber : undefined} bold />
         <KV k={t('Average monthly spending')} v={fmt(active === 0 ? 0 : wholeUnits(Math.floor(spent / active)))} bold />
-      </Card>
       {active > 0 && (
         <button type="button" className="btn tonal block" onClick={() => setReview(year)}>
           <Sparkles size={18} aria-hidden="true" /> {t('Your {year} in review', { year })}
         </button>
       )}
+      </section>
       {review !== null && <YearReview year={review} onClose={() => setReview(null)} />}
 
-      <Card>
+      <section className="part">
         <SectionTitle
           trailing={
             <span className="tiny mute row gap">
@@ -112,9 +112,9 @@ export default function Reports() {
             />
           </div>
         )}
-      </Card>
+      </section>
 
-      <Card className="table-card">
+      <section className="part table-card">
         <div className="table-scroll">
           <table className="table">
             <thead>
@@ -144,8 +144,8 @@ export default function Reports() {
             </tbody>
           </table>
         </div>
-      </Card>
       <p className="tiny mute">{t('Amounts in {currency}.', { currency: curLabel(user.currency) })} {t('Income comes from the budget of each month. A dash means nothing was recorded.')}</p>
+      </section>
     </div>
   );
 }

@@ -87,7 +87,9 @@ export default function Dashboard() {
               <div className="tide-perday">
                 {allowance.dayOff
                   ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
-                  : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
+                  : allowance.calendarDays === 1
+                    ? t('You can spend {amount} today', { amount: fmt(wholeUnits(allowance.perDay)) })
+                    : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
               </div>
             )}
           </Tide>

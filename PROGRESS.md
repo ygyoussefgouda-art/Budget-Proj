@@ -5,6 +5,12 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.9: the lower half of Reports without boxes (website only, no new APK)
+- [x] Patterns, weekday, tags, year figures, chart and year table are `.part` sections like "Compared with"
+- [x] Second unslop pass (owner: "Yes, all eight"): quiet, tighter Planned / repeating bills / payday cards; "Did this happen?" and "Coming up" on Planned; "today" on the month's last day (Home, Can I afford it?); one colour per person (`tone` from the API); Western digits in two Arabic lines; 12px corners on Add and Review; no 2px insets; "New category" and "Earlier versions" restyled
+- [x] New waves everywhere, "Deep water, free lines" (owner's pick M, then "Build it"): three depths, each line with its own speed, direction, length and rise; Home, Add expense, every tank and jar, sign-in
+- [x] Release: owner's OK 2026-12-31 ("then auto release it")
+
 ## 6.1.8: the whole app in one look (website only, no new APK)
 - [x] Faults: light-mode badge contrast (2.44, now white), minus and # on the right side in Arabic, Import's spacing, the stray line under a group's "Repeating bills", More's icons on one line, Planned shows the weekday, "Put money in / Take out" everywhere, "Even pace" no longer crossed out
 - [x] Opened up: Import, What's new, a group, a savings goal, the month recap, the lower half of Home

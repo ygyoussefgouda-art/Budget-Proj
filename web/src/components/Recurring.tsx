@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { ordinal, shortDate, todayIso, useApp } from '../state';
 import { AccountPicker, defaultAccountId, useAccounts } from './AccountPicker';
 import { useOverlay } from './Overlays';
-import { AddButton, Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, Pill, SaveButton, SectionTitle, tint } from './ui';
+import { AddButton, Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, SaveButton, SectionTitle, tint } from './ui';
 
 /** 4.1.5: an expense paid about once a month lately that isn't recurring yet (server/src/repeats.ts). */
 export interface RepeatSuggestion {
@@ -96,7 +96,7 @@ export function DueList() {
 
   return (
     <Card className="due-card">
-      <SectionTitle trailing={<Pill color={COLORS.highlight}>{due.length === 1 ? t('1 due') : t('{n} due', { n: due.length })}</Pill>}>
+      <SectionTitle trailing={<span className="pill is-quiet">{due.length === 1 ? t('1 due') : t('{n} due', { n: due.length })}</span>}>
         {t('Recurring expenses')}
       </SectionTitle>
       {due.map((d) => {
@@ -104,7 +104,7 @@ export function DueList() {
         const key = `${d.ruleId}:${d.date}`;
         return (
           <div key={key} className="due-row">
-            <span className="avatar" style={{ color: COLORS.highlight, background: tint(COLORS.highlight, 14) }} aria-hidden="true">
+            <span className="avatar" aria-hidden="true">
               <Repeat size={18} />
             </span>
             <span className="grow due-text">

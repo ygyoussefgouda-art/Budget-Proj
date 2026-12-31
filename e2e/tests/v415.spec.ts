@@ -90,7 +90,7 @@ test.describe('4.1.5: goal dates, repeating payments, wishlist', () => {
     await price.fill('100');
     await expect(tank).toContainText('Yes, you can');
     await expect(tank).toContainText('left after');
-    await expect(page.getByText(/a day until .*, instead of/)).toBeVisible();
+    await expect(page.getByText(/(a day until .*|for today), instead of/)).toBeVisible();
     await price.fill('90000');
     await expect(tank).toContainText('Not right now');
     await expect(tank).toContainText('more than you have left this month');

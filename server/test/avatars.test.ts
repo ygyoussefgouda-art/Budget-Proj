@@ -105,6 +105,9 @@ describe('profile pictures', () => {
     const members = (await cy.a.get(`/api/groups/${gid}`).expect(200)).body.members;
     expect(members.find((m: { name: string }) => m.name === 'ann.vis').avatarUrl).toBe(url);
     expect(members.find((m: { name: string }) => m.name === 'cy.vis').avatarUrl).toBeNull();
+    // 6.1.9: a person's colour comes from who they are, so it is the same in every group (and in Friends)
+    expect(members.find((m: { name: string }) => m.name === 'ann.vis').tone).toBe(ann.id % 6);
+    expect(listed.people.map((p: { tone: number }) => p.tone)).toEqual([ann.id % 6, cy.id % 6]);
 
     // Someone in no shared group or friendship still can't
     await dee.a.get(url).expect(404);

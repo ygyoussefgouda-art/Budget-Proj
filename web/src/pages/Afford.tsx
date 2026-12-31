@@ -129,7 +129,7 @@ export default function Afford() {
             <>
               {/* What it does to the days still to come */}
               {v.kind === 'now' && perDay(free) && (
-                <p className="small">{t('{a} a day until {date}, instead of {b}.', { a: fmt(wholeUnits(perDay(v.after)!.perDay)), b: fmt(wholeUnits(perDay(free)!.perDay)), date: dayMonth(perDay(free)!.until) })}</p>
+                <p className="small">{t(perDay(free)!.calendarDays === 1 ? '{a} for today, instead of {b}.' : '{a} a day until {date}, instead of {b}.', { a: fmt(wholeUnits(perDay(v.after)!.perDay)), b: fmt(wholeUnits(perDay(free)!.perDay)), date: dayMonth(perDay(free)!.until) })}</p>
               )}
               {v.kind === 'later' && total >= price && <p className="small">{t('Your accounts have enough, but it would take you over this month’s budget.')}</p>}
               {v.kind === 'later' && v.months !== null && (

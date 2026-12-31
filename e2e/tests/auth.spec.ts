@@ -267,7 +267,7 @@ test.describe('accounts', () => {
     await expect(s.getByText('Your current password is not right.')).toBeVisible();
     await s.getByLabel('Current password').fill(PASSWORD);
     await s.getByRole('button', { name: 'Change password' }).click();
-    await expect(s).toHaveCount(0);
+    await expect(s).toHaveCount(0, { timeout: 30_000 }); // two password hashes: slow on purpose, over 10 s on a busy computer
     await expect(page.getByText('Password changed. Other devices were signed out.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Sign out', exact: true }).click();

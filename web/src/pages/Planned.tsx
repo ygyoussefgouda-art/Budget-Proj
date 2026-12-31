@@ -14,7 +14,7 @@ export default function Planned() {
   return (
     <div className="page">
       <PageHeader title={t('Planned')} left={<IconButton icon={ArrowLeft} label={t('Back')} onClick={() => nav('/more')} flip />} />
-      <PlannedDue />
+      <PlannedDue title={t('Did this happen?')} />
       <PlannedList onPlan={() => setAdding(true)} />
       <Sheet open={adding} onClose={() => setAdding(false)} title={t('Add expense')}>
         {adding && <ExpenseForm plan onDone={() => setAdding(false)} />}

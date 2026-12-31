@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Download, FileText, FolderInput, Image as ImageIcon, ListChecks, Paperclip, Repeat, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Download, FileText, FolderInput, Image as ImageIcon, ListChecks, Paperclip, Plus, Repeat, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, receiptUrl, saveWithConfirm, uploadReceipt } from '../api';
@@ -682,8 +682,8 @@ function NewCategory({ month, open: startOpen = false, onCreated }: { month: str
   const sending = useRef(false);
   if (!open) {
     return (
-      <button type="button" className="link-btn new-cat-btn" onClick={() => setOpen(true)}>
-        {t('+ New category')}
+      <button type="button" className="btn text small new-cat-btn" onClick={() => setOpen(true)}>
+        <Plus size={16} aria-hidden="true" /> {t('New category')}
       </button>
     );
   }

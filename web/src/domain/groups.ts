@@ -5,7 +5,7 @@
 
 export type SplitMode = 'equal' | 'shares' | 'exact';
 
-export interface GroupMember { id: number; name: string; role: string; status: 'invited' | 'active' | 'left'; former: boolean; isMe: boolean; balance: number; avatarUrl?: string | null }
+export interface GroupMember { id: number; name: string; role: string; status: 'invited' | 'active' | 'left'; former: boolean; isMe: boolean; balance: number; avatarUrl?: string | null; /** 6.1.9: the person's own colour, the same in every group */ tone?: number }
 export interface GroupShare { memberId: number; share: number; weight: number | null }
 export interface GroupExpense {
   id: number;
@@ -75,7 +75,7 @@ export interface GroupDetail {
   /** The group's currency is mine, so my share can go into my budget. */
   sameCurrency: boolean;
 }
-export interface GroupSummary { id: number; name: string; currency: string; role: string; members: number; balance: number; /** The first few, for their pictures (a list saved on the phone before 6.1.0 has none). */ people?: { id: number; name: string; avatarUrl: string | null }[] }
+export interface GroupSummary { id: number; name: string; currency: string; role: string; members: number; balance: number; /** The first few, for their pictures (a list saved on the phone before 6.1.0 has none). */ people?: { id: number; name: string; avatarUrl: string | null; tone?: number }[] }
 export interface GroupInvitation { id: number; name: string; members: number; invitedBy: string | null }
 
 /** Equal parts or parts by weight; leftover units go to the largest remainders, then to whoever is first. */
@@ -121,7 +121,7 @@ export function settleUp(balances: { id: number; balance: number }[]): { from: n
   return out;
 }
 
-/** 3.0.0 Phase E: a steady pastel per group / person (by id), so they can be told apart at a glance. */
+/** 3.0.0 Phase E: a steady pastel per person, by user id (Friends) or the `tone` the server sends (groups), so a person keeps one colour. The server's TONES in groups.ts is this list's length. */
 const TONES = ['sky', 'mint', 'sand', 'lavender', 'coral', 'pink'] as const;
 export const toneFor = (id: number) => TONES[Math.abs(id) % TONES.length];
 

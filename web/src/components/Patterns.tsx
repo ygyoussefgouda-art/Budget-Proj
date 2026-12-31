@@ -12,7 +12,7 @@ import { iso } from '../domain/groups';
 import { t } from '../i18n';
 import { useApp } from '../state';
 import { useOverlay } from './Overlays';
-import { Card, Empty, SectionTitle } from './ui';
+import { Empty, SectionTitle } from './ui';
 
 
 function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -55,7 +55,7 @@ export function PatternsCard() {
   };
 
   return (
-    <Card className="patterns-card">
+    <section className="part patterns-card">
       <SectionTitle>{t('Patterns')}</SectionTitle>
       {q.isError && <p className="form-error">{(q.error as Error).message}</p>}
       {p && !wk && !mo && rep.length === 0 && <Empty text={t('Nothing stands out yet. Patterns show up after a few weeks of expenses.')} />}
@@ -102,6 +102,6 @@ export function PatternsCard() {
         );
       })}
       {p && (wk || mo || rep.length > 0) && <p className="tiny mute">{t('Counted from your own expenses. Recurring expenses are left out.')}</p>}
-    </Card>
+    </section>
   );
 }

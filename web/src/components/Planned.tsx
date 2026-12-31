@@ -16,7 +16,7 @@ import { DayMark, groupByDay } from './Ledger';
 import { Sheet, useOverlay } from './Overlays';
 import { AddRow } from './Tank';
 import { brief } from './WeekGlasses';
-import { Card, COLORS, DeleteButton, Empty, Field, FormError, MoneyInput, OtherMonth, PageSum, Pill, SaveButton, SectionTitle, tint } from './ui';
+import { Card, DeleteButton, Empty, Field, FormError, MoneyInput, OtherMonth, PageSum, SaveButton, SectionTitle } from './ui';
 
 /**
  * 3.11.0 planned expenses: saved ahead for a later day (from Add expense with a future date). On the day the app
@@ -54,8 +54,9 @@ export function usePlannedNotes() {
   }, [plans, user.id, user.currency, catName]);
 }
 
-/** "Planned for today": one row per plan whose day has come, with Didn't happen / Add (the real amount). */
-export function PlannedDue() {
+/** "Planned for today": one row per plan whose day has come, with Didn't happen / Add (the real amount). `title` is for
+ * the Planned page, which already says "Planned" at the top. */
+export function PlannedDue({ title }: { title?: string }) {
   const { data, fmt, catName, refresh, user } = useApp();
   const { toast } = useOverlay();
   const qc = useQueryClient();
@@ -99,8 +100,8 @@ export function PlannedDue() {
 
   return (
     <Card className="due-card">
-      <SectionTitle trailing={<Pill color={COLORS.highlight}>{due.length === 1 ? t('1 to answer') : t('{n} to answer', { n: due.length })}</Pill>}>
-        {t('Planned')}
+      <SectionTitle trailing={<span className="pill is-quiet">{due.length === 1 ? t('1 to answer') : t('{n} to answer', { n: due.length })}</span>}>
+        {title ?? t('Planned')}
       </SectionTitle>
       {due.map((p) => {
         const name = p.description || catName(p.categoryId);
@@ -108,7 +109,7 @@ export function PlannedDue() {
         return (
           <div key={p.id} className="planned-row">
             <div className="due-row">
-              <span className="avatar" style={{ color: COLORS.highlight, background: tint(COLORS.highlight, 14) }} aria-hidden="true">
+              <span className="avatar" aria-hidden="true">
                 <CalendarClock size={18} />
               </span>
               <span className="grow due-text">
@@ -220,7 +221,7 @@ export function PlannedList({ onPlan }: { onPlan: () => void }) {
           </div>}
         </>
       ) : (
-        <PageSum label={t('Planned')} value={upcoming.reduce((s, p) => s + p.amount, 0)} format={fmt} />
+        <PageSum label={t('Coming up')} value={upcoming.reduce((s, p) => s + p.amount, 0)} format={fmt} />
       )}
       {!current && <OtherMonth month={monthLabel(month)} onBack={() => setMonth(now)} />}
       <div className="planned-list">

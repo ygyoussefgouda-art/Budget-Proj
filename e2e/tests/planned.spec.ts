@@ -75,6 +75,8 @@ test.describe('3.11.0: planned expenses', () => {
     await page.clock.setSystemTime(at);
     await page.reload();
     await tab(page, 'Home').click();
+    // When tomorrow is the 1st, the look back at last month opens over Home first.
+    if (iso.endsWith('-01')) await page.getByRole('button', { name: /^On to / }).click();
     const card = page.locator('.due-card', { hasText: 'Planned' });
     await expect(card).toContainText('2 to answer');
     await expect(card).toContainText('planned 500 EGP');

@@ -136,7 +136,7 @@ test.describe('settings, language and navigation', () => {
   test('5.0.2: marking today as a day off makes Home show a day off', async ({ page }) => {
     await setUpBudget(page);
     await tab(page, 'Home').click();
-    await expect(page.locator('.tide-perday')).toHaveText(/^You can spend .+ a day until/);
+    await expect(page.locator('.tide-perday')).toHaveText(/^You can spend .+ (a day until|today)/);
     await tab(page, 'Settings').click();
     await settingsArea(page, 'Your month');
     // The phone's weekday (the test runner may be in UTC, a day behind Cairo just after midnight).
@@ -148,7 +148,9 @@ test.describe('settings, language and navigation', () => {
     await expect(page.getByText('Days saved')).toBeVisible();
     await expect(page.getByText(/spread over the other 6 days a week/)).toBeVisible();
     await tab(page, 'Home').click();
-    await expect(page.locator('.tide-perday')).toHaveText(/^Day off\. .+ a day on your other days until/);
+    // On the month's last day there are no other days left to spend on, so Home gives today's amount instead.
+    const lastDay = await page.evaluate(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getDate() === 1; });
+    await expect(page.locator('.tide-perday')).toHaveText(lastDay ? /^You can spend .+ today$/ : /^Day off\. .+ a day on your other days until/);
   });
 
   test('every tab opens at the top', async ({ page }) => {
@@ -173,7 +175,7 @@ test.describe('settings, language and navigation', () => {
     await expect(page.locator('.stage-badge').first()).toHaveText('MK1');
     const footer = page.locator('footer.app-footer');
     await expect(footer).toContainText('Developed by Youssef Gouda');
-    await expect(footer).toContainText('Masrofy MK1 · Version 6.1.8');
+    await expect(footer).toContainText('Masrofy MK1 · Version 6.1.9');
     await expect(page.getByText(/alpha/i)).toHaveCount(0);
   });
 

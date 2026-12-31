@@ -99,7 +99,7 @@ export default function Groups() {
               <strong><bdi>{g.name}</bdi></strong>
               <span className="faces" aria-hidden="true">
                 {(g.people ?? []).map((p) => (
-                  <Avatar key={p.id} name={p.name} url={p.avatarUrl} className={`avatar is-pastel tone-${toneFor(p.id)}`} />
+                  <Avatar key={p.id} name={p.name} url={p.avatarUrl} className={`avatar is-pastel tone-${toneFor(p.tone ?? p.id)}`} />
                 ))}
                 {g.members > 4 && <span className="avatar">+{g.members - 4}</span>}
               </span>

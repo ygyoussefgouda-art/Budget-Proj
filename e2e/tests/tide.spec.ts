@@ -59,12 +59,25 @@ test.describe('the tide', () => {
     const x = () => page.locator('.tide .tide-drift').first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
     const a = await x();
     await expect.poll(x).not.toBe(a);
+    // 6.1.9: three lines, each on its own: the middle one drifts the other way, the deepest the same way but slower
+    const lines = page.locator('.tide .tide-drift');
+    await expect(lines).toHaveCount(3);
+    const at = () => lines.evaluateAll((els) => els.map((el) => new DOMMatrix(getComputedStyle(el).transform).m41));
+    await expect(async () => {
+      const before = await at();
+      await page.waitForTimeout(500);
+      const moved = (await at()).map((v, i) => v - before[i]);
+      expect(moved[0]).toBeLessThan(0);
+      expect(moved[1]).toBeGreaterThan(0);
+      expect(moved[2]).toBeLessThan(0);
+      expect(moved[2]).toBeGreaterThan(moved[0]);
+    }).toPass(); // again if a loop happened to start over in between
     const wave = page.locator('.tide .tide-drift').first();
     await page.getByRole('button', { name: 'New expense' }).click();
     await expect(wave).toHaveCSS('animation-play-state', 'paused');
     await expect(sheet(page, 'Add expense').locator('.tide-drift').first()).toHaveCSS('animation-play-state', 'running');
     await sheet(page, 'Add expense').getByRole('button', { name: 'Close' }).click();
-    await expect(wave).toHaveCSS('animation-play-state', 'running');
+    await expect(wave).toHaveCSS('animation-play-state', /^running/); // drift and rise, so it says it twice
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(wave).toHaveCSS('animation-name', 'none');
   });

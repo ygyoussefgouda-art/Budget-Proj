@@ -2,7 +2,7 @@
  * 3.0.0: "What's new" opens once after an update (for people who already used the app; a brand-new account gets
  * the tutorial instead), and lives under More → What's new.
  */
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { locale, t } from '../i18n';
@@ -38,7 +38,10 @@ function ReleaseList({ list, foldOlder = false }: { list: Release[]; foldOlder?:
         <ReleaseList list={list.slice(0, 1)} />
         <div className="whats-new">
           <details>
-            <summary>{t('Earlier versions')}</summary>
+            <summary>
+              {t('Earlier versions')}
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
             <ReleaseList list={list.slice(1)} />
           </details>
         </div>

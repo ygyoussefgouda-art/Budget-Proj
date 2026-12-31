@@ -38,7 +38,7 @@ test.describe('4.2.0: reworked screens', () => {
     await tab(page, 'Home').click();
     const band = page.getByText('Your budget left').locator('..');
     await expect(page.locator('.month-facts').getByText(/^Day \d+ of \d+( · (On track|Spending fast))?$/)).toBeVisible();
-    await expect(band.getByText(/You can spend [\d,.]+\sEGP a day until/)).toBeVisible();
+    await expect(band.getByText(/You can spend [\d,.]+\sEGP (a day until|today)/)).toBeVisible();
 
     await tab(page, 'Budget').click();
     await expect(page.locator('.budget-left')).toContainText(/Left of your 5,000\sEGP income/);
