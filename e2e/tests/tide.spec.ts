@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { isFirstOfMonth, setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
 
 /** The tide (owner's pick): Home's water stands at the share of the income left, and Add expense shows it before saving. */
 
@@ -17,7 +17,8 @@ const add = async (page: Page, amount: string) => {
 
 test.describe('the tide', () => {
   test.beforeEach(async ({ page }) => {
-    await signUpAndSkipTutorial(page, undefined, { Cash: '5000' }); // the same as the month's income
+    // 5,000 in the account, the same as the month's income. On the 1st that income lands in the new account by itself.
+    await signUpAndSkipTutorial(page, undefined, { Cash: isFirstOfMonth() ? '0' : '5000' });
     await setUpBudget(page); // income 5,000
     await tab(page, 'Home').click();
   });
@@ -28,7 +29,7 @@ test.describe('the tide', () => {
     const before = await waterTop(page, '.tide');
 
     const f = await add(page, '2000');
-    const preview = f.locator('.tide-sea');
+    const preview = f.locator('.left-strip');
     await expect(preview).toContainText(/3,000\sEGP/);
     await expect(preview).toContainText('left after this');
     // A plan spends nothing yet, so there is no "after this" to show
@@ -46,13 +47,13 @@ test.describe('the tide', () => {
 
   test('over budget, the water is gone and the words say so', async ({ page }) => {
     const f = await add(page, '5400');
-    await expect(f.locator('.tide-sea')).toContainText('over this month');
+    await expect(f.locator('.left-strip')).toContainText('over this month');
     await f.getByRole('button', { name: 'Add expense' }).click();
     const home = page.locator('.tide');
     await expect(home.getByRole('img', { name: '0% of your income left' })).toBeVisible();
     await expect(home).toContainText(/400\sEGP/);
-    await expect(home).toContainText('Over your budget this month');
-    await expect(home).not.toContainText('You can spend');
+    await expect(home).toContainText('over your budget');
+    await expect(home).not.toContainText('to spend');
   });
 
   test('the waves drift, rest behind a sheet, and stand still with reduced motion', async ({ page }) => {

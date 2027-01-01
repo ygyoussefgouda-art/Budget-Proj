@@ -178,7 +178,7 @@ export default function Afford() {
       <Sheet open={goal !== null} onClose={() => setGoal(null)} title={t('Save for it')}>
         {goal !== null && <GoalName price={goal} onSave={(name) => makeGoal(name, goal)} />}
       </Sheet>
-      <Sheet open={!!buying} onClose={() => setBuying(null)} title={t('Add expense')}>
+      <Sheet open={!!buying} onClose={() => setBuying(null)} title={t('Add expense')} askFirst>
         {buying && (
           <ExpenseForm
             copy={{ id: -(buying.wish?.id ?? 1), date: today, categoryId: 0, description: buying.wish?.name ?? '', amount: buying.price } as Expense}

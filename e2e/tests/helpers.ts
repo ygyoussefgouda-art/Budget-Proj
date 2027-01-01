@@ -6,6 +6,12 @@ export const newPhonePage = async (browser: Browser) => {
   return { ctx, page: await ctx.newPage() };
 };
 
+/**
+ * The phone's date is the 1st: a new account then gets its opening money and, the same day, that month's income, so its
+ * balance is not what these tests count on (MEMORY.md, 6.1.10).
+ */
+export const isFirstOfMonth = () => new Date().toLocaleDateString('en-GB', { timeZone: process.env.E2E_TZ || 'Africa/Cairo', day: 'numeric' }) === '1';
+
 let counter = 0;
 /** A unique, valid username for this run. */
 export const newUsername = (prefix = 'e2e') => `${prefix}.${Date.now().toString(36)}${(counter++).toString(36)}`;

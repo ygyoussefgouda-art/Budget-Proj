@@ -10,25 +10,23 @@ export interface TideInput {
   pace: number | null;
   /** Measured height of the words. */
   say: number;
-  /** The short version at the top of Add expense. */
-  small: boolean;
 }
 
-/** Everything the lines can reach under the water's level (the short version's are smaller), and a mark label's height. */
-export const waveDepth = (small: boolean) => (small ? 46 : 71);
+/** Everything the lines can reach under the water's level, and a mark label's height. */
+export const WAVE_DEPTH = 71;
 const LABEL = 20;
 
-export function tideAt({ left, income, pace, say, small }: TideInput) {
+export function tideAt({ left, income, pace, say }: TideInput) {
   // No income and nothing spent yet: there is no water to show, so only the words, without the empty sky (5.7.1).
-  if (!small && income <= 0 && left === 0) {
+  if (income <= 0 && left === 0) {
     return { height: say + 92, top: 0, share: 0, y: say + 132, inWater: false, sayY: 72, mark: null };
   }
-  /** Where a full month's water stands; on Home that is just under the header. */
-  const top = small ? 14 : 86;
-  const minSay = small ? 12 : 68;
+  /** Where a full month's water stands: just under the header. */
+  const top = 86;
+  const minSay = 68;
   // Tall enough that the words always fit wholly in the water or wholly above it, never across the wave.
-  const wave = waveDepth(small);
-  const height = Math.max(small ? 168 : 400, 2 * say + minSay + 26 + wave);
+  const wave = WAVE_DEPTH;
+  const height = Math.max(400, 2 * say + minSay + 26 + wave);
   const share = income > 0 ? Math.max(0, Math.min(1, left / income)) : 0;
   const y = share > 0 ? Math.round(top + (1 - share) * (height - top)) : height + 40;
   const inWater = height - y >= say + wave + 12;
@@ -82,7 +80,7 @@ export const TIDE_LINES: WaveLine[] = [
   { y: 24, height: 7, swell: 560, shift: 190, seconds: 29, back: true, bob: 2.4, bobSeconds: 11, width: 2.2, opacity: 0.75 },
   { y: 47, height: 6.5, swell: 420, shift: 270, seconds: 26, bob: 2.4, bobSeconds: 9, width: 1.8, opacity: 0.55 },
 ];
-/** The same in small, for the tanks and the top of Add expense. No rise and fall: too small to see, and there can be many. */
+/** The same in small, for the tanks and the strip on Add expense. No rise and fall: too small to see, and there can be many. */
 export const SMALL_LINES: WaveLine[] = [
   { y: 0, height: 5, swell: 420, shift: 0, seconds: 14, bob: 0, bobSeconds: 0, width: 2.5, opacity: 1 },
   { y: 13, height: 4, swell: 560, shift: 190, seconds: 27, back: true, bob: 0, bobSeconds: 0, width: 1.8, opacity: 0.7 },

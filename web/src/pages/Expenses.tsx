@@ -3,7 +3,7 @@ import { CalendarClock, CalendarDays, Camera, Check, ChevronDown, CopyPlus, Down
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, receiptUrl, saveWithConfirm, uploadReceipt } from '../api';
-import { Sheet, useOverlay } from '../components/Overlays';
+import { Sheet, SheetSide, useOverlay } from '../components/Overlays';
 import { SwipeRow } from '../components/SwipeRow';
 import { ExportLinks } from '../components/ExportLinks';
 import { QueuedList, useOffline } from '../components/OfflineQueue';
@@ -30,7 +30,7 @@ import { convert, inMonth, mostUsedCategory, parseTags, periodRange, splitShares
 import { canAddToCalendar, haptic, hapticPattern, isNative, nativeReceiptPhoto } from '../native';
 import { CatMark, CategoryIcon } from '../components/CategoryIcon';
 import { DayMark, dayLabel, groupByDay, manyMonths, yesterdayIso } from '../components/Ledger';
-import { Tide } from '../components/Tide';
+import { LeftStrip } from '../components/LeftStrip';
 import { Unfold } from '../components/Unfold';
 import { WeekGlasses } from '../components/WeekGlasses';
 import { fmtMoney, parseMoney, parseRate, plain } from '../domain/money';
@@ -509,7 +509,7 @@ export default function Expenses() {
           </div>
         )}
       </Sheet>
-      <Sheet open={!!form} origin={form?.edit && `e${form.edit.id}`} onClose={() => setForm(null)} title={form?.edit ? t('Edit expense') : t('Add expense')}>
+      <Sheet open={!!form} origin={form?.edit && `e${form.edit.id}`} onClose={() => setForm(null)} title={form?.edit ? t('Edit expense') : t('Add expense')} askFirst>
         {form && (
           <ExpenseForm
             key={form.edit ? `e${form.edit.id}` : form.copy ? `c${form.copy.id}` : 'new'}
@@ -832,6 +832,7 @@ export function ExpenseForm({
   const chips = (suggestions.data ?? []).filter((s) => s.description.toLowerCase() !== desc.trim().toLowerCase()).slice(0, 6);
   // 5.6.0 typed entry: "250 coffee yesterday" fills the amount, what for, the day and (when it can tell) the category.
   const [typed, setTyped] = useState('');
+  const [chipPicked, setChipPicked] = useState(false);
   const typedSeq = useRef(0);
   const typedInput = useRef<HTMLInputElement>(null);
   const startDate = useRef(date);
@@ -1060,33 +1061,55 @@ export function ExpenseForm({
   const mine = Math.max(0, (shares ? shares.mine : total) ?? 0);
   // 5.6.0.1 (owner): Type it is the first field and takes the focus; underneath, what it understood.
   const typeIt = !edit && !copy && !fxOn;
-  const typedAmount = typed.trim() ? parseMoney(amount) : null;
-  const typedCat = typed.trim() ? cats.find((c) => c.id === catId)?.name : undefined;
+  const understood = !!typed.trim() || chipPicked;
+  const typedAmount = understood ? parseMoney(amount) : null;
+  const typedCat = understood ? cats.find((c) => c.id === catId)?.name : undefined;
+  // 6.1.10: what you often buy sits right under Type it: tap one, type the number, save.
+  const showChips = typeIt && chips.length > 0 && !desc.trim() && !/\p{L}/u.test(typed);
+  const oftenUsed = chips.length > 0 && (
+    <div className={`chips suggestion-chips ${typeIt ? 'is-line' : 'wrap'}`} role="group" aria-label={t('Often used')}>
+      {chips.map((s) => (
+        <button
+          key={s.description}
+          type="button"
+          className="chip"
+          onMouseDown={typeIt ? (e) => e.preventDefault() : undefined} // the keyboard stays up for the number
+          onClick={() => {
+            setDesc(s.description);
+            setChipPicked(true);
+            if (cats.some((c) => c.id === s.categoryId)) setCatId(s.categoryId);
+          }}
+        >
+          {s.description}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <form onSubmit={submit} className="form">
       {!edit && (
-        <Segmented
-          value={mode}
-          onChange={(m) => (setMode(m), setErr(null))}
-          options={[
-            { value: 'spent', label: t('Spent') },
-            { value: 'plan', label: t('Plan') },
-          ]}
-        />
+        <SheetSide>
+          <Segmented
+            value={mode}
+            onChange={(m) => (setMode(m), setErr(null))}
+            options={[
+              { value: 'spent', label: t('Spent') },
+              { value: 'plan', label: t('Plan') },
+            ]}
+          />
+        </SheetSide>
       )}
       {tide && (
-        <Tide
-          small
+        <LeftStrip
           left={summary.moneyLeft - mine}
           income={summary.income}
-          pace={null}
           label={summary.moneyLeft - mine < 0 ? t('over this month') : mine > 0 ? t('left after this') : t('left this month')}
         />
       )}
       {typeIt && (
         <div className="quick-type">
-          <Field label={t('Type it')} hint={typed.trim() ? undefined : t('Fills in the form for you.')}>
+          <Field label={t('Type it')} hint={understood || showChips ? undefined : t('Fills in the form for you.')}>
             <span className="input-wrap">
               <input
                 ref={typedInput}
@@ -1100,7 +1123,7 @@ export function ExpenseForm({
                 autoComplete="off"
                 autoFocus
               />
-              {typed && (
+              {understood && (
                 <button
                   type="button"
                   className="input-icon-btn"
@@ -1108,6 +1131,8 @@ export function ExpenseForm({
                   onClick={(e) => {
                     e.preventDefault();
                     applyTyped('');
+                    if (chipPicked) setDesc('');
+                    setChipPicked(false);
                     typedInput.current?.focus();
                   }}
                 >
@@ -1116,7 +1141,7 @@ export function ExpenseForm({
               )}
             </span>
           </Field>
-          {typed.trim() && (
+          {understood && (
             <div className="quick-got" aria-live="polite">
               <span className="quick-got-label">{t('Got it:')}</span>
               {typedAmount ? <span className="quick-got-item">{fmtMoney(typedAmount, user.currency)}</span> : <span className="quick-got-item is-missing">{t('How much? Add a number')}</span>}
@@ -1125,6 +1150,7 @@ export function ExpenseForm({
               {typedCat && <span className="quick-got-item">{typedCat}</span>}
             </div>
           )}
+          {showChips && oftenUsed}
         </div>
       )}
       {fxOn && !planning ? (
@@ -1167,23 +1193,7 @@ export function ExpenseForm({
       <Field icon="note" label={t('What for? (optional)')}>
         <input className="input" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={200} />
       </Field>
-      {chips.length > 0 && (
-        <div className="chips wrap suggestion-chips" role="group" aria-label={t('Often used')}>
-          {chips.map((s) => (
-            <button
-              key={s.description}
-              type="button"
-              className="chip"
-              onClick={() => {
-                setDesc(s.description);
-                if (cats.some((c) => c.id === s.categoryId)) setCatId(s.categoryId);
-              }}
-            >
-              {s.description}
-            </button>
-          ))}
-        </div>
-      )}
+      {!typeIt && oftenUsed}
       <AccountPicker value={account} onChange={setAccount} />
       {planning ? (
         <>

@@ -26,13 +26,15 @@ import { QueuedList } from '../components/OfflineQueue';
 import { DueList } from '../components/Recurring';
 import { PaydayDue } from '../components/Payday';
 import { PlannedDue } from '../components/Planned';
-import { dailyAllowance, goalProgress, periodRange, type Expense, type RecurringRule } from '../domain/calc';
+import { dailyAllowance, goalProgress, goalPct, periodRange, type RecurringRule } from '../domain/calc';
 import { wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
 import { BudgetAlerts, MonthBar, TxnTile } from '../components/rows';
 import { Tide } from '../components/Tide';
-import { Card, COLORS, Empty, IconButton, SectionTitle } from '../components/ui';
-import { monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
+import { useUncovered } from '../components/covered';
+import { Card, COLORS, Empty, HeroAmount, IconButton, SectionTitle } from '../components/ui';
+import { useSevenDays } from '../components/WeekGlasses';
+import { dayMonth, monthLabel, shortDate, thisMonth, todayIso, useApp } from '../state';
 
 
 export default function Dashboard() {
@@ -83,14 +85,8 @@ export default function Dashboard() {
       {(!fresh || total !== null) && (
         <section className="tide" aria-label={total === null ? t('Your budget left') : t('Total money')}>
           <Tide left={left} income={s.income} pace={pace} total={total} label={left < 0 ? t('over this month') : t('Your budget left')}>
-            {allowance && left >= 0 && !fresh && (
-              <div className="tide-perday">
-                {allowance.dayOff
-                  ? t('Day off. {amount} a day on your other days until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })
-                  : allowance.calendarDays === 1
-                    ? t('You can spend {amount} today', { amount: fmt(wholeUnits(allowance.perDay)) })
-                    : t('You can spend {amount} a day until {date}', { amount: fmt(wholeUnits(allowance.perDay)), date: shortDate(allowance.until) })}
-              </div>
+            {!fresh && (
+              <Spendable left={left} allowance={allowance} withLeft={total !== null} onFix={() => (s.income > 0 ? nav('/budget') : setSettingsOpen(true))} hasIncome={s.income > 0} />
             )}
           </Tide>
         </section>
@@ -195,7 +191,7 @@ export default function Dashboard() {
         </section>
       )}
 
-      {!fresh && month === thisMonth(startDay) && <WeekChart expenses={data.expenses} />}
+      {!fresh && month === thisMonth(startDay) && <WeekChart />}
 
       <AccountsLine />
 
@@ -240,25 +236,55 @@ export default function Dashboard() {
   );
 }
 
-/** Option E's "This week": spending per day, Saturday to Friday (the Egyptian week), today in lime. */
-function WeekChart({ expenses }: { expenses: Expense[] }) {
+/**
+ * 6.1.10 (critique: Home whispered its most useful number): under all the money, what can be spent a day, then what it
+ * comes from. Over the budget: by how much, and the one thing to do about it. Like the water, it waits for an open sheet.
+ */
+function Spendable(props: { left: number; allowance: ReturnType<typeof dailyAllowance>; withLeft: boolean; hasIncome: boolean; onFix: () => void }) {
+  const { fmt } = useApp();
+  const { left, allowance, withLeft, hasIncome } = useUncovered(props);
+  if (left < 0) {
+    return (
+      <div className="tide-day">
+        {withLeft && <p className="tide-perday is-over"><strong><HeroAmount text={fmt(-left)} /></strong> {t('over your budget')}</p>}
+        <button type="button" className="btn tonal small" onClick={props.onFix}>{hasIncome ? t('See what went over') : t('Set your income')}</button>
+      </div>
+    );
+  }
+  const budget = withLeft && (hasIncome || left > 0) ? t('Your budget left: {amount}', { amount: fmt(left) }) : null;
+  if (!allowance) return budget && <div className="tide-day"><p className="tide-left">{budget}</p></div>;
+  const until = t('until {date}', { date: dayMonth(allowance.until) }).replace(/ /g, '\u00a0'); // one piece: never "31 / Dec"
+  return (
+    <div className="tide-day">
+      <p className="tide-perday">
+        <strong><HeroAmount text={fmt(wholeUnits(allowance.perDay))} /></strong>{' '}
+        {allowance.dayOff ? t('a day on your other days') : allowance.calendarDays === 1 ? t('to spend today') : t('a day to spend')}
+      </p>
+      <p className="tide-left">
+        {allowance.dayOff && <>{t('Day off today')} · </>}
+        {budget ? (allowance.calendarDays === 1 ? budget : `${budget} ${until}`) : allowance.calendarDays === 1 ? t('The last day of this month') : until}
+      </p>
+    </div>
+  );
+}
+
+/** Spending per day over the last seven days, today in the main colour. 6.1.10: the same days as the glasses on Expenses. */
+function WeekChart() {
   const { fmt } = useApp();
   const today = todayIso();
-  const [y, m, d] = today.split('-').map(Number);
-  const now = new Date(Date.UTC(y, m - 1, d));
-  const back = (now.getUTCDay() + 1) % 7; // days since Saturday
-  const days = Array.from({ length: 7 }, (_, k) => new Date(Date.UTC(y, m - 1, d - back + k)).toISOString().slice(0, 10));
-  const sums = days.map((iso) => expenses.filter((e) => e.date === iso).reduce((s, e) => s + e.amount, 0));
+  const { week } = useSevenDays(today);
+  const days = week.map((x) => x.day);
+  const sums = week.map((x) => x.total);
   const total = sums.reduce((s, v) => s + v, 0);
   const max = Math.max(1, ...sums);
   const label = (iso: string) => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
   return (
     <section className="part week">
       <div className="week-head">
-        <span>{t('This week')}</span>
+        <span>{t('Last 7 days')}</span>
         <span className="num">{fmt(total)}</span>
       </div>
-      <div className="week-bars" role="img" aria-label={t('Spending per day this week: {amount} in total', { amount: fmt(total) })}>
+      <div className="week-bars" role="img" aria-label={t('Spending per day, last 7 days: {amount} in total', { amount: fmt(total) })}>
         {days.map((iso, k) => (
           <div key={iso} className={`week-day ${iso === today ? 'today' : ''}`}>
             <span className="week-bar" style={{ height: `${Math.max(6, (sums[k] / max) * 70)}px` }} />
@@ -307,7 +333,7 @@ function GoalStrip() {
             <Link key={g.id} to={`/savings/${g.id}`} className="goal-card">
               <span className="goal-top">
                 <strong className="goal-name">{g.name}</strong>
-                <span className="goal-pct">{Math.round(p * 100)}%</span>
+                <span className="goal-pct">{goalPct(p)}%</span>
               </span>
               <span className="goal-amount">{fmt(bal)}</span>
               <span className="goal-of">{t('of {amount}', { amount: fmt(g.target) })}</span>

@@ -15,7 +15,7 @@ export function AddExpenseProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={show}>
       {children}
-      <Sheet open={open} onClose={() => setOpen(false)} title={t('Add expense')}>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Add expense')} askFirst>
         {open && <ExpenseForm quick onDone={() => setOpen(false)} />}
       </Sheet>
     </Ctx.Provider>

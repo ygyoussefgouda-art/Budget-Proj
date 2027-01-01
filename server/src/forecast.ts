@@ -30,6 +30,17 @@ const shiftMonth = (month: string, n: number) => {
 /** Spending outside recurring rules, grouped by `by`, between two dates (inclusive). */
 const NOT_A_BILL = 'NOT EXISTS (SELECT 1 FROM recurring_occurrences o WHERE o.expense_id = e.id)';
 
+/**
+ * 6.1.10: everyday spending of user $1 (table alias `e`) between two date parameters: no recurring bills, and none
+ * logged by hand either (the same words and category, once a month in 3+ months, within 10%). One rent used to make its
+ * weekday "the day you spend the most". Looks back 3 more months, so a short range knows its bills too.
+ */
+export const everyday = (from: string, to: string) => `${NOT_A_BILL} AND (e.category_id, lower(btrim(e.description))) NOT IN (
+  SELECT b.category_id, lower(btrim(b.description)) FROM expenses b
+  WHERE b.user_id = $1 AND b.date >= ${from}::date - 93 AND b.date <= ${to}::date AND btrim(b.description) <> ''
+  GROUP BY 1, 2
+  HAVING COUNT(*) >= 3 AND COUNT(*) = COUNT(DISTINCT to_char(b.date, 'YYYY-MM')) AND MAX(b.amount) <= MIN(b.amount) * 1.1)`;
+
 export function forecastRoutes(db: Db): Router {
   const r = Router();
 
@@ -129,7 +140,7 @@ export function forecastRoutes(db: Db): Router {
       const rangeFrom = [budgetMonth(shiftMonth(ym, -3), sd).from, first].sort()[1];
       const byDow = await db.query(
         `SELECT EXTRACT(DOW FROM date)::int AS dow, SUM(amount)::bigint AS total FROM expenses e
-         WHERE user_id = $1 AND date >= $2::date AND date <= $3::date AND ${NOT_A_BILL} GROUP BY 1`,
+         WHERE user_id = $1 AND date >= $2::date AND date <= $3::date AND ${everyday('$2', '$3')} GROUP BY 1`,
         [u, rangeFrom, today],
       );
       const totals = new Map<number, number>(byDow.rows.map((x) => [x.dow as number, Number(x.total)]));

@@ -11,6 +11,7 @@ import {
   isSpendDay,
   goalForecast,
   goalBalance,
+  goalPct,
   goalProgress,
   inMonth,
   monthOf,
@@ -284,5 +285,11 @@ describe('split, currency and tags helpers', () => {
     expect(parseTags('#Trip, friends  #TRIP #سفر')).toEqual({ tags: ['trip', 'friends', 'سفر'], bad: null });
     expect(parseTags('')).toEqual({ tags: [], bad: null });
     expect(parseTags('ok bad!tag').bad).toBe('bad!tag');
+  });
+});
+
+describe('goalPct', () => {
+  it('rounds down, so a goal only reads 100% when it is reached', () => {
+    expect([0, 0.29, 0.546, 0.999, 1].map(goalPct)).toEqual([0, 29, 54, 99, 100]);
   });
 });

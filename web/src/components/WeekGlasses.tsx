@@ -13,6 +13,21 @@ const part = (iso: string, o: Intl.DateTimeFormatOptions) =>
 export const brief = (minor: number) =>
   new Intl.NumberFormat(locale(), { maximumFractionDigits: 0, notation: minor >= 10_000_000 ? 'compact' : 'standard' }).format(minor / 100);
 
+/** The seven days that end with `end`, each with its total. Home's chart and the glasses share it, so they always agree. */
+export function useSevenDays(end: string, filter = '') {
+  const days = lastDays(end);
+  const params = new URLSearchParams(filter);
+  params.set('limit', '300');
+  params.set('from', days[0]);
+  params.set('to', end);
+  const q = useQuery({
+    queryKey: ['expenses', params.toString()],
+    queryFn: () => api<{ items: Expense[] }>(`/expenses?${params}`),
+    placeholderData: (p) => p,
+  });
+  return { week: dayLevels(days, q.data?.items ?? []) };
+}
+
 /**
  * 6.0.0 (owner's pick): the last seven days as glasses of the app's water, filled by what was spent on each. Tapping
  * one shows only that day in the list below; tapping it again shows the month. `filter` is what the list is filtered
@@ -20,20 +35,11 @@ export const brief = (minor: number) =>
  */
 export function WeekGlasses({ end, filter, day, onDay }: { end: string; filter: string; day: string | null; onDay: (day: string | null) => void }) {
   const { fmt } = useApp();
-  const days = lastDays(end);
-  const params = new URLSearchParams(filter);
-  params.set('limit', '300');
-  params.set('from', days[0]);
-  params.set('to', end);
-  const week = useQuery({
-    queryKey: ['expenses', params.toString()],
-    queryFn: () => api<{ items: Expense[] }>(`/expenses?${params}`),
-    placeholderData: (p) => p,
-  });
+  const { week } = useSevenDays(end, filter);
   const today = todayIso();
   return (
     <div className="glasses" role="group" aria-label={end === today ? t('The last seven days') : t('Seven days to {date}', { date: shortDate(end) })}>
-      {dayLevels(days, week.data?.items ?? []).map((g) => (
+      {week.map((g) => (
         <button
           key={g.day}
           type="button"

@@ -94,6 +94,20 @@ describe('spending by weekday', () => {
     expect(r.days.reduce((s: number, d: any) => s + d.total, 0)).toBe(1000);
   });
 
+  it('6.1.10: leaves out regular bills, and says how many days had spending', async () => {
+    const a = await newUser();
+    const food = await cat(a, 'Food');
+    const home = await cat(a, 'Home');
+    for (const m of ['04', '05', '06']) {
+      await a.post('/api/expenses?force=1').send({ date: `2025-${m}-01`, categoryId: home, amount: 600_000, description: 'Rent' }).expect(201);
+    }
+    await a.post('/api/expenses?force=1').send({ date: '2025-06-08', categoryId: home, amount: 7_000, description: 'Lamp' }).expect(201);
+    await spend(a, food, '2025-06-01', 500); // the same Sunday as the rent
+    const r = (await a.get('/api/reports/weekdays?from=2025-06-01&to=2025-06-14').expect(200)).body;
+    expect(r.days.find((d: any) => d.dow === dow('2025-06-01'))).toMatchObject({ total: 7_500, spendDays: 2, average: 3_750 });
+    expect(r.days.reduce((s: number, d: any) => s + d.total, 0)).toBe(7_500);
+  });
+
   it('days after today are not counted; bad or huge ranges are refused', async () => {
     const a = await newUser();
     const today = serverToday();

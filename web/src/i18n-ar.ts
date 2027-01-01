@@ -687,8 +687,6 @@ export const AR: Record<string, string> = {
   '{month} is empty': '{month} فاضي',
   'Use the same income, plans and category budgets as {from}.': 'استخدم نفس الدخل والخطط وميزانيات الفئات بتاعة {from}.',
   'Same as last month': 'زي الشهر اللي فات',
-  'You can spend {amount} today': 'تقدر تصرف {amount} النهارده',
-  'You can spend {amount} a day until {date}': 'تقدر تصرف {amount} في اليوم لحد {date}',
 
   // Server messages (recurring / undo)
   'Recurring expense not found.': 'المصروف المتكرر مش موجود.',
@@ -720,8 +718,6 @@ export const AR: Record<string, string> = {
   'No spending in this range.': 'مفيش صرف في الفترة دي.',
   'Average spending per weekday': 'متوسط الصرف في كل يوم من أيام الأسبوع',
   'You spend the most on {day}: {amount} on average.': 'أكتر يوم بتصرف فيه {day}: {amount} في المتوسط.',
-  'Average = everything spent on that weekday ÷ how many of that weekday the range has (up to today).':
-    'المتوسط = كل اللي اتصرف في اليوم ده ÷ عدد المرات اللي اليوم ده جه فيها في الفترة (لحد النهارده).',
 
   // Savings forecast
   "At this pace you'll reach {goal} in {month}": 'بالمعدل ده هتوصل لـ {goal} في {month}',
@@ -1246,7 +1242,6 @@ export const AR: Record<string, string> = {
   'Where it went': 'الفلوس راحت فين',
   'Spending by category, biggest first': 'الصرف حسب البند، الأكبر الأول',
   '{used} used of {income}': 'اتصرف {used} من {income}',
-  'This week': 'الأسبوع ده',
   // 2.0.0
   More: 'المزيد',
   'New expense': 'مصروف جديد',
@@ -1262,7 +1257,6 @@ export const AR: Record<string, string> = {
   'Good morning, {name}': 'صباح الخير يا {name}',
   'Good afternoon, {name}': 'نهارك سعيد يا {name}',
   'Good evening, {name}': 'مساء الخير يا {name}',
-  'Spending per day this week: {amount} in total': 'الصرف كل يوم الأسبوع ده: {amount} في المجموع',
   'See where every pound goes': 'شوف فلوسك بتروح فين',
   Today: 'النهارده',
   Yesterday: 'امبارح',
@@ -2098,7 +2092,6 @@ export const AR: Record<string, string> = {
   "Mark the days you don't go to work or uni. Your daily amount is then spread over the other days.": "علّم الأيام اللي مش بتروح فيها الشغل أو الجامعة. مصروفك اليومي هيتقسّم على باقي الأيام.",
   "Your daily amount is spread over the other {n} days a week.": "مصروفك اليومي متقسّم على باقي الأيام: {n} أيام في الأسبوع.",
   "Payday on the {day}, days off, carry over, currency": "القبض يوم {day}، أيام الإجازة، ترحيل الباقي، العملة",
-  "Day off. {amount} a day on your other days until {date}": "يوم إجازة. {amount} في اليوم في باقي الأيام لحد {date}",
   "Day off": "يوم إجازة",
   "day off": "إجازة",
   "a day on other days · {amount} left": "في اليوم في باقي الأيام · فاضل {amount}",
@@ -2167,7 +2160,6 @@ export const AR: Record<string, string> = {
   'Leave a place empty if you don\'t use it. You can rename them or add more later in Accounts.': 'سيب المكان فاضي لو مش بتستخدمه. تقدر تغيّر الأسامي أو تضيف غيرهم بعدين من الحسابات.',
   'Fill in at least one. If you have nothing right now, type 0.': 'املى مكان واحد على الأقل. لو مفيش معاك حاجة دلوقتي، اكتب 0.',
   'Your budget left: {amount}': 'اللي فاضل من ميزانيتك: {amount}',
-  'Over your budget this month: {amount}': 'عدّيت ميزانية الشهر ده بـ {amount}',
   'The big number on Home is now all your money: everything in your accounts, added up. What is left of your budget is on the line under it.': 'الرقم الكبير في الرئيسية بقى كل فلوسك: اللي في كل حساباتك مجموع. واللي فاضل من ميزانيتك في السطر اللي تحته.',
   'Everyone now keeps their money in accounts. If you have none yet, Masrofy asks what you have today in the bank, in cash and in your phone wallet.': 'دلوقتي كل الناس فلوسها في حسابات. لو لسه معندكش، مصروفي هيسألك معاك كام النهارده في البنك وكاش وفي محفظة الموبايل.',
   'Every new expense and income now belongs to an account, so the total stays right.': 'كل مصروف أو دخل جديد بقى تبع حساب، علشان المجموع يفضل مظبوط.',
@@ -2338,4 +2330,22 @@ export const AR: Record<string, string> = {
   'A full glass is a day you spend. An empty one is a day off.': 'الكوباية المليانة يوم بتصرف فيه. الفاضية يوم إجازة.',
   'Settings has the new look: the themes are jars you tap, and dark or light and the language are right on the first page.': 'الإعدادات بقت بالشكل الجديد: الثيمات برطمانات تدوس عليها، والغامق والفاتح واللغة في أول صفحة.',
   'Your days off are glasses now, and Account and security shows how much of your protection is on.': 'أيام إجازتك بقت كوبايات، وصفحة الحساب والأمان بتوريك قد إيه من الحماية شغال.',
+  // 6.1.10: what the critique found
+  'Close without saving?': 'تقفل من غير ما تحفظ؟',
+  'What you typed is not saved yet.': 'اللي كتبته لسه ماتحفظش.',
+  'Throw it away': 'ارميه',
+  'Keep editing': 'كمّل كتابة',
+  'over your budget': 'زيادة عن ميزانيتك',
+  'See what went over': 'شوف إيه اللي عدّى',
+  'until {date}': 'لحد {date}',
+  'a day on your other days': 'في اليوم في باقي أيامك',
+  'to spend today': 'تقدر تصرفهم النهارده',
+  'a day to spend': 'تقدر تصرفهم في اليوم',
+  'Day off today': 'النهارده إجازة',
+  'The last day of this month': 'آخر يوم في الشهر ده',
+  'Spending per day, last 7 days: {amount} in total': 'الصرف كل يوم في آخر 7 أيام: {amount} في المجموع',
+  'Regular bills, like rent, are left out. Average = what you spent on that weekday ÷ how many of that weekday the range has (up to today).': 'الفواتير الثابتة زي الإيجار مش محسوبة. المتوسط = اللي صرفته في اليوم ده ÷ عدد المرات اللي اليوم ده جه فيها في الفترة (لحد النهارده).',
+  'Adding an expense has more room: the water is a thin strip, what you often buy is one tap away, and the number pad shows the amount and never covers it.': 'إضافة مصروف بقى فيها مساحة أكبر: المية بقت شريط رفيع، والحاجات اللي بتشتريها كتير بدوسة واحدة، ولوحة الأرقام بتوريك المبلغ ومابتغطيهوش.',
+  'Nothing you type gets lost: closing a half-written expense asks first, and the month’s summary waits until you are done.': 'مفيش حاجة بتكتبها بتضيع: لو قفلت مصروف ماخلصش هنسألك الأول، وملخص الشهر بيستنى لما تخلص.',
+  'Home shows what you can spend a day in big numbers, and the same goal and the same week now say the same thing on every page.': 'الرئيسية بتوريك تقدر تصرف كام في اليوم برقم كبير، ونفس الهدف ونفس الأسبوع بقوا بنفس الأرقام في كل الصفحات.',
 };

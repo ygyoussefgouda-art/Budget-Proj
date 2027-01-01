@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.1.10',
+    date: '2027-01-01',
+    items: [
+      'Adding an expense has more room: the water is a thin strip, what you often buy is one tap away, and the number pad shows the amount and never covers it.',
+      'Nothing you type gets lost: closing a half-written expense asks first, and the month’s summary waits until you are done.',
+      'Home shows what you can spend a day in big numbers, and the same goal and the same week now say the same thing on every page.',
+    ],
+  },
+  {
     version: '6.1.9',
     date: '2026-12-31',
     items: [

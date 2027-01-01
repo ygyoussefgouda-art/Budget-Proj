@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { SMALL_LINES, TIDE_LINES, tideAt, WAVE_WIDTH, waveDepth, waveY } from './tide';
+import { SMALL_LINES, TIDE_LINES, tideAt, WAVE_DEPTH, WAVE_WIDTH, waveY } from './tide';
 
 const LABEL = 20;
 
 describe('the tide', () => {
   it('stands at the share of the income that is left', () => {
-    const full = tideAt({ left: 8000, income: 8000, pace: null, say: 130, small: false });
-    const half = tideAt({ left: 4000, income: 8000, pace: null, say: 130, small: false });
+    const full = tideAt({ left: 8000, income: 8000, pace: null, say: 130 });
+    const half = tideAt({ left: 4000, income: 8000, pace: null, say: 130 });
     expect(full.y).toBe(full.top);
     expect(half.y).toBe(Math.round(half.top + (half.height - half.top) / 2));
   });
 
   it('is empty when nothing is left, over budget, or with no income', () => {
     for (const [left, income] of [[0, 8000], [-430, 8000], [-500, 0]]) {
-      const g = tideAt({ left, income, pace: 0.5, say: 130, small: false });
+      const g = tideAt({ left, income, pace: 0.5, say: 130 });
       expect(g.share).toBe(0);
       expect(g.y).toBeGreaterThan(g.height);
       expect(g.inWater).toBe(false);
@@ -21,26 +21,24 @@ describe('the tide', () => {
   });
 
   it('never fills past the top when more than the income is left', () => {
-    const g = tideAt({ left: 9000, income: 8000, pace: null, say: 130, small: false });
+    const g = tideAt({ left: 9000, income: 8000, pace: null, say: 130 });
     expect(g.y).toBe(g.top);
   });
 
   it('keeps the words and the pace label inside the picture and off the wave, at every level', () => {
-    for (const small of [false, true]) {
-      for (const say of small ? [50, 62, 90] : [66, 110, 130, 170, 220]) {
-        for (let left = 0; left <= 100; left++) {
-          for (const pace of [null, 0, 0.03, 0.5, 0.97, 1]) {
-            const g = tideAt({ left, income: 100, pace, say, small });
-            expect(g.sayY).toBeGreaterThanOrEqual(small ? 12 : 64);
-            expect(g.sayY + say).toBeLessThanOrEqual(g.height);
-            if (g.inWater) expect(g.sayY).toBeGreaterThanOrEqual(g.y + waveDepth(small));
-            else expect(g.sayY + say).toBeLessThanOrEqual(g.y);
-            if (g.mark) {
-              const { labelY } = g.mark;
-              expect(labelY + LABEL <= g.y || labelY >= g.y + waveDepth(small)).toBe(true);
-              expect(labelY + LABEL).toBeLessThanOrEqual(g.height + 3);
-    expect(labelY + LABEL <= g.mark.y + 1 || labelY >= g.mark.y).toBe(true); // 6.1.8: its own line doesn't cross it out
-            }
+    for (const say of [66, 110, 130, 170, 220]) {
+      for (let left = 0; left <= 100; left++) {
+        for (const pace of [null, 0, 0.03, 0.5, 0.97, 1]) {
+          const g = tideAt({ left, income: 100, pace, say });
+          expect(g.sayY).toBeGreaterThanOrEqual(64);
+          expect(g.sayY + say).toBeLessThanOrEqual(g.height);
+          if (g.inWater) expect(g.sayY).toBeGreaterThanOrEqual(g.y + WAVE_DEPTH);
+          else expect(g.sayY + say).toBeLessThanOrEqual(g.y);
+          if (g.mark) {
+            const { labelY } = g.mark;
+            expect(labelY + LABEL <= g.y || labelY >= g.y + WAVE_DEPTH).toBe(true);
+            expect(labelY + LABEL).toBeLessThanOrEqual(g.height + 3);
+            expect(labelY + LABEL <= g.mark.y + 1 || labelY >= g.mark.y).toBe(true); // 6.1.8: its own line doesn't cross it out
           }
         }
       }
@@ -58,15 +56,15 @@ describe('the moving lines', () => {
   });
 
   it('never cross, wherever each one has drifted and risen to, and stay off the words', () => {
-    for (const small of [false, true]) {
-      const reach = (small ? SMALL_LINES : TIDE_LINES).map((l) => {
+    for (const lines of [TIDE_LINES, SMALL_LINES]) {
+      const reach = lines.map((l) => {
         const ys = Array.from({ length: l.swell }, (_, x) => l.y + waveY(x, l.height, l.swell));
         return [Math.min(...ys) - l.width / 2 - l.bob, Math.max(...ys) + l.width / 2 + l.bob];
       });
       for (let i = 1; i < reach.length; i++) expect(reach[i][0]).toBeGreaterThan(reach[i - 1][1]);
       expect(reach[0][0]).toBeGreaterThan(0);
       // The lowest stays inside what tideAt keeps clear
-      expect(reach[reach.length - 1][1]).toBeLessThanOrEqual(waveDepth(small));
+      if (lines === TIDE_LINES) expect(reach[reach.length - 1][1]).toBeLessThanOrEqual(WAVE_DEPTH);
     }
   });
 
@@ -79,7 +77,7 @@ describe('the moving lines', () => {
 });
 
 it('5.7.1: with no income and nothing spent there is no water and no empty space above the words', () => {
-  const g = tideAt({ left: 0, income: 0, pace: null, say: 90, small: false });
+  const g = tideAt({ left: 0, income: 0, pace: null, say: 90 });
   expect(g.height).toBeLessThan(200);
   expect(g.y).toBeGreaterThan(g.height);
   expect(g.sayY + 90).toBeLessThan(g.height);

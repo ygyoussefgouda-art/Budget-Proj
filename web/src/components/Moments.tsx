@@ -180,11 +180,13 @@ function MonthWrapUp() {
       setDone(true);
       return;
     }
-    if (!compare.data || !compare.isFetchedAfterMount || compare.isFetching || document.querySelector('.perm-page')) return;
+    if (!compare.data || !compare.isFetchedAfterMount || compare.isFetching) return;
+    // 6.1.10: never over a form someone is typing in (it took their keys). It then waits for the next visit to Home.
+    if (document.querySelector('.perm-page, [aria-modal="true"]')) return;
     markSeen(key);
     setDone(true);
     setOpen(true);
-  }, [eligible, worth, year.data, year.isFetchedAfterMount, year.isFetching, compare.data, compare.isFetchedAfterMount, compare.isFetching, key]);
+  }, [eligible, worth, year.data, year.isFetchedAfterMount, year.isFetching, compare.data, compare.isFetchedAfterMount, compare.isFetching, key, pathname]);
 
   if (!totals) return null;
   const left = totals.income - totals.spent - totals.saved - totals.repaid;

@@ -51,10 +51,19 @@ test.describe('phase 2: budget alerts, reports, savings forecast', () => {
 
     await expect(page.getByRole('heading', { name: 'Spending by weekday' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'Average spending per weekday' })).toBeVisible();
-    await expect(page.getByText(/You spend the most on \w+: [\d,.]+\sEGP on average\./)).toBeVisible();
     const weekdays = page.locator('.weekday-card');
+    // 6.1.10: one day of spending is not a habit; the same weekday a week earlier makes it one
+    const added = await page.evaluate(async () => {
+      const d = new Date();
+      d.setDate(d.getDate() - 7);
+      const s = await (await fetch(`/api/state?month=${d.toLocaleDateString('en-CA').slice(0, 7)}`)).json();
+      const r = await fetch('/api/expenses?force=1', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'budget-me' }, body: JSON.stringify({ date: d.toLocaleDateString('en-CA'), categoryId: s.categories[0].id, amount: 10000 }) });
+      return r.status;
+    });
+    expect(added).toBe(201);
     await weekdays.getByRole('button', { name: 'Last 3 months' }).click();
     await expect(weekdays.getByRole('button', { name: 'Last 3 months' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(/You spend the most on \w+: [\d,.]+\sEGP on average\./)).toBeVisible();
   });
 
   test('a savings goal shows when it will be reached and warns when behind plan', async ({ page }) => {

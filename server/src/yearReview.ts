@@ -5,6 +5,7 @@
  * A "year" is the twelve budget months January … December (with the user's month start day).
  */
 import type { Queryable } from './db.js';
+import { everyday } from './forecast.js';
 import { inMonth } from './repo.js';
 
 /** Twelve budget months of year `y` with income, spending, savings and repayments (Reports → Year overview). */
@@ -65,7 +66,7 @@ export async function yearReview(q: Queryable, u: number, y: number, startDay: n
     q.query(`SELECT COUNT(*)::int AS n FROM expenses WHERE user_id = $1 AND date >= $2::date AND date <= $3::date`, range),
     q.query(
       `SELECT EXTRACT(DOW FROM date)::int AS dow, SUM(amount) AS total
-       FROM expenses WHERE user_id = $1 AND date >= $2::date AND date <= $3::date
+       FROM expenses e WHERE user_id = $1 AND date >= $2::date AND date <= $3::date AND ${everyday('$2', '$3')}
        GROUP BY 1 ORDER BY total DESC, dow LIMIT 1`,
       range,
     ),

@@ -29,7 +29,7 @@ import {
   SectionTitle,
   Segmented,
 } from '../components/ui';
-import { goalByDate, goalForecast, goalMonthly, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
+import { goalByDate, goalForecast, goalMonthly, goalPct, goalProgress, monthsToGoal, netSaved, remaining, type Goal, type GoalEntry } from '../domain/calc';
 import { parseMoney, plain, plainOrEmpty, wholeUnits } from '../domain/money';
 import { locale, t } from '../i18n';
 import { defaultDate, monthLabel, ordinal, shortDate, thisMonth, todayIso, useApp } from '../state';
@@ -186,7 +186,7 @@ export default function Savings() {
             const share = goalProgress(x, x.balance ?? 0);
             return (
               <button key={x.id} type="button" data-motion-key={x.id} className="jar" aria-pressed={x.id === g.id} onClick={() => setPicked(x.id)}>
-                <span className="jar-n">{Math.floor(share * 100)}%</span>
+                <span className="jar-n">{goalPct(share)}%</span>
                 <GoalTank progress={share} />
                 <span className="jar-name"><bdi>{x.name}</bdi></span>
               </button>
@@ -306,7 +306,7 @@ export function GoalDetail() {
         }
       />
       <Card className="hero">
-        <div className="mute small">{t('{pct}% there', { pct: Math.round(prog * 100) })}</div>
+        <div className="mute small">{t('{pct}% there', { pct: goalPct(prog) })}</div>
         <div className="hero-value" style={{ color: COLORS.accent }}>
           <HeroMoney value={bal} format={fmt} />
         </div>

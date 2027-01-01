@@ -4,7 +4,7 @@ import { haptic } from '../native';
 import { curLabel, evalMoney, fmtMoney, groupThousands, hasMaths, plain, ungroupThousands } from '../domain/money';
 import Illustration from './Illustration';
 import { t } from '../i18n';
-import { useListMotion } from '../motion';
+import { reducedMotion, useListMotion } from '../motion';
 import { useUncovered } from './covered';
 import { RollingNumber } from './RollingNumber';
 
@@ -287,11 +287,23 @@ export function MoneyInput({
   const [coarse] = useState(() => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   const pad = calc && coarse;
   const padOpen = pad && focused;
+  const padRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const form = input.current?.form;
-    if (!padOpen || !form) return;
-    form.classList.add('numpad-open'); // hides the form's own save button and leaves room to scroll (styles.css)
-    return () => form.classList.remove('numpad-open');
+    const el = input.current;
+    if (!padOpen || !el) return;
+    el.form?.classList.add('numpad-open'); // hides the form's own save button and leaves room to scroll (styles.css)
+    // 6.1.10: the pad used to open on top of the amount it types into. Measured without its slide-in, and again
+    // when the phone's keyboard goes away and the screen grows.
+    const clear = () => {
+      const under = (el.closest('.field') ?? el).getBoundingClientRect().bottom + 12 - (window.innerHeight - (padRef.current?.offsetHeight ?? 0));
+      if (under > 0) (el.closest('.sheet') ?? window).scrollBy({ top: under, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    };
+    clear();
+    window.addEventListener('resize', clear);
+    return () => {
+      window.removeEventListener('resize', clear);
+      el.form?.classList.remove('numpad-open');
+    };
   }, [padOpen]);
   // 2.3.0 (owner): thousands separators while typing ("1,000", "10,000", "100,000"). Only the display
   // has them; `value` stays plain. The caret keeps its place among the digits when commas come and go.
@@ -389,11 +401,14 @@ export function MoneyInput({
         </div>
       )}
       {padOpen && (
-        <div className="numpad" role="group" aria-label={t('Number pad')}>
+        <div ref={padRef} className="numpad" role="group" aria-label={t('Number pad')}>
           <div className="numpad-head">
-            <span className="numpad-sum">{maths ? value : ''}</span>
-            <span className="numpad-total">{maths && result !== null ? `= ${fmtMoney(result, suffix)}` : ''}</span>
-            <button type="button" className="numpad-hide" aria-label={t('Hide number pad')} onMouseDown={keep} onClick={() => input.current?.blur()}>
+            {/* What is being typed, where the eyes are; the field itself says it to screen readers */}
+            <span className={`numpad-total ${value.trim() ? '' : 'is-empty'}`} aria-hidden="true">
+              {maths && result !== null ? fmtMoney(result, suffix) : <><bdi dir="ltr">{shown || '0'}</bdi> <small>{curLabel(suffix)}</small></>}
+            </span>
+            <span className="numpad-sum" dir="ltr" aria-hidden="true">{maths && result !== null ? value : ''}</span>
+            <button type="button" tabIndex={-1} className="numpad-hide" aria-label={t('Hide number pad')} onMouseDown={keep} onClick={() => input.current?.blur()}>
               <ChevronDown size={22} />
             </button>
           </div>
@@ -402,6 +417,7 @@ export function MoneyInput({
               <button
                 key={k}
                 type="button"
+                tabIndex={-1}
                 className={OPS.includes(k) ? 'op' : k === 'back' ? 'back' : undefined}
                 aria-label={name ? t(name) : undefined}
                 onMouseDown={keep}
@@ -412,7 +428,7 @@ export function MoneyInput({
             ))}
           </div>
           {goLabel && (
-            <button type="button" className="btn primary block numpad-go" aria-label={goLabel} disabled={submitBtn?.disabled} onMouseDown={keep} onClick={go}>
+            <button type="button" tabIndex={-1} className="btn primary block numpad-go" aria-label={goLabel} disabled={submitBtn?.disabled} onMouseDown={keep} onClick={go}>
               {goLabel}
               {total !== null && total > 0 && <span className="numpad-go-amt">· {fmtMoney(total, suffix)}</span>}
             </button>
@@ -427,8 +443,9 @@ export function MoneyInput({
             ['×', t('Times')],
             ['÷', t('Divided by')],
           ].map(([op, name]) => (
-            // mousedown would take focus from the field (and hide these keys) before the click
-            <button key={op} type="button" aria-label={name} onMouseDown={(e) => e.preventDefault()} onClick={() => add(op)}>
+            // mousedown would take focus from the field (and hide these keys) before the click. Not a Tab stop either:
+            // they go when the field is left, and took the focus with them (a keyboard has its own + and -).
+            <button key={op} type="button" tabIndex={-1} aria-label={name} onMouseDown={(e) => e.preventDefault()} onClick={() => add(op)}>
               {op}
             </button>
           ))}

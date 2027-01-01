@@ -79,7 +79,7 @@ const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];
 const weekdayName = (dow: number, style: 'short' | 'long') =>
   new Date(2026, 0, 3 + WEEK_ORDER.indexOf(dow)).toLocaleDateString(locale(), { weekday: style });
 
-interface Weekdays { from: string; to: string; days: { dow: number; total: number; days: number; average: number }[] }
+interface Weekdays { from: string; to: string; days: { dow: number; total: number; days: number; /** how many different dates had spending (6.1.10) */ spendDays?: number; average: number }[] }
 
 /** Date range picked with chips: this budget month, the last 3, or the year shown in Reports. */
 function useRange(year: number) {
@@ -142,12 +142,12 @@ export function WeekdaySpending({ year }: { year: number }) {
               ariaLabel={t('Average spending per weekday')}
             />
           </div>
-          {topDow !== null && (
+          {topDow !== null && (byDow.get(topDow)?.spendDays ?? 2) > 1 && (
             <p className="small">
               {t('You spend the most on {day}: {amount} on average.', { day: weekdayName(topDow, 'long'), amount: fmt(wholeUnits(top)) })}
             </p>
           )}
-          <p className="tiny mute">{t('Average = everything spent on that weekday ÷ how many of that weekday the range has (up to today).')}</p>
+          <p className="tiny mute">{t('Regular bills, like rent, are left out. Average = what you spent on that weekday ÷ how many of that weekday the range has (up to today).')}</p>
         </>
       )}
     </section>

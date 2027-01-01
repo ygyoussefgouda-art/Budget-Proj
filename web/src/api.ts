@@ -48,7 +48,7 @@ export async function api<T = unknown>(path: string, method: Method = 'GET', bod
   return data as T;
 }
 
-export type ConfirmFn = (title: string, message: string, action?: string) => Promise<boolean>;
+export type ConfirmFn = (title: string, message: string, action?: string, cancel?: string) => Promise<boolean>;
 
 /**
  * Saves, and if the server answers with a soft warning (duplicate, more than

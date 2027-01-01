@@ -16,11 +16,15 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, onEscape: () => void) {
   const escape = useRef(onEscape);
   escape.current = onEscape;
+  // What had focus when it opened. Read while rendering: by the time effects run, an autoFocus field inside has it.
+  const opener = useRef<HTMLElement | null>(null);
+  const was = useRef(false);
+  if (active && !was.current) opener.current = document.activeElement as HTMLElement | null;
+  was.current = active;
   useEffect(() => {
     if (!active) return;
     const me = Symbol('layer');
     openLayer(me);
-    const before = document.activeElement as HTMLElement | null;
     const el = ref.current;
     // Focus the element marked autoFocus, else the first field/button, else the layer itself.
     // (A field that used React's autoFocus already has focus: leave it there.)
@@ -34,9 +38,13 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
         e.preventDefault();
         escape.current();
       } else if (e.key === 'Tab') {
-        const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null);
+        const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null && x.tabIndex >= 0);
         if (!items.length) return;
         const [a, z] = [items[0], items[items.length - 1]];
+        if (!el.contains(document.activeElement)) {
+          e.preventDefault(); // the focused thing went away: start again inside, not on the page behind
+          return a.focus();
+        }
         if (e.shiftKey && document.activeElement === a) {
           e.preventDefault();
           z.focus();
@@ -50,7 +58,9 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
     return () => {
       window.removeEventListener('keydown', onKey);
       closeLayer(me);
-      if (before?.isConnected) before.focus({ preventScroll: true });
+      // No ring on a touch phone: it would stay around the + after every expense.
+      const quiet = matchMedia('(pointer: coarse)').matches ? { focusVisible: false } : {};
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true, ...quiet });
     };
   }, [active, ref]);
 }
@@ -61,11 +71,26 @@ export function useLayer(ref: RefObject<HTMLElement | null>, active: boolean, on
 const SHEET_CLOSE_PX = 90;
 const SHEET_CLOSE_SPEED = 0.6;
 
+/** 6.1.10: the free end of an open sheet's title row; a form puts a small switch there with <SheetSide>. */
+const SideCtx = createContext<HTMLElement | null>(null);
+export function SheetSide({ children }: { children: ReactNode }) {
+  const side = useContext(SideCtx);
+  return side && createPortal(children, side);
+}
+
+/** Everything typed in a layer, to tell whether closing it would lose something. */
+const typedIn = (el: HTMLElement | null) =>
+  [...(el?.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input:not([type=date], [type=time], [type=checkbox], [type=file])') ?? [])]
+    .map((x) => x.value.trim())
+    .filter(Boolean)
+    .join('|');
+
 export function Sheet({
   open,
-  onClose,
+  onClose: shut,
   title,
   origin,
+  askFirst = false,
   children,
 }: {
   open: boolean;
@@ -73,11 +98,31 @@ export function Sheet({
   title: string;
   /** 5.7.0: `data-motion-key` of the list row this sheet is about; the sheet opens from it and closes back into it. */
   origin?: string;
+  /** 6.1.10: closing it with something typed and not saved asks first. */
+  askFirst?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  useLayer(ref, open, onClose);
+  const [side, setSide] = useState<HTMLElement | null>(null);
+  const overlay = useContext(Ctx);
+  const typedAtOpen = useRef('');
+  const asking = useRef(false);
+  useEffect(() => {
+    if (open) typedAtOpen.current = typedIn(ref.current);
+  }, [open]);
+  const onClose = async () => {
+    // A save on its way (its button is disabled) is not thrown away by closing.
+    const lost = askFirst && typedIn(ref.current) !== typedAtOpen.current && !ref.current?.querySelector('button[type=submit]:disabled');
+    if (!lost || !overlay) return shut();
+    if (asking.current) return;
+    asking.current = true;
+    const go = await overlay.confirm(t('Close without saving?'), t('What you typed is not saved yet.'), t('Throw it away'), t('Keep editing'));
+    asking.current = false;
+    if (go) shut();
+    else setDy(0);
+  };
+  useLayer(ref, open, () => void onClose());
   useLeaveLayer(backdropRef, open); // 3.12.0: slides down instead of vanishing
   useOpenFromRow(ref, open, origin);
   useEffect(() => {
@@ -116,7 +161,7 @@ export function Sheet({
     const dist = Math.max(0, e.clientY - d.y);
     const speed = dist / Math.max(1, performance.now() - d.t);
     // A tap (no movement) on the handle closes as well.
-    if (dist > SHEET_CLOSE_PX || (d.moved && speed > SHEET_CLOSE_SPEED) || (!d.moved && d.onHandle)) onClose();
+    if (dist > SHEET_CLOSE_PX || (d.moved && speed > SHEET_CLOSE_SPEED) || (!d.moved && d.onHandle)) void onClose();
     else setDy(0);
   };
   const onCancel = () => {
@@ -127,7 +172,7 @@ export function Sheet({
   if (!open) return null;
   const dragging = drag.current !== null;
   return createPortal(
-    <div ref={backdropRef} className="backdrop" data-origin={origin} onMouseDown={(e) => e.target === e.currentTarget && onClose()} style={dy ? { opacity: Math.max(0.35, 1 - dy / 400) } : undefined}>
+    <div ref={backdropRef} className="backdrop" data-origin={origin} onMouseDown={(e) => e.target === e.currentTarget && void onClose()} style={dy ? { opacity: Math.max(0.35, 1 - dy / 400) } : undefined}>
       <div
         ref={ref}
         className="sheet"
@@ -137,6 +182,7 @@ export function Sheet({
         tabIndex={-1}
         style={dy || dragging ? { transform: `translateY(${dy}px)`, transition: dragging ? 'none' : undefined } : undefined}
       >
+        <div className="sheet-top">
         <div className="sheet-grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}>
           {/* The handle is the sheet's visible, labelled close control: tap, drag down, or Enter. */}
           <button
@@ -145,12 +191,14 @@ export function Sheet({
             aria-label={t('Close')}
             // Pointer taps are handled above; this is the keyboard (Enter / Space).
             onClick={(e) => {
-              if (e.detail === 0) onClose();
+              if (e.detail === 0) void onClose();
             }}
           />
           <h2 className="sheet-title">{title}</h2>
         </div>
-        {children}
+        <div ref={setSide} className="sheet-side" />
+        </div>
+        <SideCtx.Provider value={side}>{children}</SideCtx.Provider>
       </div>
     </div>,
     document.body,
@@ -163,6 +211,8 @@ interface DialogState {
   title: string;
   message: string;
   action: string;
+  /** The safe way out, when it has a name of its own ("Keep editing"); it then has the focus. */
+  cancel?: string;
   /** Ask for the account password too (big, irreversible actions). */
   password?: boolean;
   /** 2.6.0: a safe step offered inside the dialog (e.g. "Download backup first"); runs without closing it. */
@@ -188,8 +238,8 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(1);
 
   const confirm = useCallback<ConfirmFn>(
-    (title, message, action = t('Delete')) =>
-      new Promise<boolean>((resolve) => setDialog({ title, message, action, resolve: (v) => resolve(v !== false) })),
+    (title, message, action = t('Delete'), cancel) =>
+      new Promise<boolean>((resolve) => setDialog({ title, message, action, cancel, resolve: (v) => resolve(v !== false) })),
     [],
   );
   const confirmPassword = useCallback<ConfirmPasswordFn>(
@@ -266,7 +316,7 @@ function Dialog({ d, close }: { d: DialogState; close: (v: string | false) => vo
   useLayer(ref, true, () => close(false));
   const backdropRef = useRef<HTMLDivElement>(null);
   useLeaveLayer(backdropRef, true);
-  const destructive = /delete|remove|erase|clear|restore|حذف|إزالة|مسح|امسح|استعادة|استرجع|تصفير/i.test(d.action);
+  const destructive = /delete|remove|erase|clear|restore|throw|ارمي|حذف|إزالة|مسح|امسح|استعادة|استرجع|تصفير/i.test(d.action);
   return (
     <div ref={backdropRef} className="backdrop center" onMouseDown={(e) => e.target === e.currentTarget && close(false)}>
       <form
@@ -305,14 +355,14 @@ function Dialog({ d, close }: { d: DialogState; close: (v: string | false) => vo
           </label>
         )}
         <div className="dialog-actions">
-          <button type="button" className="btn ghost" onClick={() => close(false)}>
-            {t('Cancel')}
+          <button type="button" className="btn ghost" onClick={() => close(false)} {...(d.cancel ? { 'data-autofocus': true } : {})}>
+            {d.cancel ?? t('Cancel')}
           </button>
           <button
             type="submit"
             className={`btn ${destructive ? 'danger' : 'primary'}`}
             disabled={d.password && !password}
-            {...(d.password ? {} : { 'data-autofocus': true })}
+            {...(d.password || d.cancel ? {} : { 'data-autofocus': true })}
           >
             {d.action}
           </button>

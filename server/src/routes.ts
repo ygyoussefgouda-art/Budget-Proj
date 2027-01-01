@@ -20,6 +20,7 @@ import {
 } from './repo.js';
 import { checkPassword, publicUser } from './auth.js';
 import { accountBalances, entryAccount, ownAccount } from './accounts.js';
+import { everyday } from './forecast.js';
 import { yearMonths, yearReview } from './yearReview.js';
 import { exportBackup, restoreBackup } from './backup.js';
 import { localToday } from './dates.js';
@@ -968,15 +969,16 @@ export function apiRoutes(db: Db): Router {
       const today = localToday(req);
       const to = q.to > today ? today : q.to; // future days would only pull the averages down
       if (to < q.from) {
-        res.json({ from: q.from, to, days: [0, 1, 2, 3, 4, 5, 6].map((dow) => ({ dow, total: 0, days: 0, average: 0 })) });
+        res.json({ from: q.from, to, days: [0, 1, 2, 3, 4, 5, 6].map((dow) => ({ dow, total: 0, days: 0, spendDays: 0, average: 0 })) });
         return;
       }
       const sums = await db.query(
-        `SELECT EXTRACT(DOW FROM date)::int AS dow, COALESCE(SUM(amount), 0) AS total
-         FROM expenses WHERE user_id = $1 AND date >= $2::date AND date <= $3::date GROUP BY 1`,
+        `SELECT EXTRACT(DOW FROM date)::int AS dow, COALESCE(SUM(amount), 0) AS total, COUNT(DISTINCT date)::int AS "spendDays"
+         FROM expenses e WHERE user_id = $1 AND date >= $2::date AND date <= $3::date AND ${everyday('$2', '$3')} GROUP BY 1`,
         [uid(req), q.from, to],
       );
       const totals = new Map<number, number>(sums.rows.map((x) => [x.dow as number, x.total as number]));
+      const spendDays = new Map<number, number>(sums.rows.map((x) => [x.dow as number, x.spendDays as number]));
       // How many of each weekday the range has (calendar maths in UTC, no timezone shifts).
       const count = [0, 0, 0, 0, 0, 0, 0];
       for (let d = Date.parse(`${q.from}T00:00:00Z`), end = Date.parse(`${to}T00:00:00Z`); d <= end; d += 86_400_000) {
@@ -987,7 +989,7 @@ export function apiRoutes(db: Db): Router {
         to,
         days: count.map((days, dow) => {
           const total = totals.get(dow) ?? 0;
-          return { dow, total, days, average: days ? Math.round(total / days) : 0 };
+          return { dow, total, days, spendDays: spendDays.get(dow) ?? 0, average: days ? Math.round(total / days) : 0 };
         }),
       });
     }),

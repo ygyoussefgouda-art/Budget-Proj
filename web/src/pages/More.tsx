@@ -1,9 +1,10 @@
 import { CalendarClock, ShoppingBag, LineChart, Scale, Settings, ShieldCheck, Megaphone, UserPlus, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { goalPct } from '../domain/calc';
 import { t } from '../i18n';
 import { useApp } from '../state';
 import { useInbox } from '../social';
-import { APP_VERSION } from '../version';
+import { APP_NAME, APP_VERSION } from '../version';
 import { Avatar } from '../components/Avatar';
 import { GoalTank } from '../components/GoalTank';
 import { usePlanned } from '../components/Planned';
@@ -27,7 +28,7 @@ type Place = {
  * 6.0.0 (owner's pick): the two places that hold money are tanks of Home's water, everything else is an icon in a grid.
  */
 export default function More() {
-  const { totals, fmt, user, data, summary } = useApp();
+  const { totals, fmt, user, data } = useApp();
   // 4.0.0: accounts (where the money is)
   const accounts = (data?.accounts ?? []).filter((a) => !a.archived);
   const accountTotal = accounts.reduce((s, a) => s + a.balance, 0);
@@ -45,22 +46,21 @@ export default function More() {
   const goals = data?.goals ?? [];
   const target = goals.reduce((s, g) => s + g.target, 0);
   const saved = target > 0 ? Math.max(0, Math.min(1, totals.totalSavings / target)) : 0;
-  const income = summary?.income ?? 0;
   const tanks = [
     {
       to: '/accounts',
       label: t('Accounts'),
       value: accounts.length ? fmt(accountTotal) : null,
       sub: accounts.length === 0 ? t('Add an account') : accounts.length === 1 ? t('1 account') : t('{n} accounts', { n: accounts.length }),
-      // The same level as the water on Home: the share of the month's income still there
-      level: accountTotal <= 0 ? 0 : income > 0 ? (summary?.moneyLeft ?? 0) / income : 1,
+      // 6.1.10: all your money is a full tank, as on Accounts. It used to stand at the budget left, next to another number.
+      level: accountTotal > 0 ? 1 : 0,
     },
     {
       to: '/savings',
       label: t('Savings'),
       value: fmt(totals.totalSavings),
       sub: goals.length === 1 && target > 0
-        ? t('{pct}% of {name}', { pct: Math.round(saved * 100), name: goals[0].name })
+        ? t('{pct}% of {name}', { pct: goalPct(saved), name: goals[0].name })
         : goals.length === 1 ? t('1 goal') : t('{n} goals', { n: goals.length }),
       level: saved,
     },
@@ -92,7 +92,7 @@ export default function More() {
         <Avatar name={user.username} url={user.avatarUrl} className="avatar more-avatar" />
         <span className="grow">
           <span className="more-me-name">{user.username}</span>
-          <span className="small mute block">Masrofy {APP_VERSION}</span>
+          <span className="small mute block">{t(APP_NAME)} {APP_VERSION}</span>
         </span>
       </div>
       <div className="more-list">

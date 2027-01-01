@@ -1774,10 +1774,12 @@ body:has(.select-bar) .fab { visibility: hidden; }
   animation: numpad-in var(--d-base, .2s) var(--ease-out, ease-out);
 }
 @keyframes numpad-in { from { transform: translateY(40%); opacity: 0; } }
-.numpad-head { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 4px; font-variant-numeric: tabular-nums; }
+.numpad-head { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; font-variant-numeric: tabular-nums; }
 .numpad-sum { flex: 1; min-width: 0; color: var(--mute); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.numpad-total { font-weight: 700; font-size: 16px; }
-.numpad-hide { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--mute); }
+.numpad-total { min-width: 0; font-family: var(--font-head); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.numpad-total small { font-size: 16px; font-weight: 700; letter-spacing: 0; color: var(--text2); }
+.numpad-total.is-empty bdi { color: var(--mute); }
+.numpad-hide { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--mute); }
 .numpad-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .numpad-keys button {
   height: 54px; border: 0; border-radius: 12px; background: var(--card); color: var(--text);
@@ -1812,7 +1814,7 @@ form.numpad-open > .form-error { bottom: 360px; }
 /* The month switcher is a quiet line, not a box (Home puts it in the header) */
 :root .month-bar, :root[data-look] .month-bar { background: none !important; border: 0 !important; box-shadow: none !important; outline: none !important;
   justify-content: flex-start; gap: 0; padding: 0; margin: -6px 0 8px; margin-inline-start: -10px; }
-.month-bar .icon-btn { width: 36px; height: 44px; color: var(--mute); background: none; }
+.month-bar .icon-btn { width: 44px; height: 44px; color: var(--mute); background: none; }
 .month-bar .month-pick { padding: 8px 4px; font-size: 16px; }
 .month-bar .month-pick > svg { display: none; }
 .month-bar .month-pick-text { justify-items: start; }
@@ -1973,9 +1975,14 @@ body:has([aria-modal='true']) .tide .tide-drift { animation-play-state: paused; 
 .tide-n .hero-cur { margin-inline: 2px 0; font-size: 18px; font-weight: 700; letter-spacing: 0; color: var(--text2); }
 .tide-n.is-over, .tide-n.is-over .hero-cur { color: var(--red); }
 .tide-label { font-size: 16px; font-weight: 700; line-height: 1.35; }
-/* 5.7.1: under all the money, this month's budget left */
-.tide-left { margin-top: 10px; font-size: 16px; font-weight: 700; line-height: 1.35; }
-.tide-perday { margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+/* 6.1.10: under all the money, what can be spent a day (the page's second number), then the budget it comes from */
+.tide-day { margin-top: 12px; }
+.tide-perday { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.tide-perday strong { font-family: var(--font-head); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tide-perday .hero-cur { margin: 0; font-size: 16px; letter-spacing: 0; }
+.tide-perday.is-over strong, .tide-perday.is-over .hero-cur { color: var(--red); }
+.tide-left { margin: 2px 0 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.tide-day .btn { height: 44px; margin-top: 10px; }
 .tide-say.in-water, .tide-say.in-water .hero-cur { color: var(--on-band); }
 /* The marks on the shore: the income at the top, and where an even pace would be today */
 .tide-mark { position: absolute; inset-inline-end: 0; padding-inline-end: 20px; font-size: 13px; font-weight: 700; line-height: 20px; color: var(--mute); white-space: nowrap; }
@@ -1984,11 +1991,6 @@ body:has([aria-modal='true']) .tide .tide-drift { animation-play-state: paused; 
 .tide-mark.in-water, .tide-pace.in-water { color: var(--on-band); }
 .tide-sea.is-ready .tide-water { transition: transform .9s cubic-bezier(.3, 1.2, .5, 1); }
 .tide-sea.is-ready .tide-say { transition: transform .9s cubic-bezier(.3, 1.05, .5, 1); }
-/* On top of Add expense */
-.sheet .tide-sea { margin-inline: -24px; }
-.tide-sea.is-small .tide-air { fill: var(--card); }
-.tide-sea.is-small .tide-say { inset-inline-start: 24px; max-width: calc(100% - 48px); }
-.tide-sea.is-small .tide-label { font-size: 16px; }
 @media (min-width: 592px) { .home-head + .tide { margin-inline: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .tide-sea.is-ready .tide-water, .tide-sea.is-ready .tide-say { transition: none; }
@@ -2622,3 +2624,34 @@ button.jar:active .goal-tank { transform: scale(.97); }
 .due-card .due-row + .due-row, .due-card .planned-row + .planned-row { margin-top: 12px; padding-top: 12px; }
 .due-card .avatar:not([style]) { background: var(--card2); color: var(--sec); }
 .due-card .planned-answer { margin-top: 12px; padding: 0; }
+
+/* ==========================================================================
+   6.1.10: what the critique found. Add expense gives its room to the form, and the keyboard never loses its place.
+   ========================================================================== */
+/* The free end of a sheet's title row: Spent / Plan */
+.sheet-top { position: relative; }
+.sheet-side { position: absolute; inset-inline-end: 0; bottom: -12px; } /* centred on the title, clear of the handle */
+.sheet-side .segmented { margin: 0; }
+.sheet-side .segmented button { min-width: 76px; }
+.sheet-top:has(.sheet-side > *) .sheet-title { padding-inline-end: 168px; }
+/* What is left after this expense, over a channel of Home's water as long as the share left */
+.left-strip { display: grid; gap: 6px; margin-top: 4px; }
+.quick-type .suggestion-chips { margin: 4px 0 0; }
+.left-words { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--text2); }
+.left-words strong { font-family: var(--font-head); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
+.left-words .hero-cur { font-size: 16px; letter-spacing: 0; }
+.left-words.is-over strong { color: var(--red); }
+.left-channel { --tank: var(--card2); position: relative; display: block; height: 26px; overflow: hidden; border-radius: 12px; background: var(--tank); }
+.left-water { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; background-color: var(--band); background-image: var(--water); background-size: cover; will-change: transform;
+  transform: translateX(calc(var(--dry) * -1)); transition: transform .9s cubic-bezier(.3, 1.05, .5, 1); }
+[dir='rtl'] .left-water { transform: translateX(var(--dry)); }
+.left-water .tide-drift { margin-top: -7px; }
+.left-water .tide-air { fill: var(--tank); }
+@media (prefers-reduced-motion: reduce) { .left-water { transition: none; } }
+/* A message never lies on the form or its number pad: with a sheet open it comes in above it */
+.no-scroll .toasts { bottom: auto; top: calc(8px + var(--safe-t, 0px)); }
+/* Keyboard: what has the focus is never under the bar or the pinned button, and always shows it */
+html { scroll-padding-bottom: calc(var(--nav-h) + var(--safe-b) + 16px); }
+.sheet { scroll-padding-bottom: 96px; }
+.month-pick:has(input:focus-visible), .date-pick:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (max-width: 360px) { .sheet-side .segmented button { min-width: 62px; font-size: 14px; } .sheet-top:has(.sheet-side > *) .sheet-title { padding-inline-end: 138px; } }

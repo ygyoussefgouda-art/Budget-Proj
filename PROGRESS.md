@@ -5,6 +5,16 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.10: the six problems of the 6.1.9 critique (website and API, no new APK)
+- [x] The month recap never opens over a form; it waits for the next visit to Home
+- [x] The number pad shows the amount and scrolls its field clear of it
+- [x] Add expense: the water is a thin strip, Spent / Plan sits beside the title, "Often used" is right under Type it
+- [x] Home: what can be spent a day is the second number (28px); over budget it is red, with "See what went over"
+- [x] Same number everywhere: goal percent rounds down, Home's week is the last 7 days, weekday averages leave out regular bills, More's Accounts tank is full while there is money
+- [x] Closing a half-written expense asks first; focus goes back where it was, Tab stays in the form, focus shows on the month and day pickers
+- [x] Small ones: month arrows 44px, "مصروفي" on More in Arabic, toasts never cover an open form
+- [x] Release: owner's OK 2027-01-02
+
 ## 6.1.9: the lower half of Reports without boxes (website only, no new APK)
 - [x] Patterns, weekday, tags, year figures, chart and year table are `.part` sections like "Compared with"
 - [x] Second unslop pass (owner: "Yes, all eight"): quiet, tighter Planned / repeating bills / payday cards; "Did this happen?" and "Coming up" on Planned; "today" on the month's last day (Home, Can I afford it?); one colour per person (`tone` from the API); Western digits in two Arabic lines; 12px corners on Add and Review; no 2px insets; "New category" and "Earlier versions" restyled

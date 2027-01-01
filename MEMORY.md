@@ -70,7 +70,7 @@ Format: `YYYY-MM-DD: decision/fact. Why. (How to apply.)` Newest at the bottom o
 - **Home:**
   - Open hero: the number sits on the page with the currency small in the brand colour, and a subline "X used of Y · N days left".
   - The sum (income − spent − saved − repaid) and the per-day amount sit in cards under it.
-  - "This week" bar chart (Saturday to Friday, today in lime; current month only, because Home only has this month's expenses).
+  - "This week" bar chart (Saturday to Friday, today in lime; current month only, because Home only has this month's expenses). Since 6.1.10 "Last 7 days", with its own request.
   - "Where it went" is a stacked bar plus a ranked list.
   - Logo on the left, Reports and Settings on the right.
 - **Lists:** each entry is its own rounded Carbon row. Expenses are grouped by day with a per-day total.
@@ -652,3 +652,12 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - **6.1.9** (owner: "Yes, open it up"): the lower half of Reports is `.part` sections too (`.reports-page`). Its charts take the full width, and the year table fits all six columns at 320px.
 - **6.1.9, second unslop pass** (owner: "Yes, all eight"): page content starts at the page edge, no 2px insets. Small buttons have 12px corners, only chips are pills. A person's colour is `user_id % 6`, sent by the server as `tone` (never the id), so two people in one group can share a colour. "Ask" cards use `.pill.is-quiet` and `--sec`, not the blue `--highlight`. 6.1.9 needs the API deployed too, not only the web files.
 - **6.1.9, the waves** (owner's pick "deep water but every line moves on its own"): `TIDE_LINES` / `SMALL_LINES` in `domain/tide.ts`, drawn by `components/Waves.tsx` for Home, tanks and sign-in. A deeper line lightens the water above it, so the theme gradient stays and there are no seams. Lines never cross (unit test) and the words stay under `waveDepth`. Tanks don't rise and fall: there can be many on one page. The rise uses CSS `translate` so it shares the drift's layer.
+- **6.1.10, the critique's six** (owner: "All six"):
+  - `Sheet askFirst` (every expense form) compares the typed text with what was there when it opened and asks before closing. Only text counts: a changed category or day closes without asking. A confirm with a `cancel` label puts the focus on that safe button.
+  - `useLayer` reads the opener while rendering, because React's autoFocus moves the focus before effects run. On touch phones focus goes back without a ring.
+  - Pad and maths keys are `tabIndex={-1}`: they vanish when the field is left and took the focus with them.
+  - A share of a goal is always written with `goalPct` (rounded down). Don't use `Math.round` for it.
+  - "Everyday" spending (`everyday()` in `server/src/forecast.ts`) leaves out recurring bills and payments that repeat once a month in 3+ months within 10%. Weekday averages, the year review's busiest weekday and Patterns' weekend comparison use it. "You spend the most on …" needs at least 2 dates with spending on that weekday.
+  - More's Accounts tank is full while there is money, as on Accounts; the budget level belongs to Home only.
+  - `Tide` has no small version any more: words can't clear the wave in a thin strip, so Add expense uses `LeftStrip`.
+  - A new account opened on the first day of the budget month gets its opening money AND that month's income (the income lands on that day). `tide.spec.ts` starts with 0 on the 1st for that reason. Not changed; the owner decides.

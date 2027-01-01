@@ -349,6 +349,9 @@ export const goalBalance = (g: Goal, entries: GoalEntry[]) =>
 export const goalProgress = (g: Goal, balance: number) =>
   g.target <= 0 ? 0 : Math.min(1, Math.max(0, balance / g.target));
 
+/** A goal's share as it is written: rounded down, so 99.6% never reads as done, and the same on every page (6.1.10). */
+export const goalPct = (share: number) => Math.floor(share * 100 + 1e-9);
+
 export const remaining = (g: Goal, balance: number) => Math.max(0, g.target - balance);
 
 /** 0 = reached, -1 = cannot estimate (no monthly saving). */
