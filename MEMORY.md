@@ -659,5 +659,5 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
   - A share of a goal is always written with `goalPct` (rounded down). Don't use `Math.round` for it.
   - "Everyday" spending (`everyday()` in `server/src/forecast.ts`) leaves out recurring bills and payments that repeat once a month in 3+ months within 10%. Weekday averages, the year review's busiest weekday and Patterns' weekend comparison use it. "You spend the most on …" needs at least 2 dates with spending on that weekday.
   - More's Accounts tank is full while there is money, as on Accounts; the budget level belongs to Home only.
-  - `Tide` has no small version any more: words can't clear the wave in a thin strip, so Add expense uses `LeftStrip`.
+  - `Tide` has no small version any more: words can't clear the wave in a thin strip, so Add expense uses `LeftStrip`. 6.1.11: that strip is a 3px line, not water (owner: the strip "looks shit"; picked the fine line over full-width water and no picture). Don't put water back there.
   - A new account opened on the first day of the budget month gets its opening money AND that month's income (the income lands on that day). `tide.spec.ts` starts with 0 on the 1st for that reason. Not changed; the owner decides.

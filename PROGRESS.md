@@ -5,6 +5,10 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.1.11: a fine line in Add expense (website only, no new APK)
+- [x] What is left in Add expense is a 3px line in the theme's accent instead of the short strip of water (owner's pick B)
+- [x] Release: owner's OK 2027-01-02
+
 ## 6.1.10: the six problems of the 6.1.9 critique (website and API, no new APK)
 - [x] The month recap never opens over a form; it waits for the next visit to Home
 - [x] The number pad shows the amount and scrolls its field clear of it

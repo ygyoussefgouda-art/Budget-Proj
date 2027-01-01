@@ -80,7 +80,7 @@ export const TIDE_LINES: WaveLine[] = [
   { y: 24, height: 7, swell: 560, shift: 190, seconds: 29, back: true, bob: 2.4, bobSeconds: 11, width: 2.2, opacity: 0.75 },
   { y: 47, height: 6.5, swell: 420, shift: 270, seconds: 26, bob: 2.4, bobSeconds: 9, width: 1.8, opacity: 0.55 },
 ];
-/** The same in small, for the tanks and the strip on Add expense. No rise and fall: too small to see, and there can be many. */
+/** The same in small, for the tanks. No rise and fall: too small to see, and there can be many. */
 export const SMALL_LINES: WaveLine[] = [
   { y: 0, height: 5, swell: 420, shift: 0, seconds: 14, bob: 0, bobSeconds: 0, width: 2.5, opacity: 1 },
   { y: 13, height: 4, swell: 560, shift: 190, seconds: 27, back: true, bob: 0, bobSeconds: 0, width: 1.8, opacity: 0.7 },

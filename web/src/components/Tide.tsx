@@ -10,7 +10,7 @@ import { Waves } from './Waves';
 /**
  * The owner's pick for the app's own feel: the theme colour is water, standing at the share of the month's income that
  * is left. Spending lowers it; the dashed mark is where an even pace would be today. (Add expense has a
- * thin strip of the same water, LeftStrip.tsx.)
+ * fine line instead, LeftStrip.tsx.)
  *
  * 5.7.0 (owner: "make these waves move"): the lines drift all the time, slowly. Each is its own layer moved only by CSS
  * `transform`, so the phone's graphics chip does the work; they stop off screen, behind an open sheet and with reduced motion.

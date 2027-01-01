@@ -32,6 +32,7 @@ test.describe('the tide', () => {
     const preview = f.locator('.left-strip');
     await expect(preview).toContainText(/3,000\sEGP/);
     await expect(preview).toContainText('left after this');
+    await expect(preview.getByRole('img', { name: '60% of your income left' })).toBeVisible();
     // A plan spends nothing yet, so there is no "after this" to show
     await f.getByText('Plan', { exact: true }).click();
     await expect(preview).toHaveCount(0);
@@ -76,7 +77,7 @@ test.describe('the tide', () => {
     const wave = page.locator('.tide .tide-drift').first();
     await page.getByRole('button', { name: 'New expense' }).click();
     await expect(wave).toHaveCSS('animation-play-state', 'paused');
-    await expect(sheet(page, 'Add expense').locator('.tide-drift').first()).toHaveCSS('animation-play-state', 'running');
+    await expect(sheet(page, 'Add expense').locator('.tide-drift')).toHaveCount(0); // 6.1.11: a fine line there, no water
     await sheet(page, 'Add expense').getByRole('button', { name: 'Close' }).click();
     await expect(wave).toHaveCSS('animation-play-state', /^running/); // drift and rise, so it says it twice
     await page.emulateMedia({ reducedMotion: 'reduce' });

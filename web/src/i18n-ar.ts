@@ -2346,6 +2346,7 @@ export const AR: Record<string, string> = {
   'Spending per day, last 7 days: {amount} in total': 'الصرف كل يوم في آخر 7 أيام: {amount} في المجموع',
   'Regular bills, like rent, are left out. Average = what you spent on that weekday ÷ how many of that weekday the range has (up to today).': 'الفواتير الثابتة زي الإيجار مش محسوبة. المتوسط = اللي صرفته في اليوم ده ÷ عدد المرات اللي اليوم ده جه فيها في الفترة (لحد النهارده).',
   'Adding an expense has more room: the water is a thin strip, what you often buy is one tap away, and the number pad shows the amount and never covers it.': 'إضافة مصروف بقى فيها مساحة أكبر: المية بقت شريط رفيع، والحاجات اللي بتشتريها كتير بدوسة واحدة، ولوحة الأرقام بتوريك المبلغ ومابتغطيهوش.',
+  'Adding an expense shows what is left as a fine line instead of the small strip of water.': 'وانت بتضيف مصروف، الفاضل بقى خط رفيع بدل شريط المية الصغير.',
   'Nothing you type gets lost: closing a half-written expense asks first, and the month’s summary waits until you are done.': 'مفيش حاجة بتكتبها بتضيع: لو قفلت مصروف ماخلصش هنسألك الأول، وملخص الشهر بيستنى لما تخلص.',
   'Home shows what you can spend a day in big numbers, and the same goal and the same week now say the same thing on every page.': 'الرئيسية بتوريك تقدر تصرف كام في اليوم برقم كبير، ونفس الهدف ونفس الأسبوع بقوا بنفس الأرقام في كل الصفحات.',
 };
