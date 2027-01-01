@@ -101,9 +101,8 @@ test.describe('3.0.0: Reports → Patterns', () => {
       expect((await call(page, 'POST', '/expenses?force=1', { date, categoryId: food, amount: 25_000, description: 'Gym' })).status).toBeLessThan(300);
     }
 
-    await page.reload();
-    await tab(page, 'Home').click();
-    await page.getByRole('button', { name: 'Reports' }).click();
+    // Straight there: in January Home would open "Your year in review" for this data
+    await page.goto('/reports');
     const card = page.locator('.patterns-card');
     await expect(card.getByRole('heading', { name: 'Patterns' })).toBeVisible();
     const fact = card.locator('.pattern-fact', { hasText: 'Gym' });

@@ -172,7 +172,7 @@ test.describe('the tide', () => {
     }
     await tab(page, 'Expenses').click();
     const day = page.getByRole('region', { name: 'Today' });
-    await expect(day.locator('.day-mark strong')).toHaveText(String(new Date().getDate()));
+    await expect(day.locator('.day-mark strong')).toHaveText(String(await page.evaluate(() => new Date().getDate()))); // the phone's day, not the test machine's
     await expect(day.locator('.day-sum')).toContainText(/Today\s*125\sEGP/);
     await expect(day.locator('.list-item')).toHaveCount(2);
   });

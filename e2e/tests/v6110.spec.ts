@@ -34,7 +34,7 @@ test('closing a half-written expense asks first; an untouched one just closes, a
   await page.keyboard.press('Escape');
   await confirmDialog(page, 'Keep editing');
   await expect(f.getByLabel('Type it')).toHaveValue('45 coffee');
-  await page.locator('.backdrop').first().dispatchEvent('mousedown');
+  await page.mouse.click(200, 12); // the dimmed page above the form (a real tap: a form that is fading out is still in the page)
   await confirmDialog(page, 'Throw it away');
   await expect(f).toHaveCount(0);
   await expect(plus).toBeFocused();
