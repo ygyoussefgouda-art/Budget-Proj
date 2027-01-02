@@ -25,7 +25,9 @@ function serviceWorkerBuild(): Plugin {
         .filter((f) => /\.(js|css)$/.test(f) || /(latin|arabic)-(wght|700)-normal-[\w-]+\.woff2$/.test(f))
         .map((f) => `/assets/${f}`)
         .sort();
-      const build = createHash('sha256').update(assets.join('\n')).digest('hex').slice(0, 10);
+      const build = createHash('sha256').update(assets.join('\n'))
+        // These keep their names when they change, so what is in them counts
+        .update(['index.html', 'theme-init.js', 'icon.svg', 'manifest.webmanifest'].map((f) => readFileSync(path.join(dist, f), 'utf8')).join('\n')).digest('hex').slice(0, 10);
       const swPath = path.join(dist, 'sw.js');
       const sw = readFileSync(swPath, 'utf8')
         .replace("'sb-shell-dev'", `'sb-shell-${build}'`)

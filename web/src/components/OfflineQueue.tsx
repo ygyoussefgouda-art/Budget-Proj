@@ -84,9 +84,9 @@ export function OfflineProvider({ userId, onSynced, children }: { userId: number
 }
 
 /** Thin bar while there is no connection. */
-export function OfflineBar({ updatedAt }: { updatedAt?: number }) {
+export function OfflineBar({ updatedAt, unreachable }: { updatedAt?: number; unreachable?: boolean }) {
   const o = useOffline();
-  if (!o || o.online) return null;
+  if (!o || (o.online && !unreachable)) return null;
   const when = updatedAt
     ? new Date(updatedAt).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
     : null;
@@ -94,7 +94,9 @@ export function OfflineBar({ updatedAt }: { updatedAt?: number }) {
     <div className="offline-bar" role="status">
       <CloudOff size={16} aria-hidden="true" />
       <span>
-        {t("You're offline. New expenses are saved on this phone and sync later.")}
+        {o.online
+          ? t("Can't reach the server right now. New expenses are saved on this phone and sync later.")
+          : t("You're offline. New expenses are saved on this phone and sync later.")}
         {when && (
           <>
             {' '}

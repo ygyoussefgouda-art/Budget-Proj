@@ -147,7 +147,7 @@ Items marked **(planned)** don't exist yet; they come from `HANDOFF.md`.
 | Path | Purpose |
 |---|---|
 | `capacitor.config.ts` | `appId`, `server.url` from `BUDGET_ME_URL`, `allowNavigation`, fallback `www/` |
-| `www/` | Offline/"can't reach server" fallback page |
+| `www/` | Offline/"can't reach server" fallback page (its css, js and `/retry` go through `ShellClient.java`, 6.2.0) |
 | `android/` | Generated Android project; `AndroidManifest.xml` permissions, FileProvider, shortcut |
 | `android/app/src/main/java/com/budgetme/app/BudgetNativePlugin.java` | Self-update, fingerprint unlock, open app settings, widget text, `setAppIcon` (3.5.0) |
 | `android/app/src/main/java/com/budgetme/app/AppActivity.java`, `AppIcon.java` | 3.5.0: the real activity (extends MainActivity) and the per-theme launcher icon switch (activity-aliases in the manifest; Racing Green's is `.MainActivity`) |

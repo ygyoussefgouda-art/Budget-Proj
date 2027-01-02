@@ -660,4 +660,11 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
   - "Everyday" spending (`everyday()` in `server/src/forecast.ts`) leaves out recurring bills and payments that repeat once a month in 3+ months within 10%. Weekday averages, the year review's busiest weekday and Patterns' weekend comparison use it. "You spend the most on …" needs at least 2 dates with spending on that weekday.
   - More's Accounts tank is full while there is money, as on Accounts; the budget level belongs to Home only.
   - `Tide` has no small version any more: words can't clear the wave in a thin strip, so Add expense uses `LeftStrip`. 6.1.11: that strip is a 3px line, not water (owner: the strip "looks shit"; picked the fine line over full-width water and no picture). Don't put water back there.
-  - A new account opened on the first day of the budget month gets its opening money AND that month's income (the income lands on that day). `tide.spec.ts` starts with 0 on the 1st for that reason. Not changed; the owner decides.
+  - (6.1.10 found that an account opened on the first day of the budget month also got that month's income. Fixed in 6.2.0.)
+- **6.2.0, offline and the first day** (owner: "fix the double income on first day signup, and also make it available when one's offline"):
+  - Monthly income never counts on an account's own start day (`countsSql` in `accounts.ts`, balance and history alike). No live account was affected (checked 2027-01-02), so no migration.
+  - The saved copy keeps every answer that has data, whatever its last check said, and stores it as a success. Before, `me` failed once offline, was left out of the next save, and the second offline start had nothing.
+  - `sw.js`: a page that fails, answers 5xx or takes over 4 s gets the shell stored at install. Navigations are NOT written to the cache any more: a newer index.html in an older cache names files the phone may not have.
+  - The cache name also covers index.html, theme-init.js, the icon and the manifest, which are served from the cache.
+  - 502/503 without JSON (nginx while the app restarts) count as "no connection", so an expense is queued. Not 504: the server may have saved it.
+  - Capacitor serves only `errorPath` itself from the APK; `ShellClient.java` adds its css/js and `/retry`. The web app is not bundled in the APK on purpose: a phone without the service worker's copy has no sign-in or data either, and a bundled copy would grow stale.

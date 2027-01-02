@@ -4,6 +4,7 @@
  * expenses and saving deposits take money out, extra income and the month's fixed income (on the first day of the
  * budget month, when the budget names an account) bring it in, loans move it both ways, transfers move it between
  * accounts and "Fix balance" stores a correction. Older entries never count (owner: "start from today").
+ * 6.2.0: nor does the month's fixed income on the account's own first day: the balance typed that day is what is there.
  * 5.7.1 (owner): accounts are required. The app asks for the first one before anything else, and a new entry that names
  * none (an older app, the offline queue) goes to the first account. The budget maths still ignores accounts entirely.
  */
@@ -73,6 +74,9 @@ const MOVES = `
   UNION ALL
   SELECT account_id, date, amount, 'fix', id, 'Balance fixed', note FROM account_adjustments WHERE user_id = $1`;
 
+/** Which moves change an account (`m` a move, `start` its start date): all from its first day on, but that day's monthly income. */
+const countsSql = (start: string) => `(m.date > ${start} OR (m.date = ${start} AND m.kind <> 'monthly-income'))`;
+
 /** Budget month ('YYYY-MM') that date `d` falls in when months start on day `startDay`. */
 export function budgetMonthOf(d: string, startDay: number): string {
   const [y, m, day] = d.split('-').map(Number);
@@ -109,7 +113,7 @@ export async function accountBalances(q: Queryable, u: number, today: string, op
   const r = await q.query(
     `WITH moves AS (${MOVES})
      SELECT a.*, a.start_balance + COALESCE((
-       SELECT SUM(m.amount) FROM moves m WHERE m.account_id = a.id AND m.date >= a.start_date AND m.date <= $2::date
+       SELECT SUM(m.amount) FROM moves m WHERE m.account_id = a.id AND ${countsSql('a.start_date')} AND m.date <= $2::date
      ), 0) AS balance
      FROM accounts a WHERE a.user_id = $1 ${opts.archived ? '' : 'AND NOT a.archived'} ORDER BY a.sort, a.id`,
     [u, today, startDay],
@@ -257,7 +261,7 @@ export function accountRoutes(db: Db): Router {
         const rows = (
           await q.query(
             `WITH moves AS (${MOVES})
-             SELECT * FROM moves WHERE account_id = $2 AND date >= $4::date AND date <= $5::date
+             SELECT * FROM moves m WHERE m.account_id = $2 AND ${countsSql('$4::date')} AND m.date <= $5::date
              ORDER BY date DESC, kind, ref_id DESC NULLS LAST LIMIT $6 OFFSET $7`,
             [u, accountId, startDay, a.startDate, today, limit + 1, offset],
           )

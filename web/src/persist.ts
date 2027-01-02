@@ -1,4 +1,5 @@
 import type { PersistedClient, Persister } from '@tanstack/react-query-persist-client';
+import { APP_VERSION } from './version';
 
 /**
  * Offline viewing: the last data the app loaded is kept in this phone's IndexedDB, so with no
@@ -38,13 +39,19 @@ export const idbPersister: Persister = {
     try {
       // A plain-data copy: the cache can hold things IndexedDB can't store (functions, promises, errors).
       const plain = JSON.parse(JSON.stringify(client)) as PersistedClient;
+      // 6.2.0: an answer whose latest check failed (no connection) is still the last good answer, so it is kept as one.
+      for (const q of plain.clientState.queries)
+        q.state = { ...q.state, status: 'success', fetchStatus: 'idle', error: null, fetchFailureCount: 0, fetchFailureReason: null };
       await run('readwrite', (s) => s.put(plain, KEY));
     } catch (e) {
       console.warn('[offline] could not save the offline copy', e);
     }
   },
   async restoreClient() {
-    return (await run<PersistedClient>('readonly', (s) => s.get(KEY)).catch(() => undefined)) ?? undefined;
+    const saved = await run<PersistedClient>('readonly', (s) => s.get(KEY)).catch(() => undefined);
+    if (!saved) return undefined;
+    // A new version starts with a fresh copy, but only when it can load one: with no connection the old copy is all there is.
+    return navigator.onLine ? saved : { ...saved, buster: APP_VERSION };
   },
   async removeClient() {
     await run('readwrite', (s) => s.delete(KEY)).catch(() => undefined);
@@ -52,7 +59,9 @@ export const idbPersister: Persister = {
 };
 
 /** Which cached answers are worth keeping for offline viewing (not admin pages, not suggestions). */
-export const KEEP_OFFLINE = new Set(['me', 'state', 'expenses', 'tags', 'recurring', 'reports', 'reports-compare', 'reports-weekdays', 'reports-tags', 'auth-config']);
+export const KEEP_OFFLINE = new Set(['me', 'state', 'expenses', 'tags', 'recurring', 'reports', 'reports-compare', 'reports-weekdays', 'reports-tags', 'auth-config',
+  // 6.2.0: the other pages open offline too
+  'accounts', 'planned', 'wishes', 'forecast', 'suggestions', 'friends', 'groups', 'group', 'group-bills', 'inbox', 'loan-requests', 'patterns']);
 
 /** Forget the offline copy (sign-out, expired session, deleted account). */
 export const clearOfflineCache = async (): Promise<void> => {

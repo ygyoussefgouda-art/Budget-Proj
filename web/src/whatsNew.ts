@@ -7,6 +7,15 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const RELEASES: Release[] = [
   {
+    version: '6.2.0',
+    date: '2027-01-02',
+    items: [
+      'With no internet, or while the server restarts, the app opens with your last numbers every time. New expenses wait on your phone and are sent later.',
+      'More pages open offline: accounts, planned expenses, friends and groups.',
+      'Starting on the first day of your month no longer adds that month’s income on top of the money you typed.',
+    ],
+  },
+  {
     version: '6.1.11',
     date: '2027-01-02',
     items: [

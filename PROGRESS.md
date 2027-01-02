@@ -5,6 +5,14 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 
 **Current version:** Masrofy MK1 (5.0.6) · **Current phase:** all HANDOFF phases built; left: things only the owner can do (phone test, signing key, VPS setup, LICENSE) · **Last updated:** 2026-12-09
 
+## 6.2.0: opens offline every time, and no double income on the first day (website, API and a new APK)
+- [x] Opening offline a second time still has the data (the failed check no longer wipes the saved copy)
+- [x] A server error page or a signal too weak to answer opens the saved app; the bar says the server can't be reached
+- [x] Accounts, planned, friends and groups are in the saved copy; an update doesn't drop it while offline
+- [x] Android's "can't reach the server" page has its design, its button works and it tries again by itself (needs the APK)
+- [x] The month's income no longer lands on an account on the day it is added
+- [x] Release: owner's OK on 2027-01-02, website, API and APK (versionCode 35)
+
 ## 6.1.11: a fine line in Add expense (website only, no new APK)
 - [x] What is left in Add expense is a 3px line in the theme's accent instead of the short strip of water (owner's pick B)
 - [x] Release: owner's OK 2027-01-02

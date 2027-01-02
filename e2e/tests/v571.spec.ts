@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { isFirstOfMonth, newUsername, PASSWORD, emailFor, setUpAccounts, setUpBudget, sheet, tab } from './helpers';
+import { newUsername, PASSWORD, emailFor, setUpAccounts, setUpBudget, sheet, tab } from './helpers';
 
 /** 5.7.1 (owner): the money in the accounts leads Home, and accounts are required. */
 test('accounts come first: setup, all your money as the big number, entries always use an account', async ({ page }, info) => {
-  test.skip(isFirstOfMonth(), 'the income also lands today (isFirstOfMonth)');
   const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
   const user = newUsername();
   await page.goto('/');

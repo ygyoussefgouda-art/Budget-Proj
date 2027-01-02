@@ -189,6 +189,7 @@ export function AppStateProvider({ user, children }: { user: User; children: Rea
     queryKey: ['state', month],
     queryFn: () => api<ServerState>(`/state?month=${month}`),
     placeholderData: (prev) => prev,
+    refetchInterval: (x) => (x.state.status === 'error' ? 15_000 : false), // the server is back: show it without a tap
   });
   const data = q.data;
 

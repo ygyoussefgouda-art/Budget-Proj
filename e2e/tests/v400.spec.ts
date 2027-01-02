@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { isFirstOfMonth, confirmDialog, setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { confirmDialog, setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
 
 /**
  * 4.0.0 (owner: "Accounts + Year review").
@@ -34,7 +34,6 @@ async function addAccount(page: Page, name: string, kind: 'Bank' | 'Cash' | 'Wal
 
 test.describe('4.0.0: accounts', () => {
   test('add accounts, pay from one, move money, fix a balance; Home shows the total', async ({ page }) => {
-    test.skip(isFirstOfMonth(), 'the income also lands today (isFirstOfMonth)');
     test.setTimeout(120_000);
     await signUpAndSkipTutorial(page);
     await setUpBudget(page);

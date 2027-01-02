@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { isFirstOfMonth, setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
 
 /** A same-origin API call from the page (the session cookie and the CSRF header, like the app). */
 const call = (page: Page, method: string, path: string, body?: unknown) =>
@@ -17,7 +17,7 @@ const call = (page: Page, method: string, path: string, body?: unknown) =>
 
 test.describe('2.7.0: moments', () => {
   test.beforeEach(async ({ page }) => {
-    await signUpAndSkipTutorial(page, undefined, { Cash: isFirstOfMonth() ? '0' : '5000' }); // the same as the month's income
+    await signUpAndSkipTutorial(page, undefined, { Cash: '5000' }); // the same as the month's income
   });
 
   test('a new expense says what was added, with Undo, and Home counts to the new number', async ({ page }) => {

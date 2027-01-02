@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { isFirstOfMonth, setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
+import { setUpBudget, sheet, signUpAndSkipTutorial, tab } from './helpers';
 
 /** The tide (owner's pick): Home's water stands at the share of the income left, and Add expense shows it before saving. */
 
@@ -17,8 +17,8 @@ const add = async (page: Page, amount: string) => {
 
 test.describe('the tide', () => {
   test.beforeEach(async ({ page }) => {
-    // 5,000 in the account, the same as the month's income. On the 1st that income lands in the new account by itself.
-    await signUpAndSkipTutorial(page, undefined, { Cash: isFirstOfMonth() ? '0' : '5000' });
+    // 5,000 in the account, the same as the month's income.
+    await signUpAndSkipTutorial(page, undefined, { Cash: '5000' });
     await setUpBudget(page); // income 5,000
     await tab(page, 'Home').click();
   });

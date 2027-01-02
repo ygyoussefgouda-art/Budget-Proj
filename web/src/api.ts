@@ -37,6 +37,9 @@ export async function api<T = unknown>(path: string, method: Method = 'GET', bod
   } catch {
     throw new ApiError(0, t('Cannot reach the server. Check your connection.'));
   }
+  // nginx answers these while the app behind it restarts: nothing was saved, the same as no connection (6.2.0).
+  if ((res.status === 502 || res.status === 503) && !res.headers.get('content-type')?.includes('json'))
+    throw new ApiError(0, t('Cannot reach the server. Check your connection.'));
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

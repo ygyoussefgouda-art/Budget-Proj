@@ -126,17 +126,22 @@ describe('accounts', () => {
     expect((await a.get(`/api/accounts/${cash.id}/moves`).expect(200)).body.moves).toHaveLength(2);
   });
 
-  it("the month's income lands on the first day of the budget month, once that day is on or after the account's start", async () => {
+  it("the month's income lands on the first day of the budget month, once that day is after the account's start", async () => {
     const { a } = await user('acc.income');
     const bank = (await a.post('/api/accounts').send({ name: 'Bank', balance: 0 }).expect(201)).body;
     await a.put(`/api/budget/${month}`).send({ income: 800_000, uniDays: 0, uniWeeks: 4, uniCost: 0, savePlan: 0, loanPlan: 0, incomeAccountId: bank.id }).expect(200);
     const st = (await a.get(`/api/state?month=${month}`).expect(200)).body;
     expect(st.budget.incomeAccountId).toBe(bank.id);
-    // Added today, mid-month: what was typed already holds this month's pay (unless today is the 1st).
-    expect(await balanceOf(a, bank.id)).toBe(today.endsWith('-01') ? 800_000 : 0);
-    // Pretend the account was added on the 1st: this month's pay now counts.
+    const moves = async () => (await a.get(`/api/accounts/${bank.id}/moves`).expect(200)).body.moves as { kind: string }[];
+    // What was typed already holds this month's pay, also when the account is added on the 1st itself (6.2.0).
+    expect(await balanceOf(a, bank.id)).toBe(0);
     await db.query('UPDATE accounts SET start_date = $1 WHERE id = $2', [`${month}-01`, bank.id]);
+    expect(await balanceOf(a, bank.id)).toBe(0);
+    expect(await moves()).toEqual([]);
+    // Pretend it was added the day before: this month's pay now counts.
+    await db.query("UPDATE accounts SET start_date = $1::date - 1 WHERE id = $2", [`${month}-01`, bank.id]);
     expect(await balanceOf(a, bank.id)).toBe(800_000);
+    expect((await moves()).map((m) => m.kind)).toEqual(['monthly-income']);
     // An older app that saves the budget without incomeAccountId keeps it.
     await a.put(`/api/budget/${month}`).send({ income: 900_000, uniDays: 0, uniWeeks: 4, uniCost: 0, savePlan: 0, loanPlan: 0 }).expect(200);
     expect(await balanceOf(a, bank.id)).toBe(900_000);

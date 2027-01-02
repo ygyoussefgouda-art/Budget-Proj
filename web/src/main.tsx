@@ -63,7 +63,7 @@ createRoot(document.getElementById('root')!).render(
           maxAge: OFFLINE_MAX_AGE,
           buster: APP_VERSION, // a new version starts with a fresh copy
           dehydrateOptions: {
-            shouldDehydrateQuery: (q) => q.state.status === 'success' && KEEP_OFFLINE.has(String(q.queryKey[0])),
+            shouldDehydrateQuery: (q) => q.state.data !== undefined && KEEP_OFFLINE.has(String(q.queryKey[0])),
           },
         }}
       >

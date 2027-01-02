@@ -4,12 +4,15 @@
 // built files, so a new version starts a fresh cache and old files are deleted when it takes over.
 const CACHE = 'sb-shell-dev';
 const PRECACHE_ASSETS = [];
+const SHELL_FILES = ['/manifest.webmanifest', '/icon.svg', '/theme-init.js'];
+/** How long a page may keep someone waiting before the saved app opens instead (weak signal). */
+const PATIENCE_MS = 4000;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon.svg', '/theme-init.js', ...PRECACHE_ASSETS])),
+      .then((c) => c.addAll(['/', ...SHELL_FILES, ...PRECACHE_ASSETS])),
   );
 });
 
@@ -49,18 +52,33 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Pages: network first, fall back to the cached shell when offline.
-  if (e.request.mode === 'navigate') {
-    e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put('/', copy));
-          }
-          return res;
-        })
-        .catch(async () => (await caches.match('/')) ?? Response.error()),
-    );
+  // The small files the page needs before it can draw: this build's own copies.
+  if (SHELL_FILES.includes(url.pathname)) {
+    e.respondWith(caches.open(CACHE).then((c) => c.match(url.pathname)).then((hit) => hit || fetch(e.request)));
+    return;
   }
+
+  if (e.request.mode === 'navigate') e.respondWith(openPage(e.request));
 });
+
+/**
+ * Pages: the network first. 6.2.0: the saved app opens when the server can't be reached, answers with an error (an update
+ * restarts it for a few seconds) or takes too long. Only the copy stored at install is used: its files are all stored
+ * with it, while a page saved along the way could name files this phone never finished loading.
+ */
+async function openPage(request) {
+  const saved = await (await caches.open(CACHE)).match('/');
+  const live = fetch(request);
+  if (!saved) return live;
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, PATIENCE_MS); });
+  try {
+    const res = await Promise.race([live, late]);
+    return res && res.status < 500 ? res : saved;
+  } catch {
+    return saved;
+  } finally {
+    clearTimeout(timer);
+    live.catch(() => undefined); // it may still fail after the saved app opened
+  }
+}

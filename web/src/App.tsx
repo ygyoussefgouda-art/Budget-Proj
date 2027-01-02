@@ -220,7 +220,11 @@ function Shell() {
     void refresh();
   }, [noAccount, fresh, fetching, asked, refresh]);
   if (loading && !data) return <Splash />;
-  if (error && !data) return <Splash text={error.message} retry={() => void refresh()} />;
+  if (error && !data) {
+    // Nothing saved for this month (it began while offline): expenses can still be logged.
+    const kit = isNetworkError(error) ? readKit() : null;
+    return kit ? <><SplashExit /><OfflineApp kit={kit} retry={() => void refresh()} /></> : <Splash text={error.message} retry={() => void refresh()} />;
+  }
   if (noAccount && fresh)
     return (
       <>
@@ -235,7 +239,7 @@ function Shell() {
       <ScrollToTop />
       <SplashExit />
       <PullToRefresh onRefresh={reloadAll} />
-      <OfflineBar updatedAt={updatedAt} />
+      <OfflineBar updatedAt={updatedAt} unreachable={isNetworkError(error)} />
       <main className="content enter" ref={mainRef}>
         <Suspense fallback={null}>
         <Routes>

@@ -2347,6 +2347,10 @@ export const AR: Record<string, string> = {
   'Regular bills, like rent, are left out. Average = what you spent on that weekday ÷ how many of that weekday the range has (up to today).': 'الفواتير الثابتة زي الإيجار مش محسوبة. المتوسط = اللي صرفته في اليوم ده ÷ عدد المرات اللي اليوم ده جه فيها في الفترة (لحد النهارده).',
   'Adding an expense has more room: the water is a thin strip, what you often buy is one tap away, and the number pad shows the amount and never covers it.': 'إضافة مصروف بقى فيها مساحة أكبر: المية بقت شريط رفيع، والحاجات اللي بتشتريها كتير بدوسة واحدة، ولوحة الأرقام بتوريك المبلغ ومابتغطيهوش.',
   'Adding an expense shows what is left as a fine line instead of the small strip of water.': 'وانت بتضيف مصروف، الفاضل بقى خط رفيع بدل شريط المية الصغير.',
+  'With no internet, or while the server restarts, the app opens with your last numbers every time. New expenses wait on your phone and are sent later.': 'من غير نت، أو والسيرفر بيعيد التشغيل، التطبيق بيفتح بآخر أرقامك كل مرة. المصاريف الجديدة بتستنى على موبايلك وتتبعت بعدين.',
+  'More pages open offline: accounts, planned expenses, friends and groups.': 'صفحات أكتر بتفتح من غير نت: الحسابات والمصاريف المخططة والأصحاب والجروبات.',
+  'Starting on the first day of your month no longer adds that month’s income on top of the money you typed.': 'لو بدأت في أول يوم في شهرك، دخل الشهر مابقاش يتضاف فوق الفلوس اللي كتبتها.',
+  "Can't reach the server right now. New expenses are saved on this phone and sync later.": 'مش قادرين نوصل للسيرفر دلوقتي. المصاريف الجديدة بتتحفظ على الموبايل وتتبعت بعدين.',
   'Nothing you type gets lost: closing a half-written expense asks first, and the month’s summary waits until you are done.': 'مفيش حاجة بتكتبها بتضيع: لو قفلت مصروف ماخلصش هنسألك الأول، وملخص الشهر بيستنى لما تخلص.',
   'Home shows what you can spend a day in big numbers, and the same goal and the same week now say the same thing on every page.': 'الرئيسية بتوريك تقدر تصرف كام في اليوم برقم كبير، ونفس الهدف ونفس الأسبوع بقوا بنفس الأرقام في كل الصفحات.',
 };
