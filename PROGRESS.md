@@ -8,7 +8,7 @@ Update at the end of every session. Phases come from `HANDOFF.md` §4.
 ## 6.2.0: opens offline every time, and no double income on the first day (website, API and a new APK)
 - [x] Opening offline a second time still has the data (the failed check no longer wipes the saved copy)
 - [x] A server error page or a signal too weak to answer opens the saved app; the bar says the server can't be reached
-- [x] Accounts, planned, friends and groups are in the saved copy; an update doesn't drop it while offline
+- [x] Accounts, planned and "Can I afford it?" are in the saved copy (friends and groups stay online only); an update doesn't drop it while offline
 - [x] Android's "can't reach the server" page has its design, its button works and it tries again by itself (needs the APK)
 - [x] The month's income no longer lands on an account on the day it is added
 - [x] Release: owner's OK on 2027-01-02, website, API and APK (versionCode 35)

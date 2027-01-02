@@ -11,7 +11,7 @@ export const RELEASES: Release[] = [
     date: '2027-01-02',
     items: [
       'With no internet, or while the server restarts, the app opens with your last numbers every time. New expenses wait on your phone and are sent later.',
-      'More pages open offline: accounts, planned expenses, friends and groups.',
+      'More pages open offline: accounts, planned expenses and “Can I afford it?”.',
       'Starting on the first day of your month no longer adds that month’s income on top of the money you typed.',
     ],
   },

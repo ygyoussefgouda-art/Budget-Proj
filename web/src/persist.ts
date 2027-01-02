@@ -50,6 +50,8 @@ export const idbPersister: Persister = {
   async restoreClient() {
     const saved = await run<PersistedClient>('readonly', (s) => s.get(KEY)).catch(() => undefined);
     if (!saved) return undefined;
+    // Shown at once, but always asked again: another phone may have changed it since, even seconds ago.
+    for (const q of saved.clientState.queries) q.state.isInvalidated = true;
     // A new version starts with a fresh copy, but only when it can load one: with no connection the old copy is all there is.
     return navigator.onLine ? saved : { ...saved, buster: APP_VERSION };
   },
@@ -60,8 +62,8 @@ export const idbPersister: Persister = {
 
 /** Which cached answers are worth keeping for offline viewing (not admin pages, not suggestions). */
 export const KEEP_OFFLINE = new Set(['me', 'state', 'expenses', 'tags', 'recurring', 'reports', 'reports-compare', 'reports-weekdays', 'reports-tags', 'auth-config',
-  // 6.2.0: the other pages open offline too
-  'accounts', 'planned', 'wishes', 'forecast', 'suggestions', 'friends', 'groups', 'group', 'group-bills', 'inbox', 'loan-requests', 'patterns']);
+  // 6.2.0: your other own pages open offline too. Never friends, groups or loan requests: a bill would be split by an old member list.
+  'accounts', 'planned', 'wishes', 'forecast', 'suggestions', 'patterns']);
 
 /** Forget the offline copy (sign-out, expired session, deleted account). */
 export const clearOfflineCache = async (): Promise<void> => {

@@ -62,7 +62,6 @@ test.describe('the server is down or the signal too weak', () => {
       await setUpBudget(page);
       await settled(page);
       test.setTimeout(150_000);
-      if (how === 'down') await page.waitForTimeout(31_000); // numbers under 30 seconds old are not asked for again
       mode = how;
       await page.goto('/');
       await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();

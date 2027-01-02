@@ -664,6 +664,8 @@ owNoPlan shows "X spent" and "Set a budget". Only categories with a budget count
 - **6.2.0, offline and the first day** (owner: "fix the double income on first day signup, and also make it available when one's offline"):
   - Monthly income never counts on an account's own start day (`countsSql` in `accounts.ts`, balance and history alike). No live account was affected (checked 2027-01-02), so no migration.
   - The saved copy keeps every answer that has data, whatever its last check said, and stores it as a success. Before, `me` failed once offline, was left out of the next save, and the second offline start had nothing.
+  - Restored answers are marked invalid, so opening the app always asks the server again. Without it the 30 s `staleTime` hid newer changes right after a reload (the forecast line, `v300.spec`).
+  - Friends, groups, the inbox and loan requests are NOT in the saved copy: tried, and "Add shared expense" split a bill by the old member list (`v300-groups`). Shared money is online only.
   - `sw.js`: a page that fails, answers 5xx or takes over 4 s gets the shell stored at install. Navigations are NOT written to the cache any more: a newer index.html in an older cache names files the phone may not have.
   - The cache name also covers index.html, theme-init.js, the icon and the manifest, which are served from the cache.
   - 502/503 without JSON (nginx while the app restarts) count as "no connection", so an expense is queued. Not 504: the server may have saved it.
